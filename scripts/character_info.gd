@@ -21,6 +21,9 @@ var character: CharacterData
 @onready var _ability_name: Label = %AbilityName
 @onready var _ability_kind: Label = %AbilityKind
 @onready var _effect_label: Label = %EffectLabel
+@onready var _first_title: Label = %FirstTitle
+@onready var _second_title: Label = %SecondTitle
+@onready var _second_label: Label = %SecondLabel
 @onready var _ability_box: Control = %AbilityBox
 @onready var _hidden_note: Label = %HiddenNote
 @onready var _equip_button: Button = %EquipButton
@@ -78,11 +81,40 @@ func _show_common(data: CharacterData, veiled: bool, best: int, has_lesson: bool
 	_condition.visible = data.has_recipe()
 	if data.has_recipe() and not veiled:
 		_condition.show_recipe(RecipeSet.Recipe.new(data.condition_colors, 0))
-	_effect_label.text = data.detail_effect if not data.detail_effect.is_empty() else data.ability_description
-	_effect_label.visible = not veiled and not _effect_label.text.is_empty()
+	_show_details(data, veiled)
 	_ability_box.visible = not veiled
 	_hidden_note.visible = veiled
 	_lesson_button.visible = has_lesson and not veiled
+
+
+## 아래 설명: 능력이 하나면 설명 한 덩어리, 둘이면 능력마다 제목("예지 / 상시형")과 설명을 차례로 (E43).
+func _show_details(data: CharacterData, veiled: bool) -> void:
+	var main_text: String = data.detail_effect if not data.detail_effect.is_empty() else data.ability_description
+	var two: bool = not data.second_ability_name.is_empty() and not veiled
+	var main_title: String = "%s / %s" % [data.ability_name, "족보형" if data.has_recipe() else "상시형"]
+	var second_title: String = "%s / 상시형" % data.second_ability_name
+	var first: Array[String] = [main_title, main_text]
+	var second: Array[String] = [second_title, data.second_detail]
+	if two and data.second_first:
+		first = [second_title, data.second_detail]
+		second = [main_title, main_text]
+	_first_title.visible = two
+	_first_title.text = first[0]
+	_effect_label.text = first[1]
+	_effect_label.visible = not veiled and not _effect_label.text.is_empty()
+	_second_title.visible = two
+	_second_title.text = second[0]
+	_second_label.visible = two
+	_second_label.text = second[1]
+
+
+## 보이는 설명 (테스트/디버그용): 능력이 둘이면 제목과 설명을 줄바꿈으로 잇는다.
+func shown_details() -> String:
+	var parts: PackedStringArray = PackedStringArray()
+	for label: Label in [_first_title, _effect_label, _second_title, _second_label]:
+		if label.visible:
+			parts.append(label.text)
+	return "\n".join(parts)
 
 
 func _on_equip_button_pressed() -> void:

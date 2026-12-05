@@ -1,7 +1,7 @@
 extends "res://tests/smoke/smoke_base.gd"
 ## 5d 업적 (기획서 8.6 · 8.7장). 모드:
-## - result : 9판 해 둔 저장으로 정원사 한 판 → 결과 보상 목록에 "업적 단골 I"·"업적 정원사 입문", 보상은 아직 없음
-##            → 메뉴(업적 버튼 빨간 점) → 업적 실제 클릭 → 공통 업적 6장, 히든 3장(???) → [받기] 실제 클릭 → 코인, 단골 II 10 / 100 → 메인
+## - result : 9판 해 둔 저장으로 정원사 한 판 → 결과 보상 목록에 "업적 단골 I"(달성)·"업적 정원사 입문"(받기 대기)
+##            → 메뉴(업적 버튼 빨간 점) → 업적 실제 클릭 → 공통 업적 6장(보상 없이 기록, 단골 II 10 / 100), 히든 3장 → 캐릭터 탭 → [받기] 실제 클릭 → ● 50 → 메인
 ## - sheet  : 캐릭터 탭 — 정원사(입문 달성 · 숙련 진행 · 극한 잠김), 업적 없는 캐릭터·히든 등급은 없음, 미보유 표시
 ## - trial  : 체험 판은 업적·통계가 남지 않는다
 
@@ -55,7 +55,7 @@ func _tick_result() -> void:
 				var names: PackedStringArray = PackedStringArray()
 				for line: PackedStringArray in result.shown_rewards():
 					names.append(line[0])
-				expect(names.has("업적 단골 I") and names.has("업적 정원사 입문"), "achievements in the reward list (%s)" % [names])
+				expect(names.has("업적 정원사 입문") and names.has("업적 단골 I"), "achievements in the reward list (%s)" % [names])
 				_result_ready_coins = ProgressStore.new().coins
 				next_step()
 			elif step_time > 6.0:
@@ -79,24 +79,30 @@ func _tick_result() -> void:
 				var screen: AchievementsScreen = current_scene as AchievementsScreen
 				expect(screen.common_rows().size() == 6 and screen.hidden_rows().size() == 3, "6 common + 3 hidden")
 				var games: AchievementRow = screen.common_rows()[3]
-				expect(games.shown_name() == "단골 I" and games.can_claim(), "reached tier waits for the claim (%s)" % games.shown_name())
-				expect(not screen.common_rows()[0].can_claim(), "not reached → no claim")
+				expect(games.shown_name() == "단골 II" and games.shown_value() == "10 / 100" and not games.claim_button().visible, "record only: next tier at once, no reward chip (E50) (%s %s)" % [games.shown_name(), games.shown_value()])
 				expect(screen.hidden_rows()[0].shown_name() == "양손 쓰기" and not screen.hidden_rows()[0].can_claim(), "hidden conditions are shown (E42)")
 				shot("achievements")
-				_result_ready_coins = ProgressStore.new().coins
-				click_control(games.claim_button())
+				click_control(node("%CharacterTab"))
 				next_step()
 		5:
 			if step_time > 0.3:
 				var screen: AchievementsScreen = current_scene as AchievementsScreen
-				expect(ProgressStore.new().coins == _result_ready_coins + 100, "paid on press")
-				var games: AchievementRow = screen.common_rows()[3]
-				expect(games.shown_name() == "단골 II" and games.shown_value() == "10 / 100", "next tier (%s %s)" % [games.shown_name(), games.shown_value()])
-				expect((node("%TopBar/%WalletLabel") as WalletView).text.contains(str(ProgressStore.new().coins)), "top bar updated")
-				expect((node("%BottomNav") as BottomNav).shows_achievement_dot(), "the character tier is still waiting")
-				click_control(node("%BottomNav/%AchievementsButton"))  # 지금 화면 버튼을 다시 누르면 메인
+				var first: AchievementRow = screen.character_groups()[0].rows()[0]
+				expect(screen.character_groups()[0].character.id == &"gardener" and first.can_claim(), "gardener 입문 waits for the claim")
+				expect(first.shown_reward() == "● 50", "easy tier pays 50 coins (%s)" % first.shown_reward())
+				_result_ready_coins = ProgressStore.new().coins
+				click_control(first.claim_button())
 				next_step()
 		6:
+			if step_time > 0.3:
+				var screen: AchievementsScreen = current_scene as AchievementsScreen
+				expect(ProgressStore.new().coins == _result_ready_coins + 50, "paid on press")
+				expect(not screen.character_groups()[0].rows()[0].can_claim(), "claimed")
+				expect((node("%TopBar/%WalletLabel") as WalletView).text.contains(str(ProgressStore.new().coins)), "top bar updated")
+				expect(not (node("%BottomNav") as BottomNav).shows_achievement_dot(), "nothing left to claim")
+				click_control(node("%BottomNav/%AchievementsButton"))  # 지금 화면 버튼을 다시 누르면 메인
+				next_step()
+		7:
 			if in_scene("MainMenu"):
 				finish()
 
@@ -127,7 +133,7 @@ func _tick_character_tab() -> void:
 					expect(rows[0].shown_value() == "달성", "입문 done")
 					expect(rows[1].shown_value() == "6 / 15", "숙련 progress (%s)" % rows[1].shown_value())
 					expect(rows[2].shown_value() == "" and rows[2].modulate.a < 1.0, "극한 locked (dimmed, no text)")
-					expect(rows[1].shown_reward() == "◆ 10" and not rows[1].can_claim(), "reward chip waits dimmed")
+					expect(rows[1].shown_reward() == "● 150" and not rows[1].can_claim(), "reward chip waits dimmed")
 				expect(not groups[0].shows_unowned(), "owned character")
 				expect(groups[1].shows_unowned(), "unowned characters are shown and marked")
 				expect(rows[0].can_claim(), "입문 can be claimed")

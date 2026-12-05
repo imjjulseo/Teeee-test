@@ -5,7 +5,7 @@ extends "res://tests/smoke/smoke_base.gd"
 ##          → 실전 판으로 다시 열림 + 첫 실전 판 안내 → 튜토리얼 완료 업적 ● 50, 튜토리얼 퍼즐 별 기록
 ## - skip : 첫 설명의 건너뛰기 실제 클릭 → 실전 판, 튜토리얼 끝냄
 ## - flow : 튜토리얼 뒤 메뉴(시작만) → 첫 실전 판(결과에서 다시 하기 숨김) → 레벨 버튼 → 레벨 보상 안내 → 시작 = 상점(첫 뽑기:
-##          1회분 코인, 정원사·시계공 고정, 장착) → 캐릭터 버튼 → 캐릭터 화면 → 그 캐릭터로 시작(캐릭터 튜토리얼 판) → 업적 → 퍼즐 안내 → 모두 열림
+##          1회분 코인, 정원사 고정, 장착) → 캐릭터 버튼 → 캐릭터 화면 → 그 캐릭터로 시작(캐릭터 튜토리얼 판) → 업적 → 퍼즐 안내 → 모두 열림
 
 const KEYS: Dictionary[Vector2i, Key] = {Vector2i.UP: KEY_UP, Vector2i.DOWN: KEY_DOWN, Vector2i.LEFT: KEY_LEFT, Vector2i.RIGHT: KEY_RIGHT}
 
@@ -279,7 +279,7 @@ func _tick_flow() -> void:
 			var reveal: GachaReveal = node("%Reveal")
 			if reveal.visible and step_time > 2.5:
 				var id: StringName = (current_scene as ShopScreen).last_result().character.id
-				expect(id == &"gardener" or id == &"clock", "first pull fixed (%s)" % id)
+				expect(id == &"gardener", "first pull fixed to the gardener (%s)" % id)
 				click_control(reveal.get_node("Center/OkButton"))
 				next_step()
 			elif step_time > 6.0:
@@ -302,7 +302,7 @@ func _tick_flow() -> void:
 		11:
 			if in_scene("MainMenu", 0.4):
 				expect(_menu().is_entry_enabled(E.CHARACTERS) and _menu().highlighted_entry() == E.CHARACTERS, "characters open and glow")
-				click_control(node("%BottomNav/%BlockGesture"))
+				click_control(node("%BottomNav/%CharactersButton"))
 				next_step()
 		12:
 			if in_scene("CharacterSelect", 0.4) and (current_scene as CharacterSelect).is_guiding():

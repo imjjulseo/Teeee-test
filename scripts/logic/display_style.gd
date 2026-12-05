@@ -16,6 +16,3 @@ var reversed_recipes: bool = false
 func fill_color_id(color_id: int) -> int:
 	return color_alias.get(color_id, color_id)
 
-
-func is_plain() -> bool:
-	return color_alias.is_empty() and not monochrome and not reveal_seeds and not reversed_recipes

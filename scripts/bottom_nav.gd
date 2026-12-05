@@ -1,13 +1,14 @@
 class_name BottomNav
 extends Control
-## 메뉴 화면 공통 아래 줄 (기획서 8.1장, E38): 상점 · 업적 · [캐릭터 블록] · 퍼즐 · 설정.
+## 메뉴 화면 공통 아래 줄 (기획서 8.1장, E38·E43): 상점 · 캐릭터 · [홈 = 캐릭터 블록] · 업적 · 퍼즐. 설정은 메인의 톱니바퀴.
 ## 지금 화면의 버튼은 튀어나와 있고, 다시 누르면 메인으로 간다. 버튼은 튜토리얼 흐름(TutorialFlow)에 따라 잠기고, 지금 누를 버튼이 빛난다.
-## 가운데 블록을 누르면 캐릭터 화면, 메인에서는 위로 밀면 start_swiped (메인이 게임을 시작한다).
+## 가운데 블록은 홈 버튼: 누르면 메인으로, 메인에서는 위로 밀었다 놓으면 start_swiped (메인이 게임을 시작한다).
 ## 받을 수 있는 업적 보상이 있으면 업적 버튼에 빨간 점. 주인 화면이 _ready에서 setup을 부르고, 상태가 바뀌면 refresh를 부른다.
+## 튀어나온 버튼은 옆 버튼 위에 그리려고 z_index 1 — 팝업(설명창·뽑기 결과·확인창)은 z_index 2라 그 위를 덮는다.
 
 signal start_swiped
 
-## 이 화면 (START = 메인).
+## 이 화면 (START = 메인, OPTIONS = 설정은 아래 줄에 버튼이 없다).
 @export var current: MenuUnlocks.Entry = MenuUnlocks.Entry.START
 @export var roster: CharacterRoster
 @export var achievements: AchievementBook
@@ -45,6 +46,11 @@ func block() -> CharacterBlockView:
 	return %Block as CharacterBlockView
 
 
+## 홈 블록을 위로 끌어 올릴 수 있는 거리 (메인: 시작 칸까지).
+func set_block_reach(distance: float) -> void:
+	(%BlockGesture as BlockGesture).max_lift = distance
+
+
 ## 받을 업적 보상 표시가 보이는지 (테스트/디버그용).
 func shows_achievement_dot() -> bool:
 	return (%AchievementsDot as Control).visible
@@ -53,15 +59,15 @@ func shows_achievement_dot() -> bool:
 func _buttons() -> Dictionary[MenuUnlocks.Entry, Button]:
 	return {
 		MenuUnlocks.Entry.SHOP: %ShopButton as Button,
+		MenuUnlocks.Entry.CHARACTERS: %CharactersButton as Button,
 		MenuUnlocks.Entry.ACHIEVEMENTS: %AchievementsButton as Button,
 		MenuUnlocks.Entry.PUZZLES: %PuzzlesButton as Button,
-		MenuUnlocks.Entry.OPTIONS: %OptionsButton as Button,
 	}
 
 
 func _show_block(unlocks: MenuUnlocks) -> void:
 	var gesture: BlockGesture = %BlockGesture as BlockGesture
-	gesture.tap_enabled = unlocks.is_open(MenuUnlocks.Entry.CHARACTERS)
+	gesture.tap_enabled = current != MenuUnlocks.Entry.START  # 홈: 메인에서는 누를 일이 없다
 	gesture.swipe_enabled = current == MenuUnlocks.Entry.START and unlocks.is_open(MenuUnlocks.Entry.START)
 	if roster != null:
 		var collection: CharacterCollection = CharacterCollection.new(roster, ProgressStore.new(_save_path), CharacterStore.new(_save_path))
@@ -76,15 +82,15 @@ func _has_claimable_achievement() -> bool:
 	return tracker.has_claimable()
 
 
-## 지금 누를 버튼 (이 화면 버튼은 빼고, 시작은 메인에서만). 레벨은 위 줄.
+## 지금 누를 버튼 (이 화면 버튼은 빼고). 시작은 홈 블록(메인이 아니면 눌러서 메인으로), 레벨은 위 줄.
 func _glow(entry: int) -> void:
 	var glow: GlowRing = %Glow as GlowRing
-	if entry == current:
-		glow.follow(block() if current == MenuUnlocks.Entry.START else null)
+	if entry == MenuUnlocks.Entry.START:
+		glow.follow(block())
+	elif entry == current:
+		glow.follow(null)
 	elif entry == MenuUnlocks.Entry.LEVEL:
 		glow.follow(top_bar.level_button() if top_bar != null else null)
-	elif entry == MenuUnlocks.Entry.CHARACTERS:
-		glow.follow(block())
 	elif _buttons().has(entry as MenuUnlocks.Entry):
 		glow.follow(_buttons()[entry as MenuUnlocks.Entry])
 	else:
@@ -97,7 +103,7 @@ func _pop_current() -> void:
 	if button == null or _popped:
 		return
 	_popped = true
-	button.z_index = 1  # 커진 버튼이 옆 버튼 위에 그려지게
+	button.z_index = 1  # 커진 버튼이 옆 버튼 위에 그려지게 (팝업은 2)
 	button.pivot_offset = Vector2(button.size.x / 2.0, button.size.y)
 	var target: Vector2 = Vector2.ONE * active_scale
 	if not is_inside_tree() or OptionsStore.new(_save_path).reduce_motion:
@@ -122,6 +128,10 @@ func _on_shop_button_pressed() -> void:
 	_open(MenuUnlocks.Entry.SHOP, %ShopNavigator as SceneNavigator)
 
 
+func _on_characters_button_pressed() -> void:
+	_open(MenuUnlocks.Entry.CHARACTERS, %CharacterNavigator as SceneNavigator)
+
+
 func _on_achievements_button_pressed() -> void:
 	_open(MenuUnlocks.Entry.ACHIEVEMENTS, %AchievementsNavigator as SceneNavigator)
 
@@ -130,12 +140,10 @@ func _on_puzzles_button_pressed() -> void:
 	_open(MenuUnlocks.Entry.PUZZLES, %PuzzlesNavigator as SceneNavigator)
 
 
-func _on_options_button_pressed() -> void:
-	_open(MenuUnlocks.Entry.OPTIONS, %OptionsNavigator as SceneNavigator)
-
-
+## 홈: 메인으로 (게임 시작 전 화면).
 func _on_block_tapped() -> void:
-	_open(MenuUnlocks.Entry.CHARACTERS, %CharacterNavigator as SceneNavigator)
+	if current != MenuUnlocks.Entry.START:
+		(%MenuNavigator as SceneNavigator).go()
 
 
 func _on_block_swiped_up() -> void:

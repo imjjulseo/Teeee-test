@@ -41,7 +41,6 @@ var _holes: Array[Rect2] = []
 @onready var _caption: PanelContainer = %Caption
 @onready var _icon: CaptionIcon = %Icon
 @onready var _segments: SegmentBar = %Segments
-@onready var _foot: TutorialPuzzleBar = %Foot
 @onready var _head: Label = %CaptionHead
 @onready var _text: Label = %CaptionText
 @onready var _button: Button = %CaptionButton

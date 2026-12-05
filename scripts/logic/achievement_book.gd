@@ -5,9 +5,13 @@ extends Resource
 ## 단계 이름: 캐릭터 업적(입문·숙련·극한), 공통 업적(I · II · III).
 @export var chain_tier_names: PackedStringArray = PackedStringArray(["입문", "숙련", "극한"])
 @export var common_tier_names: PackedStringArray = PackedStringArray(["I", "II", "III"])
-## 단계별 보상 (공통·캐릭터 업적 같음): I 코인 100 · II 다이아 10 · III 다이아 30.
-@export var tier_coins: PackedInt32Array = PackedInt32Array([100, 0, 0])
-@export var tier_diamonds: PackedInt32Array = PackedInt32Array([0, 10, 30])
+## 캐릭터 업적 단계별 보상: 1128j 경제 사양 = 쉬움 코인 50 · 중간 코인 150 · 어려움 코인 300 (다이아 없음, E49).
+@export var tier_coins: PackedInt32Array = PackedInt32Array([50, 150, 300])
+@export var tier_diamonds: PackedInt32Array = PackedInt32Array([0, 0, 0])
+## 공통 업적 단계별 보상. 1128j 경제 사양에 공통 업적 몫이 없어 보상 없이 기록만 한다 (E50) — 0이면 달성하는 순간
+## 받은 것으로 처리되어 받기 버튼·빨간 점이 없다. 넣으면 그만큼 판 코인을 줄여야 한다.
+@export var common_tier_coins: PackedInt32Array = PackedInt32Array([0, 0, 0])
+@export var common_tier_diamonds: PackedInt32Array = PackedInt32Array([0, 0, 0])
 
 @export var common: Array[CommonAchievement] = []
 @export var chains: Array[CharacterAchievementChain] = []
@@ -16,6 +20,9 @@ extends Resource
 ## 튜토리얼 완료 업적 (숨김, 8.6장): 이름과 보상 코인.
 @export var tutorial_name: String = "규칙 익히기"
 @export var tutorial_coins: int = 50
+
+## 보상 없이 기록만 하는 업적을 달성했을 때 결과 화면 문구 (E50).
+@export var no_reward_text: String = "달성"
 
 ## 히든 업적 보상 칸 문구 (달성하면 그 캐릭터를 바로 해금한다, E39).
 @export var hidden_reward: String = "히든 캐릭터"
@@ -40,13 +47,31 @@ func tier_diamond(tier: int) -> int:
 	return tier_diamonds[tier] if tier >= 0 and tier < tier_diamonds.size() else 0
 
 
-## 단계 보상 문구 ("● 100" / "◆ 10").
+## 캐릭터 업적 단계 보상 문구 ("● 100" / "◆ 10").
 func reward_text(tier: int) -> String:
+	return AchievementBook.amounts_text(tier_coin(tier), tier_diamond(tier))
+
+
+func common_coin(tier: int) -> int:
+	return common_tier_coins[tier] if tier >= 0 and tier < common_tier_coins.size() else 0
+
+
+func common_diamond(tier: int) -> int:
+	return common_tier_diamonds[tier] if tier >= 0 and tier < common_tier_diamonds.size() else 0
+
+
+## 공통 업적 단계 보상 문구 (보상이 없으면 빈 문자열).
+func common_reward_text(tier: int) -> String:
+	return AchievementBook.amounts_text(common_coin(tier), common_diamond(tier))
+
+
+## 보상 문구 ("● 100  ◆ 10", 없으면 빈 문자열).
+static func amounts_text(coins: int, diamonds: int) -> String:
 	var parts: PackedStringArray = PackedStringArray()
-	if tier_coin(tier) > 0:
-		parts.append("● %d" % tier_coin(tier))
-	if tier_diamond(tier) > 0:
-		parts.append("◆ %d" % tier_diamond(tier))
+	if coins > 0:
+		parts.append("● %d" % coins)
+	if diamonds > 0:
+		parts.append("◆ %d" % diamonds)
 	return "  ".join(parts)
 
 

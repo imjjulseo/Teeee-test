@@ -160,15 +160,20 @@ func character_groups() -> Array[CharacterChainGroup]:
 	return _groups
 
 
-## 처음 열면: 공통 업적 보상 → 히든 업적 (HTML spotOnce _ach · _ach2). 안내가 없으면 본 것으로만.
+## 처음 열면: 업적 보상 → 히든 업적 (HTML spotOnce _ach · _ach2). 안내가 없으면 본 것으로만.
+## 공통 업적이 없으면(1128j 경제 사양) 업적 보상 안내는 캐릭터 탭을 밝힌다.
 func _queue_guides(tutorial: TutorialStore) -> void:
 	if tips == null or spotlight == null:
 		tutorial.mark_seen(TutorialStore.SEEN_ACHIEVEMENTS)
 		return
 	_guides = GuideQueue.new(spotlight, tutorial)
 	var rows: Array[AchievementRow] = _common_rows
+	var tab: Control = _character_tab
 	_guides.add(TutorialStore.SEEN_ACHIEVEMENTS, tips.achievements_head, tips.achievements_text,
-		func() -> Array[Rect2]: return AchievementsScreen._rects_of(rows.slice(0, 3)))
+		func() -> Array[Rect2]:
+			if rows.is_empty():
+				return [tab.get_global_rect()] as Array[Rect2]
+			return AchievementsScreen._rects_of(rows.slice(0, 3)))
 	var hidden: Array[AchievementRow] = _hidden_rows
 	var scroll: ScrollContainer = _scroll
 	_guides.add(TutorialStore.SEEN_HIDDEN_ACHIEVEMENTS, tips.hidden_head, tips.hidden_text,

@@ -40,10 +40,6 @@ func play(color: Color, theme_data: BoardTheme, count: int = -1, speed: float = 
 	queue_redraw()
 
 
-## 남은 조각 수 (테스트/디버그용).
-func part_count() -> int:
-	return _parts.size()
-
 
 func _process(delta: float) -> void:
 	if _parts.is_empty():

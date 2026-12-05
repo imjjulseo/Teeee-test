@@ -22,11 +22,17 @@ func setup(p_grade: int, grade_color: Color, next_grade: int) -> void:
 	_fuse_button.visible = next_grade >= 0
 
 
-func show_count(count: int, can_fuse: bool, use_on: bool) -> void:
+## fuse_need = 합성에 드는 장 수. 합성할 수 없으면 버튼 아래에 모은 수 "(2/5)"를 보인다 (E43).
+func show_count(count: int, can_fuse: bool, use_on: bool, fuse_need: int = 0) -> void:
 	_count_label.text = "%d장" % count
 	_use_button.disabled = count <= 0
 	_use_button.set_pressed_no_signal(use_on)
 	_fuse_button.disabled = not can_fuse
+	_fuse_button.text = "합성" if can_fuse or fuse_need <= 0 else "합성\n(%d/%d)" % [mini(count, fuse_need), fuse_need]
+
+
+func fuse_text() -> String:
+	return _fuse_button.text
 
 
 func count_text() -> String:

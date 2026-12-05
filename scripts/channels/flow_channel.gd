@@ -12,6 +12,10 @@ signal result_ready(score: int, best: int, is_new_best: bool, coins: int)
 signal character_best_ready(character_name: String, best: int)
 ## RESULT 진입 시 판 끝 정산(레벨·경험치)과 정산 전·후 보유 코인 (결과 화면이 차오르게 보여 준다).
 signal rewards_ready(rewards: RunRewards.Result, coins_before: int, coins_after: int)
+## RESULT 진입 시 쓸 수 있는 경험치 2배 충전 수 (E44).
+signal exp_boost_ready(charges: int)
+## 결과 화면에서 경험치 2배를 썼다: 한 번 더 얻은 경험치의 정산(바 구간)과 남은 충전 수.
+signal exp_boost_applied(bonus: RunRewards.Result, charges_left: int)
 ## RESULT 진입 시 이번 판에 달성한 업적 [이름, 보상] (rewards_ready 다음, 없으면 빈 목록).
 signal achievements_ready(lines: Array[PackedStringArray])
 ## REVIVE 진입 시 부활 제안: 점수, 비용(다이아), 가진 다이아, 부활하면 남는 시간.
@@ -24,7 +28,6 @@ signal control_mode_ready(mode: OptionsStore.ControlMode)
 signal reduce_motion_ready(enabled: bool)
 ## 일시정지에서 메뉴로 나가기로 판을 포기함 (점수 미반영).
 signal quit_to_menu
-## 체험 판이 결과에 도착 (보상 없음). character_name = 체험한 캐릭터.
 ## 체험 판을 마치고 캐릭터 화면으로.
 signal back_to_characters
 ## 상점에서 연 체험 판을 마치고 상점으로.

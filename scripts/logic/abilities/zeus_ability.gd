@@ -2,7 +2,7 @@ class_name ZeusAbility
 extends Ability
 ## 제우스 "낙뢰": 판의 다 자란 absorb_color(노랑) 블록을 모두 흡수한다 (그 자리는 씨앗). 그동안 시간·리필이 멈추고 조작할 수 없다.
 ## first_delay초 뒤부터 strike_interval초마다 낙뢰가 족보 하나를 색 무관 한 칸씩 채운다 — strike_order(4칸 → 3칸 → 2칸 족보)
-## 순서로, 그 족보가 완성되면 다음 족보로. 흡수한 수만큼 내리치면(마지막 낙뢰 한 간격 뒤) 끝난다.
+## 순서로, 그 족보가 완성되면 다음 족보로. 흡수한 수 × strikes_per_block번 내리치면(마지막 낙뢰 한 간격 뒤) 끝난다 (1128j: 2배).
 ## 흡수할 노랑이 없으면 empty_delay초 뒤에 끝난다.
 
 @export var absorb_color: int = 0
@@ -11,6 +11,8 @@ extends Ability
 @export var empty_delay: float = 0.6
 ## 낙뢰를 받을 족보 슬롯 순서 (없는 슬롯은 건너뛴다).
 @export var strike_order: PackedInt32Array = PackedInt32Array([2, 1, 0])
+## 흡수한 노랑 하나당 낙뢰 수.
+@export var strikes_per_block: int = 2
 
 ## 낙뢰가 끝났다 (시간이 다시 흐른다).
 const MOMENT_END: StringName = &"zeus_end"
@@ -37,7 +39,7 @@ func trigger(session: GameSession) -> String:
 	for pos: Vector2i in cells:
 		session.blast_cell(pos)
 	active = true
-	strikes_left = cells.size()
+	strikes_left = cells.size() * strikes_per_block
 	absorbed += cells.size()
 	session.metrics.record_max(METRIC_ABSORBED_ONCE, cells.size())
 	session.metrics.add(METRIC_ABSORBED, cells.size())

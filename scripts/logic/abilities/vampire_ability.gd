@@ -5,7 +5,7 @@ extends Ability
 ## 순서로 하나씩 채운다 (지금 채우는 족보가 완성되면 다음 족보). 리필 시계 × refill_rate. 그동안 캐릭터 족보는 멈춘다.
 ## 블록의 실제 색은 바뀌지 않고 화면에서만 빨강으로 칠한다. 효과 중 재발동하면 남은 시간에 더한다.
 
-@export var duration: float = 6.0
+@export var duration: float = 9.0
 @export var refill_rate: float = 2.5
 @export var blood_color: int = 1
 

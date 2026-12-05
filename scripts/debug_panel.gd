@@ -61,6 +61,12 @@ func _on_short_game_pressed() -> void:
 	game_requested.emit()
 
 
+## 레벨 화면을 바로 연다: 뒤로가기는 이 패널이 있는 화면(설정)으로 돌아온다.
+func _on_level_screen_pressed() -> void:
+	LevelRewardsScreen.return_scene = owner.scene_file_path if owner != null else ""
+	(get_node("LevelNavigator") as SceneNavigator).go()
+
+
 func _show_body(on: bool) -> void:
 	for child: Node in get_children():
 		if child is Control and child != _toggle:

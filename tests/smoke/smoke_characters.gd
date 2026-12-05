@@ -1,7 +1,7 @@
 extends "res://tests/smoke/smoke_base.gd"
 ## 캐릭터 선택과 능력 (기획서 5.2장). 모드:
 ## - select : 메인 → 블록 → 캐릭터 정보, 등급순 32명, 능력명·족보·설명, 히든은 가림, 화살표, 다시 누르면 메인
-## - basic / gardener / clock / gambler / fever / joker : 해당 캐릭터로 게임, 실제 매치로 능력 발동
+## - basic / gardener / clock / gambler / fever / joker / alchemist … : 해당 캐릭터로 게임, 실제 매치로 능력 발동
 ##   → 배너("이름!"), 메시지 줄 결과 문구, 캐릭터 카드 둘째 줄 상태, 배경 효과, 그리고 능력별 후속 확인
 
 var _snap: Variant
@@ -59,7 +59,7 @@ func _check_passive_start() -> void:
 	match mode:
 		"artisan":
 			expect(not (node("Hud/%Recipe2") as Control).visible, "only two recipe cards")
-			expect((node("Hud/%Recipe0") as RecipeView).shown_step_count() == 3, "3-step recipe")
+			expect((node("Hud/%Recipe0") as RecipeView).shown_step_count() == 4, "4-step recipes only (1128j)")
 		"marathon":
 			expect(_marks().size() == 2 and _marks()[0].rect.position == Vector2i(0, 0), "flag at the top-left + next flag drawn")
 		"explorer":
@@ -117,7 +117,7 @@ func _check_passive_followup() -> void:
 			if _snap == null:
 				_snap = "started"
 				flow().request_move(Vector2i.UP)
-			elif step_time > 3.2:
+			elif step_time > 7.2:  # 8초마다 번짐, 1초 전 예고 (1128j)
 				expect(not _marks().is_empty() and _marks()[0].kind == BoardMark.Kind.WARN, "spread warning drawn")
 				shot("arson_warn")
 				finish()
@@ -199,7 +199,7 @@ func _tick_select() -> void:
 		0:
 			if in_scene("MainMenu"):
 				expect((node("%BottomNav") as BottomNav).block().shown_letter() == "기", "the block shows the equipped character")
-				click_control(node("%BottomNav/%BlockGesture"))
+				click_control(node("%BottomNav/%CharactersButton"))
 				next_step()
 		1:
 			if in_scene("CharacterSelect", 0.7):
@@ -218,7 +218,7 @@ func _tick_select() -> void:
 				expect((page.get_node("%EffectLabel") as Label).text == page.character.detail_effect, "effect detail shown")
 				expect((page.get_node("%AbilityName") as Label).text == "촉진" and (page.get_node("%AbilityKind") as Label).text == "족보형", "ability name and kind")
 				var condition: RecipeView = page.get_node("%SheetCondition")
-				expect(condition.visible and condition.shown_step_count() == 2 and not (condition.get_node("%PointsLabel") as Control).visible, "the recipe card, without the ability name")
+				expect(condition.visible and condition.shown_step_count() == 1 and not (condition.get_node("%PointsLabel") as Control).visible, "the recipe card (1128j: one red step), without the ability name")
 				expect(page.get_global_rect().end.y <= (node("%BottomNav") as Control).get_global_rect().position.y + 0.5, "page above the nav")
 				shot("select_sheet")
 				select.show_character(&"wall")
@@ -316,6 +316,7 @@ func _check_triggered() -> void:
 			expect(session().is_clock_stopped(), "time stop")
 			expect(_card().ends_with("초"), "card shows remaining stop (%s)" % _card())
 			expect(_effect_on_in_character_color(), "background effect in the character color")
+			expect((node("Hud/%CharacterRow") as CharacterRow).shows_locked(), "character recipe dimmed while locked (1128j)")
 			_snap = session().remaining_time()
 		"gambler":
 			expect(_card() == "×2", "card shows the charge (%s)" % _card())
@@ -324,7 +325,7 @@ func _check_triggered() -> void:
 			expect(_card().ends_with("0스택"), "card shows time and stacks (%s)" % _card())
 			expect(_effect_on_in_character_color(), "background effect in the character color")
 		"joker":
-			expect(_card() == "와일드 2", "card shows wild charges (%s)" % _card())
+			expect(_card() == "와일드 3", "card shows wild charges (%s)" % _card())
 		"bomber":
 			expect(_card() == "폭발 1", "card shows the bomb (%s)" % _card())
 		"poseidon":
@@ -338,11 +339,11 @@ func _check_triggered() -> void:
 			expect(_board_view().display_style() != null and _board_view().display_style().monochrome, "board is monochrome")
 			expect(_views_show_board(), "blocks drawn in gray")
 		"architect":
-			# 어느 족보가 늘어날지는 판마다 다르다 (가장 많이 진행된 족보) → 카드 칸 수 합이 1 늘었는지 본다.
+			# 어느 족보가 늘어날지는 판마다 다르다 (가장 많이 진행된 족보) → 카드 칸 수 합이 2 늘었는지 본다 (1128j).
 			var expected: int = 0
 			for recipe: RecipeSet.Recipe in session().recipes.recipes:
 				expected += recipe.length()
-			expect(_recipe_steps_total() == expected and expected == 2 + 3 + 4 + 1, "one recipe card got one more step (%d)" % _recipe_steps_total())
+			expect(_recipe_steps_total() == expected and expected == 2 + 3 + 4 + 2, "recipe cards got two more steps (%d)" % _recipe_steps_total())
 			expect(_recipes_fit(), "cards still fit")
 		"runner":
 			expect(session().is_clock_stopped(), "time stopped")
@@ -354,7 +355,7 @@ func _check_triggered() -> void:
 		"seer":
 			expect(_seeds_revealed(), "seeds show their next color")
 		"sewer":
-			expect(_card().begins_with("12칸 / ") and _card().ends_with("초"), "card shows rope and time (%s)" % _card())
+			expect(_card().begins_with("16칸 / ") and _card().ends_with("초"), "card shows rope and time (%s)" % _card())
 			expect(_marks().size() == 1 and _marks()[0].kind == BoardMark.Kind.PATH, "rope drawn")
 		"zeus":
 			expect(session().is_input_locked(), "no input during the strikes")
@@ -364,7 +365,7 @@ func _check_triggered() -> void:
 			expect((session().ability as PhotoAbility).planning, "photo taken")
 			expect(_marks().size() == 1 and _marks()[0].kind == BoardMark.Kind.PATH, "plan path drawn")
 		"madan":
-			expect(_card().begins_with("6발 / "), "card shows bullets (%s)" % _card())
+			expect(_card().begins_with("8발 / "), "card shows bullets (%s)" % _card())
 			expect(session().is_clock_stopped(), "time stopped")
 
 
@@ -464,10 +465,10 @@ func _check_followup() -> void:
 				expect(fever.stacks == 1, "a match during fever adds a stack")
 			elif not fever.is_active():
 				expect(_hud().banner_title() == "피버 1스택!", "payout banner (%s)" % _hud().banner_title())
-				expect(session().score >= int(_snap) + 50, "payout 50 added (+%d)" % (session().score - int(_snap)))
+				expect(session().score >= int(_snap) + 70, "payout 70 added (+%d)" % (session().score - int(_snap)))
 				expect(_card() == "피버", "card back to the name (%s)" % _card())
 				next_step()
-			elif step_time > 12.0:
+			elif step_time > 14.0:
 				fail("fever did not end")
 				finish()
 		"joker":
@@ -487,7 +488,7 @@ func _check_followup() -> void:
 					progress.append(r.progress)
 				expect(session().match_count == int(_snap) + 1, "second match")
 				expect(progress == ([1, 1, 1] as Array[int]), "wild advanced all (%s)" % [progress])
-				expect(_card() == "와일드", "one wild left (%s)" % _card())
+				expect(_card() == "와일드 2", "two wilds left (%s)" % _card())
 				finish()
 		"zeus":
 			var zeus: ZeusAbility = session().ability as ZeusAbility
@@ -523,7 +524,7 @@ func _check_followup() -> void:
 			elif step_time > 0.3:
 				expect(madan.shots_used == 1, "a real key fired one shot")
 				expect(session().board.player_pos == (_snap as Vector2i) + Vector2i.DOWN, "moved into the shot cell")
-				expect(_card().begins_with("5발 / "), "card counts bullets (%s)" % _card())
+				expect(_card().begins_with("7발 / "), "card counts bullets (%s)" % _card())
 				shot("madan_shot")
 				finish()
 		"sewer":

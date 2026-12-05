@@ -3,7 +3,7 @@ extends Ability
 ## 현상금 사냥꾼 (상시): 현상금 색이 interval초(판 경과)마다 직전과 다른 색으로 바뀐다. 현상금 색으로 매치하면 시간 + bonus_time.
 ## 배경은 현상금 색으로 칠하고, 바뀌기 blink_window초 전부터 깜빡인다. 색은 능력 RNG로 뽑는다.
 
-@export var interval: float = 10.0
+@export var interval: float = 20.0
 @export var bonus_time: float = 2.0
 @export var blink_window: float = 2.0
 

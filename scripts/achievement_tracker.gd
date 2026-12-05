@@ -3,7 +3,7 @@ extends RefCounted
 ## 업적 판정과 보상 (기획서 8.6 · 8.7장). 목록·목표·보상은 AchievementBook, 진행·달성·누적 통계는 AchievementStore,
 ## 보상 재화는 ProgressStore. 판이 결과로 끝나면 record_game이 한 번에 평가한다
 ## (메뉴로 나간 판·체험 판은 부르지 않는다 → 업적 진행 없음). 달성한 업적의 보상은 업적 화면에서 claim으로 받는다 (E38).
-## - 공통 업적: 누적 통계·최고 점수·모은 캐릭터 수가 단계 목표를 넘을 때마다 달성.
+## - 공통 업적: 누적 통계·최고 점수·모은 캐릭터 수가 단계 목표를 넘을 때마다 달성. 보상이 없으면(E50) 달성과 함께 받은 것으로.
 ## - 캐릭터 업적: 그 캐릭터로 한 판의 지표(RunMetrics)가 목표 이상이면 달성. 앞 단계를 깨야 다음 단계가 열린다.
 ## - 히든 업적: 한 판의 지표가 목표 이상이면 달성하고 그 자리에서 히든 캐릭터를 해금한다 (E39, 받기 없음).
 
@@ -17,8 +17,12 @@ class TierStatus:
 	var done: bool = false
 	## 진행할 수 있는 단계 (앞 단계를 깼다).
 	var open: bool = true
+	## 보상 문구 (보상 없이 기록만 하는 업적은 빈 문자열).
 	var reward: String = ""
-	## 단계 번호 (보상 수치를 찾는다).
+	## 받기로 얻는 재화.
+	var coins: int = 0
+	var diamonds: int = 0
+	## 단계 번호.
 	var tier: int = 0
 	## 보상을 받았다.
 	var claimed: bool = false
@@ -97,7 +101,7 @@ func claim(status: TierStatus) -> bool:
 	if not store.is_done(status.id) or store.is_claimed(status.id):
 		return false
 	store.mark_claimed(status.id)
-	progress.add_currency(book.tier_coin(status.tier), book.tier_diamond(status.tier))
+	progress.add_currency(status.coins, status.diamonds)
 	store.save()
 	return true
 
@@ -133,7 +137,9 @@ func common_status(item: CommonAchievement, best: int) -> TierStatus:
 	status.goal = item.goals[tier]
 	status.done = store.is_done(status.id)
 	status.value = mini(common_value(item.stat, best), status.goal)
-	status.reward = book.reward_text(tier)
+	status.reward = book.common_reward_text(tier)
+	status.coins = book.common_coin(tier)
+	status.diamonds = book.common_diamond(tier)
 	return status
 
 
@@ -155,6 +161,8 @@ func chain_status(character_id: StringName) -> Array[TierStatus]:
 		status.open = tier == 0 or store.is_done(chain.id_for(tier - 1))
 		status.value = status.goal if status.done else mini(store.progress_of(status.id), status.goal)
 		status.reward = book.reward_text(tier)
+		status.coins = book.tier_coin(tier)
+		status.diamonds = book.tier_diamond(tier)
 		list.append(status)
 	return list
 
@@ -204,7 +212,7 @@ func _advance_chain(chain: CharacterAchievementChain, character_name: String, me
 		store.record_progress(id, value)
 		if value < chain.goals[tier]:
 			return
-		_complete(id, "%s %s" % [character_name, book.chain_tier_names[tier]], tier, out)
+		_complete(id, "%s %s" % [character_name, book.chain_tier_names[tier]], book.reward_text(tier), out)
 
 
 func _advance_hidden(item: HiddenAchievement, metrics: RunMetrics, out: Array[Completion]) -> void:
@@ -229,11 +237,19 @@ func _check_common(best: int) -> Array[Completion]:
 			if store.is_done(id):
 				continue
 			store.record_progress(id, value)
-			if value >= item.goals[tier]:
-				_complete(id, "%s %s" % [item.name, book.common_tier_names[tier]], tier, out)
+			if value < item.goals[tier]:
+				continue
+			var name: String = "%s %s" % [item.name, book.common_tier_names[tier]]
+			var reward: String = book.common_reward_text(tier)
+			if reward.is_empty():  # 보상 없이 기록만 (E50): 받을 것이 없으니 바로 받은 것으로
+				store.mark_done(id)
+				store.mark_claimed(id)
+				out.append(Completion.new(name, book.no_reward_text, false))
+			else:
+				_complete(id, name, reward, out)
 	return out
 
 
-func _complete(id: String, name: String, tier: int, out: Array[Completion]) -> void:
+func _complete(id: String, name: String, reward: String, out: Array[Completion]) -> void:
 	store.mark_done(id)  # 보상은 업적 화면에서 눌러서 받는다 (claim, E38)
-	out.append(Completion.new(name, book.reward_text(tier)))
+	out.append(Completion.new(name, reward))

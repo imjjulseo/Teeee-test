@@ -28,7 +28,8 @@ static func create(initial_seed: int) -> RandomNumberGenerator:
 		rng.seed = rng.seed  # state를 seed 기준으로 초기화해 로그의 seed로 재현 가능하게 한다.
 	else:
 		rng.seed = initial_seed
-	print("[GameRng] seed = %d" % rng.seed)
+	if OS.is_debug_build():  # 재현용 로그 (배포 빌드에서는 남기지 않는다)
+		print("[GameRng] seed = %d" % rng.seed)
 	return rng
 
 

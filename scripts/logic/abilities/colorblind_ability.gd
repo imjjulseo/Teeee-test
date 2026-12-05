@@ -2,9 +2,9 @@ class_name ColorblindAbility
 extends Ability
 ## 색약 "뒤섞임": duration초(실제 플레이 시간) 동안 무작위 두 색을 같은 색으로 친다 — 두 번째 색(merged_color)이
 ## 첫 번째 색(base_color)으로 보이고(문양은 그대로) 매치·족보·캐릭터 족보 모두 같은 색으로 본다.
-## 색은 능력 RNG로 고른다. 효과 중 재발동하면 남은 시간에 더한다 (같은 두 색 유지).
+## 색은 능력 RNG로 고른다. 효과 중에는 캐릭터 족보가 채워지지 않는다 (1128j).
 
-@export var duration: float = 10.0
+@export var duration: float = 15.0
 
 ## 업적 지표: 섞인 두 색으로 한 매치 수, 색약 한 번의 매치·완성 수 (가장 큰 값).
 const METRIC_MIXED_MATCHES: StringName = &"colorblind_mixed_matches"
@@ -34,6 +34,10 @@ func trigger(session: GameSession) -> String:
 	time_left += duration
 	session.notify_display_changed()
 	return "색약: %s초 동안 두 색이 같은 색" % Ability.format_seconds(duration)
+
+
+func condition_frozen() -> bool:
+	return is_active()
 
 
 func canonical_color(color: int) -> int:

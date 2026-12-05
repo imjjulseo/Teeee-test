@@ -92,4 +92,4 @@ script = ExtResource("5_nav")
 target_scene = "res://scenes/level_rewards.tscn"
 
 [connection signal="pressed" from="HBox/LevelButton" to="." method="_on_level_button_pressed"]
-[connection signal="diamond_pressed" from="HBox/WalletLabel" to="." method="_on_diamond_button_pressed"]
+

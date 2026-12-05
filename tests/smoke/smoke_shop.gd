@@ -51,6 +51,11 @@ func _reveal() -> GachaReveal:
 	return node("%Reveal") as GachaReveal
 
 
+## 결과 카드가 다 뒤집혀 확인 버튼을 누를 수 있다 (등급이 높을수록 상자 연출이 길다).
+func _ok_ready() -> bool:
+	return not (node("Reveal/Center/OkButton") as Button).disabled
+
+
 func _tick_gacha() -> void:
 	match step:
 		0:
@@ -60,7 +65,7 @@ func _tick_gacha() -> void:
 		1:
 			if in_scene("Shop", 0.4):
 				expect((node("%PullButton") as Button).text == "뽑기 ● 500", "fixed price")
-				expect((node("%RateLabel") as Label).text == "신화 0.1% / 전설 0.9% / 영웅 34% / 희귀 65%", "rates (%s)" % (node("%RateLabel") as Label).text)
+				expect((node("%RateLabel") as Label).text == "신화 0% / 전설 5% / 영웅 30% / 희귀 65%", "rates (%s)" % (node("%RateLabel") as Label).text)
 				expect((node("%TierLabel") as Label).text == "뽑기 머신 1단계", "tier (%s)" % (node("%TierLabel") as Label).text)
 				expect(not (node("%AdButton") as Control).visible, "ad hidden for now")
 				shot("gacha")
@@ -74,26 +79,26 @@ func _tick_gacha() -> void:
 				expect((node("%PullButton") as Button).disabled, "no second pull while opening")
 				shot("chest_opening")
 				step_time = 0.3
-			elif _reveal().visible and step_time > 2.5:
+			elif _reveal().visible and step_time > 2.5 and _ok_ready():  # 높은 등급은 상자 연출이 길다
 				var result: CharacterShop.PullResult = _screen().last_result()
 				expect(result.is_new and _reveal().tag() == "NEW", "first pull is new (%s)" % _reveal().tag())
 				expect(ProgressStore.new().is_unlocked(result.character.id), "unlocked %s" % result.character.id)
 				shot("reveal")
 				click_control(node("Reveal/Center/OkButton"))
 				next_step()
-			elif step_time > 6.0:
+			elif step_time > 8.0:
 				fail("chest did not open")
 				finish()
 		3:
 			if step_time > 0.3:
-				expect(not _reveal().visible and not _screen().busy, "result closed")
+				expect(not _reveal().visible and not _screen().busy, "result closed (%s: reveal %s, busy %s)" % [_screen().last_result().character.id, _reveal().visible, _screen().busy])
 				click_control(node("%PullButton"))
 				next_step()
 		4:
-			if _reveal().visible and step_time > 2.5:
+			if _reveal().visible and step_time > 2.5 and _ok_ready():
 				click_control(node("Reveal/Center/OkButton"))
 				next_step()
-			elif step_time > 6.0:
+			elif step_time > 8.0:
 				fail("second pull did not open")
 				finish()
 		5:
@@ -131,6 +136,7 @@ func _tick_store() -> void:
 				expect(rare.count_text() == "5장" and not (rare.get_node("%FuseButton") as Button).disabled, "5 rare tickets → fuse")
 				expect(_screen().ticket_rows().size() == 4 and not (_screen().ticket_rows()[3].get_node("%FuseButton") as Control).visible, "no fuse above myth")
 				expect((_screen().ticket_rows()[1].get_node("%FuseButton") as Button).disabled, "under 5 → fuse disabled")
+				expect(_screen().ticket_rows()[1].fuse_text() == "합성\n(0/5)" and rare.fuse_text() == "합성", "fuse shows how many are needed (%s)" % _screen().ticket_rows()[1].fuse_text())
 				expect((node("%Sections").get_child(0).get_node("%Header") as Label).text == "희귀", "no price on the header (%s)" % (node("%Sections").get_child(0).get_node("%Header") as Label).text)
 				expect((node("%Sections").get_child(1).get_node("%Header") as Label).text == "영웅 / Lv 8에 열림", "closed grade (%s)" % (node("%Sections").get_child(1).get_node("%Header") as Label).text)
 				shot("store")
@@ -162,6 +168,7 @@ func _tick_store() -> void:
 		6:
 			if step_time > 0.3:
 				expect(_sheet().visible and _sheet().character.id == &"gardener", "row opens the sheet")
+				expect(_sheet().z_index > (node("%BottomNav/%ShopButton") as CanvasItem).z_index, "the sheet dims the popped nav button too")
 				expect(_sheet().shown_actions() == PackedStringArray(["◆ 80", "튜토리얼 / 체험"]), "price where equip was (%s)" % [_sheet().shown_actions()])
 				shot("sheet_price")
 				click_control(_sheet().info().get_node("%PurchaseButton"))
@@ -190,23 +197,23 @@ func _tick_store() -> void:
 		10:
 			if step_time > 0.2:
 				expect((_screen().ticket_rows()[1].get_node("%UseButton") as Button).button_pressed, "use is on")
-				expect(_screen().shop_card_for(&"wall").price_text() == "선택", "card price becomes select (%s)" % _screen().shop_card_for(&"wall").price_text())
+				expect(_screen().shop_card_for(&"twins").price_text() == "선택", "card price becomes select (%s)" % _screen().shop_card_for(&"twins").price_text())
 				click_control(_screen().ticket_rows()[1].get_node("%UseButton"))
 				next_step()
 		11:
 			if step_time > 0.2:
 				expect(not (_screen().ticket_rows()[1].get_node("%UseButton") as Button).button_pressed, "pressing again cancels")
-				expect(_screen().shop_card_for(&"wall").price_text() == "Lv 8", "card back to closed (%s)" % _screen().shop_card_for(&"wall").price_text())
+				expect(_screen().shop_card_for(&"twins").price_text() == "Lv 8", "card back to closed (%s)" % _screen().shop_card_for(&"twins").price_text())
 				click_control(_screen().ticket_rows()[1].get_node("%UseButton"))
-				(node("%ShopPage") as ScrollContainer).ensure_control_visible(_screen().shop_card_for(&"wall"))
+				(node("%ShopPage") as ScrollContainer).ensure_control_visible(_screen().shop_card_for(&"twins"))
 				next_step()
 		12:
 			if step_time > 0.3:
-				click_control(_screen().shop_card_for(&"wall"))
+				click_control(_screen().shop_card_for(&"twins"))
 				next_step()
 		13:
 			if step_time > 0.3:
-				expect(_sheet().character.id == &"wall", "wall sheet")
+				expect(_sheet().character.id == &"twins", "twins sheet")
 				expect(_sheet().shown_actions() == PackedStringArray(["선택권 사용", "튜토리얼 / 체험"]), "ticket instead of the price, before the shop opens (%s)" % [_sheet().shown_actions()])
 				expect((_sheet().info().get_node("%AbilityKind") as Label).text == "상시형" and not (_sheet().info().get_node("%SheetCondition") as Control).visible, "passive character: no recipe")
 				shot("sheet_ticket")
@@ -220,7 +227,7 @@ func _tick_store() -> void:
 		15:
 			if step_time > 0.3:
 				var progress: ProgressStore = ProgressStore.new()
-				expect(progress.is_unlocked(&"wall") and progress.ticket_count(Grade.HERO) == 0, "unlocked with the hero ticket")
+				expect(progress.is_unlocked(&"twins") and progress.ticket_count(Grade.HERO) == 0, "unlocked with the hero ticket")
 				expect(not (_screen().ticket_rows()[1].get_node("%UseButton") as Button).button_pressed, "use turns off after use")
 				expect(_sheet().shown_actions()[0] == "보유", "sheet shows owned")
 				shot("store_bought")

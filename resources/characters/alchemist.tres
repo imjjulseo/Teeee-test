@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" uid="uid://bgwe17jyq7rbk" path="res://scripts/logic/character_data.gd" id="1_char"]
+[ext_resource type="Script" path="res://scripts/logic/abilities/alchemist_ability.gd" id="2_ability"]
+
+[sub_resource type="Resource" id="Ability_1"]
+script = ExtResource("2_ability")
+
+[resource]
+script = ExtResource("1_char")
+id = &"alchemist"
+display_name = "연금술사"
+grade = 1
+ability = SubResource("Ability_1")
+ability_name = "변성"
+ability_description = "변성: 가까운 블록 5개를 다음에 필요한 색으로 바꿈"
+summary = "가까운 블록 5개를 다음에 필요한 색으로 바꿔요"
+detail_effect = "가장 많이 채워진 족보의 다음 색으로 내 주변 블록 5개를 바꿔요.\n바로 옆 칸은 빼고 가까운 블록부터 바꿔요."
+condition_colors = PackedInt32Array(2, 0, 2)
+accent_color = Color(0.894118, 0.862745, 1, 1)
+player_fill = Color(0.196706, 0.189804, 0.22, 1)
+player_border = Color(0.894118, 0.862745, 1, 1)

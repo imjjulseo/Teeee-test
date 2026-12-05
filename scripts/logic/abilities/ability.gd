@@ -18,7 +18,7 @@ extends Resource
 ##   on_hold / on_release   방향 입력을 누르고 있기 시작 / 뗌 (파키 돌진). on_long_press: 화면을 꾹 누름 (방화광 소화).
 ##   refill_colors    씨앗에 심을 색을 바꾼다 (방화광: 빨강은 불이라 리필되지 않음).
 ##   pass_through_wall 벽에 막힌 이동을 능력이 대신 처리하면 true (거울: 판을 뒤집으며 통과). 이동으로 세고 매치를 판정한다.
-##   condition_frozen true인 동안 캐릭터 족보가 진행되지 않는다 (피의 시간, 수선사 끈).
+##   condition_frozen true인 동안 캐릭터 족보가 진행되지 않는다 (피의 시간, 수선사 끈, 1128j: 지속 효과 중 — 시계공·축제꾼·색약·레트로·묘수꾼·사진 실행·마탄 장전).
 ##   on_move          이동이 받아들여진 직후, 매치 판정 전 (깃발, 지나온 길).
 ##   after_move       이동의 매치 판정이 끝난 뒤 (matched = 이 이동으로 매치했는지) (떠돌이·묘수꾼 수 세기).
 ##   trigger          캐릭터 족보 완성 (발동형). 메시지 줄에 띄울 결과 문구를 돌려준다.
@@ -37,7 +37,7 @@ extends Resource
 ##   board_marks      판 위 표시 (깃발, 구역). 바뀌면 session.notify_marks_changed()를 부른다.
 ##   display_style    블록·족보를 칠하는 방식 (색 합치기, 흑백). 바뀌면 session.notify_display_changed()를 부른다.
 ## 캐릭터 튜토리얼 (8.8장)
-##   prefers_hint     활용 연습의 힌트가 고를 매치 (정원사·시계공·화가·현상금·탐험가). 지표는 session.metrics, 효과의 한 순간은
+##   prefers_hint     활용 연습의 힌트가 고를 매치 (정원사·시계공·연금술사·현상금·탐험가). 지표는 session.metrics, 효과의 한 순간은
 ##                    session.notify_moment(MOMENT_*)로 남기면 튜토리얼이 목표·처음 보는 순간으로 쓴다.
 
 

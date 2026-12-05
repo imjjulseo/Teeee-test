@@ -192,6 +192,21 @@ func _on_cells_refilled(cells: Array[Vector2i]) -> void:
 	_pop_cells(cells)
 
 
+## 새 판이 깔렸다 (판 시작): 왼쪽 열부터 오른쪽으로 열마다 조금씩 늦게 튀어나온다 (E45). 효과 줄이기면 바로.
+func _on_board_dealt() -> void:
+	if _reduce_motion or _board == null:
+		return
+	var frames: Array = [
+		[0.0, {"scale": Vector2.ONE * theme_data.deal_start_scale, "modulate:a": 0.0}],
+		[1.0, {"scale": Vector2.ONE, "modulate:a": 1.0}],
+	]
+	for pos: Vector2i in _views:
+		var view: CellView = _views[pos]
+		view.scale = Vector2.ONE * theme_data.deal_start_scale
+		view.modulate.a = 0.0
+		KeyframeAnim.play(view, view, theme_data.deal_duration, frames, theme_data.deal_curve, pos.x * theme_data.deal_column_delay)
+
+
 ## 퍼즐을 깔았다 (튜토리얼 pzStamp): origin(내 칸)에서 가까운 칸부터 작게·투명하게 시작해 튀어나온다 (HTML flipIn).
 func _on_cells_stamped(cells: Array[Vector2i], origin: Vector2i) -> void:
 	for pos: Vector2i in cells:
@@ -233,7 +248,7 @@ func _on_cells_blasted(cells: Array[Vector2i], color: int) -> void:
 	_clear_cells(cells, color)
 
 
-## 능력(화가 "물감")·튜토리얼 판 고치기로 색이 바뀐 칸을 다시 그리며 번쩍인다 (HTML retrigger pop).
+## 능력(연금술사 "변성" 등)·튜토리얼 판 고치기로 색이 바뀐 칸을 다시 그리며 번쩍인다 (HTML retrigger pop).
 func _on_cells_changed(cells: Array[Vector2i]) -> void:
 	_pop_cells(cells)
 

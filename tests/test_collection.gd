@@ -42,7 +42,7 @@ func _find(id: StringName) -> CharacterData:
 func test_sorted_by_grade_then_roster_order() -> void:
 	var list: Array[CharacterData] = _collection().sorted()
 	assert_eq(list.size(), 32)
-	assert_eq([list[0].id, list[1].id, list[2].id], [&"basic", &"gardener", &"twins"], "basic, then rares in roster order")
+	assert_eq([list[0].id, list[1].id, list[2].id], [&"basic", &"gardener", &"clock"], "basic, then rares in roster order")
 	assert_eq([list[29].id, list[30].id, list[31].id], [&"racer", &"pachy", &"ambi"], "hidden last")
 	for i: int in range(1, list.size()):
 		assert_true(list[i - 1].grade <= list[i].grade, "grade order at %d" % i)
@@ -96,9 +96,9 @@ func test_grade_counts() -> void:
 	var collection: CharacterCollection = _collection()
 	assert_eq([collection.grade_counts(Grade.RARE), collection.grade_counts(Grade.HERO), collection.grade_counts(Grade.LEGEND),
 		collection.grade_counts(Grade.MYTH), collection.grade_counts(Grade.HIDDEN)],
-		[Vector2i(0, 4), Vector2i(0, 8), Vector2i(0, 11), Vector2i(0, 5), Vector2i(0, 3)], "28 gacha + 3 hidden")
-	collection.progress.unlock(&"twins")
-	assert_eq(collection.grade_counts(Grade.RARE), Vector2i(1, 4))
+		[Vector2i(0, 5), Vector2i(0, 8), Vector2i(0, 10), Vector2i(0, 5), Vector2i(0, 3)], "28 gacha (C5 B8 A10 S5, 1128j) + 3 hidden")
+	collection.progress.unlock(&"wall")
+	assert_eq(collection.grade_counts(Grade.RARE), Vector2i(1, 5), "the wall climber is rare now")
 
 
 # --- 레벨 보상·메뉴 안내 ----------------------------------------------------------
@@ -106,14 +106,15 @@ func test_grade_counts() -> void:
 func test_level_reward_lines() -> void:
 	var p: ProgressionConfig = _progression()
 	assert_eq(p.rewards_for_level(1), PackedStringArray(["시작 보드 / 3색, 족보 2칸"]))
-	assert_eq(p.rewards_for_level(2), PackedStringArray(["보드 업그레이드 / 제한시간 45초", "● 100", "◆ 10"]))
-	assert_eq(p.rewards_for_level(4), PackedStringArray(["● 100", "◆ 10"]))
-	assert_eq(p.rewards_for_level(5), PackedStringArray(["● 100", "◆ 10"]), "no milestone diamonds")
-	assert_eq(p.rewards_for_level(10), PackedStringArray(["● 100", "◆ 10", "영웅 선택권"]))
-	assert_eq(p.rewards_for_level(20), PackedStringArray(["● 100", "◆ 10", "전설 선택권", "뽑기 머신 업그레이드, 확률 상승", "상점 전설 열림"]))
-	assert_eq(p.rewards_for_level(8), PackedStringArray(["● 100", "◆ 10", "뽑기 머신 업그레이드, 확률 상승", "상점 영웅 열림"]))
-	assert_eq(p.rewards_for_level(30), PackedStringArray(["● 100", "◆ 10", "신화 선택권", "뽑기 머신 업그레이드, 확률 상승", "상점 신화 열림"]))
-	assert_eq([p.levels_to_show(1), p.levels_to_show(29)], [30, 32], "at least 30, and 3 ahead")
+	assert_eq(p.rewards_for_level(2), PackedStringArray(["보드 업그레이드 / 제한시간 45초", "● 10"]))
+	assert_eq(p.rewards_for_level(4), PackedStringArray(["● 10"]), "coins or a ticket, no diamonds (1128j)")
+	assert_eq(p.rewards_for_level(10), PackedStringArray(["영웅 선택권"]))
+	assert_eq(p.rewards_for_level(20), PackedStringArray(["전설 선택권", "뽑기 머신 업그레이드, 확률 상승", "상점 전설 열림"]))
+	assert_eq(p.rewards_for_level(8), PackedStringArray(["● 20", "상점 영웅 열림"]), "no machine upgrade at Lv8 (E46)")
+	assert_eq(p.rewards_for_level(5), PackedStringArray(["희귀 선택권"]))
+	assert_eq(p.rewards_for_level(35), PackedStringArray(["신화 선택권"]))
+	assert_eq(p.rewards_for_level(30), PackedStringArray(["전설 선택권", "뽑기 머신 업그레이드, 확률 상승", "상점 신화 열림"]), "Lv30 is a legend ticket now (E46)")
+	assert_eq([p.levels_to_show(1), p.levels_to_show(39)], [40, 42], "at least 40 (every level ticket), and 3 ahead")
 
 
 func test_next_stage_and_menu_hint() -> void:
@@ -183,3 +184,16 @@ func test_character_best_is_saved_per_character() -> void:
 	assert_true(store.submit_character(&"zeus", 900))
 	var again: BestScoreStore = BestScoreStore.new(TEST_SAVE)
 	assert_eq([again.best_of(&"clock"), again.best_of(&"zeus"), again.best], [500, 900, 0], "separate from the overall best")
+
+
+func test_two_abilities_are_explained_one_by_one() -> void:
+	var roster: CharacterRoster = load("res://resources/character_roster.tres")
+	var info: CharacterInfo = (load("res://scenes/character_info.tscn") as PackedScene).instantiate() as CharacterInfo
+	info.notification(Node.NOTIFICATION_READY)
+	var seer: CharacterData = roster.find(&"seer")
+	assert_eq([seer.second_ability_name, seer.second_first], ["예지", true], "seer explains 예지 first, then 예언")
+	info.show_for_equip(roster.find(&"arson"), CharacterCollection.Status.UNOWNED, false, 0, true)
+	assert_true(info.shown_details().begins_with("불씨 / 상시형") and info.shown_details().contains("진화 / 상시형"))
+	info.show_for_equip(roster.find(&"navigator"), CharacterCollection.Status.UNOWNED, false, 0, true)
+	assert_eq(info.shown_details(), "벽 밖으로 나가면 반대편 끝으로 이동해요.\n매치 판정도 벽을 넘어 이어져요.\n가장자리 칸에서 매치하면 시간 3초를 더 얻고, 그 매치로 완성한 족보 점수가 2배예요.", "one ability: no titles")
+	info.free()

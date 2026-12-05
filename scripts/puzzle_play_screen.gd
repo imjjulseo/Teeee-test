@@ -115,9 +115,14 @@ func _on_exit_pressed() -> void:
 	exit_requested.emit()
 
 
-## 풀린 순간: 매치 연출만 (판은 그대로).
+## 풀린 순간: 매치한 네 칸을 비우고 매치 연출. 퍼즐은 여기서 끝나므로 씨앗을 심지 않는다 (다시 자라지 않음, E43).
+## 다시 해 보기·정답 다시 보기는 처음 판(스냅숏)을 다시 깔므로 빈칸이 남지 않는다.
 func _on_solved(center: Vector2i, color: int) -> void:
-	board_channel.matched.emit(center, color, runner.puzzle.board.neighbors(center))
+	var board: Board = runner.puzzle.board
+	var cells: Array[Vector2i] = board.neighbors(center)
+	for pos: Vector2i in cells:
+		board.set_empty(pos)
+	board_channel.matched.emit(center, color, cells)
 
 
 func _on_result_ready(info: PuzzleRunner.ResultInfo) -> void:

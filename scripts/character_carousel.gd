@@ -5,8 +5,6 @@ extends Control
 ## 튕기듯 밀었으면(속도 flick_min_speed 이상 + 거리 flick_min_distance 이상) 민 쪽으로 한 장, 아니면 절반 넘게 끌었을 때만 넘어간다.
 ## 판 안의 버튼 위에서 끌어도 넘어가고 버튼은 눌리지 않는다 (_input에서 먼저 본다). 내용은 render(info, 번호)로 주인이 채운다.
 
-signal page_changed(index: int)
-
 ## 끌기로 치는 가로 거리(px).
 @export var drag_threshold: float = 30.0
 ## 튕겨 넘기기로 치는 속도(px/초)와 끈 거리(px). ViewPager의 400dp/초 · 25dp를 1080 폭(1dp = 3px)으로 옮긴 값.
@@ -69,7 +67,6 @@ func current_page() -> CharacterInfo:
 ## 그 판으로 간다.
 func go_to(target: int, animate: bool = true) -> void:
 	var clamped: int = clampi(target, 0, maxi(_count - 1, 0))
-	var changed: bool = clamped != index
 	index = clamped
 	if _tween != null:
 		_tween.kill()
@@ -78,8 +75,6 @@ func go_to(target: int, animate: bool = true) -> void:
 		_tween.tween_method(_set_scroll, _position, float(index), snap_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	else:
 		_set_scroll(float(index))
-	if changed:
-		page_changed.emit(index)
 
 
 func _on_left_pressed() -> void:

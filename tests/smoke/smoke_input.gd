@@ -37,7 +37,7 @@ func _tick_options() -> void:
 	match step:
 		0:
 			if in_scene("MainMenu"):
-				click_control(node("%BottomNav/%OptionsButton"))
+				click_control(node("%OptionsButton"))  # 메인의 톱니바퀴
 				next_step()
 		1:
 			if in_scene("OptionsMenu") and not _debug_folded:
@@ -66,7 +66,7 @@ func _tick_options() -> void:
 				expect((node("%QuickOptions/%MasterVolumeLabel") as Label).text == str(saved), "label shows the value")
 				expect(is_equal_approx(_master_db(), OptionsStore.volume_to_db(saved)), "Master bus follows the slider")
 				(node("%QuickOptions/%MasterVolumeSlider") as HSlider).value = 30  # 손을 떼는 신호 없이 바뀜 (마우스 휠 등)
-				click_control(node("%BottomNav/%OptionsButton"))  # 지금 화면 버튼을 다시 누르면 메인
+				click_control(node("%BottomNav/%BlockGesture"))  # 홈 → 메인
 				next_step()
 		4:
 			if in_scene("MainMenu", 0.2):

@@ -1,10 +1,8 @@
 class_name TopBar
 extends PanelContainer
 ## 메뉴 화면 공통 위 줄 (기획서 8.1장, E38): 레벨 버튼(Lv · 경험치 바 · 받을 보상 표시), 지갑(코인 · 다이아).
-## 레벨 버튼을 누르면 레벨 화면으로 가고, 뒤로가기는 지금 화면으로 돌아온다. 다이아는 BM이 정해지면 구매창으로 간다 (diamond_requested, 지금은 연결 없음).
+## 레벨 버튼을 누르면 레벨 화면으로 가고, 뒤로가기는 지금 화면으로 돌아온다. 다이아는 BM이 정해지면 구매창으로 간다 (지금은 반응 없음).
 ## 주인 화면이 _ready에서 setup을 부르고, 재화가 바뀌면 refresh를 부른다.
-
-signal diamond_requested
 
 @export var progression: ProgressionConfig
 
@@ -36,7 +34,3 @@ func _on_level_button_pressed() -> void:
 	var host: Node = owner
 	LevelRewardsScreen.return_scene = host.scene_file_path if host != null else ""
 	(%LevelNavigator as SceneNavigator).go()
-
-
-func _on_diamond_button_pressed() -> void:
-	diamond_requested.emit()

@@ -106,6 +106,9 @@ extends Resource
 ## 떠오르는 글자 크기(px, 1080 기준 = HTML CSS px × 2.67). 매치 시간 "+2.5"와 그 색.
 @export var float_time_size: float = 40.0
 @export var float_time_color: Color = Color("e6f0f2")
+## "+2.5"는 남은 시간 숫자 위에서 떠오른다: 숫자 가운데에서 오른쪽으로 옮기는 거리, 화면 가장자리와 띄우는 여백(px).
+@export var float_time_shift: float = 45.0
+@export var float_time_margin: float = 12.0
 ## 금화 "+10": 기본 크기 + 연속 1번마다 커지는 크기(최대 4번). "코인 N연속!" 크기·커지는 크기, 금화 위로 띄우는 거리.
 @export var float_coin_size: float = 64.0
 @export var float_coin_size_step: float = 10.7
@@ -142,6 +145,11 @@ extends Resource
 @export var clear_scale: float = 1.3
 @export var clear_brightness: float = 1.9
 ## 퍼즐을 깔 때 내 칸에서 가까운 칸부터 튀어나옴 (HTML flipIn: 0.2배·투명 → 1, 0.28초, 거리 1칸마다 0.055초 늦게).
+## 새 판 깔기 (E45): 왼쪽 열부터 열마다 deal_column_delay초씩 늦게, 칸이 deal_start_scale배·투명에서 deal_duration초 동안 튀어나온다.
+@export var deal_column_delay: float = 0.035
+@export var deal_duration: float = 0.2
+@export var deal_start_scale: float = 0.3
+@export var deal_curve: Vector4 = Vector4(0.2, 0.9, 0.3, 1.3)
 @export var stamp_start_scale: float = 0.2
 @export var stamp_duration: float = 0.28
 @export var stamp_delay_step: float = 0.055
@@ -168,6 +176,8 @@ extends Resource
 @export_group("Ability")
 ## 캐릭터 카드 테두리 두께(px). 색은 캐릭터 색.
 @export var ability_border_width: int = 6
+## 지속 효과 중 캐릭터 족보가 잠긴 동안 족보 점을 흐리게 (HTML .rc.chr.lock .dots: 불투명도 0.3 + 흑백, 1128j).
+@export var ability_locked_modulate: Color = Color(0.7, 0.7, 0.7, 0.3)
 ## 발동 섬광: 화면 전체에 캐릭터 색을 이 불투명도로 덮었다가 사라지는 시간(초).
 @export_range(0.0, 1.0) var ability_flash_alpha: float = 0.35
 @export var ability_flash_duration: float = 0.6

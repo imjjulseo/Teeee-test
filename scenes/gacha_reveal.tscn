@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/portrait_rect.gd" id="96_portrait"]
 
 [node name="GachaReveal" type="Control"]
+z_index = 2
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

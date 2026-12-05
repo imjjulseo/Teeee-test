@@ -1,5 +1,5 @@
 extends "res://tests/framework/test_case.gd"
-## 4a 캐릭터 (기획서 5.2장): 쌍둥이 · 장인 · 벽 타는 자 · 마라토너 · 현상금 사냥꾼 · 화가 · 항해사 · 탐험가.
+## 4a 캐릭터 (기획서 5.2장): 쌍둥이 · 장인 · 벽 타는 자 · 마라토너 · 현상금 사냥꾼 · 항해사 · 탐험가 (+ 1128j 연금술사 · 포세이돈 상시 · 항해사 가장자리).
 ## 색 ID: 0 노랑, 1 빨강, 2 파랑, 3 초록 (E16).
 
 
@@ -68,15 +68,13 @@ func test_passive_characters_have_an_ability_but_no_recipe() -> void:
 		assert_true(session.ability != null, "%s session ability" % id)
 		assert_eq(session.ability_recipe, null, "%s has no character recipe" % id)
 		assert_false(session.ability.status_text().is_empty(), "%s card shows a status" % id)
-	var painter: CharacterData = _roster().find(&"painter")
-	assert_true(painter.has_recipe())
-	assert_eq(painter.condition_colors, PackedInt32Array([0, 2, 1, 3]), "yellow → blue → red → green")
+
 
 
 func test_html_colors() -> void:
 	var expected: Dictionary = {
 		&"twins": "FFB3C7", &"artisan": "E8C07D", &"wall": "7FE0A8", &"marathon": "7FB8FF",
-		&"bounty": "F5A04A", &"painter": "FF8FB1", &"navigator": "6EC8FF", &"explorer": "7FD1B9",
+		&"bounty": "F5A04A", &"navigator": "6EC8FF", &"explorer": "7FD1B9",
 	}
 	for id: StringName in expected:
 		assert_true(_roster().find(id).accent_color.is_equal_approx(Color(expected[id])), "%s color" % id)
@@ -102,24 +100,24 @@ func test_twins_advance_through_repeated_colors_with_one_match() -> void:
 
 # --- 장인 ---------------------------------------------------------------------
 
-func test_artisan_has_two_recipes_of_3_and_4() -> void:
+func test_artisan_has_two_recipes_of_4() -> void:
 	var session: GameSession = _session(&"artisan")
 	assert_eq(session.recipes.slot_count(), 2)
-	assert_eq(session.recipes.recipes[0].length(), 3)
+	assert_eq(session.recipes.recipes[0].length(), 4, "1128j: 4칸 두 장")
 	assert_eq(session.recipes.recipes[1].length(), 4)
 
 
-func test_artisan_scales_each_completed_recipe_by_1_5() -> void:
+func test_artisan_scores_recipes_as_usual() -> void:
 	var session: GameSession = _session(&"artisan")
-	session.recipes.set_recipe_colors(0, PackedInt32Array([1, 1, 2]))  # 375 → 562.5 → 563
-	session.recipes.recipes[0].progress = 2
-	session.recipes.set_recipe_colors(1, PackedInt32Array([0, 0, 0, 2]))  # 900 → 1,350
+	session.recipes.set_recipe_colors(0, PackedInt32Array([1, 1, 0, 2]))  # 750
+	session.recipes.recipes[0].progress = 3
+	session.recipes.set_recipe_colors(1, PackedInt32Array([0, 0, 0, 2]))  # 900
 	session.recipes.recipes[1].progress = 3
 	var outcomes: Array[int] = []
 	session.recipes_updated.connect(func(_r: RecipeSet, o: RecipeSet.ClearOutcome) -> void: outcomes.append(o.points))
 	session.apply_clear_to_recipes(2)
-	assert_eq(session.score, 563 + 1350, "rounded per recipe")
-	assert_eq(outcomes, [1913] as Array[int])
+	assert_eq(session.score, 750 + 900, "1128j: no multiplier")
+	assert_eq(outcomes, [1650] as Array[int])
 
 
 # --- 벽 타는 자 ----------------------------------------------------------------
@@ -237,19 +235,19 @@ func test_board_channel_sends_marks_on_bind() -> void:
 
 # --- 현상금 사냥꾼 ---------------------------------------------------------------
 
-func test_bounty_color_changes_every_10_seconds_to_a_different_color() -> void:
+func test_bounty_color_changes_every_20_seconds_to_a_different_color() -> void:
 	var session: GameSession = _session(&"bounty")
 	var bounty: BountyAbility = session.ability as BountyAbility
 	var announced: Array[String] = []
 	session.ability_announced.connect(func(text: String) -> void: announced.append(text))
 	var colors: Array[int] = [bounty.bounty_color]
-	for _i: int in 5:
-		_run(session, 10.0)
+	for _i: int in 2:
+		_run(session, 20.0)
 		colors.append(bounty.bounty_color)
 	for i: int in range(1, colors.size()):
 		assert_ne(colors[i], colors[i - 1], "differs from the previous color")
 		assert_true(colors[i] >= 0 and colors[i] < 4)
-	assert_eq(announced.size(), 5)
+	assert_eq(announced.size(), 2)
 	assert_eq(announced[0], "현상금: %s" % Board.COLOR_NAMES[colors[1]])
 
 
@@ -260,9 +258,9 @@ func test_bounty_change_is_frame_rate_independent_and_seeded() -> void:
 		var times: Array[float] = []
 		var session_ref: WeakRef = weakref(session)
 		session.ability_announced.connect(func(_t: String) -> void: times.append(snappedf((session_ref.get_ref() as GameSession).elapsed, 1e-6)))
-		_run(session, 35.0, frame)
+		_run(session, 50.0, frame)
 		results.append([times, (session.ability as BountyAbility).bounty_color])
-	assert_eq(results[0][0], [10.0, 20.0, 30.0] as Array[float])
+	assert_eq(results[0][0], [20.0, 40.0] as Array[float], "every 20 s")
 	for result: Array in results:
 		assert_eq(result, results[0])
 
@@ -284,67 +282,10 @@ func test_bounty_background_is_the_bounty_color_and_blinks_two_seconds_before() 
 	var session: GameSession = _session(&"bounty")
 	var bounty: BountyAbility = session.ability as BountyAbility
 	_run(session, 3.0)
-	assert_near(bounty.effect_remaining(), 7.0, 1e-6)
+	assert_near(bounty.effect_remaining(), 17.0, 1e-6)
 	assert_eq(bounty.effect_block_color(), bounty.bounty_color)
 	assert_near(bounty.effect_blink_window(), 2.0)
-	assert_eq(bounty.status_text(), "현상금 %s / 7초" % Board.COLOR_NAMES[bounty.bounty_color])
-
-
-# --- 화가 ---------------------------------------------------------------------
-
-func test_painter_paints_the_trail_first_with_the_most_advanced_recipe_color() -> void:
-	var session: GameSession = _session(&"painter", _plain_board(7, Vector2i(3, 3)))
-	var board: Board = session.board
-	session.recipes.set_recipe_colors(0, PackedInt32Array([0, 1]))
-	session.recipes.set_recipe_colors(1, PackedInt32Array([2, 2, 1]))
-	session.recipes.set_recipe_colors(2, PackedInt32Array([1, 1, 3, 0]))
-	session.recipes.recipes[2].progress = 2  # 0.5 → 가장 앞섬, 다음 색 초록(3)
-	for dir: Vector2i in [Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.UP]:
-		session.request_move(dir)
-	var trail: Array[Vector2i] = [Vector2i(5, 3), Vector2i(4, 3), Vector2i(3, 3)]  # 최근 것부터
-	board.get_cell(Vector2i(4, 3)).attach_coin(10.0)
-	var changed: Array = []
-	session.cells_changed.connect(func(cells: Array[Vector2i]) -> void: changed.append_array(cells))
-	var messages: Array[String] = []
-	session.ability_triggered.connect(func(message: String) -> void: messages.append(message))
-	var matches: int = session.match_count
-	for color: int in session.character.condition_colors:
-		session.advance_ability_condition(color)
-	assert_eq(messages, ["칠하기: 블록 5개"] as Array[String])
-	assert_eq(changed.size(), 5)
-	var painted_trail: int = 0
-	for pos: Vector2i in trail:
-		assert_eq(board.get_color(pos), 3, "trail cell %s is green (painted or already green)" % pos)
-		if changed.has(pos):
-			painted_trail += 1
-	assert_eq(changed.slice(0, painted_trail), trail.filter(func(p: Vector2i) -> bool: return changed.has(p)),
-		"trail cells are painted first, most recent first")
-	for pos: Vector2i in changed:
-		assert_eq(board.get_color(pos), 3)
-		assert_eq(board.get_cell_type(pos), Board.CellType.COLOR_BLOCK)
-		assert_ne(pos, board.player_pos)
-	assert_true(board.has_coin(Vector2i(4, 3)), "coin kept")
-	assert_eq(session.match_count, matches, "no auto match")
-
-
-func test_painter_skips_seeds_and_fills_up_from_the_nearest_cells() -> void:
-	var session: GameSession = _session(&"painter", _plain_board(7, Vector2i(3, 3)))
-	var board: Board = session.board
-	for slot: int in 3:
-		session.recipes.set_recipe_colors(slot, PackedInt32Array([2, 2]))  # 모두 같은 비율 → 앞 슬롯, 다음 색 파랑(2)
-	session.request_move(Vector2i.LEFT)  # 지나온 길: (3,3)
-	board.set_seed(Vector2i(3, 3), 1, 1.0, 1.0)
-	var changed: Array = []
-	session.cells_changed.connect(func(cells: Array[Vector2i]) -> void: changed.append_array(cells))
-	for color: int in session.character.condition_colors:
-		session.advance_ability_condition(color)
-	assert_false(changed.has(Vector2i(3, 3)), "seed skipped")
-	assert_eq(changed.size(), 5)
-	var player: Vector2i = board.player_pos
-	var farthest: int = 0
-	for pos: Vector2i in changed:
-		farthest = maxi(farthest, Board.distance(pos, player))
-	assert_true(farthest <= 2, "nearest blocks (distance ≤ 2)")
+	assert_eq(bounty.status_text(), "현상금 %s / 17초" % Board.COLOR_NAMES[bounty.bounty_color])
 
 
 # --- 탐험가 -------------------------------------------------------------------
@@ -359,17 +300,17 @@ func test_explorer_zone_is_3x3_inside_the_board_away_from_the_player() -> void:
 		assert_eq(session.board_marks()[0].kind, BoardMark.Kind.ZONE)
 
 
-func test_explorer_match_in_zone_advances_the_advanced_recipes_once_more() -> void:
+func test_explorer_match_in_zone_advances_the_advanced_recipes_three_more() -> void:
 	var session: GameSession = _session(&"explorer", _match_ready_board(1))
 	var explorer: ExplorerAbility = session.ability as ExplorerAbility
 	explorer.zone = Rect2i(1, 1, 3, 3)  # (2,2) 포함
 	session.recipes.set_recipe_colors(0, PackedInt32Array([1, 2]))
 	session.recipes.set_recipe_colors(1, PackedInt32Array([3, 3, 3]))
-	session.recipes.set_recipe_colors(2, PackedInt32Array([1, 0, 0, 0]))
+	session.recipes.set_recipe_colors(2, PackedInt32Array([1, 0, 0, 0, 0]))
 	session.request_move(Vector2i.UP)
-	assert_eq(session.score, 100, "slot 0: 1 + bonus 1 → completed")
+	assert_eq(session.score, 100, "slot 0: 1 + bonus (stops when completed) → completed")
 	assert_eq(session.recipes.recipes[1].progress, 0, "not advanced → no bonus")
-	assert_eq(session.recipes.recipes[2].progress, 2, "1 + bonus 1")
+	assert_eq(session.recipes.recipes[2].progress, 4, "1 + bonus 3 (1128j)")
 	assert_false(explorer.has_zone(), "zone used")
 	assert_eq(explorer.bonuses, 1)
 
@@ -415,3 +356,78 @@ func test_explorer_match_outside_zone_is_normal_and_zone_respawns_after_5_second
 func _match_cross(board: Board, color: int) -> void:
 	var center: Vector2i = board.player_pos + Vector2i.UP
 	_paint(board, [center, center + Vector2i.UP, center + Vector2i.LEFT, center + Vector2i.RIGHT] as Array[Vector2i], color)
+
+
+# --- 1128j 추가 ------------------------------------------------------------------
+
+func test_alchemist_changes_nearby_blocks_to_the_needed_color_skipping_neighbors() -> void:
+	var session: GameSession = _session(&"alchemist", _plain_board(7, Vector2i(3, 3)))
+	var board: Board = session.board
+	session.recipes.set_recipe_colors(0, PackedInt32Array([1, 2]))
+	session.recipes.set_recipe_colors(1, PackedInt32Array([2, 2, 3]))
+	session.recipes.set_recipe_colors(2, PackedInt32Array([1, 1, 3, 0]))
+	session.recipes.recipes[2].progress = 2  # 가장 앞섬 → 다음 색 초록(3)
+	var changed: Array = []
+	session.cells_changed.connect(func(cells: Array[Vector2i]) -> void: changed.append_array(cells))
+	var messages: Array[String] = []
+	session.ability_triggered.connect(func(m: String) -> void: messages.append(m))
+	for color: int in session.character.condition_colors:
+		session.advance_ability_condition(color)
+	assert_eq(messages, ["변성: 블록 5개를 필요한 색으로"] as Array[String])
+	assert_eq(changed.size(), 5)
+	for pos: Vector2i in changed:
+		assert_eq(board.get_color(pos), 3, "%s turned green" % pos)
+		assert_true(Board.distance(pos, board.player_pos) >= 2, "%s is not right next to the player" % pos)
+		assert_true(Board.distance(pos, board.player_pos) <= 3, "%s is near" % pos)
+	assert_eq(session.match_count, 0, "no auto match")
+
+
+func test_alchemist_counts_recipes_finished_soon_after() -> void:
+	var session: GameSession = _session(&"alchemist", _plain_board(7, Vector2i(3, 3)))
+	for color: int in session.character.condition_colors:
+		session.advance_ability_condition(color)
+	session.recipes.set_recipe_colors(2, PackedInt32Array([0, 0, 0, 0]))
+	session.recipes.recipes[2].progress = 3
+	session.request_move(Vector2i.LEFT)
+	session.apply_clear_to_recipes(0)  # 변성 뒤 1수 → 빨리 완성, 다음 매치의 4칸 족보
+	assert_eq(session.metrics.value(AlchemistAbility.METRIC_QUICK_RECIPES), 1)
+	assert_eq(session.metrics.value(AlchemistAbility.METRIC_NEXT_LONG), 1)
+
+
+func test_poseidon_board_recipes_and_refill_favor_blue() -> void:
+	var session: GameSession = GameSession.new(make_config(), _rng(3), null, _roster().find(&"poseidon"))
+	var counts: PackedInt32Array = session.board.color_counts(4)
+	assert_eq(counts[2], 40, "half of the 80 blocks start blue")
+	assert_eq(session.board.find_match(session.board.player_pos), Board.NO_COLOR, "no match around the player")
+	var blue_steps: int = 0
+	var steps: int = 0
+	for recipe: RecipeSet.Recipe in session.recipes.recipes:
+		for color: int in recipe.colors:
+			steps += 1
+			blue_steps += 1 if color == 2 else 0
+	assert_true(blue_steps * 2 >= steps, "recipes lean blue (%d of %d)" % [blue_steps, steps])
+	var poseidon: PoseidonAbility = session.ability as PoseidonAbility
+	var rng: RandomNumberGenerator = _rng(8)
+	var blue: int = 0
+	for _i: int in 3000:
+		blue += 1 if poseidon.refill_colors([0] as Array[int], 1, rng)[0] == 2 else 0
+	assert_true(blue > 900 and blue < 1100, "a third of new blocks turn blue (%d / 3000)" % blue)
+
+
+func test_navigator_edge_match_gives_time_and_doubles_its_recipes() -> void:
+	var board: Board = _plain_board(5, Vector2i(0, 2))
+	_paint(board, [Vector2i(4, 1), Vector2i(4, 3), Vector2i(3, 2), Vector2i(4, 2)] as Array[Vector2i], 3)
+	var session: GameSession = _session(&"navigator", board)
+	session.recipes.set_recipe_colors(0, PackedInt32Array([1, 2]))
+	session.recipes.set_recipe_colors(1, PackedInt32Array([3, 3]))
+	session.recipes.recipes[1].progress = 1
+	session.recipes.set_recipe_colors(2, PackedInt32Array([0, 0, 0, 0]))
+	var gained: Array[float] = _gained(session)
+	session.request_move(Vector2i.LEFT)  # 판 끝을 넘어 (4,2)에 서서 매치 = 가장자리
+	assert_eq(session.match_count, 1)
+	assert_eq(gained, [5.5] as Array[float], "2.5 + 3 at the edge")
+	assert_eq(session.score, 250, "3,3 = 125 × 2 at the edge")
+	var middle: GameSession = _session(&"navigator", _match_ready_board(1))
+	var normal: Array[float] = _gained(middle)
+	middle.request_move(Vector2i.UP)
+	assert_eq(normal, [2.5] as Array[float], "no bonus away from the edge")

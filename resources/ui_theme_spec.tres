@@ -692,6 +692,20 @@ template = SubResource("Box_40")
 bg_token = &"panel"
 border_token = &"line"
 
+[sub_resource type="StyleBoxFlat" id="Box_41"]
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[sub_resource type="Resource" id="Style_41"]
+script = ExtResource("2_style")
+name = &"BoostCellFullPanel"
+base_type = &"Panel"
+slots = PackedStringArray("panel")
+template = SubResource("Box_41")
+bg_token = &"info"
+
 [resource]
 script = ExtResource("1_spec")
 default_font = ExtResource("3_font")
@@ -704,4 +718,4 @@ label_variations = Dictionary[StringName, StringName]({
 &"OnAccentLabel": &"text_on_accent",
 &"WarmAccentLabel": &"accent_warm"
 })
-styles = Array[ExtResource("2_style")]([SubResource("Style_1"), SubResource("Style_4"), SubResource("Style_5"), SubResource("Style_6"), SubResource("Style_7"), SubResource("Style_8"), SubResource("Style_9"), SubResource("Style_10"), SubResource("Style_11"), SubResource("Style_12"), SubResource("Style_13"), SubResource("Style_14"), SubResource("Style_15"), SubResource("Style_16"), SubResource("Style_17"), SubResource("Style_18"), SubResource("Style_19"), SubResource("Style_20"), SubResource("Style_21"), SubResource("Style_22"), SubResource("Style_23"), SubResource("Style_24"), SubResource("Style_25"), SubResource("Style_26"), SubResource("Style_27"), SubResource("Style_28"), SubResource("Style_29"), SubResource("Style_30"), SubResource("Style_31"), SubResource("Style_32"), SubResource("Style_33"), SubResource("Style_34"), SubResource("Style_35"), SubResource("Style_36"), SubResource("Style_37"), SubResource("Style_38"), SubResource("Style_39"), SubResource("Style_40")])
+styles = Array[ExtResource("2_style")]([SubResource("Style_1"), SubResource("Style_4"), SubResource("Style_5"), SubResource("Style_6"), SubResource("Style_7"), SubResource("Style_8"), SubResource("Style_9"), SubResource("Style_10"), SubResource("Style_11"), SubResource("Style_12"), SubResource("Style_13"), SubResource("Style_14"), SubResource("Style_15"), SubResource("Style_16"), SubResource("Style_17"), SubResource("Style_18"), SubResource("Style_19"), SubResource("Style_20"), SubResource("Style_21"), SubResource("Style_22"), SubResource("Style_23"), SubResource("Style_24"), SubResource("Style_25"), SubResource("Style_26"), SubResource("Style_27"), SubResource("Style_28"), SubResource("Style_29"), SubResource("Style_30"), SubResource("Style_31"), SubResource("Style_32"), SubResource("Style_33"), SubResource("Style_34"), SubResource("Style_35"), SubResource("Style_36"), SubResource("Style_37"), SubResource("Style_38"), SubResource("Style_39"), SubResource("Style_40"), SubResource("Style_41")])

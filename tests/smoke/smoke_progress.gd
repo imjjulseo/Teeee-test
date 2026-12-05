@@ -5,6 +5,7 @@ extends "res://tests/smoke/smoke_base.gd"
 ## - revive  : 다이아 30 → 0초에 부활 창 → 실제 클릭 "부활" → +10초·다이아 −20 → 다시 0초면 부활 없이 결과
 ## - decline : 부활 창에서 실제 클릭 "끝내기" → 결과, 다이아 그대로
 ## - timeout : 부활 창에서 아무것도 안 누르면 게이지가 줄고 시간이 다 되면 결과, 다이아 그대로
+## - boost   : 경험치 2배 충전 2개 → 결과의 버튼 실제 클릭 → 경험치를 한 번 더, 충전 1개, 버튼 꺼짐 → 메인에 채워진 칸 1개
 ## - claim   : 메뉴의 받기 표시 → 레벨 보상 화면에서 눌러서 받기
 ## - debug   : 설정의 디버그(개발 빌드) 실제 클릭 → 재화 지급이 저장됨
 
@@ -26,6 +27,12 @@ func _setup() -> void:
 			config.revive_decision_time = 1.0 if mode == "timeout" else 5.0
 			ProgressStore.new().add_currency(0, 30)
 			change_scene_to_file("res://scenes/main.tscn")
+		"boost":
+			config.game_duration = 1.0
+			var boosted: ProgressStore = ProgressStore.new()
+			boosted.boost = ExpBoost.new(2, ExpBoost.now())
+			boosted.save()
+			change_scene_to_file("res://scenes/main.tscn")
 		"claim":
 			ProgressStore.new().set_level(10)
 			change_scene_to_file("res://scenes/main_menu.tscn")
@@ -43,6 +50,8 @@ func _tick() -> void:
 			_tick_revive(false)
 		"timeout":
 			_tick_timeout()
+		"boost":
+			_tick_boost()
 		"claim":
 			_tick_claim()
 		"debug":
@@ -62,7 +71,8 @@ func _tick_stage() -> void:
 				expect(session().board.color_counts(4)[3] == 0, "no 4th color on the board")
 				shot("stage1")
 				flow().request_move(Vector2i.UP)
-				session().score = 500
+				session().score = 4900  # 0.00149 × 4900^1.5 = 511 → Lv2 (5,000점 업적 아래, E46)
+				session().stats.play_time = 61.0  # 기본 제한시간(여기선 1초) + 1초 이상 한 판만 경험치 (E47)
 				next_step()
 		1:
 			if flow().state == S.RESULT and step_time > 0.3:
@@ -143,10 +153,64 @@ func _tick_claim() -> void:
 		2:
 			if step_time > 0.3:
 				var store: ProgressStore = ProgressStore.new()
-				expect([store.coins, store.diamonds, store.ticket_count(CharacterData.Grade.HERO)] == [100, 10, 1], "paid on press (%d, %d)" % [store.coins, store.diamonds])
+				expect([store.coins, store.diamonds, store.ticket_count(CharacterData.Grade.HERO)] == [0, 0, 1], "Lv10 pays the hero ticket only (1128j) (%d, %d)" % [store.coins, store.diamonds])
 				var row: LevelRewardRow = (current_scene as LevelRewardsScreen).current_row()
 				expect(not row.is_claimable(), "the button is gone")
 				finish()
+
+
+func _tick_boost() -> void:
+	match step:
+		0:
+			if playing():
+				flow().request_move(Vector2i.UP)
+				session().score = 400
+				session().stats.play_time = 61.0  # 기본 제한시간 + 1초 이상 한 판만 경험치 (E47)
+				next_step()
+		1:
+			if flow().state == S.RESULT and step_time > 1.5:
+				var button: Button = _result().get_node("%BoostButton")
+				expect(button.visible and not button.disabled and button.text == "경험치 2배 (2)", "boost button ready (%s)" % button.text)
+				expect((button as Control).get_global_rect().position.x > (_result().get_node("%CoinLabel") as Control).get_global_rect().end.x, "right of the held coins")
+				_score_before = _total_exp(ProgressStore.new())  # 이 판 경험치 (새 저장)
+				shot("boost_ready")
+				click_control(button)
+				next_step()
+		2:
+			if step_time > 1.5:
+				var store: ProgressStore = ProgressStore.new()
+				var gained: int = _score_before
+				expect(gained > 0 and _total_exp(store) == gained * 2, "the run experience once more (%d, run %d)" % [_total_exp(store), gained])
+				expect(store.boost.count == 1, "one charge used (%d)" % store.boost.count)
+				var button: Button = _result().get_node("%BoostButton")
+				expect(button.disabled and button.text == "경험치 2배 적용", "once per game (%s)" % button.text)
+				expect((_result().get_node("%LevelLabel") as Label).text.begins_with("Lv %d" % store.level), "level shown after the bonus")
+				shot("boost_used")
+				click_control(button)
+				next_step()
+		3:
+			if step_time > 0.3:
+				expect(ProgressStore.new().boost.count == 1, "pressing again does nothing")
+				click_control(_result().get_node("%MainMenuButton"))
+				controller = null
+				next_step()
+		4:
+			if in_scene("MainMenu", 0.4):
+				expect((current_scene as MainMenu).shown_boosts() == 1, "main shows one filled cell (%d)" % (current_scene as MainMenu).shown_boosts())
+				expect((current_scene as MainMenu).boost_timer_text().begins_with("다음 충전 4:5"), "time to the next charge under the cells (%s)" % (current_scene as MainMenu).boost_timer_text())
+				var cells: Rect2 = (node("%BoostCells") as Control).get_global_rect()
+				var timer: Rect2 = (node("%BoostTimer") as Control).get_global_rect()
+				expect(timer.position.y >= cells.end.y and absf(timer.get_center().x - cells.get_center().x) < 2.0, "right below the gauge")
+				shot("boost_menu")
+				finish()
+
+
+## 계정이 지금까지 모은 경험치 합.
+func _total_exp(store: ProgressStore) -> int:
+	var total: int = store.experience
+	for lv: int in range(1, store.level):
+		total += progression.exp_to_next(lv)
+	return total
 
 
 func _tick_timeout() -> void:

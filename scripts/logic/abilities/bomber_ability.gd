@@ -32,7 +32,7 @@ var _chaining: bool = false
 
 func trigger(_session: GameSession) -> String:
 	charges += charges_per_trigger
-	return "점화: 다음 매치 %d회 폭발" % charges
+	return "연쇄 폭파: 다음 매치 %d회 폭발" % charges
 
 
 func on_match(session: GameSession, color: int, cells: Array[Vector2i]) -> void:

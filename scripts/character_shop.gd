@@ -41,7 +41,7 @@ func can_pull() -> bool:
 
 
 ## 코인으로 1회 뽑는다. 코인이 모자라거나 뽑기 단계가 없으면 null.
-## forced가 있으면 그중 아직 없는 캐릭터 하나로 고정한다 (튜토리얼 흐름의 첫 뽑기: 정원사·시계공).
+## forced가 있으면 그중 아직 없는 캐릭터 하나로 고정한다 (튜토리얼 흐름의 첫 뽑기: 정원사, TutorialScript.first_pull).
 func pull(forced: Array[StringName] = []) -> PullResult:
 	if not can_pull():
 		return null

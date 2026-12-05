@@ -15,7 +15,8 @@ extends RefCounted
 ##             reduce_motion = bool (없으면 false)
 ##   [progress] level = int (1~), exp = int, coins = int, diamonds = int,
 ##             tickets = Dictionary (등급 → 선택권 장 수), unlocked = PackedStringArray (해금한 캐릭터 id, 기본 캐릭터는 늘 해금),
-##             reward_claims = PackedInt32Array (레벨 보상을 받은 레벨)
+##             reward_claims = PackedInt32Array (레벨 보상을 받은 레벨),
+##             boosts = int (경험치 2배 충전 수), boost_since = int (지금 차는 한 개가 시작된 유닉스 초, 없으면 0)
 ##   [achievements] [stats] [tutorial] [puzzle] — 각 Store 참고
 
 const DEFAULT_PATH: String = "user://save.cfg"

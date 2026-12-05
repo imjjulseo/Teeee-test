@@ -4,8 +4,8 @@ extends Ability
 ## 판의 무작위 칸(플레이어와 거리 2 이상, 능력 RNG)으로 순간이동한다 — 그 칸과 자리를 바꾸고, 도착 자리가 매치면 매치.
 ## 매치하면 다시 moves_per_jump번부터 센다.
 
-@export var multiplier: float = 1.5
-@export var moves_per_jump: int = 10
+@export var multiplier: float = 2.0
+@export var moves_per_jump: int = 11
 
 ## 업적 지표: 순간이동 횟수, 순간이동하자마자 한 매치 수.
 const METRIC_TELEPORTS: StringName = &"wanderer_teleports"

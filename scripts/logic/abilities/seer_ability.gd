@@ -2,7 +2,10 @@ class_name SeerAbility
 extends Ability
 ## 예지안. 상시: 씨앗이 자랄 색이 보인다. "예언"(발동): 판에서 같은 색 ㅗ·ㅜ·ㅓ·ㅏ 모양(가운데 + 팔 3칸)을 모두 매치한다.
 ## 씨앗은 자랄 색으로 보고, 플레이어 칸은 빠진다. 한 블록은 한 모양에만 — 다른 모양과 칸이 덜 겹치는 모양부터 고른다.
-## 모양마다 매치 1회(매치 시간), 모양 수만큼 일반 족보가 모두 색 무관하게 전진한다. 캐릭터 족보는 진행하지 않는다.
+## 모양마다 매치 1회(매치 시간), 모양 수만큼(최소 min_steps칸, 모양이 없어도) 일반 족보가 모두 색 무관하게 전진한다 (1128j).
+## 캐릭터 족보는 진행하지 않는다.
+
+@export var min_steps: int = 2
 
 ## 모양의 팔 (가운데 기준): ㅗ, ㅜ, ㅓ, ㅏ.
 const ARMS: Array[Array] = [
@@ -23,8 +26,6 @@ var shapes_matched: int = 0
 
 func trigger(session: GameSession) -> String:
 	var shapes: Array[MatchRule.Found] = find_shapes(session.board)
-	if shapes.is_empty():
-		return "예언: 맞는 모양이 없어요"
 	for shape: MatchRule.Found in shapes:
 		for pos: Vector2i in shape.cells:
 			session.blast_cell(pos, true)
@@ -34,11 +35,14 @@ func trigger(session: GameSession) -> String:
 	session.metrics.add(METRIC_SHAPES, shapes.size())
 	var recipes: RecipeSet = session.recipes
 	var outcome: RecipeSet.ClearOutcome = RecipeSet.ClearOutcome.new()
+	var steps: int = maxi(shapes.size(), min_steps)
 	for slot: int in recipes.slot_count():
-		for _i: int in shapes.size():
+		for _i: int in steps:
 			recipes.advance_slot(slot, outcome)
 	session.apply_recipe_outcome(outcome)
-	return "예언 실현: 모양 %d개 / 족보 모두 %d칸" % [shapes.size(), shapes.size()]
+	if shapes.is_empty():
+		return "예언: 모양 없음 / 족보 %d칸 전진" % steps
+	return "예언 실현: 모양 %d개 / 족보 모두 %d칸" % [shapes.size(), steps]
 
 
 func display_style() -> DisplayStyle:

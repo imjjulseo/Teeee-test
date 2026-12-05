@@ -28,6 +28,8 @@ signal ability_announced(text: String)
 signal display_style_changed(style: DisplayStyle)
 ## 족보 밖 점수 (피버 정산 등). label은 연출 문구.
 signal bonus_scored(points: int, label: String)
+## 지속 효과 중이라 캐릭터 족보가 채워지지 않는지 (1128j, 캐릭터 줄의 족보 점을 흐리게).
+signal ability_locked(locked: bool)
 
 var _character: CharacterData
 ## 지금 판 (코인 합계를 읽는다). 약한 참조 — 채널이 세션을 붙잡아 두지 않게.
@@ -37,6 +39,7 @@ var _last_time_key: String = ""
 var _last_status_key: String = ""
 var _last_effect_key: String = ""
 var _last_pulse: float = -1.0
+var _last_locked: bool = false
 var _has_published: bool = false
 
 
@@ -90,6 +93,10 @@ func publish_frame(session: GameSession, force: bool = false) -> void:
 	if always or pulse != _last_pulse:
 		_last_pulse = pulse
 		effect_pulse_changed.emit(pulse)
+	var locked: bool = ability != null and session.ability_recipe != null and ability.condition_frozen()
+	if always or locked != _last_locked:
+		_last_locked = locked
+		ability_locked.emit(locked)
 	_has_published = true
 
 

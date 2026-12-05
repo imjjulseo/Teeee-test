@@ -48,8 +48,8 @@ func _rng(seed_value: int) -> RandomNumberGenerator:
 func test_tier_by_level() -> void:
 	var g: GachaConfig = _gacha()
 	assert_eq(g.pull_price(), 500, "one fixed price at every machine stage (team decision 11/04)")
-	assert_eq([g.tier_number(1), g.tier_number(8), g.tier_number(31)], [1, 2, 4])
-	assert_eq(g.next_tier(7).min_level, 8)
+	assert_eq([g.tier_number(1), g.tier_number(19), g.tier_number(20), g.tier_number(31)], [1, 1, 2, 3], "three machines: Lv1 · 20 · 30 (E46)")
+	assert_eq(g.next_tier(7).min_level, 20)
 	assert_true(g.next_tier(30) == null, "no tier after Lv30")
 	assert_true(g.validate().is_empty(), "shipped config valid: %s" % [g.validate()])
 
@@ -66,7 +66,9 @@ func test_roll_follows_rates() -> void:
 		for grade: int in [Grade.RARE, Grade.HERO, Grade.LEGEND, Grade.MYTH]:
 			var percent: float = 100.0 * counts.get(grade, 0) / rolls
 			assert_near(percent, tier.rate_of(grade), 1.0, "Lv%d %s %.2f%%" % [level, CharacterData.GRADE_NAMES[grade], percent])
-		assert_eq(counts.size(), 4, "only gacha grades")
+		for grade: int in counts:
+			assert_true(tier.rate_of(grade) > 0.0, "only gacha grades with a rate")
+	assert_eq(_gacha().tier_for(1).rate_of(Grade.MYTH), 0.0, "no myth from the first machine (E46)")
 
 
 # --- 뽑기 -----------------------------------------------------------------------
@@ -143,19 +145,19 @@ func test_fuse_five_tickets_into_the_next_grade() -> void:
 func test_buy_with_diamonds() -> void:
 	var collection: CharacterCollection = _collection()
 	var gardener: CharacterData = _roster().find(&"gardener")
-	var wall: CharacterData = _roster().find(&"wall")
+	var twins: CharacterData = _roster().find(&"twins")
 	collection.progress.add_currency(0, 79)
 	assert_false(collection.buy_with_diamonds(gardener), "79 < 80")
 	collection.progress.add_currency(0, 1000)
 	assert_true(collection.buy_with_diamonds(gardener))
 	assert_eq(collection.progress.diamonds, 999)
 	assert_false(collection.buy_with_diamonds(gardener), "already owned")
-	assert_false(collection.buy_with_diamonds(wall), "hero shop opens at Lv8")
+	assert_false(collection.buy_with_diamonds(twins), "hero shop opens at Lv8")
 	collection.progress.set_level(8)
-	assert_true(collection.buy_with_diamonds(wall))
+	assert_true(collection.buy_with_diamonds(twins))
 	assert_eq(collection.progress.diamonds, 799)
 	assert_false(collection.buy_with_diamonds(_roster().find(&"racer")), "hidden not sold")
-	assert_true(ProgressStore.new(TEST_SAVE).is_unlocked(&"wall"), "saved")
+	assert_true(ProgressStore.new(TEST_SAVE).is_unlocked(&"twins"), "saved")
 
 
 func test_ticket_works_before_the_shop_opens() -> void:
@@ -176,10 +178,10 @@ func test_purchase_action_on_the_sheet() -> void:
 	assert_eq(_action(collection, &"gardener"), [P.DIAMOND, "◆ 80", false], "not enough diamonds")
 	collection.progress.add_currency(0, 80)
 	assert_eq(_action(collection, &"gardener"), [P.DIAMOND, "◆ 80", true])
-	assert_eq(_action(collection, &"wall"), [P.CLOSED, "Lv 8에 열림", false], "hero shop opens at Lv8")
+	assert_eq(_action(collection, &"twins"), [P.CLOSED, "Lv 8에 열림", false], "hero shop opens at Lv8")
 	collection.progress.add_ticket(Grade.HERO)
-	assert_eq(_action(collection, &"wall"), [P.CLOSED, "Lv 8에 열림", false], "a ticket alone does not change it")
-	assert_eq(_action(collection, &"wall", true), [P.TICKET, "선택권 사용", true], "use is on: works before the shop opens")
+	assert_eq(_action(collection, &"twins"), [P.CLOSED, "Lv 8에 열림", false], "a ticket alone does not change it")
+	assert_eq(_action(collection, &"twins", true), [P.TICKET, "선택권 사용", true], "use is on: works before the shop opens")
 	assert_eq(_action(collection, &"gardener", true), [P.DIAMOND, "◆ 80", true], "no rare ticket: still the price")
 	collection.progress.unlock(&"gardener")
 	assert_eq(_action(collection, &"gardener"), [P.OWNED, "보유", false])
@@ -206,9 +208,9 @@ func test_ticket_selection_toggles_and_clears() -> void:
 func test_offer_for_the_sheet() -> void:
 	var collection: CharacterCollection = _collection()
 	collection.progress.add_currency(0, 100)
-	var offer: CharacterCollection.Offer = collection.offer_for(_roster().find(&"wall"))
+	var offer: CharacterCollection.Offer = collection.offer_for(_roster().find(&"twins"))
 	assert_eq([offer.tickets, offer.diamond_price, offer.shop_level, offer.shop_open, offer.affordable], [0, 200, 8, false, false])
-	offer = collection.offer_for(_roster().find(&"twins"))
+	offer = collection.offer_for(_roster().find(&"wall"))
 	assert_eq([offer.diamond_price, offer.shop_open, offer.affordable], [80, true, true])
 
 
@@ -270,10 +272,10 @@ func test_card_text_follows_the_purchase_action() -> void:
 	var roster: CharacterRoster = load("res://resources/character_roster.tres")
 	var collection: CharacterCollection = CharacterCollection.new(roster, progress, CharacterStore.new(TEST_SAVE), (load("res://resources/progression.tres") as ProgressionConfig).gacha)
 	var gardener: CharacterData = roster.find(&"gardener")
-	var wall: CharacterData = roster.find(&"wall")
+	var twins: CharacterData = roster.find(&"twins")
 	assert_eq(collection.purchase_action(gardener, false).card_text, "◆ 80")
-	assert_eq(collection.purchase_action(wall, false).card_text, "Lv 8", "closed grade")
-	progress.add_ticket(wall.grade)
-	assert_eq(collection.purchase_action(wall, true).card_text, "선택", "use is on")
+	assert_eq(collection.purchase_action(twins, false).card_text, "Lv 8", "closed grade")
+	progress.add_ticket(twins.grade)
+	assert_eq(collection.purchase_action(twins, true).card_text, "선택", "use is on")
 	progress.unlock(gardener.id)
 	assert_eq(collection.purchase_action(gardener, false).card_text, "보유")

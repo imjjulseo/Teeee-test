@@ -73,6 +73,8 @@ func test_hud_channel_publishes_only_when_displayed_values_change() -> void:
 	channel.time_updated.connect(func(remaining: float, _fraction: float, _stopped: bool) -> void: times.append(remaining))
 	channel.ability_status.connect(func(text: String) -> void: statuses.append(text))
 	channel.effect_updated.connect(func(_accent: Color, _block: int, remaining: float, _window: float) -> void: effects.append(remaining))
+	var locks: Array[bool] = []
+	channel.ability_locked.connect(func(locked: bool) -> void: locks.append(locked))
 	var roster: CharacterRoster = load("res://resources/character_roster.tres")
 	var clock: CharacterData = roster.find(&"clock")
 	var session: GameSession = GameSession.new(make_config(), _rng(), null, clock)
@@ -94,13 +96,15 @@ func test_hud_channel_publishes_only_when_displayed_values_change() -> void:
 		session.advance(1.0 / 240.0)
 		channel.publish_frame(session)
 	assert_true(statuses.size() >= 8 and statuses.size() <= 12, "stop countdown ~10 updates/s (%d)" % statuses.size())
-	assert_eq(statuses.back(), "3초", "card status shows remaining stop")
+	assert_eq(statuses.back(), "1초", "card status shows remaining stop")
 	assert_true(effects.size() >= 90 and effects.size() <= 105, "background effect follows the countdown (%d)" % effects.size())
-	assert_near(effects.back(), 3.0, 0.01)
-	session.advance(3.5)
+	assert_near(effects.back(), 1.0, 0.01)
+	assert_eq(locks.back(), true, "character recipe locked during the stop (1128j)")
+	session.advance(1.5)
 	channel.publish_frame(session)
 	assert_eq(statuses.back(), "", "stop ended → card shows the ability name again")
 	assert_true(effects.back() < 0.0, "effect off")
+	assert_eq(locks.back(), false, "unlocked again")
 	channel.free()
 
 
@@ -148,7 +152,7 @@ func test_hud_channel_relays_ability_trigger_and_bonus_score() -> void:
 		session.advance_ability_condition(color)
 	channel.publish_frame(session)
 	session.add_bonus_score(750, "피버 5스택!")
-	assert_eq(got, [[fever, "피버 10초"], fever.accent_color, [750, "피버 5스택!"]])
+	assert_eq(got, [[fever, "피버 12초"], fever.accent_color, [750, "피버 5스택!"]])
 	channel.free()
 
 func test_hud_channel_relays_time_gained_and_coins() -> void:

@@ -6,8 +6,8 @@ extends Ability
 ## (색이 max_permute개 이하일 때 모든 순서를 시험). 시간 초과·끈 소진·안쪽 블록 없음 = 실패.
 ## 끈이 있는 동안과 수선 매치의 색은 캐릭터 족보를 진행하지 않는다.
 
-@export var duration: float = 3.0
-@export var rope: int = 12
+@export var duration: float = 6.0
+@export var rope: int = 16
 @export var min_loop: int = 4
 @export var max_permute: int = 6
 

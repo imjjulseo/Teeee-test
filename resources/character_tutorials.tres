@@ -39,7 +39,7 @@ lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_1")])
 
 [sub_resource type="Resource" id="Lesson_4"]
 script = ExtResource("4_lesson")
-text = "시간이 멈춘 4초 안에 매치해 보세요.\n멈춘 동안엔 시간 걱정이 없어요"
+text = "시간이 멈춘 2초 안에 매치해 보세요.\n멈춘 동안엔 시간 걱정이 없어요"
 goal = &"clock_stop_matches"
 hint = 6
 fresh = true
@@ -50,7 +50,7 @@ practice_marks = null
 [sub_resource type="Resource" id="Moment_5"]
 script = ExtResource("3_moment")
 holes = PackedStringArray("time")
-text = "4초 동안 시간이 멈춰요.\n그동안 마음껏 매치해요"
+text = "2초 동안 시간이 멈춰요.\n그동안 마음껏 매치해요"
 
 [sub_resource type="Resource" id="Tutorial_clock_6"]
 script = ExtResource("2_tutorial")
@@ -221,12 +221,12 @@ text = "감싼 블록 색으로 족보가 찼어요"
 script = ExtResource("3_moment")
 event = &"sewer_fail"
 holes = PackedStringArray("chr")
-text = "3초, 12칸 안에 시작한 칸으로 돌아와야 해요"
+text = "6초, 16칸 안에 시작한 칸으로 돌아와야 해요"
 
 [sub_resource type="Resource" id="Moment_28"]
 script = ExtResource("3_moment")
 holes = PackedStringArray("board")
-text = "3초 안에 한 바퀴 돌아 시작한 칸으로 돌아와 보세요"
+text = "6초 안에 한 바퀴 돌아 시작한 칸으로 돌아와 보세요"
 
 [sub_resource type="Resource" id="Tutorial_sewer_29"]
 script = ExtResource("2_tutorial")
@@ -240,7 +240,7 @@ lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_27")])
 
 [sub_resource type="Resource" id="Lesson_30"]
 script = ExtResource("4_lesson")
-text = "6초 동안 어디서든 매치돼요.\n최대한 빠르게 세 번!"
+text = "9초 동안 어디서든 매치돼요.\n최대한 빠르게 세 번!"
 goal = &"vampire_matches"
 at_least = 3
 fresh = true
@@ -263,7 +263,7 @@ lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_30")])
 
 [sub_resource type="Resource" id="Lesson_34"]
 script = ExtResource("4_lesson")
-text = "움직이는 쪽 블록을 쏘면 그 색으로 족보가 차요.\n필요한 색을 골라 6발을 쏴 보세요"
+text = "움직이는 쪽 블록을 쏘면 그 색으로 족보가 차요.\n필요한 색을 골라 8발을 쏴 보세요"
 goal = &"madan_end"
 practice_rows = null
 practice_marks = null
@@ -273,7 +273,7 @@ skip_when_inactive = true
 script = ExtResource("3_moment")
 event = &"madan_end"
 holes = PackedStringArray("chr")
-text = "6발을 다 쏘거나 18초가 지나면 7번째 탄의 저주가 터져요"
+text = "8발을 다 쏘거나 18초가 지나면 9번째 탄의 저주가 터져요"
 
 [sub_resource type="Resource" id="Moment_35"]
 script = ExtResource("3_moment")
@@ -291,8 +291,8 @@ lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_34")])
 
 [sub_resource type="Resource" id="Lesson_37"]
 script = ExtResource("4_lesson")
-text = "칠한 블록(테두리 표시)으로 T 모양을 만들어 매치해 보세요"
-goal = &"painter_paint_matches"
+text = "바뀐 블록으로 T 모양을 만들어 매치해 보세요"
+goal = &"alchemist_changed_matches"
 hint = 6
 prime = true
 practice_rows = null
@@ -301,12 +301,12 @@ practice_marks = null
 [sub_resource type="Resource" id="Moment_38"]
 script = ExtResource("3_moment")
 holes = PackedStringArray("board")
-text = "칠한 블록으로 내 주변을 채워 매치"
+text = "필요한 색으로 바뀐 블록으로 내 주변을 채워 매치"
 
-[sub_resource type="Resource" id="Tutorial_painter_39"]
+[sub_resource type="Resource" id="Tutorial_alchemist_39"]
 script = ExtResource("2_tutorial")
-character_id = &"painter"
-cap = "칠하기"
+character_id = &"alchemist"
+cap = "변성"
 intro_holes = null
 on_trigger = SubResource("Moment_38")
 lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_37")])
@@ -405,7 +405,7 @@ lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_49")])
 
 [sub_resource type="Resource" id="Lesson_53"]
 script = ExtResource("4_lesson")
-text = "시간이 멈춘 동안 8수 안에 매치하면 정지가 이어져요"
+text = "시간이 멈춘 동안 9수 안에 매치하면 정지가 이어져요"
 goal = &"runner_matches"
 hint = 1
 fresh = true
@@ -630,7 +630,7 @@ lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_80")])
 
 [sub_resource type="Resource" id="Lesson_82"]
 script = ExtResource("4_lesson")
-text = "족보가 3칸, 4칸 두 장뿐이지만, 완성하면 점수 ×1.5"
+text = "족보가 4칸 두 장뿐이에요.\n긴 족보를 하나씩 완성해 보세요"
 hint = 3
 cards_near = true
 practice_rows = null
@@ -645,14 +645,14 @@ lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_82")])
 
 [sub_resource type="Resource" id="Lesson_85"]
 script = ExtResource("4_lesson")
-text = "10번 움직이는 동안 매치를 못 하면 순간이동해요.\n매치하지 말고 움직여 보세요"
+text = "11번 움직이는 동안 매치를 못 하면 순간이동해요.\n매치하지 말고 움직여 보세요"
 goal = &"wanderer_teleports"
 practice_rows = null
 practice_marks = null
 
 [sub_resource type="Resource" id="Lesson_86"]
 script = ExtResource("4_lesson")
-text = "대신 족보 점수는 ×1.5예요.\n족보를 완성해 보세요"
+text = "대신 족보 점수는 ×2예요.\n족보를 완성해 보세요"
 hint = 3
 cards_near = true
 practice_rows = null
@@ -662,7 +662,7 @@ practice_marks = null
 script = ExtResource("3_moment")
 event = &"wanderer_teleports"
 holes = PackedStringArray("player")
-text = "10번 안에 매치를 못 해서 순간이동했어요"
+text = "11번 안에 매치를 못 해서 순간이동했어요"
 
 [sub_resource type="Resource" id="Tutorial_wanderer_87"]
 script = ExtResource("2_tutorial")
@@ -791,5 +791,5 @@ lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_102")])
 
 [resource]
 script = ExtResource("1_book")
-tutorials = Array[ExtResource("2_tutorial")]([SubResource("Tutorial_gardener_3"), SubResource("Tutorial_clock_6"), SubResource("Tutorial_gambler_9"), SubResource("Tutorial_fever_13"), SubResource("Tutorial_joker_16"), SubResource("Tutorial_bomber_20"), SubResource("Tutorial_photo_24"), SubResource("Tutorial_sewer_29"), SubResource("Tutorial_vampire_32"), SubResource("Tutorial_madan_36"), SubResource("Tutorial_painter_39"), SubResource("Tutorial_poseidon_42"), SubResource("Tutorial_colorblind_45"), SubResource("Tutorial_retro_48"), SubResource("Tutorial_architect_51"), SubResource("Tutorial_runner_55"), SubResource("Tutorial_zeus_59"), SubResource("Tutorial_seer_62"), SubResource("Tutorial_wall_66"), SubResource("Tutorial_marathon_69"), SubResource("Tutorial_bounty_72"), SubResource("Tutorial_navigator_75"), SubResource("Tutorial_explorer_78"), SubResource("Tutorial_twins_81"), SubResource("Tutorial_artisan_83"), SubResource("Tutorial_wanderer_87"), SubResource("Tutorial_mirror_91"), SubResource("Tutorial_arson_95"), SubResource("Tutorial_racer_98"), SubResource("Tutorial_pachy_101"), SubResource("Tutorial_ambi_103")])
+tutorials = Array[ExtResource("2_tutorial")]([SubResource("Tutorial_gardener_3"), SubResource("Tutorial_clock_6"), SubResource("Tutorial_gambler_9"), SubResource("Tutorial_fever_13"), SubResource("Tutorial_joker_16"), SubResource("Tutorial_bomber_20"), SubResource("Tutorial_photo_24"), SubResource("Tutorial_sewer_29"), SubResource("Tutorial_vampire_32"), SubResource("Tutorial_madan_36"), SubResource("Tutorial_alchemist_39"), SubResource("Tutorial_poseidon_42"), SubResource("Tutorial_colorblind_45"), SubResource("Tutorial_retro_48"), SubResource("Tutorial_architect_51"), SubResource("Tutorial_runner_55"), SubResource("Tutorial_zeus_59"), SubResource("Tutorial_seer_62"), SubResource("Tutorial_wall_66"), SubResource("Tutorial_marathon_69"), SubResource("Tutorial_bounty_72"), SubResource("Tutorial_navigator_75"), SubResource("Tutorial_explorer_78"), SubResource("Tutorial_twins_81"), SubResource("Tutorial_artisan_83"), SubResource("Tutorial_wanderer_87"), SubResource("Tutorial_mirror_91"), SubResource("Tutorial_arson_95"), SubResource("Tutorial_racer_98"), SubResource("Tutorial_pachy_101"), SubResource("Tutorial_ambi_103")])
 trigger_puzzle = SubResource("Puzzle_trigger")

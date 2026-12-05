@@ -7,6 +7,8 @@ extends CanvasLayer
 
 signal retry_requested
 signal main_menu_requested
+## 경험치 2배 버튼 (E44): 충전 하나를 쓰고 이번 판 경험치를 한 번 더 얻는다.
+signal exp_boost_requested
 
 ## 보상 목록 한 줄 (데이터로 개수가 정해지는 반복 노드).
 @export var reward_row_scene: PackedScene
@@ -26,18 +28,19 @@ var _coin_tween: Tween
 var _exp_tween: Tween
 ## 처음 결과의 경험치 안내를 닫은 뒤에 연출을 시작한다.
 var _tally_waiting: bool = false
+## 경험치 2배 전에 이미 레벨이 올랐다 ("레벨 업!"을 계속 보인다).
+var _leveled_before_boost: bool = false
 
 @onready var _score_label: Label = %FinalScoreLabel
 @onready var _best_label: Label = %BestScoreLabel
 @onready var _character_best_label: Label = %CharacterBestLabel
 @onready var _new_best_label: Label = %NewBestLabel
 @onready var _coin_label: Label = %CoinLabel
+@onready var _boost_button: Button = %BoostButton
 @onready var _level_label: Label = %LevelLabel
 @onready var _level_up_label: Label = %LevelUpLabel
 @onready var _exp_fill: ColorRect = %ExpFill
 @onready var _rewards_list: VBoxContainer = %RewardsList
-@onready var _title_label: Label = %Title
-@onready var _menu_button: Button = %MainMenuButton
 @onready var _exp_bar: ColorRect = %ExpBar
 @onready var _spotlight: SpotlightOverlay = %Spotlight
 
@@ -87,6 +90,7 @@ func _on_rewards_ready(rewards: RunRewards.Result, coins_before: int, coins_afte
 	_show_coins(coins_before)
 	_level_label.text = "Lv %d" % rewards.level_before
 	_level_up_label.visible = false
+	_leveled_before_boost = false
 	_set_exp_fill(rewards.bar_steps[0].from)
 	_show_rewards(ResultPanel.reward_lines(rewards))
 	_tally_waiting = _guide_experience()
@@ -117,6 +121,11 @@ func _play_tally() -> void:
 	_coin_tween = create_tween()
 	_coin_tween.tween_method(func(value: float) -> void: _show_coins(roundi(value)),
 		float(_coins_before), float(_coins_after), theme_data.result_coin_time)
+	_play_exp()
+
+
+## 경험치 바가 _rewards의 구간대로 차오른다.
+func _play_exp() -> void:
 	_exp_tween = create_tween()
 	for step: RunRewards.BarStep in _rewards.bar_steps:
 		_exp_tween.tween_method(_set_exp_fill, step.from, step.to, theme_data.result_exp_time * (step.to - step.from))
@@ -137,7 +146,7 @@ func _on_bar_filled(level: int) -> void:
 func _finish_exp() -> void:
 	var next: String = " / 다음 %s" % _rewards.next_stage_description if not _rewards.next_stage_description.is_empty() else ""
 	_level_label.text = "Lv %d%s" % [_rewards.level_after, next]
-	_level_up_label.visible = not _rewards.level_ups.is_empty()
+	_level_up_label.visible = _leveled_before_boost or not _rewards.level_ups.is_empty()
 	_set_exp_fill(_rewards.bar_steps.back().to)
 
 
@@ -146,6 +155,38 @@ func _finish_tally() -> void:
 	_stop_tally()
 	_show_coins(_coins_after)
 	_finish_exp()
+
+
+## 쓸 수 있는 경험치 2배 충전 수 (rewards_ready 다음에 온다): 있으면 버튼이 켜진다.
+func _on_exp_boost_ready(charges: int) -> void:
+	_boost_button.visible = true
+	_boost_button.disabled = charges <= 0
+	_boost_button.theme_type_variation = &"HotButton" if charges > 0 else &""
+	_boost_button.text = ResultPanel.boost_text(charges)
+
+
+## 경험치 2배를 썼다: 한 번 더 얻은 경험치만큼 바가 다시 차오르고, 버튼은 꺼진다 (한 판에 한 번).
+func _on_exp_boost_applied(bonus: RunRewards.Result, _charges_left: int) -> void:
+	_finish_tally()
+	_leveled_before_boost = _level_up_label.visible
+	_rewards = bonus
+	_boost_button.disabled = true
+	_boost_button.theme_type_variation = &""
+	_boost_button.text = "경험치 2배 적용"
+	_set_exp_fill(bonus.bar_steps[0].from)
+	if not is_inside_tree() or theme_data == null or OptionsStore.new(save_path).reduce_motion:
+		_finish_exp()
+	else:
+		_play_exp()
+
+
+## 버튼 글: "경험치 2배 (3)".
+static func boost_text(charges: int) -> String:
+	return "경험치 2배 (%d)" % charges
+
+
+func _on_boost_button_pressed() -> void:
+	exp_boost_requested.emit()
 
 
 ## 처음 결과: 경험치 바 안내 (HTML lvTip). 안내를 띄우면 true.

@@ -2,16 +2,16 @@ class_name MadanAbility
 extends Ability
 ## 마탄 "장전": 씨앗이 전부 즉시 자라고, 시간·리필이 멈추며 shots발이 장전된다 (time_limit초 제한, 판 경과).
 ## 장전 중 이동 = 들어가는 칸의 블록을 쏜다: 그 칸에 들어가고, 떠난 칸에는 씨앗. 다 자란 블록이면 그 색으로 족보를 진행하고
-## (탄으로 완성한 족보 × shot_multiplier), 캐릭터 족보는 진행하지 않는다. 매치 판정은 하지 않는다.
-## shots발을 다 쏘면 devil_delay초 뒤, time_limit초가 지나면 바로 7번째 탄의 저주 — 장전할 때 예고된 하나:
+## (탄으로 완성한 족보 × shot_multiplier), 장전 중에는 캐릭터 족보가 채워지지 않는다 (1128j). 매치 판정은 하지 않는다.
+## shots발을 다 쏘면 devil_delay초 뒤, time_limit초가 지나면 바로 shots+1번째 탄의 저주 — 장전할 때 예고된 하나:
 ## 시간 −time_penalty초(최소 0.5초) / 점수 −score_penalty / 이번 장전에 생긴 씨앗이 regen_delay초 동안 자라지 않음.
 
 enum Curse { TIME, SCORE, REGEN }
 
-@export var shots: int = 6
+@export var shots: int = 8
 @export var time_limit: float = 18.0
 @export var devil_delay: float = 0.65
-@export var shot_multiplier: float = 1.25
+@export var shot_multiplier: float = 2.0
 @export var time_penalty: float = 8.0
 @export var time_floor: float = 0.5
 @export var score_penalty: int = 1000
@@ -21,7 +21,7 @@ enum Curse { TIME, SCORE, REGEN }
 const METRIC_ALL_HIT: StringName = &"madan_all_hit"
 const METRIC_LOAD_RECIPES: StringName = &"madan_load_recipes"
 const METRIC_SHOT_BLOCKS: StringName = &"madan_shot_blocks"
-## 장전이 끝나 7번째 탄이 나간다 (저주 직전).
+## 장전이 끝나 마지막(shots+1번째) 탄이 나간다 (저주 직전).
 const MOMENT_END: StringName = &"madan_end"
 
 var _window: EffectWindowMetrics = EffectWindowMetrics.new(&"", METRIC_LOAD_RECIPES)
@@ -33,7 +33,7 @@ var hits: int = 0
 var curse: Curse = Curse.TIME
 var time_left: float = 0.0
 
-## 6발을 다 써서 저주를 기다리는 중.
+## 탄을 다 써서 저주를 기다리는 중.
 var _firing: bool = false
 var _devil_in: float = 0.0
 ## 이번 장전에 생긴 씨앗 (칸째로 움직이므로 칸 객체를 기억한다).
@@ -52,7 +52,7 @@ func trigger(session: GameSession) -> String:
 	_planted.clear()
 	_window.begin()
 	session.refill.mature_all()
-	return "장전: %d발 / 7번째 탄 %s" % [shots, curse_name()]
+	return "마탄 장전: %d발 / %d번째 탄 %s" % [shots, shots + 1, curse_name()]
 
 
 func intercept_move(session: GameSession, dir: Vector2i) -> bool:
@@ -87,6 +87,10 @@ func modify_outcome(session: GameSession, outcome: RecipeSet.ClearOutcome) -> vo
 	if _shooting:
 		outcome.scale_completed(shot_multiplier)
 		_window.on_outcome(session.metrics, outcome)
+
+
+func condition_frozen() -> bool:
+	return armed
 
 
 func clock_rate(clock: TimedSystem.Clock) -> float:
@@ -141,9 +145,9 @@ func _devil(session: GameSession) -> void:
 		Curse.TIME:
 			session.take_time(time_penalty, time_floor)
 		Curse.SCORE:
-			session.add_bonus_score(-mini(session.score, score_penalty), "7번째 탄")
+			session.add_bonus_score(-mini(session.score, score_penalty), "%d번째 탄" % (shots + 1))
 		Curse.REGEN:
 			for cell: BoardCell in _planted:
 				cell.delay_growth(regen_delay)
 	_planted.clear()
-	session.announce("7번째 탄: %s" % curse_name())
+	session.announce("%d번째 탄: %s" % [shots + 1, curse_name()])

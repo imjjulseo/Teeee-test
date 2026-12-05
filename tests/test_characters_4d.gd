@@ -61,7 +61,7 @@ func _run(session: GameSession, total: float, step: float = 1.0 / 60.0) -> void:
 
 func test_recipes_and_colors_as_specified() -> void:
 	var expected: Dictionary = {
-		&"zeus": [[0, 0, 0, 0], "FFE14A"], &"photo": [[2, 0, 3, 1], "F4F4F4"], &"arson": [[], "FF7A3D"],
+		&"zeus": [[0, 0, 0], "FFE14A"], &"photo": [[2, 0, 3, 1], "F4F4F4"], &"arson": [[], "FF7A3D"],
 		&"madan": [[1, 3, 2, 0, 3], "C77DFF"], &"racer": [[], "FF9F45"], &"pachy": [[], "B8A06A"], &"ambi": [[], "FFB38A"],
 	}
 	for id: StringName in expected:
@@ -84,7 +84,7 @@ func test_zeus_absorbs_yellow_stops_time_and_strikes_recipes_in_order() -> void:
 	_trigger(session)
 	assert_eq(messages, ["낙뢰: 노랑 %d개 흡수" % yellow] as Array[String])
 	assert_eq(session.board.count_color_blocks(0), 0, "all yellow absorbed")
-	assert_eq(zeus.strikes_left, yellow)
+	assert_eq(zeus.strikes_left, yellow * 2, "two strikes per absorbed yellow (1128j)")
 	assert_false(session.request_move(Vector2i.UP), "no input during the strikes")
 	var remaining: float = session.remaining_time()
 	_run(session, 0.99)
@@ -96,7 +96,7 @@ func test_zeus_absorbs_yellow_stops_time_and_strikes_recipes_in_order() -> void:
 	_run(session, 0.5)
 	assert_eq(session.recipes.recipes[1].progress, 1, "then the 3-step recipe")
 	assert_near(session.remaining_time(), remaining, 1e-9, "time stopped")
-	_run(session, 0.5 * yellow)
+	_run(session, 0.5 * yellow * 2)
 	assert_false(zeus.active, "ends one interval after the last strike")
 	assert_true(session.request_move(Vector2i.UP))
 
@@ -138,7 +138,7 @@ func test_photo_plans_moves_while_time_and_refill_stop() -> void:
 	assert_eq(photo.plan, [Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.UP] as Array[Vector2i])
 	assert_eq(session.board_marks()[0].cells, [start, start + Vector2i(1, 0), start + Vector2i(2, 0), start + Vector2i(2, -1)] as Array[Vector2i])
 	var remaining: float = session.remaining_time()
-	_run(session, 6.9)
+	_run(session, 5.9)
 	assert_near(session.remaining_time(), remaining, 1e-9, "time stopped in the photo")
 	assert_eq(session.board.get_cell_type(Vector2i(0, 0)), Board.CellType.SEED, "refill stopped in the photo")
 	assert_eq(photo.status_text(), "계획 3수 / 0.1초")
@@ -169,21 +169,21 @@ func test_photo_replays_the_plan_with_speeding_gaps_then_pays_per_match() -> voi
 	var bonuses: Array = []
 	session.bonus_scored.connect(func(points: int, label: String) -> void: bonuses.append([points, label]))
 	var remaining: float = session.remaining_time()
-	_run(session, 7.0)
+	_run(session, 6.0)
 	assert_true(photo.replaying)
+	assert_true(photo.condition_frozen(), "character recipe locked while replaying (1128j)")
 	assert_false(session.request_move(Vector2i.DOWN), "input ignored while replaying")
 	_run(session, 0.5)
 	assert_eq(moved_at.size(), 3)
-	assert_near(moved_at[0], 7.12, 1e-6, "first step after 0.12 s")
-	assert_near(moved_at[1], 7.12 + 0.06 * 0.8, 1e-6, "then 0.06 × 0.8")
-	assert_near(moved_at[2], 7.12 + 0.048 + 0.13, 1e-6, "a match pauses 0.13 s")
+	assert_near(moved_at[0], 6.12, 1e-6, "first step after 0.12 s")
+	assert_near(moved_at[1], 6.12 + 0.06 * 0.8, 1e-6, "then 0.06 × 0.8")
+	assert_near(moved_at[2], 6.12 + 0.048 + 0.13, 1e-6, "a match pauses 0.13 s")
 	assert_eq(session.match_count, 1)
 	assert_eq(bonuses, [[250, "1연속!"]], "1 match → 250")
 	assert_false(photo.replaying)
 	assert_true(session.remaining_time() > remaining, "the replayed match gave time; the clock stood still otherwise")
-	assert_eq(photo.bonus_for(2), 500)
-	assert_eq(photo.bonus_for(6), 8000)
-	assert_eq(photo.bonus_for(9), 8000, "capped at 6")
+	assert_eq([photo.bonus_for(2), photo.bonus_for(3), photo.bonus_for(4)], [500, 1000, 2000])
+	assert_eq(photo.bonus_for(9), 2000, "stops at 2,000 (1128j)")
 
 
 func test_photo_retrigger_while_replaying_takes_another_photo() -> void:
@@ -191,7 +191,7 @@ func test_photo_retrigger_while_replaying_takes_another_photo() -> void:
 	var photo: PhotoAbility = session.ability as PhotoAbility
 	_trigger(session)
 	session.request_move(Vector2i.RIGHT)
-	_run(session, 7.0)
+	_run(session, 6.0)
 	assert_true(photo.replaying)
 	photo.trigger(session)
 	_run(session, 0.5)
@@ -212,16 +212,16 @@ func test_madan_shots_move_into_the_target_and_advance_recipes_without_matching(
 	assert_eq(session.board.player_pos, Vector2i(5, 4), "moved into the shot cell")
 	assert_eq(session.board.get_cell_type(Vector2i(4, 4)), Board.CellType.SEED, "a seed where the player left")
 	session.request_move(Vector2i.RIGHT)
-	assert_eq(session.score, 125, "shot completion × 1.25 (100 → 125)")
+	assert_eq(session.score, 200, "shot completion × 2 (100 → 200, 1128j)")
 	assert_eq(session.match_count, 0, "shots are not matches")
 	assert_eq(session.ability_recipe.progress, 0, "character recipe not advanced by shots")
 	assert_eq(madan.shots_used, 2)
 	assert_eq(madan.hits, 2)
 
 
-func test_madan_seventh_bullet_curses_after_six_shots() -> void:
+func test_madan_ninth_bullet_curses_after_eight_shots() -> void:
 	for curse: MadanAbility.Curse in [MadanAbility.Curse.TIME, MadanAbility.Curse.SCORE, MadanAbility.Curse.REGEN]:
-		var session: GameSession = _session(&"madan", _plain_board(9, Vector2i(1, 4)))
+		var session: GameSession = _session(&"madan", _plain_board(9, Vector2i(0, 4)))
 		var madan: MadanAbility = session.ability as MadanAbility
 		for slot: int in 3:  # 쏜 색으로 완성되지 않게 (빨강은 이 판에 없다)
 			session.recipes.set_recipe_colors(slot, PackedInt32Array([1, 1]))
@@ -229,13 +229,14 @@ func test_madan_seventh_bullet_curses_after_six_shots() -> void:
 		madan.curse = curse
 		session.score = 1500
 		var remaining: float = session.remaining_time()
-		for _i: int in 6:
+		for _i: int in 8:
 			session.request_move(Vector2i.RIGHT)
-		assert_eq(madan.shots_used, 6)
-		session.request_move(Vector2i.RIGHT)
-		assert_eq(session.board.player_pos, Vector2i(7, 4), "no 7th shot")
+		assert_eq(madan.shots_used, 8)
+		assert_eq(session.board.player_pos, Vector2i(8, 4))
+		session.request_move(Vector2i.LEFT)
+		assert_eq(session.board.player_pos, Vector2i(8, 4), "no 9th shot")
 		_run(session, 0.6)
-		assert_true(madan.armed, "curse comes 0.65 s after the 6th shot")
+		assert_true(madan.armed, "curse comes 0.65 s after the 8th shot")
 		_run(session, 0.1)
 		assert_false(madan.armed)
 		match curse:
@@ -257,7 +258,7 @@ func test_madan_time_limit_fires_the_curse() -> void:
 	_run(session, 17.9)
 	assert_true(madan.armed)
 	_run(session, 0.2)
-	assert_false(madan.armed, "18 s → 7th bullet")
+	assert_false(madan.armed, "18 s → the last bullet")
 
 
 func test_madan_curse_name_follows_the_values() -> void:
@@ -303,10 +304,10 @@ func test_arson_red_does_not_refill_and_red_matches_leave_embers() -> void:
 	assert_eq(other.slice(2), [2, 3] as Array[int])
 
 
-func test_arson_fire_spreads_every_4_seconds_after_a_warning() -> void:
+func test_arson_fire_spreads_every_8_seconds_after_a_warning() -> void:
 	var session: GameSession = _session(&"arson", _plain_board(9, Vector2i(4, 4)))
 	var arson: ArsonAbility = session.ability as ArsonAbility
-	_run(session, 2.95)
+	_run(session, 6.95)
 	assert_eq(arson.warned.size(), 0)
 	_run(session, 0.1)
 	assert_true(arson.warned.size() > 0 and arson.warned.size() <= 3, "warned 1 s before (%d)" % arson.warned.size())
@@ -321,10 +322,14 @@ func test_arson_fire_spreads_every_4_seconds_after_a_warning() -> void:
 func test_arson_red_match_advances_red_steps_twice_and_blue_gives_water() -> void:
 	var session: GameSession = _session(&"arson")
 	var arson: ArsonAbility = session.ability as ArsonAbility
+	session.recipes.set_recipe_colors(0, PackedInt32Array([0, 2]))
 	session.recipes.set_recipe_colors(1, PackedInt32Array([1, 2, 3]))
 	session.recipes.set_recipe_colors(2, PackedInt32Array([0, 0, 0, 0]))
+	var gained: Array[float] = []
+	session.time_gained.connect(func(s: float) -> void: gained.append(s))
 	session.apply_clear_to_recipes(1)
 	assert_eq(session.recipes.recipes[1].progress, 2, "red step filled with red → 2 steps")
+	assert_eq(gained, [2.5] as Array[float], "+2.5 s for the double step (1128j)")
 	arson.on_match(session, 2, [] as Array[Vector2i])
 	assert_eq(arson.water, 1)
 	for _i: int in 10:

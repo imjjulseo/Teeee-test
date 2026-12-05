@@ -55,21 +55,23 @@ func _trigger(session: GameSession) -> void:
 
 # --- 데이터 -----------------------------------------------------------------
 
-func test_roster_ids_in_order_without_alchemist() -> void:
+func test_roster_ids_in_order_1128j() -> void:
 	var ids: Array[StringName] = []
 	for character: CharacterData in _roster().characters:
 		ids.append(character.id)
-	assert_eq(ids, [&"basic", &"gardener", &"twins", &"clock", &"artisan", &"wall", &"marathon", &"bounty",
-		&"gambler", &"painter", &"joker", &"navigator", &"explorer", &"bomber", &"fever", &"mirror", &"poseidon",
-		&"colorblind", &"retro", &"architect", &"wanderer", &"seer", &"runner", &"sewer", &"zeus",
-		&"photo", &"arson", &"madan", &"vampire", &"racer", &"pachy", &"ambi"] as Array[StringName], "기획서 5.2장 표 순서")
+	assert_eq(ids, [&"basic", &"gardener", &"clock", &"artisan", &"wall", &"alchemist",
+		&"twins", &"marathon", &"bounty", &"gambler", &"joker", &"navigator", &"explorer", &"sewer",
+		&"bomber", &"fever", &"mirror", &"poseidon", &"colorblind", &"retro", &"architect", &"wanderer", &"seer", &"runner",
+		&"zeus", &"photo", &"arson", &"madan", &"vampire", &"racer", &"pachy", &"ambi"] as Array[StringName],
+		"기획서 5.2장 표 순서 (1128j: 연금술사 들어오고 화가 빠짐)")
 	assert_eq(_roster().default_character().id, &"basic", "basic is the default")
 
 
 func test_characters_as_specified() -> void:
 	# id: [이름, 능력 클래스, 캐릭터 족보, 캐릭터 색(HTML)]
 	var expected: Dictionary = {
-		&"gardener": ["정원사", "GrowAllAbility", [0, 1], Color("C6F36B")],
+		&"gardener": ["정원사", "GrowAllAbility", [1], Color("C6F36B")],
+		&"alchemist": ["연금술사", "AlchemistAbility", [2, 0, 2], Color("E4DCFF")],
 		&"clock": ["시계공", "TimeStopAbility", [2, 3, 2], Color("F7E27A")],
 		&"gambler": ["도박사", "AllInAbility", [1, 1, 1], Color("56E6E6")],
 		&"fever": ["축제꾼", "FeverAbility", [3, 0, 2], Color("FF7A45")],
@@ -91,20 +93,21 @@ func test_characters_as_specified() -> void:
 
 
 func test_ability_values_as_specified() -> void:
-	assert_near((_roster().find(&"clock").ability as TimeStopAbility).duration, 4.0)
+	assert_near((_roster().find(&"clock").ability as TimeStopAbility).duration, 2.0)
 	var gambler: AllInAbility = _roster().find(&"gambler").ability as AllInAbility
 	assert_eq([gambler.multiplier, gambler.max_charges], [2, 2])
 	var fever: FeverAbility = _roster().find(&"fever").ability as FeverAbility
-	assert_near(fever.duration, 10.0)
-	assert_eq(fever.stack_points, 50)
+	assert_near(fever.duration, 12.0)
+	assert_eq(fever.stack_points, 70)
 	assert_near(fever.refill_rate, 2.0)
-	assert_eq((_roster().find(&"joker").ability as WildAbility).charges_per_trigger, 2)
+	assert_eq((_roster().find(&"joker").ability as WildAbility).charges_per_trigger, 3)
+	assert_eq((_roster().find(&"alchemist").ability as AlchemistAbility).count, 5)
 
 
 func test_unknown_id_falls_back_to_default() -> void:
 	assert_eq(_roster().find(&"nobody").id, &"basic")
 	assert_eq(_roster().find(&"").id, &"basic")
-	assert_eq(_roster().find(&"alchemist").id, &"basic", "alchemist is not ported (E18)")
+	assert_eq(_roster().find(&"painter").id, &"basic", "the painter was removed (1128j)")
 
 
 # --- 저장 -------------------------------------------------------------------
@@ -135,6 +138,7 @@ func test_condition_follows_recipe_rules_and_repeats() -> void:
 	var session: GameSession = _session(&"gardener")
 	var messages: Array[String] = []
 	session.ability_triggered.connect(func(message: String) -> void: messages.append(message))
+	session.ability_recipe = RecipeSet.Recipe.new(PackedInt32Array([0, 1]), 0)  # 두 칸 족보로 규칙만 본다
 	session.advance_ability_condition(1)  # 빨강 먼저 → 다음 필요 색(노랑)이 아니므로 무시
 	assert_eq(session.ability_recipe.progress, 0)
 	session.advance_ability_condition(0)  # 노랑
@@ -156,16 +160,23 @@ func test_condition_gives_no_score() -> void:
 	assert_eq(session.score, 0)
 
 
-## E11: 효과가 켜져 있는 동안에도 캐릭터 족보는 진행되고 다시 발동한다 (HTML 규칙).
-func test_condition_progresses_and_retriggers_during_an_effect() -> void:
-	var session: GameSession = _session(&"clock")
-	_trigger(session)
-	_run(session, 1.0)
-	session.advance_ability_condition(2)
-	assert_eq(session.ability_recipe.progress, 1, "progresses while stopped")
-	session.advance_ability_condition(3)
-	session.advance_ability_condition(2)
-	assert_near((session.ability as TimeStopAbility).time_left, 7.0, 1e-6, "3s left + 4s")
+## 1128j (E11 대체): 지속 효과가 켜진 동안 캐릭터 족보는 채워지지 않는다. 효과가 끝나면 다시 채워진다.
+func test_condition_is_locked_during_a_lasting_effect() -> void:
+	for id: StringName in [&"clock", &"fever", &"colorblind", &"retro", &"runner"]:
+		var session: GameSession = _session(id)
+		_trigger(session)
+		assert_true(session.ability.condition_frozen(), "%s: locked while the effect lasts" % id)
+		var first: int = session.character.condition_colors[0]
+		session.advance_ability_condition(session.ability.canonical_color(first))
+		assert_eq(session.ability_recipe.progress, 0, "%s: no progress while locked" % id)
+		_run(session, 20.0)
+		assert_false(session.ability.condition_frozen(), "%s: unlocked after the effect" % id)
+		session.advance_ability_condition(first)
+		var filled: bool = session.ability_recipe.progress == 1 or session.stats.ability_triggers == 2  # 한 칸 족보(색약)는 바로 발동
+		assert_true(filled, "%s: fills again" % id)
+	var gardener: GameSession = _session(&"gardener")
+	_trigger(gardener)
+	assert_false(gardener.ability.condition_frozen(), "instant abilities never lock")
 
 
 # --- 정원사: 촉진 ------------------------------------------------------------
@@ -177,9 +188,8 @@ func test_gardener_completes_all_growing_blocks() -> void:
 	board.set_seed(Vector2i(6, 6), 3, 0.0, 0.5)
 	var refilled: Array = []
 	session.cells_refilled.connect(func(cells: Array[Vector2i]) -> void: refilled.append(cells))
-	session.advance_ability_condition(0)
 	assert_eq(board.count_type(Board.CellType.SEED), 2, "not yet")
-	session.advance_ability_condition(1)
+	session.advance_ability_condition(1)  # 정원사 족보 = 빨강 한 칸 (1128j)
 	assert_eq(board.count_type(Board.CellType.SEED), 0)
 	assert_eq(board.get_cell_type(Vector2i(0, 0)), Board.CellType.COLOR_BLOCK)
 	assert_eq(board.get_color(Vector2i(0, 0)), 2, "grows into its pending color")
@@ -201,37 +211,29 @@ func test_gardener_via_real_match_grows_everything_without_extra_match() -> void
 	assert_eq(matches[0], 1)
 
 
-# --- 시계공: 정지 4초 --------------------------------------------------------
+# --- 시계공: 정지 2초 --------------------------------------------------------
 
-func test_clock_stops_timer_for_4_seconds() -> void:
+func test_clock_stops_timer_for_2_seconds() -> void:
 	var session: GameSession = _session(&"clock")
 	_run(session, 10.0)
 	var remaining: float = session.remaining_time()
 	var messages: Array[String] = []
 	session.ability_triggered.connect(func(message: String) -> void: messages.append(message))
 	_trigger(session)
-	assert_eq(messages, ["정지: 4초"] as Array[String])
+	assert_eq(messages, ["시간 정지: 2초"] as Array[String])
 	assert_true(session.is_clock_stopped())
-	_run(session, 3.9)
+	_run(session, 1.9)
 	assert_near(session.remaining_time(), remaining, 1e-9, "time does not decrease while stopped")
 	_run(session, 0.1 + 1.0)
 	assert_false(session.is_clock_stopped())
-	assert_near(session.remaining_time(), remaining - 1.0, 1e-6, "clock resumes after 4s")
+	assert_near(session.remaining_time(), remaining - 1.0, 1e-6, "clock resumes after 2s")
 
 
 func test_clock_stop_splits_inside_a_frame() -> void:
 	var session: GameSession = _session(&"clock")
 	_trigger(session)
-	session.advance(7.0)  # 한 프레임에 4초 정지 + 3초 진행
+	session.advance(5.0)  # 한 프레임에 2초 정지 + 3초 진행
 	assert_near(session.remaining_time(), 57.0, 1e-9)
-
-
-func test_clock_retrigger_adds_time() -> void:
-	var session: GameSession = _session(&"clock")
-	_trigger(session)
-	_run(session, 2.0)
-	_trigger(session)
-	assert_near((session.ability as TimeStopAbility).time_left, 6.0, 1e-6, "2s left + 4s")
 
 
 func test_clock_stop_is_frame_rate_independent() -> void:
@@ -260,14 +262,14 @@ func test_time_stop_does_not_count_during_pause_or_waiting() -> void:
 	_trigger(flow.session)
 	for _i: int in 3:
 		flow.advance(0.5)  # 첫 이동 전: 정지 시간 소모 안 함
-	assert_near((flow.session.ability as TimeStopAbility).time_left, 4.0, 1e-9)
+	assert_near((flow.session.ability as TimeStopAbility).time_left, 2.0, 1e-9)
 	flow.request_move(Vector2i.ZERO)  # 잘못된 방향: 판은 그대로 두고 시계만 시작
 	flow.pause()
 	flow.advance(10.0)
-	assert_near((flow.session.ability as TimeStopAbility).time_left, 4.0, 1e-9, "paused")
+	assert_near((flow.session.ability as TimeStopAbility).time_left, 2.0, 1e-9, "paused")
 	flow.resume()
 	flow.advance(1.0)
-	assert_near((flow.session.ability as TimeStopAbility).time_left, 3.0, 1e-9)
+	assert_near((flow.session.ability as TimeStopAbility).time_left, 1.0, 1e-9)
 
 
 func test_flow_passes_character_and_keeps_it_on_retry() -> void:
@@ -370,7 +372,7 @@ func _fever(session: GameSession) -> FeverAbility:
 func test_fever_payout_formula() -> void:
 	var fever: FeverAbility = _roster().find(&"fever").ability as FeverAbility
 	assert_eq([fever.payout(0), fever.payout(1), fever.payout(5), fever.payout(10), fever.payout(15)],
-		[0, 50, 750, 2750, 6000])
+		[0, 70, 1050, 3850, 8400])
 
 
 func test_fever_stacks_on_every_match_and_pays_at_the_end() -> void:
@@ -381,20 +383,20 @@ func test_fever_stacks_on_every_match_and_pays_at_the_end() -> void:
 	session.ability_triggered.connect(func(message: String) -> void: messages.append(message))
 	session.recipes.set_recipe_colors(0, PackedInt32Array([1, 2]))
 	_trigger(session)
-	assert_eq(messages, ["피버 10초"] as Array[String])
+	assert_eq(messages, ["피버 12초"] as Array[String])
 	assert_true(_fever(session).is_active())
 	for color: int in [0, 1, 2, 3, 1]:  # 색 무관 매치 5번
 		_fever(session).on_match(session, color, [] as Array[Vector2i])
 	assert_eq(_fever(session).stacks, 5)
-	assert_eq(_fever(session).status_text(), "10초 / 5스택")
+	assert_eq(_fever(session).status_text(), "12초 / 5스택")
 	session.apply_clear_to_recipes(1)
 	assert_eq(session.recipes.recipes[0].progress, 1, "recipes progress as usual during fever")
-	_run(session, 9.9)
+	_run(session, 11.9)
 	assert_eq(bonuses.size(), 0, "not yet")
 	_run(session, 0.2)
-	assert_eq(bonuses, [[750, "피버 5스택!"]])
-	assert_eq(session.score, 750)
-	assert_eq(session.stats.score_by_time[0], 750, "counted in play-log score buckets")
+	assert_eq(bonuses, [[1050, "피버 5스택!"]])
+	assert_eq(session.score, 1050)
+	assert_eq(session.stats.score_by_time[0], 1050, "counted in play-log score buckets")
 	assert_false(_fever(session).is_active())
 	assert_eq(_fever(session).status_text(), "")
 
@@ -415,11 +417,11 @@ func test_fever_doubles_refill_speed_only_while_active() -> void:
 	_trigger(session)
 	_run(session, 2.05)
 	assert_eq(session.board.get_cell_type(Vector2i(0, 0)), Board.CellType.COLOR_BLOCK, "4s of growth in 2s")
-	_run(session, 7.95)  # 피버 끝 (10초) → 리필 시계 20초 진행
+	_run(session, 9.95)  # 피버 끝 (12초) → 리필 시계 24초 진행
 	var left: float = session.board.get_cell(Vector2i(6, 6)).seed_remaining
-	assert_near(left, 10.0, 1e-6)
+	assert_near(left, 6.0, 1e-6)
 	_run(session, 1.0)
-	assert_near(session.board.get_cell(Vector2i(6, 6)).seed_remaining, 9.0, 1e-6, "back to normal speed")
+	assert_near(session.board.get_cell(Vector2i(6, 6)).seed_remaining, 5.0, 1e-6, "back to normal speed")
 
 
 func test_fever_end_is_frame_rate_independent() -> void:
@@ -434,21 +436,21 @@ func test_fever_end_is_frame_rate_independent() -> void:
 		session.bonus_scored.connect(func(_p: int, _l: String) -> void: at[0] = (session_ref.get_ref() as GameSession).elapsed)
 		_run(session, 15.0, frame)
 		results.append([snappedf(at[0], 1e-6), snappedf(session.board.get_cell(Vector2i(6, 6)).seed_remaining, 1e-6)])
-	assert_eq(results[0], [10.0, 5.0], "paid at 10 s, refill 20 + 5 = 25 s")
+	assert_eq(results[0], [12.0, 3.0], "paid at 12 s, refill 24 + 3 = 27 s")
 	for result: Array in results:
 		assert_eq(result, results[0])
 
 
-func test_fever_retrigger_extends_and_keeps_stacks() -> void:
+func test_fever_recipe_is_locked_until_the_fever_ends() -> void:
 	var session: GameSession = _session(&"fever")
 	_trigger(session)
 	_fever(session).on_match(session, 0, [] as Array[Vector2i])
 	_run(session, 4.0)
-	_trigger(session)
-	assert_near(_fever(session).time_left, 16.0, 1e-6, "6s left + 10s")
-	assert_eq(_fever(session).stacks, 1, "stacks kept")
-	_run(session, 16.1)
-	assert_eq(session.score, 50)
+	_trigger(session)  # 잠겨 있어 다시 발동하지 않는다 (1128j)
+	assert_near(_fever(session).time_left, 8.0, 1e-6, "no extension")
+	assert_eq(_fever(session).stacks, 1)
+	_run(session, 8.1)
+	assert_eq(session.score, 70)
 
 
 func test_fever_is_settled_when_the_game_ends() -> void:
@@ -467,9 +469,9 @@ func test_fever_is_settled_when_the_game_ends() -> void:
 		_fever(flow.session).on_match(flow.session, 2, [] as Array[Vector2i])
 	flow.advance(5.0)
 	assert_eq(flow.state, GameFlow.GameState.RESULT)
-	assert_eq(results, [300] as Array[int], "result already includes the fever payout")
+	assert_eq(results, [420] as Array[int], "result already includes the fever payout")
 	flow.session.finish()
-	assert_eq(flow.session.score, 300, "settled only once")
+	assert_eq(flow.session.score, 420, "settled only once")
 
 
 func test_fever_does_not_run_while_paused() -> void:
@@ -479,7 +481,7 @@ func test_fever_does_not_run_while_paused() -> void:
 	_trigger(flow.session)
 	flow.pause()
 	flow.advance(30.0)
-	assert_near(_fever(flow.session).time_left, 10.0, 1e-9)
+	assert_near(_fever(flow.session).time_left, 12.0, 1e-9)
 
 
 func test_abandoned_game_does_not_settle_fever() -> void:
@@ -493,9 +495,9 @@ func test_abandoned_game_does_not_settle_fever() -> void:
 	assert_eq(flow.session.score, 0)
 
 
-# --- 조커: 와일드 2번, 누적 -----------------------------------------------------
+# --- 조커: 와일드 3번, 누적 -----------------------------------------------------
 
-func test_joker_wild_advances_all_recipes_for_two_matches() -> void:
+func test_joker_wild_advances_all_recipes_for_three_matches() -> void:
 	var session: GameSession = _session(&"joker")
 	session.recipes.set_recipe_colors(0, PackedInt32Array([0, 1]))
 	session.recipes.set_recipe_colors(1, PackedInt32Array([2, 2, 2]))
@@ -505,26 +507,27 @@ func test_joker_wild_advances_all_recipes_for_two_matches() -> void:
 	session.ability_triggered.connect(func(message: String) -> void: messages.append(message))
 	_trigger(session)
 	var wild: WildAbility = session.ability as WildAbility
-	assert_eq(messages, ["와일드 2회 준비"] as Array[String])
-	assert_eq(wild.status_text(), "와일드 2")
+	assert_eq(messages, ["와일드 3회 준비"] as Array[String])
+	assert_eq(wild.status_text(), "와일드 3")
 	session.apply_clear_to_recipes(1)  # 빨강 매치지만 색 무관 전체 진행
 	assert_eq(session.score, 100, "slot 0 completed by wild")
 	assert_eq(session.recipes.recipes[1].progress, 1, "slot 1 advanced despite color")
 	assert_eq(session.recipes.recipes[2].progress, 1, "slot 2 advanced despite color")
-	assert_eq(wild.status_text(), "와일드")
+	assert_eq(wild.status_text(), "와일드 2")
 	session.apply_clear_to_recipes(1)
 	assert_eq(session.recipes.recipes[2].progress, 2, "second wild")
+	session.apply_clear_to_recipes(1)
+	assert_eq(session.recipes.recipes[2].progress, 3, "third wild")
 	assert_eq(wild.charges, 0)
-	session.apply_clear_to_recipes(0)  # 이제 일반 규칙 → 3, 4칸 족보 진행 없음
-	assert_eq(session.recipes.recipes[1].progress, 2)
-	assert_eq(session.recipes.recipes[2].progress, 2)
+	session.apply_clear_to_recipes(0)  # 이제 일반 규칙 → 4칸 족보 진행 없음
+	assert_eq(session.recipes.recipes[2].progress, 3)
 
 
 func test_joker_charges_accumulate() -> void:
 	var session: GameSession = _session(&"joker")
 	_trigger(session)
 	_trigger(session)
-	assert_eq((session.ability as WildAbility).charges, 4)
+	assert_eq((session.ability as WildAbility).charges, 6)
 
 
 func test_joker_condition_still_advances_by_the_real_color() -> void:
@@ -544,18 +547,18 @@ func test_ability_state_is_per_session_not_in_shared_resource() -> void:
 	var first: GameSession = _session(&"clock")
 	_trigger(first)
 	assert_true(first.ability != original, "session uses its own copy")
-	assert_near((first.ability as TimeStopAbility).time_left, 4.0)
+	assert_near((first.ability as TimeStopAbility).time_left, 2.0)
 	assert_near(original.time_left, 0.0, 1e-9, "shared resource untouched")
 	var second: GameSession = _session(&"clock")
 	assert_near((second.ability as TimeStopAbility).time_left, 0.0, 1e-9, "new session starts clean")
-	assert_near((second.ability as TimeStopAbility).duration, 4.0, 1e-9, "exported values copied")
+	assert_near((second.ability as TimeStopAbility).duration, 2.0, 1e-9, "exported values copied")
 
 
 func test_background_effect_only_for_timed_effects() -> void:
 	var clock: GameSession = _session(&"clock")
 	assert_true(clock.ability.effect_remaining() < 0.0)
 	_trigger(clock)
-	assert_near(clock.ability.effect_remaining(), 4.0)
+	assert_near(clock.ability.effect_remaining(), 2.0)
 	assert_eq(clock.ability.effect_block_color(), Board.NO_COLOR, "character color by default")
 	var gambler: GameSession = _session(&"gambler")
 	_trigger(gambler)

@@ -1,6 +1,6 @@
 class_name MainMenu
 extends Control
-## 메인 화면 (기획서 8.1장, E38). 위 줄(TopBar), 경험치 2배 칸(표시만), 로고, BEST 최고점, 시작 칸, 아래 줄(BottomNav).
+## 메인 화면 (기획서 8.1장, E38). 위 줄(TopBar), 경험치 2배 칸(충전 수, E44)과 설정 톱니바퀴, 로고, BEST 최고점, 시작 칸, 아래 줄(BottomNav).
 ## 아래 줄 가운데 캐릭터 블록을 위로 밀면 블록이 시작 칸으로 올라가 게임이 시작된다. 누르면 캐릭터 화면 (BottomNav).
 ## 메뉴 버튼은 튜토리얼 흐름(TutorialFlow)에 따라 열린다. 첫 뽑기 유도 단계에서는 밀어도 상점으로 간다 (shop_requested).
 ## 씬 전환은 main_menu.tscn에서 signal → SceneNavigator로 연결한다.
@@ -9,6 +9,8 @@ signal start_game_requested
 signal shop_requested
 
 @export var roster: CharacterRoster
+## 경험치 2배 충전 수치 (최대 개수 · 충전 시간).
+@export var progression: ProgressionConfig
 ## 판을 이만큼 하기 전까지 스와이프 안내를 보인다.
 @export var hint_games: int = 3
 ## 블록이 시작 칸으로 올라가는 시간, 안내가 깜빡이는 주기.
@@ -21,6 +23,10 @@ var flow: TutorialFlow
 var unlocks: MenuUnlocks = MenuUnlocks.new()
 var _starting: bool = false
 var _reduce_motion: bool = false
+## 경험치 2배: 가득 찼는지, 다음 한 개가 차는 시각, 남은 시간을 마지막으로 그린 시각 (유닉스 초).
+var _boost_full: bool = true
+var _boost_next_at: int = 0
+var _boost_shown_at: int = 0
 
 @onready var _top_bar: TopBar = %TopBar
 @onready var _nav: BottomNav = %BottomNav
@@ -36,8 +42,11 @@ func _ready() -> void:
 	_top_bar.setup(save_path)
 	_nav.setup(save_path)
 	_best_label.text = str(BestScoreStore.new(save_path).best)
+	_show_boosts()
 	_show_ghost()
 	_show_hint()
+	if is_inside_tree():
+		_set_block_reach.call_deferred()
 
 
 ## 지금 메뉴 버튼이 눌릴 수 있는지 (테스트/디버그용).
@@ -53,6 +62,68 @@ func highlighted_entry() -> int:
 ## 스와이프 안내가 보이는지 (테스트/디버그용).
 func shows_swipe_hint() -> bool:
 	return _hint.visible
+
+
+## 경험치 2배 칸: 충전된 만큼 왼쪽부터 채운다 (E44). 칸 수는 씬에 고정(최대 5).
+func _show_boosts() -> void:
+	progression = ProgressionConfig.ensure_valid(progression)
+	var now: int = ExpBoost.now()
+	var progress: ProgressStore = ProgressStore.new(save_path)
+	var charges: int = progress.boost_charges(progression, now)
+	var cells: Array[Node] = %BoostCells.get_children()
+	for i: int in cells.size():
+		(cells[i] as Control).theme_type_variation = &"BoostCellFullPanel" if i < charges else &"BoostCellPanel"
+	_boost_full = charges >= progression.boost_max
+	_boost_next_at = now + progress.boost_seconds_to_next(progression, now)
+	_show_boost_timer(now)
+
+
+## 칸 바로 아래의 다음 충전까지 남은 시간 (가득 찼으면 숨김). 0이 되면 칸을 다시 채운다.
+func _show_boost_timer(now: int) -> void:
+	var label: Label = %BoostTimer as Label
+	label.visible = not _boost_full
+	if _boost_full:
+		return
+	var left: int = _boost_next_at - now
+	if left <= 0:
+		_show_boosts()
+		return
+	label.text = "다음 충전 %s" % MainMenu.clock_text(left)
+	_boost_shown_at = now
+
+
+func _process(_delta: float) -> void:
+	if _boost_full:
+		return
+	var now: int = ExpBoost.now()
+	if now != _boost_shown_at:  # 1초에 한 번만 글자를 바꾼다
+		_show_boost_timer(now)
+
+
+## 남은 초를 "4:59:07"로.
+static func clock_text(seconds: int) -> String:
+	var left: int = maxi(seconds, 0)
+	return "%d:%02d:%02d" % [left / 3600, (left % 3600) / 60, left % 60]
+
+
+## 보이는 남은 시간 글 (가득 찼으면 빈 문자열, 테스트/디버그용).
+func boost_timer_text() -> String:
+	return (%BoostTimer as Label).text if (%BoostTimer as Label).visible else ""
+
+
+## 채워진 경험치 2배 칸 수 (테스트/디버그용).
+func shown_boosts() -> int:
+	var filled: int = 0
+	for cell: Node in %BoostCells.get_children():
+		filled += 1 if (cell as Control).theme_type_variation == &"BoostCellFullPanel" else 0
+	return filled
+
+
+## 홈 블록을 시작 칸(최고점 아래 블록 자리)까지 끌어 올릴 수 있게 한다. 자리가 정해진 뒤에 잰다.
+func _set_block_reach() -> void:
+	await get_tree().process_frame
+	if is_inside_tree():
+		_nav.set_block_reach(_nav.block().global_position.y - _ghost.global_position.y)
 
 
 func _show_ghost() -> void:

@@ -194,5 +194,5 @@ target_scene = "res://scenes/level_rewards.tscn"
 [connection signal="pressed" from="ScreenRow/IntroButton" to="IntroNavigator" method="go"]
 [connection signal="pressed" from="ScreenRow/RuleTutorialButton" to="." method="_on_rule_tutorial_pressed"]
 [connection signal="pressed" from="ScreenRow/ShortGameButton" to="." method="_on_short_game_pressed"]
-[connection signal="pressed" from="ScreenRow/LevelScreenButton" to="LevelNavigator" method="go"]
+[connection signal="pressed" from="ScreenRow/LevelScreenButton" to="." method="_on_level_screen_pressed"]
 [connection signal="game_requested" from="." to="GameNavigator" method="go"]

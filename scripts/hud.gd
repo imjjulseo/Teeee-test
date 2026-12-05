@@ -137,11 +137,26 @@ func _on_time_updated(remaining: float, fraction: float, clock_stopped: bool) ->
 
 ## 매치로 얻은 시간: 시간 오른쪽에 "+2.5"가 떠오르고 시간이 통통 튄다 (HTML matchFx).
 func _on_time_gained(seconds: float) -> void:
-	var rect: Rect2 = _time_label.get_global_rect()
-	var at: Vector2 = rect.get_center() + Vector2(rect.size.x * 0.6, 0.0)
-	_rise_at(at, "+%s" % _format_seconds(seconds), theme_data.float_time_color, theme_data.float_time_size)
+	var text: String = "+%s" % _format_seconds(seconds)
+	_rise_at(time_gain_point(text), text, theme_data.float_time_color, theme_data.float_time_size)
 	_bump(_time_label)
 
+
+## 매치 시간 "+2.5"가 떠오르는 자리 (캔버스 좌표, FloatingText.rise의 기준점): 남은 시간 숫자 위, 가운데에서 조금 오른쪽 (E44).
+## 코인 숫자와 겹치지 않고, 커지는 순간(1.15배)에도 화면 오른쪽·위쪽 밖으로 나가지 않게 당긴다.
+func time_gain_point(text: String) -> Vector2:
+	var rect: Rect2 = _time_label.get_global_rect()
+	var font: Font = _time_label.get_theme_font("font")
+	var size_px: int = int(theme_data.float_time_size)
+	# 시간 숫자는 오른쪽 정렬이라 글자가 실제로 놓인 곳의 가운데를 잰다
+	var digits: float = minf(font.get_string_size(_time_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _time_label.get_theme_font_size("font_size")).x, rect.size.x)
+	var half: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x * 1.15 / 2.0
+	var height: float = font.get_height(size_px)
+	var margin: float = theme_data.float_time_margin
+	var x: float = minf(rect.end.x - digits / 2.0 + theme_data.float_time_shift, get_viewport().get_visible_rect().size.x - margin - half)
+	# rise는 기준점에서 글자 높이의 1.7배까지 올라간다: 숫자 위에서 시작하되 화면 위로 넘지 않게
+	var y: float = maxf(rect.position.y + height * 0.3, height * 1.7 + margin)
+	return Vector2(x, y)
 
 ## 매치 자리 (BoardView.match_point, 캔버스 좌표).
 func _on_match_point(canvas_position: Vector2) -> void:
@@ -188,6 +203,11 @@ func _on_ability_status(text: String) -> void:
 	_ability_status = text
 	_ability_view.show_status(text)
 	_character_row.show_status(text, _ability_name)
+
+
+## 지속 효과 중 캐릭터 족보가 잠겼는지 → 캐릭터 줄의 족보 점을 흐리게 (1128j).
+func _on_ability_locked(locked: bool) -> void:
+	_character_row.show_locked(locked)
 
 
 ## 능력 지속 효과 남은 시간 → 캐릭터 줄 막대.

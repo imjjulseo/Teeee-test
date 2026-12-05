@@ -116,13 +116,29 @@ grow_vertical = 2
 script = ExtResource("95_token_rect")
 token = &"info"
 
-[node name="CoinLabel" type="Label" parent="Center"]
+[node name="CoinRow" type="HBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 30
+alignment = 1
+
+[node name="CoinLabel" type="Label" parent="Center/CoinRow"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"AccentLabel"
 theme_override_font_sizes/font_size = 51
 text = "보유 코인 ● 0"
 horizontal_alignment = 1
+
+[node name="BoostButton" type="Button" parent="Center/CoinRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 96)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"HotButton"
+theme_override_font_sizes/font_size = 36
+disabled = true
+text = "경험치 2배 (0)"
 
 [node name="RewardsList" type="VBoxContainer" parent="Center"]
 unique_name_in_owner = true
@@ -149,6 +165,7 @@ text = "메뉴"
 unique_name_in_owner = true
 layer = 11
 
+[connection signal="pressed" from="Center/CoinRow/BoostButton" to="." method="_on_boost_button_pressed"]
 [connection signal="pressed" from="Center/RetryButton" to="." method="_on_retry_button_pressed"]
 [connection signal="pressed" from="Center/MainMenuButton" to="." method="_on_main_menu_button_pressed"]
 [connection signal="tapped" from="Spotlight" to="." method="_on_spotlight_tapped"]

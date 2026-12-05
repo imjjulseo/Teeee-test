@@ -66,7 +66,7 @@ func _tick_result() -> void:
 				expect(BestScoreStore.new().best_of(&"basic") == _points, "character best saved")
 				expect((node("ResultPanel/%BestScoreLabel") as Label).text == "전체 최고점\n%d" % _points, "best 100 → %d" % _points)
 				expect(not (node("ResultPanel/%CoinLabel") as Label).text.contains("+"), "held coins, not the earned amount (%s)" % (node("ResultPanel/%CoinLabel") as Label).text)
-				var run_coins: int = RunRewards.compute(_points, session().collected_coins(), 1, 0, progression).coins  # 레벨 보상은 레벨 화면에서
+				var run_coins: int = RunRewards.compute(_points, session().stats.play_time, session().get_config().game_duration, session().collected_coins(), 1, 0, progression).coins  # 레벨 보상은 레벨 화면에서
 				expect(ProgressStore.new().coins == run_coins, "coins saved (%d, expected %d)" % [ProgressStore.new().coins, run_coins])
 				expect((node("ResultPanel/%NewBestLabel") as Label).visible, "NEW BEST shown")
 				expect(BestScoreStore.new().best == _points, "best saved")

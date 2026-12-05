@@ -30,7 +30,7 @@ class Recipe:
 	func filled() -> int:
 		return progress + back_progress
 
-	## 채운 비율 0~1 (화가·탐험가·건축가의 "가장 많이 진행된 족보").
+	## 채운 비율 0~1 (연금술사·탐험가·건축가의 "가장 많이 진행된 족보").
 	func ratio() -> float:
 		return float(filled()) / length()
 
@@ -84,7 +84,7 @@ class ClearOutcome:
 	## completed_slots와 같은 순서로, 완성된 족보 (교체되기 전 객체: 어떻게 완성됐는지 볼 때).
 	var completed_recipes: Array[Recipe] = []
 
-	## 완성된 족보마다 점수 × multiplier를 반올림해 points를 다시 계산한다 (장인·떠돌이 ×1.5).
+	## 완성된 족보마다 점수 × multiplier를 반올림해 points를 다시 계산한다 (떠돌이 ×2, 레트로 ×2 등).
 	func scale_completed(multiplier: float) -> void:
 		for i: int in completed_points.size():
 			completed_points[i] = roundi(completed_points[i] * multiplier)
@@ -175,7 +175,7 @@ func extend_slot(slot: int, color: int) -> void:
 	recipe.points = _scoring.points_for(colors)
 
 
-## 진행 비율(채운 칸 ÷ 길이)이 가장 높은 슬롯 (화가·탐험가의 "가장 많이 진행된 족보").
+## 진행 비율(채운 칸 ÷ 길이)이 가장 높은 슬롯 (연금술사·탐험가의 "가장 많이 진행된 족보").
 ## 같으면 앞 슬롯, tie_by_points면 점수가 높은 슬롯.
 func most_advanced_slot(tie_by_points: bool = false) -> int:
 	var best: int = 0
@@ -249,15 +249,20 @@ func points_for(colors: PackedInt32Array) -> int:
 	return _scoring.points_for(colors)
 
 
+## 새 족보의 칸마다 chance 확률로 color를 쓰고, 지금 족보도 그 규칙으로 다시 만든다 (포세이돈, 판을 만든 직후).
+func favor_color(color: int, chance: float) -> void:
+	_generator.favored_color = color
+	_generator.favored_chance = chance
+	for slot: int in recipes.size():
+		recipes[slot] = _make(slot)
+
+
 ## 거울세계: 모든 족보(이후 새로 나오는 것 포함)를 뒤에서부터 채운다. 이미 채운 칸은 그대로.
 func set_fill_from_back(enabled: bool) -> void:
 	_from_back = enabled
 	for recipe: Recipe in recipes:
 		recipe.from_back = enabled
 
-
-func is_filling_from_back() -> bool:
-	return _from_back
 
 
 func _make(slot: int) -> Recipe:

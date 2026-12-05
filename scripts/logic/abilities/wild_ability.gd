@@ -3,7 +3,7 @@ extends Ability
 ## 조커 "와일드": 발동하면 와일드 charges_per_trigger번이 쌓인다 (누적 가능). 와일드가 있으면 다음 매치 1번이
 ## 색과 무관하게 모든 족보를 한 칸씩 진행시킨다. 캐릭터 족보는 평소처럼 깬 색으로 진행한다.
 
-@export var charges_per_trigger: int = 2
+@export var charges_per_trigger: int = 3
 
 ## 업적 지표: 와일드 한 번에 완성한 족보 수 (가장 큰 값).
 const METRIC_WILD_RECIPES: StringName = &"joker_wild_recipes"

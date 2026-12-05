@@ -3,10 +3,10 @@ extends Ability
 ## 사진사 "찰칵": duration초(판 경과) 동안 판이 사진으로 멈춘다 (시간·리필 정지). 그동안 이동 입력은 경로만 계획한다
 ## (최대 max_plan수, 판 밖으로는 계획하지 않음). 사진이 깨지면 계획대로 실행한다: lead초 뒤 첫 칸, 칸마다
 ## first_gap초 × gap_scale^(이어 달린 칸 수), 최소 min_gap초. 매치가 나면 hit_pause초 멈칫하고 다시 처음 속도부터.
-## 실행 중에는 시간이 멈추고 입력을 무시한다 (리필은 흐름). 실행이 끝나면 매치 n번마다 보너스 bonus_base × 2^(n−1)
-## (bonus_cap번까지). 사진 중 재발동 = 사진 시간 + duration, 실행 중 재발동 = 실행이 끝난 뒤 사진 한 장 더.
+## 실행 중에는 시간이 멈추고 입력을 무시한다 (리필은 흐름). 실행이 끝나면 매치 n번에 보너스 bonus_base × 2^(min(n, bonus_cap)−1)
+## (250 · 500 · 1,000 · 2,000에서 멈춤). 실행 중에는 캐릭터 족보가 채워지지 않는다 (1128j). 사진 중 재발동 = 사진 시간 + duration.
 
-@export var duration: float = 7.0
+@export var duration: float = 6.0
 @export var max_plan: int = 60
 @export var lead: float = 0.12
 @export var first_gap: float = 0.06
@@ -14,7 +14,7 @@ extends Ability
 @export var min_gap: float = 0.022
 @export var hit_pause: float = 0.13
 @export var bonus_base: int = 250
-@export var bonus_cap: int = 6
+@export var bonus_cap: int = 4
 
 ## 업적 지표: 사진 한 장(실행 한 번) 안의 매치·완성 수 (가장 큰 값).
 const METRIC_PHOTO_MATCHES: StringName = &"photo_matches"
@@ -49,7 +49,7 @@ func trigger(session: GameSession) -> String:
 		_again = true
 	else:
 		_start_photo(session)
-	return "찰칵: %s초" % Ability.format_seconds(duration)
+	return "셔터: %s초" % Ability.format_seconds(duration)
 
 
 func intercept_move(session: GameSession, dir: Vector2i) -> bool:
@@ -65,6 +65,10 @@ func intercept_move(session: GameSession, dir: Vector2i) -> bool:
 
 
 func locks_input() -> bool:
+	return replaying
+
+
+func condition_frozen() -> bool:
 	return replaying
 
 

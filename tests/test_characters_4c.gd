@@ -57,8 +57,8 @@ func _moves(session: GameSession, dirs: Array[Vector2i]) -> void:
 
 func test_recipes_and_colors_as_specified() -> void:
 	var expected: Dictionary = {
-		&"mirror": [[], "BFE0FF"], &"seer": [[3, 2, 0, 1], "9A82FF"], &"sewer": [[3, 2], "2FCF74"],
-		&"vampire": [[1, 1, 1, 1], "E0304A"],
+		&"mirror": [[], "BFE0FF"], &"seer": [[3, 2, 0], "9A82FF"], &"sewer": [[3], "2FCF74"],
+		&"vampire": [[1, 1], "E0304A"],
 	}
 	for id: StringName in expected:
 		var character: CharacterData = _roster().find(id)
@@ -102,7 +102,7 @@ func test_vampire_needs_four_grown_blocks() -> void:
 	assert_eq(session.match_count, 0, "a seed neighbor still blocks the match")
 
 
-func test_vampire_speeds_refill_and_ends_after_6_seconds() -> void:
+func test_vampire_speeds_refill_and_ends_after_9_seconds() -> void:
 	var session: GameSession = _session(&"vampire")
 	session.board.set_seed(Vector2i(0, 0), 2, 0.0, 5.0)
 	var announced: Array[String] = []
@@ -110,7 +110,7 @@ func test_vampire_speeds_refill_and_ends_after_6_seconds() -> void:
 	_trigger(session)
 	_run(session, 2.05)
 	assert_eq(session.board.get_cell_type(Vector2i(0, 0)), Board.CellType.COLOR_BLOCK, "5 s of growth in 2 s (×2.5)")
-	_run(session, 4.0)
+	_run(session, 7.0)
 	assert_eq(announced, ["피의 시간 종료"] as Array[String])
 	var vampire: VampireAbility = session.ability as VampireAbility
 	assert_false(vampire.is_active())
@@ -123,7 +123,7 @@ func test_vampire_retrigger_adds_time() -> void:
 	_trigger(session)
 	_run(session, 2.0)
 	(session.ability as VampireAbility).trigger(session)
-	assert_near((session.ability as VampireAbility).time_left, 10.0, 1e-6)
+	assert_near((session.ability as VampireAbility).time_left, 16.0, 1e-6, "7 s left + 9 s")
 
 
 # --- 거울 ---------------------------------------------------------------------
@@ -198,7 +198,7 @@ func test_seer_matches_every_shape_including_seeds_and_advances_all_recipes() ->
 	var session: GameSession = _session(&"seer", board)
 	var shapes: Array[MatchRule.Found] = SeerAbility.find_shapes(board)
 	assert_eq(shapes.size(), 2)
-	for color: int in [3, 2, 0]:
+	for color: int in [3, 2]:
 		session.advance_ability_condition(color)
 	session.recipes.set_recipe_colors(0, PackedInt32Array([3, 3]))
 	session.recipes.set_recipe_colors(1, PackedInt32Array([3, 3, 3]))
@@ -207,7 +207,7 @@ func test_seer_matches_every_shape_including_seeds_and_advances_all_recipes() ->
 	session.time_gained.connect(func(s: float) -> void: gained.append(s))
 	var messages: Array[String] = []
 	session.ability_triggered.connect(func(m: String) -> void: messages.append(m))
-	session.advance_ability_condition(1)
+	session.advance_ability_condition(0)
 	assert_eq(messages, ["예언 실현: 모양 2개 / 족보 모두 2칸"] as Array[String])
 	assert_eq(session.match_count, 2, "one match per shape")
 	assert_eq(gained.size(), 2)
@@ -237,9 +237,12 @@ func test_seer_without_shapes() -> void:
 	var session: GameSession = _session(&"seer", _plain_board(9, Vector2i(4, 4)))
 	var messages: Array[String] = []
 	session.ability_triggered.connect(func(m: String) -> void: messages.append(m))
+	session.recipes.set_recipe_colors(1, PackedInt32Array([3, 3, 3]))
+	session.recipes.set_recipe_colors(2, PackedInt32Array([3, 3, 3, 3]))
 	_trigger(session)
-	assert_eq(messages, ["예언: 맞는 모양이 없어요"] as Array[String])
+	assert_eq(messages, ["예언: 모양 없음 / 족보 2칸 전진"] as Array[String])
 	assert_eq(session.match_count, 0)
+	assert_eq([session.recipes.recipes[1].progress, session.recipes.recipes[2].progress], [2, 2], "every recipe still advances 2 (1128j)")
 
 
 # --- 수선사 -------------------------------------------------------------------
@@ -291,7 +294,7 @@ func test_sewer_fails_on_timeout_rope_or_empty_loop() -> void:
 	var announced: Array[String] = []
 	timeout.ability_announced.connect(func(t: String) -> void: announced.append(t))
 	_trigger(timeout)
-	_run(timeout, 3.05)
+	_run(timeout, 6.05)
 	assert_false((timeout.ability as SewerAbility).armed)
 	assert_eq(announced, ["시간 끝"] as Array[String])
 	var rope: GameSession = _session(&"sewer", _plain_board(9, Vector2i(1, 4)))

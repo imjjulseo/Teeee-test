@@ -148,7 +148,7 @@ func test_prime_and_trigger_ability() -> void:
 	assert_eq(session.stats.ability_triggers, 1, "the last step triggers")
 	session.trigger_ability()
 	assert_eq(session.stats.ability_triggers, 2, "trigger without the recipe")
-	assert_true((session.ability as TimeStopAbility).time_left > 4.0)
+	assert_true((session.ability as TimeStopAbility).time_left > 2.0)
 
 
 func test_fever_end_is_a_moment() -> void:
@@ -157,7 +157,7 @@ func test_fever_end_is_a_moment() -> void:
 	session.moment.connect(func(name: StringName) -> void: moments.append(name))
 	session.start()
 	session.trigger_ability()
-	session.advance(11.0)
+	session.advance(13.0)
 	assert_eq(moments, [FeverAbility.MOMENT_END] as Array[StringName])
 
 
@@ -166,11 +166,11 @@ func test_new_lesson_metrics() -> void:
 	var water: int = (arson.ability as ArsonAbility).water
 	arson.ability.on_match(arson, 2, [] as Array[Vector2i])
 	assert_eq([(arson.ability as ArsonAbility).water, arson.metrics.value(ArsonAbility.METRIC_WATER)], [water + 1, 1])
-	var painter: GameSession = _session(&"painter")
-	(painter.ability as PainterAbility).paint_color = 1
-	painter.ability.on_match(painter, 1, [] as Array[Vector2i])
-	painter.ability.on_match(painter, 0, [] as Array[Vector2i])
-	assert_eq(painter.metrics.value(PainterAbility.METRIC_PAINT_MATCHES), 1)
+	var alchemist: GameSession = _session(&"alchemist")
+	(alchemist.ability as AlchemistAbility).changed_color = 1
+	alchemist.ability.on_match(alchemist, 1, [] as Array[Vector2i])
+	alchemist.ability.on_match(alchemist, 0, [] as Array[Vector2i])
+	assert_eq(alchemist.metrics.value(AlchemistAbility.METRIC_CHANGED_MATCHES), 1)
 	var racer: GameSession = _session(&"racer")
 	(racer.ability as RacerAbility).streak = 3
 	racer.ability.modify_match_time(racer, 1.0, null)

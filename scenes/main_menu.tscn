@@ -9,6 +9,8 @@
 [ext_resource type="PackedScene" path="res://scenes/character_block.tscn" id="7_block"]
 [ext_resource type="Script" path="res://scripts/ui_image.gd" id="8_image"]
 [ext_resource type="Resource" path="res://resources/ui_assets.tres" id="9_assets"]
+[ext_resource type="Script" path="res://scripts/gear_icon.gd" id="10_gear"]
+[ext_resource type="Resource" path="res://resources/progression.tres" id="11_progression"]
 [ext_resource type="Script" path="res://scripts/safe_area.gd" id="90_safe"]
 [ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="95_token_rect"]
 
@@ -21,6 +23,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("2_menu")
 roster = ExtResource("3_roster")
+progression = ExtResource("11_progression")
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
@@ -61,11 +64,17 @@ unique_name_in_owner = true
 layout_mode = 2
 
 [node name="BoostRow" type="HBoxContainer" parent="SafeArea/Content/Layout"]
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 9
 alignment = 1
+
+[node name="LeftPad" type="Control" parent="SafeArea/Content/Layout/BoostRow"]
+custom_minimum_size = Vector2(99, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
 
 [node name="BoostLabel" type="Label" parent="SafeArea/Content/Layout/BoostRow"]
 layout_mode = 2
@@ -73,40 +82,109 @@ theme_type_variation = &"MutedLabel"
 theme_override_font_sizes/font_size = 33
 text = "경험치 2배"
 
-[node name="Cell0" type="Panel" parent="SafeArea/Content/Layout/BoostRow"]
+[node name="BoostColumn" type="VBoxContainer" parent="SafeArea/Content/Layout/BoostRow"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="BoostCells" type="HBoxContainer" parent="SafeArea/Content/Layout/BoostRow/BoostColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 9
+
+[node name="Cell0" type="Panel" parent="SafeArea/Content/Layout/BoostRow/BoostColumn/BoostCells"]
 custom_minimum_size = Vector2(114, 36)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"BoostCellPanel"
 
-[node name="Cell1" type="Panel" parent="SafeArea/Content/Layout/BoostRow"]
+[node name="Cell1" type="Panel" parent="SafeArea/Content/Layout/BoostRow/BoostColumn/BoostCells"]
 custom_minimum_size = Vector2(114, 36)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"BoostCellPanel"
 
-[node name="Cell2" type="Panel" parent="SafeArea/Content/Layout/BoostRow"]
+[node name="Cell2" type="Panel" parent="SafeArea/Content/Layout/BoostRow/BoostColumn/BoostCells"]
 custom_minimum_size = Vector2(114, 36)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"BoostCellPanel"
 
-[node name="Cell3" type="Panel" parent="SafeArea/Content/Layout/BoostRow"]
+[node name="Cell3" type="Panel" parent="SafeArea/Content/Layout/BoostRow/BoostColumn/BoostCells"]
 custom_minimum_size = Vector2(114, 36)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"BoostCellPanel"
 
-[node name="Cell4" type="Panel" parent="SafeArea/Content/Layout/BoostRow"]
+[node name="Cell4" type="Panel" parent="SafeArea/Content/Layout/BoostRow/BoostColumn/BoostCells"]
 custom_minimum_size = Vector2(114, 36)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"BoostCellPanel"
+
+[node name="BoostTimer" type="Label" parent="SafeArea/Content/Layout/BoostRow/BoostColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 30
+text = "다음 충전 5:00:00"
+horizontal_alignment = 1
+
+[node name="RightPad" type="Control" parent="SafeArea/Content/Layout/BoostRow"]
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="OptionsButton" type="Button" parent="SafeArea/Content/Layout/BoostRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(66, 66)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+flat = true
+
+[node name="Gear" type="Control" parent="SafeArea/Content/Layout/BoostRow/OptionsButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 9.0
+offset_top = 9.0
+offset_right = -9.0
+offset_bottom = -9.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("10_gear")
+
+[node name="Icon" type="TextureRect" parent="SafeArea/Content/Layout/BoostRow/OptionsButton" node_paths=PackedStringArray("fallback")]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("8_image")
+assets = ExtResource("9_assets")
+slot = &"options_icon"
+fallback = NodePath("../Gear")
+
+[node name="EndPad" type="Control" parent="SafeArea/Content/Layout/BoostRow"]
+custom_minimum_size = Vector2(15, 0)
+layout_mode = 2
+mouse_filter = 2
 
 [node name="Center" type="VBoxContainer" parent="SafeArea/Content/Layout"]
 layout_mode = 2
@@ -236,9 +314,14 @@ target_scene = "res://scenes/main.tscn"
 script = ExtResource("1_nav")
 target_scene = "res://scenes/shop.tscn"
 
+[node name="OptionsNavigator" type="Node" parent="."]
+script = ExtResource("1_nav")
+target_scene = "res://scenes/options.tscn"
+
 [node name="AudioOptionsLoader" type="Node" parent="."]
 script = ExtResource("4_audio")
 
 [connection signal="start_swiped" from="SafeArea/Content/Layout/BottomNav" to="." method="_on_start_swiped"]
 [connection signal="start_game_requested" from="." to="GameNavigator" method="go"]
 [connection signal="shop_requested" from="." to="ShopNavigator" method="go"]
+[connection signal="pressed" from="SafeArea/Content/Layout/BoostRow/OptionsButton" to="OptionsNavigator" method="go"]

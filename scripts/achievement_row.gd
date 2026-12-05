@@ -42,6 +42,7 @@ func show_status(p_status: AchievementTracker.TierStatus) -> void:
 ## 보상 칸 = 받기 버튼 (E42): 달성 전에는 흐리게, 달성하면 또렷해지고 누르면 받는다. 받은 뒤에는 "받음".
 func _show_reward() -> void:
 	var waiting: bool = status.can_claim()
+	_claim_button.visible = not status.reward.is_empty()  # 보상 없이 기록만 하는 업적(E50)은 보상 칸이 없다
 	_claim_button.disabled = not waiting
 	_claim_button.text = "받음" if status.claimed else status.reward
 	_claim_button.theme_type_variation = &"HotButton" if waiting else &""

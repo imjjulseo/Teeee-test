@@ -1,11 +1,12 @@
 class_name ExplorerAbility
 extends Ability
 ## 탐험가 (상시): 판에 3×3 탐험 구역이 있다 (플레이어가 없는 곳, 능력 RNG). 구역 안에서 매치하면
-## 그 매치로 진행된 족보(완성된 것 제외)가 모두 한 칸 더 진행한다. 진행된 족보가 없으면 가장 많이 진행된 족보
-## (진행 비율, 같으면 점수가 높은 쪽) 한 칸. 쓴 구역은 사라지고 respawn_delay초(판 경과) 뒤 다른 곳에 생긴다.
+## 그 매치로 진행된 족보(완성된 것 제외)가 모두 bonus_steps칸 더 진행한다 (완성되면 거기서 멈춤, 1128j: 3칸). 진행된 족보가 없으면
+## 가장 많이 진행된 족보(진행 비율, 같으면 점수가 높은 쪽) 한 칸. 쓴 구역은 사라지고 respawn_delay초(판 경과) 뒤 다른 곳에 생긴다.
 
 @export var zone_size: int = 3
 @export var respawn_delay: float = 5.0
+@export var bonus_steps: int = 3
 
 ## 업적 지표: 구역 보너스 횟수.
 const METRIC_BONUSES: StringName = &"explorer_bonuses"
@@ -47,9 +48,12 @@ func override_clear(session: GameSession, color: int) -> RecipeSet.ClearOutcome:
 		if not outcome.completed_slots.has(slot) and not advanced.has(slot):
 			advanced.append(slot)
 	if advanced.is_empty():
-		advanced.append(recipes.most_advanced_slot(true))
+		recipes.advance_slot(recipes.most_advanced_slot(true), outcome)
+		return outcome
 	for slot: int in advanced:
-		recipes.advance_slot(slot, outcome)
+		for _step: int in bonus_steps:
+			if recipes.advance_slot(slot, outcome):
+				break
 	return outcome
 
 

@@ -32,6 +32,8 @@ var _tutorial: bool = false
 var _replay: bool = false
 ## 디버그: 이 씬의 판 제한시간 (PlayRequest.game_seconds, 0 = 평소대로).
 var _debug_seconds: float = 0.0
+## 결과 화면에서 경험치 2배로 한 번 더 얻을 경험치 (0 = 쓸 수 없음: 결과 전이거나 이미 씀).
+var _boost_exp: int = 0
 ## 이번 판 시작 때 첫 실전 판 안내를 띄운다.
 var _show_intro: bool = false
 ## 다음 판 시작 때 캐릭터 튜토리얼을 연다 (첫 뽑기 캐릭터 · 튜토리얼 다시 하기 · 튜토리얼 판 다시 시작).
@@ -347,7 +349,7 @@ func _on_flow_state_changed(state: GameFlow.GameState) -> void:
 			if _character != null:
 				_best_store.submit_character(_character.id, score)
 				flow_channel.character_best_ready.emit(_character.display_name, _best_store.best_of(_character.id))
-			var rewards: RunRewards.Result = RunRewards.compute(score, _flow.session.collected_coins(),
+			var rewards: RunRewards.Result = RunRewards.compute(score, _flow.session.stats.play_time, _flow.session.get_config().game_duration, _flow.session.collected_coins(),
 				_progress.level, _progress.experience, progression)
 			var coins_before: int = _progress.coins
 			_progress.apply_rewards(rewards)
@@ -356,12 +358,26 @@ func _on_flow_state_changed(state: GameFlow.GameState) -> void:
 			_log_playtest(PlaytestLog.END_RESULT)
 			flow_channel.result_ready.emit(score, _best_store.best, is_new_best, _flow.session.collected_coins())
 			flow_channel.rewards_ready.emit(rewards, coins_before, _progress.coins)
+			_boost_exp = rewards.exp_gained
+			flow_channel.exp_boost_ready.emit(_progress.boost_charges(progression, ExpBoost.now()))
 			flow_channel.achievements_ready.emit(GameController.achievement_lines(completions))
 			var flow: TutorialFlow = TutorialFlow.new(TutorialStore.new(save_path), tracker.store.stat("games"))
 			flow_channel.result_guided.emit(flow.guides_to_menu())
 		GameFlow.GameState.ABANDONED when not _trial and not _tutorial and not _in_lesson():
 			_log_playtest(PlaytestLog.END_ABANDONED)
 	flow_channel.state_changed.emit(state)
+
+
+## 결과 화면의 경험치 2배 (E44): 충전 하나를 쓰고 이번 판 경험치를 한 번 더 얻는다. 한 판에 한 번.
+func _on_exp_boost_requested() -> void:
+	if not is_running() or _flow.state != GameFlow.GameState.RESULT or _boost_exp <= 0:
+		return
+	if not _progress.spend_boost(progression, ExpBoost.now()):
+		return
+	var bonus: RunRewards.Result = RunRewards.bonus_experience(_boost_exp, _progress.level, _progress.experience, progression)
+	_boost_exp = 0
+	_progress.apply_rewards(bonus)
+	flow_channel.exp_boost_applied.emit(bonus, _progress.boost.count)
 
 
 ## 판이 끝날 때 플레이 기록 한 줄 (개발 빌드 + 설정이 켜져 있을 때만). 최고 점수와 달리 포기한 판도 남긴다.

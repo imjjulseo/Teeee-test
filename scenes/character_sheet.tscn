@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/character_info.tscn" id="2_info"]
 
 [node name="CharacterSheet" type="Control"]
+z_index = 2
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

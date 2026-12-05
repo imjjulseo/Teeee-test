@@ -38,7 +38,7 @@ text = "사용"
 
 [node name="FuseButton" type="Button" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(150, 96)
+custom_minimum_size = Vector2(150, 108)
 layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0

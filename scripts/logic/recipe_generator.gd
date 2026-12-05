@@ -10,6 +10,9 @@ var _first_color_min: int
 var _attempts: int
 ## 판의 색별 개수를 돌려주는 함수 () -> PackedInt32Array (씨앗은 자랄 색으로 센다).
 var _color_counts: Callable
+## 칸마다 favored_chance 확률로 이 색을 쓴다 (포세이돈: 파랑이 더 많이). Board.NO_COLOR면 보통.
+var favored_color: int = Board.NO_COLOR
+var favored_chance: float = 0.0
 
 
 func _init(color_count: int, rng: RandomNumberGenerator, first_color_min: int, attempts: int, color_counts: Callable) -> void:
@@ -39,9 +42,12 @@ func make_colors(length: int, avoid: Array[PackedInt32Array] = []) -> PackedInt3
 	return colors
 
 
-## 조건 없이 무작위 색 length개.
+## 조건 없이 무작위 색 length개 (favored_color가 있으면 칸마다 favored_chance 확률로 그 색).
 func random_colors(length: int) -> PackedInt32Array:
 	var colors: PackedInt32Array = PackedInt32Array()
 	for _i: int in length:
-		colors.append(_rng.randi_range(0, _color_count - 1))
+		if favored_color != Board.NO_COLOR and _rng.randf() < favored_chance:
+			colors.append(favored_color)
+		else:
+			colors.append(_rng.randi_range(0, _color_count - 1))
 	return colors

@@ -47,8 +47,10 @@ extends Resource
 @export var recipe_generation_attempts: int = 40
 
 @export_group("Coins")
-## 블록이 다 자랄 때 금화가 붙을 확률 0~1 (4.4장, E9).
-@export_range(0.0, 1.0) var coin_chance: float = 0.1
+## coin_spawn_interval초(판 경과)마다 금화가 하나 붙을 확률 0~1 (4.4장, 1128j: 1초마다 12%).
+@export_range(0.0, 1.0) var coin_chance: float = 0.12
+## 금화가 붙을지 보는 간격(판 경과 초).
+@export var coin_spawn_interval: float = 1.0
 ## 금화 수명(리필 시계 초).
 @export var coin_life: float = 15.0
 ## 판 위 금화 최대 수.
@@ -119,7 +121,7 @@ func validate() -> PackedStringArray:
 		errors.append("recipe scores must be >= 0")
 	if recipe_generation_attempts < 1:
 		errors.append("recipe_generation_attempts must be >= 1")
-	if coin_life <= 0.0 or coin_max < 0 or coin_value < 0 or coin_chain_gap < 0.0:
+	if coin_life <= 0.0 or coin_max < 0 or coin_value < 0 or coin_chain_gap < 0.0 or coin_spawn_interval <= 0.0:
 		errors.append("coin settings out of range")
 	if move_animation_time < 0.0 or clear_animation_time < 0.0:
 		errors.append("animation times must be >= 0")

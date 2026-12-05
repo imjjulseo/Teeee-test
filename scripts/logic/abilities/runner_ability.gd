@@ -2,11 +2,11 @@ class_name RunnerAbility
 extends Ability
 ## 묘수꾼 "수읽기": 남은 시간이 멈추고 씨앗이 전부 즉시 자란다. moves번 움직이거나 duration초가 지나면 풀린다.
 ## 수읽기 중 매치는 시간을 주지 않는 대신 깨진 자리 씨앗이 바로 자라고 moves번·duration초가 다시 시작된다.
-## 한 번의 수읽기는 처음 발동부터 max_duration초를 넘지 않는다 (재발동해도 이 한도는 처음 발동 기준).
+## 한 번의 수읽기는 처음 발동부터 max_duration초를 넘지 않는다. 수읽기 중에는 캐릭터 족보가 채워지지 않는다 (1128j).
 
-@export var moves: int = 8
+@export var moves: int = 9
 @export var duration: float = 6.0
-@export var max_duration: float = 10.0
+@export var max_duration: float = 15.0
 
 ## 업적 지표: 수읽기 한 번의 매치 수(가장 큰 값), 수읽기 중 매치 누적.
 const METRIC_READING_MATCHES_ONCE: StringName = &"runner_matches_once"
@@ -32,6 +32,10 @@ func trigger(session: GameSession) -> String:
 	time_left = duration
 	session.refill.mature_all()
 	return "수읽기: %d번 움직이거나 %s초가 지날 때까지 시간 정지" % [moves, Ability.format_seconds(duration)]
+
+
+func condition_frozen() -> bool:
+	return active
 
 
 func modify_match_time(_session: GameSession, seconds: float, _found: MatchRule.Found) -> float:

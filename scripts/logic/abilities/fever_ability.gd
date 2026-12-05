@@ -1,12 +1,12 @@
 class_name FeverAbility
 extends Ability
 ## 축제꾼 "피버": duration초(실제 플레이 시간) 동안 색과 무관하게 매치마다 스택 +1, 리필 시계 × refill_rate.
-## 끝나면 stack_points × n(n+1)/2점을 한 번에 얻는다 (5스택 750 · 10스택 2,750). 족보는 평소대로 진행한다.
-## 피버 중 재발동하면 남은 시간에 duration초를 더한다 (스택 유지). 판이 끝날 때 피버 중이면 그 자리에서 정산한다.
+## 끝나면 stack_points × n(n+1)/2점을 한 번에 얻는다 (5스택 1,050 · 10스택 3,850). 족보는 평소대로 진행한다.
+## 피버 중에는 캐릭터 족보가 채워지지 않는다 (1128j). 판이 끝날 때 피버 중이면 그 자리에서 정산한다.
 ## 피버를 발동시킨 매치는 스택에 들어가지 않는다 (세션이 on_match 뒤에 캐릭터 족보를 진행하므로).
 
-@export var duration: float = 10.0
-@export var stack_points: int = 50
+@export var duration: float = 12.0
+@export var stack_points: int = 70
 @export var refill_rate: float = 2.0
 
 ## 업적 지표: 피버 한 번의 스택(가장 큰 값), 피버 정산 점수 누적.
@@ -30,6 +30,10 @@ func on_match(session: GameSession, _color: int, _cells: Array[Vector2i]) -> voi
 	if is_active():
 		stacks += 1
 		session.metrics.record_max(METRIC_STACKS, stacks)
+
+
+func condition_frozen() -> bool:
+	return is_active()
 
 
 func clock_rate(clock: TimedSystem.Clock) -> float:

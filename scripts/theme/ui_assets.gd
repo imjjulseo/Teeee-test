@@ -13,8 +13,10 @@ extends Resource
 @export_group("Bottom Nav")
 ## 아래 줄 버튼 그림 ("상점" 같은 글자 대신).
 @export var shop_icon: Texture2D
+@export var characters_icon: Texture2D
 @export var achievements_icon: Texture2D
 @export var puzzle_icon: Texture2D
+## 메인의 설정 톱니바퀴 (경험치 2배 칸 오른쪽, 비면 코드로 그린 톱니바퀴).
 @export var options_icon: Texture2D
 
 @export_group("Main")

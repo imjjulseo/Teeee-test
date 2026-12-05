@@ -13,7 +13,7 @@
 [ext_resource type="Resource" path="res://resources/characters/wall.tres" id="12_wall"]
 [ext_resource type="Resource" path="res://resources/characters/marathon.tres" id="13_marathon"]
 [ext_resource type="Resource" path="res://resources/characters/bounty.tres" id="14_bounty"]
-[ext_resource type="Resource" path="res://resources/characters/painter.tres" id="15_painter"]
+[ext_resource type="Resource" path="res://resources/characters/alchemist.tres" id="36_alchemist"]
 [ext_resource type="Resource" path="res://resources/characters/navigator.tres" id="16_navigator"]
 [ext_resource type="Resource" path="res://resources/characters/explorer.tres" id="17_explorer"]
 [ext_resource type="Resource" path="res://resources/characters/bomber.tres" id="18_bomber"]
@@ -37,4 +37,4 @@
 
 [resource]
 script = ExtResource("1_roster")
-characters = Array[ExtResource("2_data")]([ExtResource("3_basic"), ExtResource("4_gardener"), ExtResource("10_twins"), ExtResource("5_clock"), ExtResource("11_artisan"), ExtResource("12_wall"), ExtResource("13_marathon"), ExtResource("14_bounty"), ExtResource("6_gambler"), ExtResource("15_painter"), ExtResource("9_joker"), ExtResource("16_navigator"), ExtResource("17_explorer"), ExtResource("18_bomber"), ExtResource("7_fever"), ExtResource("25_mirror"), ExtResource("19_poseidon"), ExtResource("20_colorblind"), ExtResource("21_retro"), ExtResource("22_architect"), ExtResource("23_wanderer"), ExtResource("26_seer"), ExtResource("24_runner"), ExtResource("27_sewer"), ExtResource("29_zeus"), ExtResource("30_photo"), ExtResource("31_arson"), ExtResource("32_madan"), ExtResource("28_vampire"), ExtResource("33_racer"), ExtResource("34_pachy"), ExtResource("35_ambi")])
+characters = Array[ExtResource("2_data")]([ExtResource("3_basic"), ExtResource("4_gardener"), ExtResource("5_clock"), ExtResource("11_artisan"), ExtResource("12_wall"), ExtResource("36_alchemist"), ExtResource("10_twins"), ExtResource("13_marathon"), ExtResource("14_bounty"), ExtResource("6_gambler"), ExtResource("9_joker"), ExtResource("16_navigator"), ExtResource("17_explorer"), ExtResource("27_sewer"), ExtResource("18_bomber"), ExtResource("7_fever"), ExtResource("25_mirror"), ExtResource("19_poseidon"), ExtResource("20_colorblind"), ExtResource("21_retro"), ExtResource("22_architect"), ExtResource("23_wanderer"), ExtResource("26_seer"), ExtResource("24_runner"), ExtResource("29_zeus"), ExtResource("30_photo"), ExtResource("31_arson"), ExtResource("32_madan"), ExtResource("28_vampire"), ExtResource("33_racer"), ExtResource("34_pachy"), ExtResource("35_ambi")])

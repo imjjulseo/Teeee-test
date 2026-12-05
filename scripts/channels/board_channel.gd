@@ -21,6 +21,8 @@ signal cells_blasted(cells: Array[Vector2i], color: int)
 signal display_style_changed(style: DisplayStyle)
 ## 튜토리얼이 퍼즐 모양을 깔았다 (판은 이미 다시 그렸다): origin(내 칸)에서 가까운 칸부터 튀어나오는 연출만.
 signal cells_stamped(cells: Array[Vector2i], origin: Vector2i)
+## 새 판이 깔렸다 (판 시작 때 한 번, board_created 다음): 왼쪽 열부터 차례로 나타나는 연출 (E45).
+signal board_dealt
 
 
 ## 새 판의 세션 이벤트를 이 채널로 연결하고, 초기 상태(캐릭터 외형 → 보드)를 알린다.
@@ -38,4 +40,5 @@ func bind(session: GameSession, character: CharacterData) -> void:
 	character_ready.emit(character)
 	display_style_changed.emit(session.display_style())
 	board_created.emit(session.board)
+	board_dealt.emit()
 	marks_changed.emit(session.board_marks())

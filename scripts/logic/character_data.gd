@@ -26,6 +26,11 @@ const GRADE_LETTERS: PackedStringArray = ["", "C", "B", "A", "S", "H"]
 @export_multiline var summary: String = ""
 ## 캐릭터 상세 시트 (8.1장)의 효과 자세한 설명. 비어 있으면 능력 설명을 쓴다.
 @export_multiline var detail_effect: String = ""
+## 능력이 둘인 캐릭터의 두 번째 능력 (예지안 예지, 방화광 진화, E43). 늘 켜져 있는 상시형. 비어 있으면 능력이 하나.
+@export var second_ability_name: String = ""
+@export_multiline var second_detail: String = ""
+## 캐릭터 정보에서 두 번째 능력을 먼저 설명한다 (예지안: 예지 → 예언).
+@export var second_first: bool = false
 ## 캐릭터 족보: 이 색 순서대로 블록을 깨면 능력 발동. 비어 있으면 발동형이 아니다.
 @export var condition_colors: PackedInt32Array = PackedInt32Array()
 

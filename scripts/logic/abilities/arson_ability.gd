@@ -4,19 +4,22 @@ extends Ability
 ## 탈 수 있는 이웃이 2칸 이상인 블록 중 무작위). 빨강은 리필되지 않는다 — 다른 색을 깨서 심는 씨앗에 빨강이 나오면 다른 색으로,
 ## 빨강을 깨면 그 자리는 잔불(빨강 씨앗)이 되어 다시 불이 된다.
 ## spread_interval초마다 불길 가장자리의 탈 수 있는 블록(다 자란, 빨강·파랑이 아닌) spread_count칸이 불이 된다 (warn_time초 전 예고).
-## 족보 다음 칸이 빨강일 때 빨강으로 매치하면 그 족보가 2칸 전진. 파랑(water_color) 매치마다 물방울 +1 (최대 water_max).
+## 족보 다음 칸이 빨강일 때 빨강으로 매치하면 그 족보가 2칸 전진하고 족보마다 남은 시간 + double_bonus_time초 (1128j).
+## 파랑(water_color) 매치마다 물방울 +1 (최대 water_max).
 ## 꾹 누르면 물방울 water_cost개로 불 절반을 끈다 (불이 2칸 이상일 때). 불과 잔불이 다 꺼지면 reignite_delay초 뒤 플레이어와
 ## 가장 먼 블록에 다시 불이 붙는다.
 
 @export var fire_color: int = 1
 @export var water_color: int = 2
-@export var spread_interval: float = 4.0
+@export var spread_interval: float = 8.0
 @export var spread_count: int = 3
 @export var warn_time: float = 1.0
 @export var reignite_delay: float = 3.0
 @export var water_max: int = 6
 @export var water_cost: int = 2
 @export var min_ignite_distance: int = 3
+## 빨강 족보 칸을 빨강으로 채워 2칸 전진할 때마다 얻는 시간.
+@export var double_bonus_time: float = 2.5
 
 ## 지표 (캐릭터 튜토리얼 목표): 물방울을 얻은 수, 소화한 수.
 const METRIC_WATER: StringName = &"arson_water"
@@ -24,7 +27,7 @@ const METRIC_DOUSES: StringName = &"arson_douses"
 
 var water: int = 0
 ## 다음 번짐까지 남은 시간.
-var spread_left: float = 4.0
+var spread_left: float = 8.0
 ## 이번 번짐으로 예고된 칸.
 var warned: Array[Vector2i] = []
 ## 다시 불이 붙을 때까지 남은 시간 (불이 남아 있으면 음수).
@@ -77,9 +80,13 @@ func override_clear(session: GameSession, color: int) -> RecipeSet.ClearOutcome:
 		return null
 	var recipes: RecipeSet = session.recipes
 	var outcome: RecipeSet.ClearOutcome = RecipeSet.ClearOutcome.new()
+	var doubles: int = 0
 	for slot: int in recipes.slot_count():
 		if recipes.recipes[slot].next_color() == fire_color and not recipes.advance_slot(slot, outcome):
 			recipes.advance_slot(slot, outcome)
+			doubles += 1
+	if doubles > 0:
+		session.add_time(double_bonus_time * doubles)
 	return outcome
 
 

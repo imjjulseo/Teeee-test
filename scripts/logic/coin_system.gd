@@ -1,8 +1,9 @@
 class_name CoinSystem
 extends TimedSystem
 ## 금화 (기획서 4.4장, E9). 리필 시계를 따른다.
-## - 블록이 다 자라는 순간 coin_chance 확률로 금화가 붙는다 (판 위 coin_max개 미만일 때만). 금화는 블록과 함께 움직인다.
-## - coin_life초가 지나면 사라진다.
+## - 판 경과 coin_spawn_interval초마다 coin_chance 확률로 금화 없는 다 자란 블록 하나에 금화가 붙는다 (판 위 coin_max개 미만일 때만,
+##   1128j: 1초마다 12%). 그 시각은 CoinSpawner(판 경과 시계)가 정하고 이 클래스의 try_spawn을 부른다. 금화는 블록과 함께 움직인다.
+## - coin_life초(리필 시계)가 지나면 사라진다.
 ## - 금화 블록이 매치로 깨지면 줍는다. 직전 금화로부터 coin_chain_gap초 안이면 연속: coin_value × 1, × 2, × 3 …
 
 ## 금화가 붙거나 사라진 칸.
@@ -35,19 +36,20 @@ func clock() -> TimedSystem.Clock:
 	return TimedSystem.Clock.REFILL
 
 
-## 다 자란 칸마다 금화가 붙을지 정한다.
-func on_cells_matured(cells: Array[Vector2i]) -> void:
-	if not enabled:
-		return
-	var attached: Array[Vector2i] = []
-	for pos: Vector2i in cells:
-		if _board.coin_count() >= _config.coin_max:
-			break
-		if GameRng.roll(_rng, _config.coin_chance):
-			_board.get_cell(pos).attach_coin(_config.coin_life)
-			attached.append(pos)
-	if not attached.is_empty():
-		coins_changed.emit(attached)
+## 금화가 붙을 차례: coin_chance 확률로 금화 없는 다 자란 블록 하나(무작위)에 금화를 붙인다. 붙인 칸 (없으면 (-1, -1)).
+func try_spawn() -> Vector2i:
+	if not enabled or not GameRng.roll(_rng, _config.coin_chance) or _board.coin_count() >= _config.coin_max:
+		return Vector2i(-1, -1)
+	var candidates: Array[Vector2i] = []
+	for pos: Vector2i in _board.positions_of_type(Board.CellType.COLOR_BLOCK):
+		if not _board.has_coin(pos):
+			candidates.append(pos)
+	if candidates.is_empty():
+		return Vector2i(-1, -1)
+	var pos: Vector2i = candidates[_rng.randi_range(0, candidates.size() - 1)]
+	_board.get_cell(pos).attach_coin(_config.coin_life)
+	coins_changed.emit([pos] as Array[Vector2i])
+	return pos
 
 
 ## 금화 연속을 처음부터 (튜토리얼 금화 퍼즐, HTML coinChain = 0).

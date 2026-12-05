@@ -46,7 +46,8 @@ id는 기획서 5.2장 표 (`clock` = 시계공 등).
 |---|---|
 | `logo` | 인트로 로고 (900×390 영역, 비율 유지) |
 | `coin_icon` / `diamond_icon` | 위 줄 지갑, 게임 HUD의 코인 — "●" "◆" 글자 대신 (글자 크기 정사각형) |
-| `shop_icon` · `achievements_icon` · `puzzle_icon` · `options_icon` | 아래 줄 버튼 그림, "상점" 등 글자 대신 (약 170×170) |
+| `shop_icon` · `characters_icon` · `achievements_icon` · `puzzle_icon` | 아래 줄 버튼 그림, "상점" 등 글자 대신 (약 170×170) |
+| `options_icon` | 메인의 설정 톱니바퀴 (66×66, 비면 코드로 그린 톱니바퀴) |
 | `swipe_hint` | 메인의 밀어서 시작 안내 (가로로 넓게, 96 높이) |
 | `back_icon` | 레벨 화면 뒤로가기 (180×132) |
 | `left_arrow` · `right_arrow` | 캐릭터 화면 좌우 화살표 (66×180) |

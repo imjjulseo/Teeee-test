@@ -83,19 +83,6 @@ func shown_step_count() -> int:
 	return _shown_steps
 
 
-## 족보 칸 크기(px)를 바꾼다. 족보 박스가 4개일 때 작게 한다.
-func set_step_size(step_size: float) -> void:
-	_step_size = step_size
-	for i: int in _steps_list.size():
-		_apply_step_size(_steps_list[i], _step_glyphs[i])
-
-
-## 캐릭터 카드 테두리 색 (캐릭터 색).
-func set_border_color(color: Color) -> void:
-	_border_color = color
-	if _panel_style != null and not dots_only:
-		_panel_style.border_color = color
-
 
 ## 캐릭터 카드 둘째 줄 상태 (남은 초·스택). 비어 있으면 능력 이름으로 돌아간다.
 func show_status(text: String) -> void:
@@ -135,10 +122,6 @@ func set_reduce_motion(enabled: bool) -> void:
 func is_breaking() -> bool:
 	return _breaking
 
-
-## 지금 보이는 족보의 색 (완성 파편 색, 깨지기 전 족보).
-func shown_colors() -> PackedInt32Array:
-	return _recipe.colors if _recipe != null else PackedInt32Array()
 
 
 ## 족보 완성: 지금 카드가 번쩍이며 깨진 뒤 next를 그리고 위에서 내려오게 한다 (HTML breakCard → cardBreak → cardIn).
@@ -218,13 +201,6 @@ func show_recipe(recipe: RecipeSet.Recipe, caption: String = "") -> void:
 		_set_ring(style, i == next)
 	_hit_new_steps(recipe, same)
 
-
-## 능력 발동 연출 (캐릭터 카드).
-func play_complete() -> void:
-	pivot_offset = size / 2.0
-	scale = Vector2.ONE * theme_data.recipe_complete_pop_scale
-	create_tween().tween_property(self, "scale", Vector2.ONE, 0.2) \
-		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## 현재 칸 크기 (테스트/디버그용).

@@ -94,6 +94,11 @@ func _tick_menu() -> void:
 		4:
 			if _play().runner.phase == PuzzleRunner.Phase.RESULT and step_time > 0.2:
 				expect((node("UI/ResultPanel").get_node("%ResultStars") as Label).text == "★★★", "three stars")
+				var board: Board = _play().puzzle().board
+				var empty: int = 0
+				for pos: Vector2i in board.neighbors(board.player_pos):
+					empty += 1 if board.get_cell_type(pos) == Board.CellType.EMPTY else 0
+				expect(empty == 4, "matched cells stay empty, nothing grows back (%d)" % empty)
 				expect(_result_detail().ends_with("첫 클리어 보상 ● 20"), "reward on the result (%s)" % _result_detail())
 				expect(ProgressStore.new().coins == _coins_before + 20 and PuzzleStore.new().is_rewarded("2a"), "coins and reward saved")
 				expect((node("UI/ResultPanel").get_node("%NextButton") as Button).text == "다음 퍼즐", "next puzzle button")

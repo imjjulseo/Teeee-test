@@ -64,9 +64,9 @@ func _pick() -> void:
 		"options":
 			_scroll = node("SafeArea/Content/Layout/Page/Box/Scroll")
 			_target = node("%QuickOptions/%DpadButton")  # 끌어도 패드로 바뀌면 안 된다
-		"achievements":
-			_scroll = node("%Scroll")
-			_target = (current_scene as AchievementsScreen).common_rows()[1]
+		"achievements":  # 공통 업적이 없어(1128j) 일반 탭은 짧다 → 긴 캐릭터 탭에서 본다
+			_scroll = node("%CharacterScroll")
+			_target = (current_scene as AchievementsScreen).character_groups()[0].rows()[1]
 
 
 func _first_box(scroll: ScrollContainer) -> Node:
@@ -113,6 +113,10 @@ func _tick_drag() -> void:
 			if current_scene != null and step_time > 0.6:
 				if mode == "shop" and (current_scene as ShopScreen).tab != ShopScreen.Tab.SHOP:  # 탭을 먼저 바꾸고 줄 자리가 정해진 뒤 고른다
 					(current_scene as ShopScreen).set_tab(ShopScreen.Tab.SHOP)
+					step_time = 0.0
+					return
+				if mode == "achievements" and (current_scene as AchievementsScreen).tab != AchievementsScreen.Tab.CHARACTER:
+					(current_scene as AchievementsScreen).set_tab(AchievementsScreen.Tab.CHARACTER)
 					step_time = 0.0
 					return
 				_pick()

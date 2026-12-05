@@ -1,9 +1,9 @@
 class_name RetroAbility
 extends Ability
 ## 레트로 "흑백": duration초(실제 플레이 시간) 동안 판·족보가 흑백(문양으로만 구분)이 되고, 완성한 족보 점수 × multiplier
-## (족보마다 반올림). 족보 완성으로 늘어나지는 않는다. 효과 중 재발동하면 남은 시간에 더한다.
+## (족보마다 반올림). 족보 완성으로 늘어나지는 않는다. 효과 중에는 캐릭터 족보가 채워지지 않는다 (1128j).
 
-@export var duration: float = 10.0
+@export var duration: float = 15.0
 @export var multiplier: float = 2.0
 
 ## 업적 지표: 흑백 한 번에 완성한 족보 수(가장 큰 값), 흑백 중 얻은 족보 점수.
@@ -21,6 +21,10 @@ func trigger(session: GameSession) -> String:
 		_window.begin()
 		session.notify_display_changed()
 	return "레트로: %s초 동안 점수 ×%s" % [Ability.format_seconds(duration), Ability.format_number(multiplier)]
+
+
+func condition_frozen() -> bool:
+	return is_active()
 
 
 func modify_outcome(session: GameSession, outcome: RecipeSet.ClearOutcome) -> void:

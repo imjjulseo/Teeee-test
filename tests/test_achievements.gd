@@ -75,6 +75,10 @@ func test_book_is_valid_and_covers_the_roster() -> void:
 	var book: AchievementBook = _book()
 	assert_true(book.validate().is_empty(), "%s" % [book.validate()])
 	assert_eq([book.common.size(), book.chains.size(), book.hidden.size()], [6, 31, 3])
+	assert_eq([book.common_coin(0), book.common_coin(2), book.common_diamond(2), book.common_reward_text(1)], [0, 0, 0, ""],
+		"common achievements are records only (E50)")
+	assert_eq([book.tier_coin(0), book.tier_coin(1), book.tier_coin(2), book.tier_diamond(1), book.tier_diamond(2)], [50, 150, 300, 0, 0],
+		"character tiers pay coins only (1128j)")
 	var pending: Array[StringName] = []
 	for character: CharacterData in _roster().characters:
 		if book.chain_for(character.id) == null:
@@ -118,8 +122,7 @@ func test_design_doc_matches_the_book() -> void:
 		assert_true(doc.contains(row), "8.6 row '%s'" % row)
 	for item: HiddenAchievement in book.hidden:
 		assert_true(doc.contains("| %s | %s |" % [_roster().find(item.character_id).display_name, item.text]), "8.7 %s" % item.character_id)
-	assert_true(doc.contains("단계 보상 I 코인 %d · II 다이아 %d · III 다이아 %d" % [book.tier_coin(0), book.tier_diamond(1), book.tier_diamond(2)]))
-	assert_true(doc.contains("입문 코인 %d · 숙련 다이아 %d · 극한 다이아 %d" % [book.tier_coin(0), book.tier_diamond(1), book.tier_diamond(2)]))
+	assert_true(doc.contains("입문 코인 %d · 숙련 코인 %d · 극한 코인 %d" % [book.tier_coin(0), book.tier_coin(1), book.tier_coin(2)]))
 
 
 # --- 평가 ------------------------------------------------------------------------
@@ -145,7 +148,7 @@ func test_character_tiers_complete_in_order_and_are_claimed_by_hand() -> void:
 	assert_false(tracker.claim(status[0]), "only once")
 	assert_false(tracker.claim(status[2]), "not reached")
 	progress = ProgressStore.new(TEST_SAVE)
-	assert_eq([progress.coins, progress.diamonds], [100, 10], "입문 ● 100 + 숙련 ◆ 10")
+	assert_eq([progress.coins, progress.diamonds], [200, 0], "입문 ● 50 + 숙련 ● 150")
 	assert_false(_tracker().has_claimable(), "claims are saved")
 
 
@@ -178,11 +181,11 @@ func test_common_achievements_accumulate_over_games() -> void:
 	var store: AchievementStore = AchievementStore.new(TEST_SAVE)
 	assert_eq([store.stat("games"), store.stat("blocks")], [10, 400])
 	var tracker: AchievementTracker = _tracker()
-	var games: AchievementTracker.TierStatus = tracker.common_status(_book().common[3], 0)
-	assert_eq([games.name, games.value, games.goal, games.can_claim()], ["단골 I", 10, 10, true], "reached tier waits for the claim")
-	assert_true(tracker.claim(games))
-	games = tracker.common_status(_book().common[3], 0)
-	assert_eq([games.name, games.text, games.value, games.goal, games.can_claim()], ["단골 II", "플레이한 판 100", 10, 100, false], "next tier shown after claiming")
+	assert_true(AchievementStore.new(TEST_SAVE).is_claimed(tracker.book.common[3].id_for(0)), "no reward → counted as received at once (E50)")
+	var games: AchievementTracker.TierStatus = tracker.common_status(tracker.book.common[3], 0)
+	assert_eq([games.name, games.text, games.value, games.goal, games.can_claim(), games.reward], ["단골 II", "플레이한 판 100", 10, 100, false, ""], "next tier shown right away")
+	assert_false(tracker.has_claimable(), "nothing to claim, no red dot")
+	assert_eq(ProgressStore.new(TEST_SAVE).coins, 0, "no coins from common achievements")
 
 
 func test_best_score_and_owned_characters() -> void:
@@ -193,12 +196,12 @@ func test_best_score_and_owned_characters() -> void:
 	assert_eq(_names(tracker.check_common(5000)), PackedStringArray(["최고 기록 I", "수집가 I"]))
 	assert_eq(tracker.check_common(5000).size(), 0, "once")
 	assert_eq(ProgressStore.new(TEST_SAVE).coins, 0, "reaching pays nothing")
-	assert_eq(_names(_tracker().check_common(12000)), PackedStringArray(["최고 기록 II"]))
+	var lines: Array[PackedStringArray] = GameController.achievement_lines(_tracker().check_common(12000))
+	assert_eq(lines, [PackedStringArray(["업적 최고 기록 II", "달성"])] as Array[PackedStringArray], "record only: no claim on the result screen")
 	var fresh: AchievementTracker = _tracker()
-	assert_true(fresh.claim(fresh.common_status(_book().common[2], 12000)))
-	assert_true(fresh.claim(fresh.common_status(_book().common[2], 12000)))
-	assert_eq(ProgressStore.new(TEST_SAVE).coins, 100, "최고 기록 I ● 100")
-	var best: AchievementTracker.TierStatus = fresh.common_status(_book().common[2], 12000)
+	assert_false(fresh.claim(fresh.common_status(fresh.book.common[2], 12000)), "nothing to claim")
+	assert_eq(ProgressStore.new(TEST_SAVE).coins, 0)
+	var best: AchievementTracker.TierStatus = fresh.common_status(fresh.book.common[2], 12000)
 	assert_eq([best.name, best.value, best.goal, best.done], ["최고 기록 III", 12000, 20000, false], "next tier after II")
 
 

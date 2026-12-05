@@ -70,16 +70,16 @@ func _tick_intro() -> void:
 			if in_scene("LevelRewards", 0.6):
 				var screen: LevelRewardsScreen = current_scene as LevelRewardsScreen
 				var rows: Array[LevelRewardRow] = screen.rows()
-				expect(rows.size() == 30, "30 levels (%d)" % rows.size())
-				expect(rows[0].level == 30 and rows[rows.size() - 1].level == 1, "Lv1 at the bottom")
+				expect(rows.size() == 40, "40 levels (%d)" % rows.size())
+				expect(rows[0].level == 40 and rows[rows.size() - 1].level == 1, "Lv1 at the bottom")
 				expect(rows[rows.size() - 1].rewards_text() == "시작 보드 / 3색, 족보 2칸", "Lv1 reward (%s)" % rows[rows.size() - 1].rewards_text())
-				expect(rows[30 - 10].rewards_text().contains("영웅 선택권") and rows[30 - 10].is_big(), "Lv10 hero ticket: big node")
-				expect(not rows[30 - 9].is_big(), "normal level: small node")
+				expect(rows[40 - 10].rewards_text().contains("영웅 선택권") and rows[40 - 10].is_big(), "Lv10 hero ticket: big node")
+				expect(not rows[40 - 9].is_big(), "normal level: small node")
 				var current: LevelRewardRow = screen.current_row()
 				expect(current != null and current.level == LEVEL, "current level row")
 				var view: Rect2 = (node("%Scroll") as Control).get_global_rect()
 				expect(view.grow(0.5).encloses(current.get_global_rect()), "scrolled to the current level")
-				expect(rows[30 - LEVEL - 1].level == LEVEL + 1 and rows[30 - LEVEL - 1].stem_ratio() == 0.0, "no exp yet")
+				expect(rows[40 - LEVEL - 1].level == LEVEL + 1 and rows[40 - LEVEL - 1].stem_ratio() == 0.0, "no exp yet")
 				expect(current.stem_ratio() == 1.0 and rows[0].stem_ratio() == 0.0, "stems full below, empty above")
 				expect((node("%SummaryLabel") as Label).text == "레벨 %d" % LEVEL, "level (%s)" % (node("%SummaryLabel") as Label).text)
 				shot("level_rewards")
@@ -90,7 +90,7 @@ func _tick_intro() -> void:
 				finish()
 
 
-## 실제 터치로 블록을 위로 민다.
+## 실제 터치로 블록을 위로 민다: 손을 떼기 전에는 시작하지 않고, 덜 밀고 놓으면 제자리, 끝까지 밀고 놓으면 시작 (E43).
 func _tick_swipe() -> void:
 	var gesture: Control = null if current_scene == null or current_scene.name != "MainMenu" else node("%BottomNav/%BlockGesture")
 	match step:
@@ -101,17 +101,43 @@ func _tick_swipe() -> void:
 				next_step()
 		1:
 			if step_time > 0.03:
+				_pos += Vector2.UP * 30.0
+				drag(_pos)
+				step_time = 0.0
+				if _pos.y < gesture.get_global_rect().get_center().y - 60.0:  # 반쯤만
+					touch(_pos, false)
+					next_step()
+		2:
+			if step_time > 0.4:
+				expect(current_scene.name == "MainMenu", "half a swipe does not start")
+				expect(absf((node("%BottomNav") as BottomNav).block().get_global_rect().get_center().y - gesture.get_global_rect().get_center().y) < 1.0, "the block goes back")
+				_pos = gesture.get_global_rect().get_center()
+				touch(_pos, true)
+				next_step()
+		3:
+			if step_time > 0.03:
 				_pos += Vector2.UP * 60.0
 				drag(_pos)
 				step_time = 0.0
 				if _pos.y < gesture.get_global_rect().get_center().y - 200.0:
 					next_step()
-		2:
-			if current_scene != null and current_scene.name == "Main":
+		4:
+			if step_time > 0.2 and _pos.y > (node("%GhostBlock") as Control).get_global_rect().get_center().y - 300.0:
+				_pos += Vector2.UP * 80.0  # 시작 칸보다 위까지 계속 끈다
+				drag(_pos)
+				step_time = 0.1
+			elif step_time > 0.6:
+				var block_y: float = (node("%BottomNav") as BottomNav).block().global_position.y
+				expect(absf(block_y - (node("%GhostBlock") as Control).global_position.y) < 2.0, "the block follows the finger up to the start slot and stops there (%.0f)" % block_y)
+				shot("swipe_held")
+				expect(current_scene.name == "MainMenu", "still holding → no start yet")
 				touch(_pos, false)
+				next_step()
+		5:
+			if current_scene != null and current_scene.name == "Main":
 				finish()
 			elif step_time > 2.0:
-				fail("swipe did not start the game")
+				fail("releasing did not start the game")
 				finish()
 
 
@@ -119,17 +145,31 @@ func _tick_tap() -> void:
 	match step:
 		0:
 			if in_scene("MainMenu", 0.5):
-				click_control(node("%BottomNav/%BlockGesture"))
+				expect(not node("%BottomNav").has_node("Buttons/OptionsButton") and node("%BottomNav").has_node("Buttons/CharactersButton"), "settings left the bottom nav, characters joined")
+				click_control(node("%BottomNav/%BlockGesture"))  # 메인에서 홈은 아무 일 없음
 				next_step()
 		1:
-			if in_scene("CharacterSelect", 0.6):
-				click_control(node("%BottomNav/%BlockGesture"))
+			if step_time > 0.4:
+				expect(current_scene.name == "MainMenu", "home on the main screen stays")
+				click_control(node("%BottomNav/%CharactersButton"))
 				next_step()
 		2:
+			if in_scene("CharacterSelect", 0.6):
+				click_control(node("%BottomNav/%BlockGesture"))  # 홈 → 메인
+				next_step()
+		3:
+			if in_scene("MainMenu", 0.4):
+				click_control(node("%OptionsButton"))  # 톱니바퀴
+				next_step()
+		4:
+			if in_scene("OptionsMenu", 0.4):
+				click_control(node("%BottomNav/%BlockGesture"))
+				next_step()
+		5:
 			if in_scene("MainMenu", 0.4):
 				click_control(node("%BottomNav/%ShopButton"))
 				next_step()
-		3:
+		6:
 			if in_scene("Shop", 0.4):
 				expect((current_scene as ShopScreen).tab == ShopScreen.Tab.GACHA, "the shop opens on gacha")
 				var active: Button = node("%BottomNav/%ShopButton")
@@ -137,15 +177,15 @@ func _tick_tap() -> void:
 				shot("nav_shop")
 				click_control(node("%TopBar/%LevelButton"))
 				next_step()
-		4:
+		7:
 			if in_scene("LevelRewards", 0.4):
 				click_control(node("%BackButton"))
 				next_step()
-		5:
+		8:
 			if in_scene("Shop", 0.3):
 				click_control(node("%BottomNav/%ShopButton"))
 				next_step()
-		6:
+		9:
 			if in_scene("MainMenu", 0.3):
 				finish()
 

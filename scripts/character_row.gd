@@ -65,6 +65,16 @@ func show_character(character: CharacterData) -> void:
 	(_sheen.material as ShaderMaterial).set_shader_parameter("band_color", band)
 
 
+## 지속 효과 중이라 캐릭터 족보가 채워지지 않는 동안 족보 점을 흐리게 한다 (1128j).
+func show_locked(locked: bool) -> void:
+	recipe_view.modulate = theme_data.ability_locked_modulate if locked else Color.WHITE
+
+
+## 족보 점이 잠겨 흐린지 (테스트/디버그용).
+func shows_locked() -> bool:
+	return recipe_view.modulate != Color.WHITE
+
+
 ## 둘째 줄 상태 문구 (남은 초·스택). 비어 있으면 능력 이름.
 func show_status(text: String, fallback: String) -> void:
 	_status.text = text if not text.is_empty() else fallback

@@ -11,8 +11,8 @@ extends Resource
 @export var steps: Array[TutorialStep] = []
 
 @export_group("Flow")
-## 튜토리얼 흐름의 첫 뽑기로 나오는 캐릭터 (아직 없는 것 중 무작위).
-@export var first_pull: Array[StringName] = [&"gardener", &"clock"]
+## 튜토리얼 흐름의 첫 뽑기로 나오는 캐릭터 (아직 없는 것 중 무작위). 정원사 고정 — 시계공은 첫 판에서 캐릭터 족보를 쓰기 어렵다 (E47).
+@export var first_pull: Array[StringName] = [&"gardener"]
 ## 첫 뽑기 전 상점에 처음 들어오면 1회분 코인을 준다.
 @export var gift_first_pull: bool = true
 ## 첫 실전 판 안내.

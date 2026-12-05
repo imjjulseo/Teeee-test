@@ -123,7 +123,7 @@ func _init(p_config: GameConfig, rng: RandomNumberGenerator, p_board: Board = nu
 	if ability != null:
 		refill.color_filter = ability.refill_colors
 	coins = CoinSystem.new(board, _config, GameRng.derive(base_seed, GameRng.Stream.COINS))
-	_timed_systems = [refill, coins]
+	_timed_systems = [refill, coins, CoinSpawner.new(coins, _config)]
 	# 세션 signal로 전달한다. 메서드로 연결해야 세션 ↔ 구성 요소 순환 참조가 생기지 않는다.
 	refill.cells_matured.connect(_on_cells_matured)
 	coins.coins_changed.connect(_on_coins_changed)
@@ -520,7 +520,6 @@ func _trigger_ability() -> void:
 
 
 func _on_cells_matured(cells: Array[Vector2i]) -> void:
-	coins.on_cells_matured(cells)
 	cells_refilled.emit(cells)
 
 

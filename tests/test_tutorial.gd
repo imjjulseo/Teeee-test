@@ -137,7 +137,7 @@ func test_tutorial_script_is_valid() -> void:
 	assert_eq([PuzzleLevelStep.progress_dots(0, 3), PuzzleLevelStep.progress_dots(2, 3)], ["●○○", "●●●"], "progress bar, no level number")
 	var config: GameConfig = tutorial.apply_to(make_config())
 	assert_eq([config.color_count, config.refill_total_start, config.refill_total_end], [3, 2.0, 2.0])
-	assert_eq(tutorial.first_pull, [&"gardener", &"clock"] as Array[StringName])
+	assert_eq(tutorial.first_pull, [&"gardener"] as Array[StringName], "first pull is the gardener (E47)")
 
 
 func test_match_planner_finds_the_shortest_match() -> void:
@@ -190,18 +190,16 @@ func test_replace_all_recipes() -> void:
 
 # --- 흐름 보상 ------------------------------------------------------------------------
 
-func test_first_pull_is_fixed_until_both_are_owned() -> void:
+func test_first_pull_is_the_gardener() -> void:
 	var collection: CharacterCollection = CharacterCollection.new(_roster(), ProgressStore.new(TEST_SAVE), CharacterStore.new(TEST_SAVE),
 		(load("res://resources/gacha.tres") as GachaConfig))
 	var shop: CharacterShop = CharacterShop.new(collection, _rng(4))
-	collection.progress.add_currency(500 * 3, 0)
-	var forced: Array[StringName] = [&"gardener", &"clock"]
+	collection.progress.add_currency(500 * 2, 0)
+	var forced: Array[StringName] = (load("res://resources/tutorial.tres") as TutorialScript).first_pull
 	var first: CharacterShop.PullResult = shop.pull(forced)
-	assert_true(forced.has(first.character.id) and first.is_new, "first pull from the fixed pair")
+	assert_true(first.character.id == &"gardener" and first.is_new, "first pull is fixed to the gardener (E47)")
 	var second: CharacterShop.PullResult = shop.pull(forced)
-	assert_true(forced.has(second.character.id) and second.character != first.character, "the other one")
-	var third: CharacterShop.PullResult = shop.pull(forced)
-	assert_true(third != null, "both owned → normal pull")
+	assert_true(second != null, "already owned → normal pull")
 
 
 func test_tutorial_achievement_pays_once() -> void:

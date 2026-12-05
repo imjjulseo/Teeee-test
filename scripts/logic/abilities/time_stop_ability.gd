@@ -1,9 +1,9 @@
 class_name TimeStopAbility
 extends Ability
 ## 시계공 "정지": duration초(실제 플레이 시간) 동안 남은 시간이 줄지 않는다.
-## 리필·금화·이동은 계속 진행된다. 정지 중 재발동하면 남은 정지 시간에 이어 붙인다.
+## 리필·금화·이동은 계속 진행된다. 정지 중에는 캐릭터 족보가 채워지지 않는다 (1128j).
 
-@export var duration: float = 4.0
+@export var duration: float = 2.0
 
 ## 업적 지표: 정지 한 번 동안 매치·완성 수(가장 큰 값), 정지 중 얻은 점수.
 const METRIC_STOP_MATCHES: StringName = &"clock_stop_matches"
@@ -18,7 +18,12 @@ func trigger(_session: GameSession) -> String:
 	if not is_active():
 		_window.begin()
 	time_left += duration
-	return "정지: %s초" % Ability.format_seconds(duration)
+	return "시간 정지: %s초" % Ability.format_seconds(duration)
+
+
+## 지속 효과가 켜진 동안 캐릭터 족보는 채워지지 않는다 (1128j: 이어 발동으로 판이 끝나지 않는 것을 막음).
+func condition_frozen() -> bool:
+	return is_active()
 
 
 func clock_rate(clock: TimedSystem.Clock) -> float:

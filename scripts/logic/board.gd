@@ -197,7 +197,7 @@ func neighbors(center_pos: Vector2i) -> Array[Vector2i]:
 	return result
 
 
-## 다 자란 블록의 색만 바꾼다 (금화는 그대로). 능력으로 칠할 때 쓴다 (화가).
+## 다 자란 블록의 색만 바꾼다 (금화는 그대로). 능력으로 칠할 때 쓴다 (연금술사).
 func recolor_block(pos: Vector2i, color: int) -> void:
 	var cell: BoardCell = get_cell(pos)
 	if cell.is_block():
@@ -208,10 +208,6 @@ func recolor_block(pos: Vector2i, color: int) -> void:
 static func distance(a: Vector2i, b: Vector2i) -> int:
 	return absi(a.x - b.x) + absi(a.y - b.y)
 
-
-## 플레이어 바로 옆(상하좌우) 칸 cell로 가는 방향. 옆 칸이 아니면 Vector2i.ZERO (옆 칸 탭 이동, 3.2장).
-func direction_toward(cell: Vector2i) -> Vector2i:
-	return direction_from(player_pos, cell)
 
 
 ## from 바로 옆(상하좌우) 칸 cell로 가는 방향. 옆 칸이 아니면 Vector2i.ZERO.

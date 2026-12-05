@@ -168,7 +168,7 @@ func _refresh_shop(progress: ProgressStore) -> void:
 		var tickets: int = progress.ticket_count(section.grade)
 		_ticket_use.sync(section.grade, tickets)
 		section.show_shop(gacha.is_shop_open(section.grade, progress.level), gacha.shop_level(section.grade))
-		section.ticket_row().show_count(tickets, shop.can_fuse(section.grade), _ticket_use.is_on(section.grade))
+		section.ticket_row().show_count(tickets, shop.can_fuse(section.grade), _ticket_use.is_on(section.grade), gacha.fuse_count)
 		for card: ShopCard in section.cards():
 			card.show_action(collection.purchase_action(card.character, _ticket_use.is_on(section.grade)))
 
