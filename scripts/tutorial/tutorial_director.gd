@@ -429,7 +429,7 @@ func cheer(text: String, grade: int = -1) -> void:
 
 ## 캐릭터 튜토리얼 활용 연습 제목 ("시계공 · 활용").
 func lesson_head() -> String:
-	return lessons.lesson_head % session.character.display_name
+	return lessons.lesson_head.replace("%s", session.character.display_name)
 
 
 ## 문구의 {A} {B} {C} {A을} {next}를 채운다.
@@ -505,11 +505,16 @@ func _remember_caption(mode: SpotlightOverlay.Mode, head: String, text: String, 
 func _close_moment() -> void:
 	_moment_open = false
 	_moment_holes = PackedStringArray()
-	if running and _caption_mode == SpotlightOverlay.Mode.ACT and _banner_left < 0.0:
+	if running and _caption_mode == SpotlightOverlay.Mode.ACT and _banner_left < 0.0 and not _puzzle_caption_is_stale():
 		spotlight.open(SpotlightOverlay.Mode.ACT, _caption_head, _caption_text, holes_for(_caption_holes))
 		_decorate_caption()
 	else:
 		spotlight.close()
+
+
+## 순간 설명이 뜨는 사이 퍼즐이 풀렸으면 앞의 퍼즐 설명은 더 이상 맞지 않는다 (닫을 때 다시 띄우면 잠깐 깜빡인다).
+func _puzzle_caption_is_stale() -> bool:
+	return _puzzle_caption_open and _runner != null and not _runner.is_playing()
 
 
 # --- 판 · 족보 --------------------------------------------------------------------

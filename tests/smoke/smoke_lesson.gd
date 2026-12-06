@@ -1,7 +1,7 @@
 extends "res://tests/smoke/smoke_base.gd"
 ## 6c 캐릭터 튜토리얼 (기획서 8.8장). 모드:
 ## - first : 첫 뽑기로 받은 시계공으로 시작 → 캐릭터 튜토리얼 판(시간 안 흐름) → 소개·캐릭터 족보 설명 클릭 → 발동해 보기 퍼즐(실제 방향키)
-##           → 발동 순간 설명 → 정지 중 매치(활용) → 준비 끝 "시작" → 같은 캐릭터 실전 판 (보상 있는 판, 순간 설명 이어짐)
+##           → 발동 순간 설명(시계공은 활용 연습 없음) → 준비 끝 "시작" → 같은 캐릭터 실전 판 (보상 있는 판, 순간 설명 이어짐)
 ## - wall  : 튜토리얼 / 체험 요청(체험)으로 벽 타는 자 → 연습 판에서 실제 위 키로 벽 매치 → 벽 매치 순간 설명 → 한 번 더 → 캐릭터 화면으로
 ## - offer : 처음 쓰는 축제꾼 → "튜토리얼 / 바로 시작" 질문 → 바로 시작 실제 클릭 → 그냥 판, 처음 사용 기록
 ## - accept: 같은 질문에서 튜토리얼 실제 클릭 → 캐릭터 튜토리얼
@@ -14,6 +14,7 @@ var _cooldown: float = 0.0
 var _lesson_session: GameSession
 var _shots: Dictionary[String, bool] = {}
 var _moments: int = 0
+var _moment_was_open: bool = false
 
 
 func _setup() -> void:
@@ -90,6 +91,7 @@ func _tick_lesson() -> void:
 			if not controller.is_lesson():
 				next_step()
 				return
+			_check_no_stale_caption()
 			_cooldown -= 1.0 / 60.0
 			if _cooldown <= 0.0:
 				_drive()
@@ -97,6 +99,18 @@ func _tick_lesson() -> void:
 			if step_time > 0.5:
 				_check_real_game()
 				finish()
+
+
+## 발동 순간 설명을 닫은 뒤, 이미 풀린 퍼즐의 설명이 잠깐 다시 뜨면 안 된다 (준비 끝 전에 앞 팝업이 깜빡이던 버그).
+func _check_no_stale_caption() -> void:
+	var director: TutorialDirector = _director()
+	if director.is_moment_open():
+		_moment_was_open = true
+		return
+	var runner: PuzzleRunner = director.runner()
+	if _moment_was_open and runner != null and not runner.is_playing() and _spot().is_open():
+		fail("stale puzzle caption reopened after the moment (%s)" % _spot().caption_text())
+		_moment_was_open = false
 
 
 func _drive() -> void:
