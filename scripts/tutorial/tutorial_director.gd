@@ -17,6 +17,8 @@ extends Node
 signal finished
 ## 캐릭터 튜토리얼이 끝났다 (끝까지 또는 건너뛰기) — 실전 판으로.
 signal lesson_finished
+## 마지막 튜토리얼이 건너뛰기로 끝났는지 (체험 판은 건너뛰면 바로 나간다).
+var skipped: bool = false
 
 ## 매치 한 번의 정보 (단계가 목표를 센다).
 class MatchInfo:
@@ -146,8 +148,10 @@ func begin(p_session: GameSession) -> void:
 
 
 ## 캐릭터 튜토리얼을 처음부터 (튜토리얼 판의 세션, 남은 시간은 흐르지 않는다).
-func begin_lesson(p_session: GameSession, p_lesson: CharacterTutorial) -> void:
-	_start_steps(p_session, lessons.steps_for(p_lesson, p_session.character), p_lesson)
+## practice면 체험 판이라 끝난 뒤에도 판이 이어진다 (keep_practicing).
+func begin_lesson(p_session: GameSession, p_lesson: CharacterTutorial, practice: bool = false) -> void:
+	_start_steps(p_session, lessons.steps_for(p_lesson, p_session.character, practice), p_lesson)
+	skipped = false
 	guide = CharacterMomentGuide.new(p_lesson, p_session.character.has_recipe())
 
 
@@ -202,7 +206,18 @@ func show_intro(p_session: GameSession) -> void:
 ## 건너뛰기: 남은 단계 없이 끝낸다.
 func skip() -> void:
 	if running:
+		skipped = true
 		_complete()
+
+
+## 체험 판의 튜토리얼이 끝난 뒤 판을 이어 간다: 설명 없이 자유롭게 움직이고, 남은 시간은 흐르지 않는다.
+## 남은 순간 설명(guide)은 계속 이어진다.
+func keep_practicing() -> void:
+	running = false
+	lesson = null
+	_reset_tools()
+	if session != null:
+		session.frozen_clocks = [TimedSystem.Clock.TIMER] as Array[TimedSystem.Clock]
 
 
 func is_running() -> bool:

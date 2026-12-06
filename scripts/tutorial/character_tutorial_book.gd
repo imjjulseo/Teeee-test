@@ -21,6 +21,8 @@ extends Resource
 @export var ready_head: String = "준비 끝"
 @export_multiline var ready_text: String = "이제 실전이에요.\n움직이면 시간이 흘러요"
 ## "준비 끝" 칸의 버튼 문구. 비어 있으면 다른 설명 칸처럼 화면을 눌러 넘긴다.
+## 체험 판의 "준비 끝" 글: 튜토리얼이 끝나도 판이 이어진다 (실전이 아님).
+@export_multiline var ready_text_practice: String = "이제 마음껏 연습해 보세요\n일시정지 메뉴에서 나갈 수 있어요"
 @export var ready_button: String = ""
 @export var cheer: String = "좋아요!"
 ## 처음 쓰는 캐릭터에게 묻기 (HTML coach).
@@ -42,7 +44,7 @@ func title_for(tutorial: CharacterTutorial, character: CharacterData) -> String:
 
 
 ## 한 캐릭터의 튜토리얼 단계 (발동형 = 캐릭터 족보가 있는 캐릭터).
-func steps_for(tutorial: CharacterTutorial, character: CharacterData) -> Array[TutorialStep]:
+func steps_for(tutorial: CharacterTutorial, character: CharacterData, practice: bool = false) -> Array[TutorialStep]:
 	var steps: Array[TutorialStep] = []
 	var keyed: bool = character.has_recipe()
 	var intro_holes: PackedStringArray = PackedStringArray(["chr"]) if keyed else tutorial.intro_holes + PackedStringArray(["chr"])
@@ -57,7 +59,7 @@ func steps_for(tutorial: CharacterTutorial, character: CharacterData) -> Array[T
 		steps.append(trigger)
 	for lesson: CharacterLessonStep in tutorial.lessons:
 		steps.append(lesson)
-	steps.append(CharacterTutorialBook._say(ready_head.replace("%s", character.display_name), ready_text, PackedStringArray(), ready_button))
+	steps.append(CharacterTutorialBook._say(ready_head.replace("%s", character.display_name), ready_text_practice if practice else ready_text, PackedStringArray(), ready_button))
 	return steps
 
 

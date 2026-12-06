@@ -2,7 +2,7 @@ extends "res://tests/smoke/smoke_base.gd"
 ## 6c 캐릭터 튜토리얼 (기획서 8.8장). 모드:
 ## - first : 첫 뽑기로 받은 시계공으로 시작 → 캐릭터 튜토리얼 판(시간 안 흐름) → 소개·캐릭터 족보 설명 클릭 → 발동해 보기 퍼즐(실제 방향키)
 ##           → 발동 순간 설명(시계공은 활용 연습 없음) → 준비 끝 "시작" → 같은 캐릭터 실전 판 (보상 있는 판, 순간 설명 이어짐)
-## - wall  : 튜토리얼 / 체험 요청(체험)으로 벽 타는 자 → 연습 판에서 실제 위 키로 벽 매치 → 벽 매치 순간 설명 → 한 번 더 → 캐릭터 화면으로
+## - wall  : 튜토리얼 / 체험 요청(체험)으로 벽 타는 자 → 연습 판에서 실제 위 키로 벽 매치 → 벽 매치 순간 설명 → 한 번 더 → 판이 이어짐(시간 정지) → 일시정지 메뉴로 캐릭터 화면
 ## - offer : 처음 쓰는 축제꾼 → "튜토리얼 / 바로 시작" 질문 → 바로 시작 실제 클릭 → 그냥 판, 처음 사용 기록
 ## - accept: 같은 질문에서 튜토리얼 실제 클릭 → 캐릭터 튜토리얼
 ## - redo  : 캐릭터 화면 → 가진 시계공 → 튜토리얼 / 체험 실제 클릭 → 체험 튜토리얼 판 → 건너뛰기 → 캐릭터 화면
@@ -97,7 +97,25 @@ func _tick_lesson() -> void:
 				_drive()
 		2:
 			if step_time > 0.5:
+				if mode == "wall":  # 체험 판: 튜토리얼이 끝나도 판이 이어진다 (E51), 나가기는 일시정지 메뉴
+					expect(controller.is_trial() and not controller.is_lesson() and session() == _lesson_session, "trial game goes on after the tutorial")
+					expect(session().frozen_clocks.has(TimedSystem.Clock.TIMER), "practice: time stays stopped")
+					expect(not _spot().is_open(), "no caption after the tutorial")
+					expect(flow().state != S.RESULT and flow().state != S.ABANDONED, "still in the game (%s)" % flow().state)
+					auto_resume = false
+					flow().pause()
+					next_step()
+					return
 				_check_real_game()
+				finish()
+		3:
+			if step_time > 0.3:
+				click_control(node("PauseOverlay/Center/MainMenuButton"))
+				controller = null
+				next_step()
+		4:
+			if in_scene("CharacterSelect", 0.3):
+				expect(smoke_log_rows().is_empty(), "no playtest row")
 				finish()
 
 
