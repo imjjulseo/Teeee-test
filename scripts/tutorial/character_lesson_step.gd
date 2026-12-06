@@ -115,6 +115,10 @@ func tick(director: TutorialDirector, delta: float) -> void:
 			_retry(director)
 
 
+func is_finishing() -> bool:
+	return _wait >= 0.0
+
+
 func validate(_book: PuzzleBook) -> PackedStringArray:
 	var errors: PackedStringArray = PackedStringArray()
 	if goal == &"":

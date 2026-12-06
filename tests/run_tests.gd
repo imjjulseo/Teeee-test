@@ -76,6 +76,9 @@ func _reset_global_state() -> PackedStringArray:
 	if SafeArea.debug_insets != Vector4.ZERO:
 		leaks.append("leaked global state: SafeArea.debug_insets = %s (reset)" % SafeArea.debug_insets)
 		SafeArea.debug_insets = Vector4.ZERO
+	if TrialRequest.return_character_id != &"":
+		leaks.append("leaked global state: TrialRequest.return_character_id = \"%s\" (reset)" % TrialRequest.return_character_id)
+		TrialRequest.return_character_id = &""
 	if TrialRequest.character_id != &"":
 		leaks.append("leaked global state: TrialRequest.character_id = \"%s\" (reset)" % TrialRequest.character_id)
 		TrialRequest.character_id = &""

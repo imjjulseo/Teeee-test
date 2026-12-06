@@ -527,8 +527,10 @@ func _close_moment() -> void:
 		spotlight.close()
 
 
-## 순간 설명이 뜨는 사이 퍼즐이 풀렸으면 앞의 퍼즐 설명은 더 이상 맞지 않는다 (닫을 때 다시 띄우면 잠깐 깜빡인다).
+## 순간 설명이 뜨는 사이 퍼즐이 풀렸거나 연습 목표를 채웠으면 앞의 설명은 더 이상 맞지 않는다 (닫을 때 다시 띄우면 잠깐 깜빡인다).
 func _puzzle_caption_is_stale() -> bool:
+	if _step != null and _step.is_finishing():
+		return true
 	return _puzzle_caption_open and _runner != null and not _runner.is_playing()
 
 

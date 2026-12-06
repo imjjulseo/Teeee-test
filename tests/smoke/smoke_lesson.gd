@@ -26,6 +26,9 @@ func _setup() -> void:
 			character = &"fever"
 	ProgressStore.new().unlock(character)
 	CharacterStore.new().select(character)
+	if mode == "redo":  # 장착한 캐릭터와 체험할 캐릭터가 달라야 돌아왔을 때 어느 판이 보이는지 가린다
+		ProgressStore.new().unlock(&"gardener")
+		CharacterStore.new().select(&"gardener")
 	var store: TutorialStore = TutorialStore.new()
 	match mode:
 		"first":
@@ -119,16 +122,21 @@ func _tick_lesson() -> void:
 				finish()
 
 
-## 발동 순간 설명을 닫은 뒤, 이미 풀린 퍼즐의 설명이 잠깐 다시 뜨면 안 된다 (준비 끝 전에 앞 팝업이 깜빡이던 버그).
+## 발동 순간 설명을 닫은 뒤, 이미 풀린 퍼즐이나 끝낸 연습 단계의 설명이 잠깐 다시 뜨면 안 된다 (준비 끝 전에 앞 팝업이 깜빡이던 버그).
 func _check_no_stale_caption() -> void:
 	var director: TutorialDirector = _director()
 	if director.is_moment_open():
 		_moment_was_open = true
 		return
+	if not _moment_was_open:
+		return
+	_moment_was_open = false  # 팝업이 닫힌 바로 그 프레임만 본다 (뒤 단계의 정상 설명과 구분)
 	var runner: PuzzleRunner = director.runner()
-	if _moment_was_open and runner != null and not runner.is_playing() and _spot().is_open():
+	if runner != null and not runner.is_playing() and _spot().is_open():
 		fail("stale puzzle caption reopened after the moment (%s)" % _spot().caption_text())
-		_moment_was_open = false
+	var step_now: TutorialStep = director.current_step()
+	if step_now != null and step_now.is_finishing() and _spot().is_open():
+		fail("caption of a finished practice step reopened after the moment (%s)" % _spot().caption_text())
 
 
 func _drive() -> void:
@@ -241,6 +249,7 @@ func _tick_redo() -> void:
 				next_step()
 		3:
 			if in_scene("CharacterSelect", 0.3):
+				expect((current_scene as CharacterSelect).shown_character().id == &"clock", "back on the tried character, not the equipped one (%s)" % (current_scene as CharacterSelect).shown_character().id)
 				finish()
 
 func _shot_once(shot_name: String) -> void:

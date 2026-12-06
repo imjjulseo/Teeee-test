@@ -34,11 +34,21 @@ func _ready() -> void:
 	_characters = collection.sorted()
 	_top_bar.setup(save_path)
 	_nav.setup(save_path)
-	_carousel.setup(_characters.size(), _render_page, _characters.find(collection.equipped_character()))
+	var start_index: int = _index_of(TrialRequest.take_return_character())  # 체험하고 돌아오면 그 캐릭터 판
+	if start_index < 0:
+		start_index = _characters.find(collection.equipped_character())
+	_carousel.setup(_characters.size(), _render_page, start_index)
 	_flying.visible = false
 	var guided: bool = _queue_guide(TutorialStore.new(save_path))
 	if not guided and is_inside_tree() and not OptionsStore.new(save_path).reduce_motion:
 		_play_block_rise.call_deferred()
+
+
+func _index_of(id: StringName) -> int:
+	for i: int in _characters.size():
+		if _characters[i].id == id:
+			return i
+	return -1
 
 
 ## 넘기는 판 (테스트/디버그용).
@@ -130,4 +140,5 @@ func _on_equip_requested(character: CharacterData) -> void:
 ## 판의 튜토리얼 · 체험: 체험 판을 캐릭터 튜토리얼부터 (끝나면 이 화면으로).
 func _on_lesson_requested(character: CharacterData) -> void:
 	TrialRequest.character_id = character.id
+	TrialRequest.return_character_id = character.id
 	trial_started.emit()
