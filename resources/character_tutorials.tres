@@ -14,7 +14,7 @@ tip = "블록은 내가 있던 칸으로 와요.\n빈 자리에 먼저 서서, �
 [sub_resource type="Resource" id="Moment_2"]
 script = ExtResource("3_moment")
 holes = PackedStringArray("board")
-text = "씨앗이 한꺼번에 블록으로 자랐어요"
+text = "촉진! 자라던 씨앗이 한꺼번에 블록이 돼요\n씨앗이 많을 때 발동할수록 이득이에요"
 
 [sub_resource type="Resource" id="Tutorial_gardener_3"]
 script = ExtResource("2_tutorial")
@@ -39,7 +39,7 @@ on_trigger = SubResource("Moment_5")
 
 [sub_resource type="Resource" id="Lesson_7"]
 script = ExtResource("4_lesson")
-text = "×2가 붙어 있을 때 족보를 완성해 보세요.\n긴 족보일수록 이득이 커요"
+text = "족보를 완성해 보세요\n한꺼번에 완성한 족보는 모두 ×2예요"
 goal = &"gambler_bonus"
 hint = 3
 fresh = true
@@ -63,7 +63,7 @@ lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_7")])
 [sub_resource type="Resource" id="Moment_12"]
 script = ExtResource("3_moment")
 holes = PackedStringArray("board")
-text = "피버 타임 동안 족보와 상관없이 점수를 얻어요!"
+text = "피버 타임 동안 색과 상관없이 매치한 수만큼 점수를 받고, 씨앗도 빠르게 자라요!"
 
 [sub_resource type="Resource" id="Tutorial_fever_13"]
 script = ExtResource("2_tutorial")
@@ -75,7 +75,7 @@ on_trigger = SubResource("Moment_12")
 
 [sub_resource type="Resource" id="Lesson_14"]
 script = ExtResource("4_lesson")
-text = "아무 색이나 매치해도 모든 족보가 한 칸씩 차요.\n와일드로 족보를 완성해 보세요"
+text = "와일드가 3번 남았어요\n아무 색으로 매치해 족보를 완성해 보세요"
 goal = &"joker_wild_recipes"
 hint = 1
 fresh = true
@@ -86,7 +86,7 @@ practice_marks = null
 [sub_resource type="Resource" id="Moment_15"]
 script = ExtResource("3_moment")
 holes = PackedStringArray("cards")
-text = "아무 색이나 매치해도 모든 족보가 한 칸씩 차요"
+text = "와일드! 다음 매치 3번은 색과 상관없이 모든 족보가 한 칸씩 차요"
 
 [sub_resource type="Resource" id="Tutorial_joker_16"]
 script = ExtResource("2_tutorial")
@@ -98,7 +98,7 @@ lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_14")])
 
 [sub_resource type="Resource" id="Lesson_18"]
 script = ExtResource("4_lesson")
-text = "같은 색이 크게 뭉친 곳에 붙은 T 모양으로 매치하면 덩어리가 통째로 터져요"
+text = "같은 색이 뭉친 곳에 붙어 T 모양으로 매치해 보세요\n5개 이상 터뜨리면 성공이에요"
 goal = &"bomber_chain_once"
 at_least = 5
 practice_rows = PackedStringArray("AAAAA", "A.A.A", ".AAA.", ".....", "..P..")
@@ -111,7 +111,7 @@ retry_text = "같은 색 덩어리에 붙은 T 모양으로 매치해야 많이 
 [sub_resource type="Resource" id="Moment_19"]
 script = ExtResource("3_moment")
 holes = PackedStringArray("player")
-text = "이어진 같은 색 블록이 전부 터져요"
+text = "연쇄 폭파! 다음 매치 때 이어진 같은 색 블록이 전부 터져요"
 
 [sub_resource type="Resource" id="Tutorial_bomber_20"]
 script = ExtResource("2_tutorial")
@@ -123,7 +123,7 @@ lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_18")])
 
 [sub_resource type="Resource" id="Lesson_22"]
 script = ExtResource("4_lesson")
-text = "멈춘 판을 보고 매치가 두 번 이어지는 길을 그려 보세요.\n사진이 깨지면 그린 길대로 한 번에 움직여요"
+text = "6초 동안 판이 멈춰요\n스와이프로 움직일 길을 계획해 보세요 (최대 60수)\n매치가 두 번 이어지면 성공이에요"
 goal = &"photo_matches"
 at_least = 2
 hint = 2
@@ -155,7 +155,7 @@ lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_22")])
 
 [sub_resource type="Resource" id="Lesson_27"]
 script = ExtResource("4_lesson")
-text = "점선처럼 4×4 테두리를 한 바퀴 돌아 시작 칸으로 돌아오면 안쪽 블록이 뽑혀요"
+text = "점선을 따라 한 바퀴 돌아 시작 칸으로 돌아와 보세요\n6초, 16칸 안에 돌아와야 해요"
 goal = &"sewer_closes"
 hint = 2
 prime = true
@@ -204,7 +204,7 @@ practice_marks = null
 [sub_resource type="Resource" id="Moment_31"]
 script = ExtResource("3_moment")
 holes = PackedStringArray("board")
-text = "피의 시간 동안 색과 상관없이 매치!"
+text = "피의 시간 9초! 모든 블록이 빨강이 돼요\n주위 네 칸이 블록이면 색과 상관없이 매치돼요 (시간은 얻지 못해요)"
 
 [sub_resource type="Resource" id="Tutorial_vampire_32"]
 script = ExtResource("2_tutorial")
@@ -216,7 +216,7 @@ lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_30")])
 
 [sub_resource type="Resource" id="Lesson_34"]
 script = ExtResource("4_lesson")
-text = "움직이는 쪽 블록을 쏘면 그 색으로 족보가 차요.\n필요한 색을 골라 8발을 쏴 보세요"
+text = "필요한 색 쪽으로 움직여 8발을 쏴 보세요\n쏘는 동안 완성한 족보는 점수 ×2예요"
 goal = &"madan_end"
 practice_rows = null
 practice_marks = null
@@ -225,7 +225,7 @@ skip_when_inactive = true
 [sub_resource type="Resource" id="Moment_35"]
 script = ExtResource("3_moment")
 holes = PackedStringArray("chr")
-text = "움직여 들어간 칸의 블록에 마탄을 8번 쏴요.\n대신 저주에 걸려요"
+text = "마탄 장전! 시간이 멈추고 8발이 장전돼요\n움직여 들어간 칸의 블록을 쏴서 매치!\n8발을 다 쏘거나 18초가 지나면 저주가 걸려요"
 
 [sub_resource type="Resource" id="Tutorial_madan_36"]
 script = ExtResource("2_tutorial")
@@ -247,7 +247,7 @@ practice_marks = null
 [sub_resource type="Resource" id="Moment_38"]
 script = ExtResource("3_moment")
 holes = PackedStringArray("board")
-text = "연금술로 주변 블록들을 필요한 색으로 바꿔요"
+text = "연금술! 가까운 블록 5개가 가장 많이 채운 족보의 다음 색으로 바뀌어요"
 
 [sub_resource type="Resource" id="Tutorial_alchemist_39"]
 script = ExtResource("2_tutorial")
@@ -270,7 +270,7 @@ practice_marks = null
 [sub_resource type="Resource" id="Moment_41"]
 script = ExtResource("3_moment")
 holes = PackedStringArray("board")
-text = "바다의 힘으로 파란 블록을 바다로 만들어요"
+text = "바다의 힘! 파란 블록이 모두 판 아래로 가라앉아 평평하게 깔려요\n파랑이 더 많이 나와서 파랑 족보를 맞추기 쉬워요"
 
 [sub_resource type="Resource" id="Tutorial_poseidon_42"]
 script = ExtResource("2_tutorial")
@@ -282,7 +282,7 @@ lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_40")])
 
 [sub_resource type="Resource" id="Lesson_43"]
 script = ExtResource("4_lesson")
-text = "같은 색으로 보이는 두 색을 섞어 T 모양을 만들어 매치해 보세요.\n문양은 그대로예요"
+text = "같은 색으로 보이는 두 색을 포함해 매치해 보세요"
 goal = &"colorblind_mixed_matches"
 hint = 1
 fresh = true
@@ -293,7 +293,7 @@ practice_marks = null
 [sub_resource type="Resource" id="Moment_44"]
 script = ExtResource("3_moment")
 holes = PackedStringArray("board")
-text = "두 색을 구별할 수 없어요.\n오히려 좋아!"
+text = "색약! 15초 동안 무작위 두 색이 같은 색으로 보여요\n매치와 족보에서 같은 색으로 쳐요"
 
 [sub_resource type="Resource" id="Tutorial_colorblind_45"]
 script = ExtResource("2_tutorial")
@@ -305,7 +305,7 @@ lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_43")])
 
 [sub_resource type="Resource" id="Lesson_46"]
 script = ExtResource("4_lesson")
-text = "흑백인 동안 족보를 완성하면 점수 ×2.\n색 대신 문양을 보세요"
+text = "흑백인 동안 족보를 완성해 보세요"
 goal = &"retro_recipes"
 hint = 3
 fresh = true
@@ -317,7 +317,7 @@ practice_marks = null
 [sub_resource type="Resource" id="Moment_47"]
 script = ExtResource("3_moment")
 holes = PackedStringArray("board")
-text = "세상이 흑백으로 바뀌어요.\n대신 점수 2배!"
+text = "15초 동안 세상이 흑백으로 바뀌어요.\n대신 족보 점수가 2배예요!"
 
 [sub_resource type="Resource" id="Tutorial_retro_48"]
 script = ExtResource("2_tutorial")
@@ -339,7 +339,7 @@ practice_marks = null
 [sub_resource type="Resource" id="Moment_50"]
 script = ExtResource("3_moment")
 holes = PackedStringArray("cards")
-text = "족보에 블록을 건축해서 보너스 점수를 더 올려요"
+text = "증축! 가장 많이 채운 족보에 블록이 두 칸 더해져요 (최대 5칸)\n길어진 만큼 점수가 커요"
 
 [sub_resource type="Resource" id="Tutorial_architect_51"]
 script = ExtResource("2_tutorial")
@@ -362,7 +362,7 @@ practice_marks = null
 [sub_resource type="Resource" id="Moment_54"]
 script = ExtResource("3_moment")
 holes = PackedStringArray("chr")
-text = "9수 안에 묘수를 찾아내면 시간이 흐르지 않아요!"
+text = "수읽기! 시간이 멈추고 깨진 자리 씨앗이 바로 자라요\n9수 또는 6초 안에 매치하면 멈춤이 이어져요 (최대 15초)"
 
 [sub_resource type="Resource" id="Tutorial_runner_55"]
 script = ExtResource("2_tutorial")
@@ -374,7 +374,7 @@ lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_53")])
 
 [sub_resource type="Resource" id="Lesson_57"]
 script = ExtResource("4_lesson")
-text = "흡수한 노랑 수만큼 족보가 차요.\n판에 노랑이 많을 때 발동할수록 많이 채워요"
+text = "번개가 떨어지는 동안은 움직일 수 없어요"
 goal = &"zeus_end"
 practice_rows = null
 practice_marks = null
@@ -383,7 +383,7 @@ skip_when_inactive = true
 [sub_resource type="Resource" id="Moment_58"]
 script = ExtResource("3_moment")
 holes = PackedStringArray("cards")
-text = "번개의 힘으로 노란 블록을 전부 흡수해 족보를 채워요"
+text = "낙뢰! 시간이 멈추고 판의 노란 블록을 모두 흡수해요\n흡수한 수의 2배만큼 번개가 떨어져 족보가 색과 상관없이 한 칸씩 차요"
 
 [sub_resource type="Resource" id="Tutorial_zeus_59"]
 script = ExtResource("2_tutorial")
@@ -720,6 +720,7 @@ character_id = &"ambi"
 cap = "양손"
 intro_holes = PackedStringArray("board")
 lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_102")])
+
 
 
 [resource]
