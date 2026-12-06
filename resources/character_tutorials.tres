@@ -50,7 +50,7 @@ practice_marks = null
 [sub_resource type="Resource" id="Moment_8"]
 script = ExtResource("3_moment")
 holes = PackedStringArray("cards")
-text = "다음에 매치하는 족보 점수가 2배예요.\n한 번에 여러 족보도 가능해요"
+text = "다음에 완성하는 족보 점수가 2배예요.\n한 번에 여러 족보도 가능해요"
 
 [sub_resource type="Resource" id="Tutorial_gambler_9"]
 script = ExtResource("2_tutorial")
@@ -655,7 +655,7 @@ practice_marks = null
 script = ExtResource("3_moment")
 event = &"arson_water"
 holes = PackedStringArray("chr")
-text = "파랑을 매치해 물방울을 모으고, 꾹 눌러 불을 꺼요"
+text = "물방울을 모아 꾹 누르면 불이 꺼져요"
 
 [sub_resource type="Resource" id="Tutorial_arson_95"]
 script = ExtResource("2_tutorial")
