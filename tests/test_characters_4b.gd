@@ -324,7 +324,7 @@ func test_wanderer_teleports_after_11_moves_without_a_match() -> void:
 			jumps.append(r))
 	for i: int in 10:
 		session.request_move(Vector2i.LEFT if i % 2 == 0 else Vector2i.RIGHT)
-	assert_eq(wanderer.status_text(), "1수 뒤 이동")
+	assert_eq(wanderer.status_pips().x, 1, "one move left")
 	assert_eq(jumps.size(), 0)
 	var before: Vector2i = session.board.player_pos
 	session.request_move(Vector2i.LEFT)

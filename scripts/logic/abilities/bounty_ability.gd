@@ -52,6 +52,11 @@ func status_text() -> String:
 	return "현상금 %s / %d초" % [_color_name(), ceili(maxf(time_left - 1e-6, 0.0))]
 
 
+## 현상금 주기는 판 내내 돈다: 튜토리얼이 끝을 기다리지 않는다.
+func lesson_busy() -> bool:
+	return false
+
+
 func effect_remaining() -> float:
 	return maxf(time_left, 0.0)
 

@@ -80,6 +80,7 @@ intro_holes = null
 on_trigger = SubResource("Moment_8")
 moments = Array[ExtResource("3_moment")]([SubResource("Moment_gambler_bonus")])
 lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_7")])
+settle_text = "남은 ×2 기회로 족보를 완성해 보세요"
 
 [sub_resource type="Resource" id="Moment_12"]
 script = ExtResource("3_moment")
@@ -136,6 +137,7 @@ intro_holes = null
 on_trigger = SubResource("Moment_15")
 lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_14")])
 moments = Array[ExtResource("3_moment")]([SubResource("Moment_s1")])
+settle_text = "남은 와일드를 다 써 보세요"
 
 [sub_resource type="Resource" id="Lesson_18"]
 script = ExtResource("4_lesson")

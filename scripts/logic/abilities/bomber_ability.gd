@@ -68,6 +68,11 @@ func locks_input() -> bool:
 	return _chaining
 
 
+## 남은 연쇄 폭파를 쓰고 연쇄가 끝날 때까지.
+func lesson_busy() -> bool:
+	return charges > 0 or _chaining
+
+
 func is_chaining() -> bool:
 	return _chaining
 

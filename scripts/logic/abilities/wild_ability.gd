@@ -30,7 +30,11 @@ func status_pips() -> Vector2i:
 	return Vector2i(charges, maxi(charges, charges_per_trigger)) if charges > 0 else Vector2i.ZERO
 
 
+## 남은 와일드를 다 쓸 때까지.
+func lesson_busy() -> bool:
+	return charges > 0
+
+
+## 남은 와일드는 칸으로만 보인다 (글은 비움).
 func status_text() -> String:
-	if charges <= 0:
-		return ""
-	return "와일드 %d" % charges if charges > 1 else "와일드"
+	return ""

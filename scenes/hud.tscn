@@ -202,7 +202,7 @@ theme_override_constants/separation = 18
 
 [node name="CharIcon" type="Panel" parent="SafeArea/Content/CharacterRow/HBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(69, 69)
+custom_minimum_size = Vector2(72, 72)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -240,24 +240,37 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 mouse_filter = 2
-theme_override_constants/separation = 0
+theme_override_constants/separation = 6
 
-[node name="CharName" type="Label" parent="SafeArea/Content/CharacterRow/HBox/Info"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 33
-clip_text = true
-
-[node name="Line2" type="HBoxContainer" parent="SafeArea/Content/CharacterRow/HBox/Info"]
+[node name="Line1" type="HBoxContainer" parent="SafeArea/Content/CharacterRow/HBox/Info"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 12
 
-[node name="CharGrade" type="Label" parent="SafeArea/Content/CharacterRow/HBox/Info/Line2"]
+[node name="CharName" type="Label" parent="SafeArea/Content/CharacterRow/HBox/Info/Line1"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 33
+
+[node name="CharGrade" type="Label" parent="SafeArea/Content/CharacterRow/HBox/Info/Line1"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"AccentLabel"
-theme_override_font_sizes/font_size = 27
+theme_override_font_sizes/font_size = 30
+
+[node name="CharStatus" type="Label" parent="SafeArea/Content/CharacterRow/HBox/Info/Line1"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 33
+text_overrun_behavior = 3
+
+[node name="Line2" type="HBoxContainer" parent="SafeArea/Content/CharacterRow/HBox/Info"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 15
 
 [node name="CharPips" type="Control" parent="SafeArea/Content/CharacterRow/HBox/Info/Line2"]
 unique_name_in_owner = true
@@ -268,17 +281,9 @@ mouse_filter = 2
 script = ExtResource("11_pips")
 theme_data = ExtResource("4_theme")
 
-[node name="CharStatus" type="Label" parent="SafeArea/Content/CharacterRow/HBox/Info/Line2"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"MutedLabel"
-theme_override_font_sizes/font_size = 27
-text_overrun_behavior = 3
-
 [node name="CharBar" type="ColorRect" parent="SafeArea/Content/CharacterRow/HBox/Info/Line2"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 9)
+custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4

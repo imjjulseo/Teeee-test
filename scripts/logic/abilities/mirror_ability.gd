@@ -50,6 +50,11 @@ func status_text() -> String:
 	return "거울세계" if in_mirror else "현실"
 
 
+## 거울세계는 다시 벽을 넘기 전까지 이어진다: 튜토리얼이 끝을 기다리지 않는다.
+func lesson_busy() -> bool:
+	return false
+
+
 ## 거울세계에 있는 동안 배경을 은은하게 칠한다 (끝나는 시각 없음).
 func effect_remaining() -> float:
 	return INF if in_mirror else -1.0

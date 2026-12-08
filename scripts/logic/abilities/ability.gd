@@ -43,6 +43,8 @@ extends Resource
 ##   lesson_marks         튜토리얼 설명 중에만 판에 덧붙일 강조 (연금술사의 바뀐 블록, 예지안이 찾은 모양). 실전 판에는 보이지 않는다.
 ##   lesson_preview / release_lesson_hold  튜토리얼 첫 발동을 미리 보여 주고 설명을 닫으면 실행 (예지안: 모양을 표시 → 누르면 매치).
 ##   effect_time_left 연습을 마치기 전에 지속 효과가 끝나려 하는지 볼 남은 시간 (기본 effect_remaining, 수선사 끈).
+##   lesson_busy      "준비 끝" 전에 기다릴 능력 효과가 남았는지 (기본: 지속 효과가 켜져 있으면. 와일드·올인·폭파 남은 횟수,
+##                    현상금 주기·거울세계처럼 늘 켜진 것은 하위 클래스가 바꾼다).
 ##   prefers_hint     활용 연습의 힌트가 고를 매치 (정원사·시계공·연금술사·현상금·탐험가). 지표는 session.metrics, 효과의 한 순간은
 ##                    session.notify_moment(MOMENT_*)로 남기면 튜토리얼이 목표·처음 보는 순간으로 쓴다.
 
@@ -186,6 +188,12 @@ func status_pips() -> Vector2i:
 ## 캐릭터 튜토리얼이 "효과가 곧 끝난다"를 볼 남은 시간(초). 음수 = 효과 없음.
 func effect_time_left() -> float:
 	return effect_remaining()
+
+
+## 캐릭터 튜토리얼이 "준비 끝" 전에 이 능력의 효과가 끝나기를 기다려야 하는지 (CharacterSettleStep).
+## 기본: 지속 효과가 켜져 있으면 (끝이 정해지지 않은 낙뢰·사진 실행도). 늘 켜진 효과는 false로 덮어쓴다.
+func lesson_busy() -> bool:
+	return effect_time_left() >= 0.0
 
 
 ## 배경 효과를 블록 색으로 칠할 때 그 색 ID (현상금). Board.NO_COLOR면 캐릭터 색.

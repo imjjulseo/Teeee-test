@@ -39,6 +39,11 @@ func score_multiplier_hint() -> int:
 	return multiplier if charges > 0 else 1
 
 
+## 남은 ×2 기회를 다 쓸 때까지.
+func lesson_busy() -> bool:
+	return charges > 0
+
+
 func status_pips() -> Vector2i:
 	return Vector2i(charges, max_charges)
 
@@ -46,4 +51,4 @@ func status_pips() -> Vector2i:
 func status_text() -> String:
 	if charges <= 0:
 		return ""
-	return "×%d (%d)" % [multiplier, charges] if charges > 1 else "×%d" % multiplier
+	return "×%d" % multiplier  # 남은 기회는 칸으로 보인다

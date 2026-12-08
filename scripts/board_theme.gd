@@ -61,11 +61,15 @@ extends Resource
 @export var character_row_sheen_period: float = 3.8
 @export var character_row_pulse_period: float = 1.2
 @export var character_row_pulse_size: float = 30.0
-## 캐릭터 줄 칸 표시 (StatusPips): 칸 크기·간격(px), 빈 칸 투명도, 새로 찬 칸이 커지는 배율·시간(초).
-@export var pip_size: float = 18.0
-@export var pip_gap: float = 6.0
-@export var pip_empty_alpha: float = 0.25
-@export var pip_pop_scale: float = 1.6
+## 캐릭터 줄 칸 표시 (StatusPips): 칸 높이 · 칸 하나의 최대 너비 · 칸 줄 전체 최대 너비(칸이 많으면 칸이 좁아진다) · 간격 ·
+## 모서리(px), 빈 칸 투명도, 새로 찬 칸이 커지는 배율·시간(초).
+@export var pip_size: float = 33.0
+@export var pip_max_width: float = 120.0
+@export var pip_track_width: float = 450.0
+@export var pip_gap: float = 9.0
+@export var pip_corner: int = 6
+@export var pip_empty_alpha: float = 0.35
+@export var pip_pop_scale: float = 1.3
 @export var pip_pop_duration: float = 0.3
 @export var character_burst_scale: float = 1.08
 @export var character_burst_brightness: float = 1.4

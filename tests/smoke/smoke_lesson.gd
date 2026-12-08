@@ -14,6 +14,8 @@ const SHOT_MODES: Array[String] = ["twins", "marathon", "gambler", "alchemist", 
 const KEYS: Dictionary[Vector2i, Key] = {Vector2i.UP: KEY_UP, Vector2i.DOWN: KEY_DOWN, Vector2i.LEFT: KEY_LEFT, Vector2i.RIGHT: KEY_RIGHT}
 
 var _path: Array[Vector2i] = []
+## 준비 끝 전에 효과가 끝나기를 기다린 적이 있는지 (CharacterSettleStep, E56).
+var _settled: bool = false
 var _cooldown: float = 0.0
 var _lesson_session: GameSession
 var _shots: Dictionary[String, bool] = {}
@@ -169,6 +171,8 @@ func _drive() -> void:
 		else:
 			_shot_once("%s_say_%d_%d" % [mode, director.step_index, _says])
 			_says += 1
+		if _spot().caption_head() == _director().lessons.ready_head:  # 준비 끝 전에 효과가 끝나 있어야 한다 (E56)
+			expect(not session().ability.lesson_busy(), "ability effect ended before the ready card")
 		var button: Button = _spot().get_node("%CaptionButton")
 		click_control(button if button.visible else _spot().get_node("%Caption"))
 		_cooldown = 0.3
@@ -186,6 +190,15 @@ func _drive() -> void:
 				_shot_once("%s_trigger_puzzle" % mode)
 			press_key(KEYS[_path.pop_front()])
 			_cooldown = 0.08
+		return
+	if director.current_step() is CharacterSettleStep:  # 효과가 끝날 때까지 이어서 매치 (E56)
+		_settled = true
+		_shot_once("%s_settle" % mode)
+		var game: GameSession = session()
+		var any: MatchPlanner.Plan = MatchPlanner.best(game.board, 8, 20000)
+		if any != null and not any.path.is_empty():
+			press_key(KEYS[any.path[0]])
+		_cooldown = 0.15
 		return
 	var lesson_step: CharacterLessonStep = director.current_step() as CharacterLessonStep
 	if lesson_step == null:
@@ -239,6 +252,8 @@ func _check_real_game() -> void:
 	expect(session().frozen_clocks.is_empty(), "time flows in the real game")
 	expect(_director().guide != null, "moment explanations carry over")
 	expect(_moments >= 1, "a first-time moment was explained (%d)" % _moments)
+	if mode in ["first", "joker"]:  # 시계공 정지 · 조커 와일드는 준비 끝 전에 끝까지 본다 (E56)
+		expect(_settled, "waited for the effect to end before the ready card")
 	if mode == "first":
 		expect(not controller.is_trial(), "real game with rewards")
 		expect(_director().guide.done, "clock: trigger moment was the only one")

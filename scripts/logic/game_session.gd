@@ -510,6 +510,14 @@ func prime_ability_condition() -> void:
 	ability_updated.emit(ability_recipe)
 
 
+## 캐릭터 족보를 처음부터 (튜토리얼이 효과 끝을 기다리는 동안 다시 발동해 끝없이 이어지지 않게).
+func reset_ability_condition() -> void:
+	if ability_recipe == null or ability_recipe.progress == 0:
+		return
+	ability_recipe.progress = 0
+	ability_updated.emit(ability_recipe)
+
+
 ## 족보 없이 능력을 바로 발동한다 (캐릭터 튜토리얼 연습 판을 다시 할 때).
 func trigger_ability() -> void:
 	if ability != null:
