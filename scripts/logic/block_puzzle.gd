@@ -386,6 +386,8 @@ func _recolor_accidental(color: int) -> Array[Vector2i]:
 class Stamp:
 	var def: PuzzleDef
 	var origin: Vector2i
+	## 깔면서 바뀐 칸 (stamp_targets만 채운다, 튀어나오는 연출용).
+	var changed: Array[Vector2i] = []
 
 
 ## 판은 그대로 두고, 지금 플레이어 자리에 P가 오도록 회전·뒤집기(8가지 중 플레이어를 가장 덜 옮기는 것)한 모양을
@@ -431,6 +433,38 @@ static func stamp(board: Board, source: PuzzleDef, target: int, color_count: int
 	stamp_result.def = source.duplicate() as PuzzleDef
 	stamp_result.def.rows = best_rows
 	stamp_result.origin = best_origin
+	return stamp_result
+
+
+## stamp처럼 자리를 고르되 판은 그대로 둔다: T 칸만 target 블록으로 바꾸고 나머지 칸(씨앗·자라는 단계 포함)은 손대지 않는다
+## (캐릭터 튜토리얼 발동해 보기, 기획서 8.8장 — 판이 바뀌어 보이면 능력이 무엇을 바꿨는지 보이지 않는다). 다른 target 색 블록으로
+## 매치해도 발동은 같다.
+static func stamp_targets(board: Board, source: PuzzleDef, target: int, color_count: int, rng: RandomNumberGenerator) -> Stamp:
+	var span: int = source.size()
+	var placed: Array = BlockPuzzle._stamp_place(board, source)
+	var rows: PackedStringArray = placed[0]
+	var origin: Vector2i = placed[1]
+	var stamp_result: Stamp = Stamp.new()
+	var player: Vector2i = board.player_pos
+	var to: Vector2i = origin + (placed[2] as Vector2i)
+	var others: Array[int] = []
+	for color: int in color_count:
+		if color != target:
+			others.append(color)
+	if to != player:
+		board.set_player(to)
+		board.set_color_block(player, others[rng.randi_range(0, others.size() - 1)])
+		stamp_result.changed.append(player)
+	for y: int in span:
+		for x: int in span:
+			var pos: Vector2i = origin + Vector2i(x, y)
+			var cell: BoardCell = board.get_cell(pos)
+			if rows[y][x] == PuzzleDef.TARGET and pos != board.player_pos and (not cell.is_block() or cell.color != target):
+				board.set_color_block(pos, target)
+				stamp_result.changed.append(pos)
+	stamp_result.def = source.duplicate() as PuzzleDef
+	stamp_result.def.rows = rows
+	stamp_result.origin = origin
 	return stamp_result
 
 

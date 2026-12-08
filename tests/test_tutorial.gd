@@ -339,3 +339,27 @@ func test_stamp_window_is_where_the_stamp_goes() -> void:
 		assert_eq(board.player_pos, player, "only looks")
 		var stamp: BlockPuzzle.Stamp = BlockPuzzle.stamp(board, book.find_board("0a"), 0, 3, HtmlRng.new(1))
 		assert_eq(window, Rect2i(stamp.origin, Vector2i(5, 5)), "%s" % player)
+
+
+## 캐릭터 발동해 보기는 판을 그대로 두고 모을 블록 칸만 바꾼다 (씨앗도 그대로, 판이 바뀌어 보이지 않게).
+func test_stamp_targets_changes_only_the_target_cells() -> void:
+	var lessons: CharacterTutorialBook = load("res://resources/character_tutorials.tres") as CharacterTutorialBook
+	var board: Board = _plain_board(9, Vector2i(4, 4))
+	board.set_seed(Vector2i(0, 0), 2, 0.0, 4.0)
+	board.set_seed(Vector2i(4, 3), 1, 0.0, 4.0)
+	var before: Dictionary[Vector2i, String] = {}
+	for pos: Vector2i in board.all_positions():
+		before[pos] = "%d:%d" % [board.get_cell(pos).type, board.get_cell(pos).color]
+	var stamp: BlockPuzzle.Stamp = BlockPuzzle.stamp_targets(board, lessons.trigger_puzzle, 1, 4, RandomNumberGenerator.new())
+	var targets: Array[Vector2i] = []
+	for cell: Vector2i in stamp.def.target_cells():
+		targets.append(stamp.origin + cell)
+	assert_eq(board.player_pos, Vector2i(4, 4), "player stays")
+	for pos: Vector2i in before:
+		var cell: BoardCell = board.get_cell(pos)
+		if targets.has(pos):
+			assert_true(cell.is_block() and cell.color == 1, "target cell %s" % pos)
+		else:
+			assert_eq("%d:%d" % [cell.type, cell.color], before[pos], "untouched %s" % pos)
+	for pos: Vector2i in stamp.changed:
+		assert_true(targets.has(pos), "only target cells are reported (%s)" % pos)

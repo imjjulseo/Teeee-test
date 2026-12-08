@@ -911,13 +911,18 @@ func start_puzzle(def: PuzzleDef, target: int, hide_goal: bool, quick: bool, coi
 ## 규칙 튜토리얼 퍼즐 (HTML startPuzzle + pzStamp): 판은 그대로 두고 내 주변 5×5에만 모양을 깐다. 목표 점선은 그리지 않고
 ## 결과 제목은 칭찬. delay초 동안 조작을 받지 않고(HTML 첫 판 800ms), swipe면 첫 수 쪽 손가락 안내와 swipe_caption,
 ## hold_text면 풀린 첫 매치를 멈추고 그 설명을 띄운 뒤 매치한다.
+## keep_others면 모을 블록 칸만 바꾸고 나머지 칸(씨앗 포함)은 그대로 둔다 (캐릭터 발동해 보기: 판이 바뀌어 보이지 않게).
 func start_rule_puzzle(def: PuzzleDef, target: int, quick: bool, coins: int, progress: Vector2i, holes: PackedStringArray,
 		hold_seeds: bool, caption: String = "", delay: float = 0.0, swipe: bool = false, hold_text: String = "",
-		hold_holes: PackedStringArray = PackedStringArray()) -> void:
+		hold_holes: PackedStringArray = PackedStringArray(), keep_others: bool = false) -> void:
 	var color_count: int = session.get_config().color_count
 	if _pick == null:  # 캐릭터 튜토리얼은 시작 판 없이 시작하므로 여기서 만든다
 		_pick = HtmlRng.new(_rng.randi())
-	var stamp: BlockPuzzle.Stamp = BlockPuzzle.stamp(session.board, def, target, color_count, _pick)
+	var stamp: BlockPuzzle.Stamp
+	if keep_others:
+		stamp = BlockPuzzle.stamp_targets(session.board, def, target, color_count, _rng)
+	else:
+		stamp = BlockPuzzle.stamp(session.board, def, target, color_count, _pick)
 	var puzzle: BlockPuzzle = BlockPuzzle.new(session.board, stamp.def, target, stamp.origin, book, color_count, _rng, false, true)
 	puzzle.show_goal = false
 	var window_cells: Array[Vector2i] = []
@@ -937,7 +942,7 @@ func start_rule_puzzle(def: PuzzleDef, target: int, quick: bool, coins: int, pro
 	_hold_holes = hold_holes
 	_swipe_dir = puzzle.solution.path[0] if swipe and puzzle.solution != null and not puzzle.solution.path.is_empty() else Vector2i.ZERO
 	_runner.begin(puzzle)
-	_emit_stamped(window_cells)
+	_emit_stamped(stamp.changed if keep_others else window_cells)
 	if delay > 0.0:
 		spotlight.close()
 		_start_delay = delay
