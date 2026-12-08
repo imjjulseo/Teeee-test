@@ -1,7 +1,7 @@
 class_name MarathonAbility
 extends Ability
-## 마라토너 (상시): 깃발이 왼쪽 위 → 왼쪽 아래 → 오른쪽 아래 → 오른쪽 위 모서리를 차례로 돈다.
-## 직전 깃발 이후 매치를 한 번 이상 하고 깃발 칸에 들어가면 시간 + bonus_time, 깃발은 다음 모서리로.
+## 마라토너 (상시): 깃발이 왼쪽 위 → 왼쪽 아래 → 오른쪽 아래 → 오른쪽 위 꼭짓점를 차례로 돈다.
+## 직전 깃발 이후 매치를 한 번 이상 하고 깃발 칸에 들어가면 시간 + bonus_time, 깃발은 다음 꼭짓점로.
 ## 깃발 칸 도착은 그 이동의 매치 판정보다 먼저 본다 (그 칸에서 한 매치는 다음 깃발 준비가 된다).
 
 @export var bonus_time: float = 2.0
@@ -9,10 +9,10 @@ extends Ability
 ## 업적 지표: 깃발 통과 횟수.
 const METRIC_FLAGS: StringName = &"marathon_flags"
 
-## 모서리 순서를 화살표로 (카드 표시).
+## 꼭짓점 순서를 화살표로 (카드 표시).
 const ARROWS: PackedStringArray = ["↖", "↙", "↘", "↗"]
 
-## 지금 가야 할 모서리 (0~3).
+## 지금 가야 할 꼭짓점 (0~3).
 var target: int = 0
 ## 직전 깃발 이후 매치를 했다.
 var flag_ready: bool = false
@@ -43,7 +43,13 @@ func on_match(session: GameSession, _color: int, _cells: Array[Vector2i]) -> voi
 		session.notify_marks_changed()
 
 
-## i번째 깃발 모서리: 왼쪽 위, 왼쪽 아래, 오른쪽 아래, 오른쪽 위.
+## 튜토리얼: 깃발이 이미 활성화된 채로 시작한다.
+func activate_for_lesson(session: GameSession) -> void:
+	flag_ready = true
+	session.notify_marks_changed()
+
+
+## i번째 깃발 꼭짓점: 왼쪽 위, 왼쪽 아래, 오른쪽 아래, 오른쪽 위.
 func corner(i: int) -> Vector2i:
 	var last: int = _board_size - 1
 	return [Vector2i(0, 0), Vector2i(0, last), Vector2i(last, last), Vector2i(last, 0)][i]

@@ -375,13 +375,32 @@ corner_radius_bottom_right = 18
 corner_radius_bottom_left = 18
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lt47f"]
+content_margin_left = 37.5
+content_margin_top = 27.0
+content_margin_right = 37.5
+content_margin_bottom = 27.0
+bg_color = Color(0.101961, 0.227451, 0.270588, 0.92)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(1, 0.823529, 0.247059, 0.8)
+corner_radius_top_left = 38
+corner_radius_top_right = 38
+corner_radius_bottom_right = 38
+corner_radius_bottom_left = 38
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 36
+shadow_offset = Vector2(0, 21)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d34kf"]
 content_margin_left = 24.0
 content_margin_top = 24.0
 content_margin_right = 24.0
 content_margin_bottom = 24.0
 bg_color = Color(0.0745098, 0.176471, 0.211765, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d34kf"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_to7w7"]
 content_margin_top = 21.0
 content_margin_bottom = 21.0
 bg_color = Color(0.184314, 0.435294, 0.839216, 1)
@@ -390,7 +409,7 @@ corner_radius_top_right = 21
 corner_radius_bottom_right = 21
 corner_radius_bottom_left = 21
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_to7w7"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_st6wg"]
 content_margin_top = 21.0
 content_margin_bottom = 21.0
 bg_color = Color(0.3, 0.3, 0.34, 1)
@@ -399,7 +418,7 @@ corner_radius_top_right = 21
 corner_radius_bottom_right = 21
 corner_radius_bottom_left = 21
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_st6wg"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_024x4"]
 content_margin_left = 24.0
 content_margin_top = 18.0
 content_margin_right = 24.0
@@ -552,6 +571,8 @@ StartSlotPanel/styles/panel = SubResource("StyleBoxFlat_vcu45")
 TabButton/base_type = &"Button"
 TabButton/styles/hover_pressed = SubResource("StyleBoxFlat_o6qr5")
 TabButton/styles/pressed = SubResource("StyleBoxFlat_o6qr5")
+TaskPanel/base_type = &"PanelContainer"
+TaskPanel/styles/panel = SubResource("StyleBoxFlat_lt47f")
 Tokens/colors/accent = Color(1, 0.823529, 0.247059, 1)
 Tokens/colors/accent_line = Color(1, 0.823529, 0.247059, 0.8)
 Tokens/colors/accent_warm = Color(0.96, 0.78, 0.26, 1)
@@ -584,11 +605,11 @@ Tokens/colors/text_on_accent = Color(0.0470588, 0.121569, 0.14902, 1)
 Tokens/colors/track = Color(1, 1, 1, 0.12)
 Tokens/colors/warn = Color(0.886275, 0.333333, 0.431373, 1)
 TopBarPanel/base_type = &"PanelContainer"
-TopBarPanel/styles/panel = SubResource("StyleBoxFlat_lt47f")
+TopBarPanel/styles/panel = SubResource("StyleBoxFlat_d34kf")
 VolumeSlider/base_type = &"HSlider"
-VolumeSlider/styles/grabber_area = SubResource("StyleBoxFlat_d34kf")
-VolumeSlider/styles/grabber_area_highlight = SubResource("StyleBoxFlat_d34kf")
-VolumeSlider/styles/slider = SubResource("StyleBoxFlat_to7w7")
+VolumeSlider/styles/grabber_area = SubResource("StyleBoxFlat_to7w7")
+VolumeSlider/styles/grabber_area_highlight = SubResource("StyleBoxFlat_to7w7")
+VolumeSlider/styles/slider = SubResource("StyleBoxFlat_st6wg")
 WarmAccentLabel/base_type = &"Label"
 WarmAccentLabel/colors/font_color = Color(0.96, 0.78, 0.26, 1)
 WarnButton/base_type = &"Button"
@@ -597,8 +618,8 @@ WarnButton/colors/font_focus_color = Color(0.886275, 0.333333, 0.431373, 1)
 WarnButton/colors/font_hover_color = Color(0.886275, 0.333333, 0.431373, 1)
 WarnButton/colors/font_hover_pressed_color = Color(0.886275, 0.333333, 0.431373, 1)
 WarnButton/colors/font_pressed_color = Color(0.886275, 0.333333, 0.431373, 1)
-WarnButton/styles/disabled = SubResource("StyleBoxFlat_st6wg")
-WarnButton/styles/hover = SubResource("StyleBoxFlat_st6wg")
-WarnButton/styles/hover_pressed = SubResource("StyleBoxFlat_st6wg")
-WarnButton/styles/normal = SubResource("StyleBoxFlat_st6wg")
-WarnButton/styles/pressed = SubResource("StyleBoxFlat_st6wg")
+WarnButton/styles/disabled = SubResource("StyleBoxFlat_024x4")
+WarnButton/styles/hover = SubResource("StyleBoxFlat_024x4")
+WarnButton/styles/hover_pressed = SubResource("StyleBoxFlat_024x4")
+WarnButton/styles/normal = SubResource("StyleBoxFlat_024x4")
+WarnButton/styles/pressed = SubResource("StyleBoxFlat_024x4")

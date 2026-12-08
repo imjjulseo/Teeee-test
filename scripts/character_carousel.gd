@@ -5,6 +5,9 @@ extends Control
 ## 튕기듯 밀었으면(속도 flick_min_speed 이상 + 거리 flick_min_distance 이상) 민 쪽으로 한 장, 아니면 절반 넘게 끌었을 때만 넘어간다.
 ## 판 안의 버튼 위에서 끌어도 넘어가고 버튼은 눌리지 않는다 (_input에서 먼저 본다). 내용은 render(info, 번호)로 주인이 채운다.
 
+## 위치가 바뀌었다 (position = 소수 번호, 끄는 중이면 중간 값).
+signal scrolled(position: float, count: int)
+
 ## 끌기로 치는 가로 거리(px).
 @export var drag_threshold: float = 30.0
 ## 튕겨 넘기기로 치는 속도(px/초)와 끈 거리(px). ViewPager의 400dp/초 · 25dp를 1080 폭(1dp = 3px)으로 옮긴 값.
@@ -51,6 +54,7 @@ func setup(count: int, render: Callable, start_index: int = 0) -> void:
 	index = clampi(start_index, 0, maxi(count - 1, 0))
 	_position = float(index)
 	_layout()
+	scrolled.emit(_position, _count)
 
 
 ## 보이는 판을 다시 그린다 (장착 등 상태가 바뀐 뒤).
@@ -143,6 +147,12 @@ func _release() -> void:
 func _set_scroll(value: float) -> void:
 	_position = value
 	_layout()
+	scrolled.emit(_position, _count)
+
+
+## 위치 표시줄에서 번호를 골랐다: 바로 그 판으로.
+func jump_to(target: int) -> void:
+	go_to(target, false)
 
 
 func _layout() -> void:

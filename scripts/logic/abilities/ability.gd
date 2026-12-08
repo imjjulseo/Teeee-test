@@ -37,6 +37,7 @@ extends Resource
 ##   board_marks      판 위 표시 (깃발, 구역). 바뀌면 session.notify_marks_changed()를 부른다.
 ##   display_style    블록·족보를 칠하는 방식 (색 합치기, 흑백). 바뀌면 session.notify_display_changed()를 부른다.
 ## 캐릭터 튜토리얼 (8.8장)
+##   activate_for_lesson  활용 연습 시작 때 능력을 켜진 상태로 (마라토너 깃발).
 ##   prefers_hint     활용 연습의 힌트가 고를 매치 (정원사·시계공·연금술사·현상금·탐험가). 지표는 session.metrics, 효과의 한 순간은
 ##                    session.notify_moment(MOMENT_*)로 남기면 튜토리얼이 목표·처음 보는 순간으로 쓴다.
 
@@ -195,6 +196,11 @@ func display_style() -> DisplayStyle:
 ## 캐릭터 튜토리얼 활용 연습에서 힌트가 이 매치(color, 매치할 자리 center)를 골라도 되는지. goal = 그 연습의 목표 값.
 func prefers_hint(_session: GameSession, _color: int, _center: Vector2i, _goal: int) -> bool:
 	return true
+
+
+## 캐릭터 튜토리얼 활용 연습이 시작할 때, 능력을 "이미 켜진 상태"로 만든다 (마라토너: 깃발이 이미 활성화).
+func activate_for_lesson(_session: GameSession) -> void:
+	pass
 
 
 ## 이 색이 지금 캐릭터 족보의 다음 칸인지 (능력의 색 비교 포함).

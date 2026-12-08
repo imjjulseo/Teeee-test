@@ -1,14 +1,14 @@
 class_name AlchemistAbility
 extends Ability
-## 연금술사 "변성" (1128j): 가장 많이 진행된 족보(진행 비율, 같으면 앞 슬롯)의 다음 색으로 다 자란 블록 count개를 바꾼다.
+## 연금술사 "연금술" (1128j): 가장 많이 진행된 족보(진행 비율, 같으면 앞 슬롯)의 다음 색으로 다 자란 블록 count개를 바꾼다.
 ## 플레이어 바로 옆(거리 1 이하)은 빼고 플레이어와 가까운 블록부터 (같은 거리면 무작위, 능력 RNG). 이미 그 색인 블록·씨앗은 건너뛴다.
 ## 금화는 그대로. 바꾼 뒤 자동 판정 없음.
 
 @export var count: int = 5
-## 변성 뒤 이 수 안에 완성한 족보를 업적으로 센다.
+## 연금술 뒤 이 수 안에 완성한 족보를 업적으로 센다.
 @export var quick_moves: int = 3
 
-## 업적 지표: 변성 뒤 quick_moves수 안에 완성한 족보 수 (누적), 변성 직후 다음 매치로 4칸 족보를 완성한 횟수.
+## 업적 지표: 연금술 뒤 quick_moves수 안에 완성한 족보 수 (누적), 연금술 직후 다음 매치로 4칸 족보를 완성한 횟수.
 const METRIC_QUICK_RECIPES: StringName = &"alchemist_quick_recipes"
 const METRIC_NEXT_LONG: StringName = &"alchemist_next_long"
 ## 바꾼 색으로 매치한 수 (캐릭터 튜토리얼 목표).
@@ -16,10 +16,12 @@ const METRIC_CHANGED_MATCHES: StringName = &"alchemist_changed_matches"
 
 ## 마지막으로 바꾼 색 (바꾼 적 없으면 NO_COLOR).
 var changed_color: int = Board.NO_COLOR
-## 마지막 변성 뒤 움직인 수 (변성한 적 없으면 -1).
+## 마지막 연금술 뒤 움직인 수 (연금술한 적 없으면 -1).
 var _moves_since: int = -1
-## 변성 뒤 아직 매치하지 않았다 (다음 매치의 족보를 본다).
+## 연금술 뒤 아직 매치하지 않았다 (다음 매치의 족보를 본다).
 var _waiting_next_match: bool = false
+## 방금 바꾼 칸 (다음 이동 전까지 빛나게 보여 준다).
+var _glow_cells: Array[Vector2i] = []
 
 
 func trigger(session: GameSession) -> String:
@@ -31,14 +33,27 @@ func trigger(session: GameSession) -> String:
 	changed_color = target
 	_moves_since = 0
 	_waiting_next_match = true
+	_glow_cells = picked.duplicate()
+	session.notify_marks_changed()
 	if not picked.is_empty():
 		session.cells_changed.emit(picked)
-	return "변성: 블록 %d개를 필요한 색으로" % picked.size()
+	return "블록 %d개를 필요한 색으로 바꿨어요" % picked.size()
 
 
-func on_move(_session: GameSession, _result: Board.MoveResult) -> void:
+func on_move(session: GameSession, _result: Board.MoveResult) -> void:
 	if _moves_since >= 0:
 		_moves_since += 1
+	if not _glow_cells.is_empty():
+		_glow_cells.clear()
+		session.notify_marks_changed()
+
+
+## 바꾼 블록이 다음 이동 전까지 빛난다.
+func board_marks() -> Array[BoardMark]:
+	var marks: Array[BoardMark] = []
+	for pos: Vector2i in _glow_cells:
+		marks.append(BoardMark.at_cell(BoardMark.Kind.TARGET, pos))
+	return marks
 
 
 func on_match(session: GameSession, color: int, _cells: Array[Vector2i]) -> void:

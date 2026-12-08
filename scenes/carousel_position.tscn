@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/carousel_position.gd" id="1_pos"]
+
+[node name="CarouselPosition" type="Control"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 0
+script = ExtResource("1_pos")

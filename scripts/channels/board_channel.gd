@@ -9,7 +9,7 @@ signal move_started(result: Board.MoveResult)
 signal move_blocked(result: Board.MoveResult)
 signal matched(center: Vector2i, color: int, cells: Array[Vector2i])
 signal cells_refilled(cells: Array[Vector2i])
-## 능력(연금술사 "변성")으로 색이 바뀐 칸.
+## 능력(연금술사 "연금술")으로 색이 바뀐 칸.
 signal cells_changed(cells: Array[Vector2i])
 ## 금화가 붙거나 사라진 칸.
 signal coins_changed(cells: Array[Vector2i])

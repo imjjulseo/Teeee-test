@@ -81,7 +81,7 @@ func publish_frame(session: GameSession, force: bool = false) -> void:
 		_last_status_key = status
 		ability_status.emit(status)
 	# 배경 효과는 판이 흐르는 동안만 (첫 이동 전·0초 이후 꺼짐). 깜빡임이 남은 시간을 따라가므로 1/100초 단위로 보낸다.
-	var effect: float = ability.effect_remaining() if ability != null and session.is_running() else -1.0
+	var effect: float = ability.effect_remaining() if ability != null and (session.is_running() or session.is_waiting()) else -1.0
 	var block_color: int = ability.effect_block_color() if effect >= 0.0 else Board.NO_COLOR
 	var window: float = ability.effect_blink_window() if effect >= 0.0 else -1.0
 	var effect_key: String = "%d|%.2f|%.2f" % [block_color, effect, window]

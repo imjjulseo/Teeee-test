@@ -28,7 +28,14 @@ const RECIPE: StringName = &"recipe"
 @export var hint: Hint = Hint.NONE
 @export var hint_color: int = Board.NO_COLOR
 
+@export_group("Intro")
+## 연습 전에 판을 멈추고 먼저 보여 줄 설명 (누르면 연습이 시작). 능력이 켜진 걸 눈으로 확인시킬 때 쓴다.
+@export_multiline var intro_text: String = ""
+@export var intro_holes: PackedStringArray = PackedStringArray()
+
 @export_group("Setup")
+## 연습을 시작할 때 능력을 이미 켜진 상태로 만든다 (마라토너 깃발 활성화 등, Ability.activate_for_lesson).
+@export var activate: bool = false
 ## 실제 판처럼 새로 섞는다.
 @export var fresh: bool = false
 @export var prime: bool = false
@@ -61,6 +68,7 @@ const RETRY_DELAY: float = 0.6
 const DONE_PAUSE: float = 0.5
 
 var _done: int = 0
+var _intro_open: bool = false
 var _wait: float = -1.0
 var _reprime_in: float = -1.0
 var _retry_in: float = -1.0
@@ -71,10 +79,26 @@ func start(director: TutorialDirector) -> void:
 	_wait = -1.0
 	_reprime_in = -1.0
 	_retry_in = -1.0
+	_intro_open = false
 	_prepare(director)
 	if skip_when_inactive and director.session.ability.effect_remaining() <= 0.0:
 		director.finish_step()
 		return
+	if not intro_text.is_empty():
+		_intro_open = true
+		director.say("", director.fill(intro_text), intro_holes)
+		return
+	_begin_practice(director)
+
+
+## 설명을 눌렀다: 연습을 시작한다.
+func on_tap(director: TutorialDirector) -> void:
+	if _intro_open:
+		_intro_open = false
+		_begin_practice(director)
+
+
+func _begin_practice(director: TutorialDirector) -> void:
 	director.act(director.lesson_head(), text, PackedStringArray())
 	director.begin_free(hint != Hint.NONE, _hint_filter(director))
 
@@ -131,16 +155,18 @@ func validate(_book: PuzzleBook) -> PackedStringArray:
 
 
 func _prepare(director: TutorialDirector) -> void:
+	if twin_cards:
+		director.set_twin_cards()  # 연습 판의 A가 첫 족보의 색이 되게 판보다 먼저
 	if not practice_rows.is_empty():
-		director.lay_practice(practice_rows, practice_marks, practice_arrow, practice_at_top)
+		director.lay_practice(practice_rows, practice_marks, practice_arrow, practice_at_top, director.letter("A") if twin_cards else Board.NO_COLOR)
 	elif fresh:
 		director.random_board()
-	if twin_cards:
-		director.set_twin_cards()
-	elif cards_near:
+	if cards_near and not twin_cards:
 		director.fill_cards_near()
 	if prime:
 		director.session.prime_ability_condition()
+	if activate:
+		director.session.ability.activate_for_lesson(director.session)
 
 
 func _count_goal(director: TutorialDirector) -> void:
@@ -158,7 +184,7 @@ func _count_goal(director: TutorialDirector) -> void:
 
 func _retry(director: TutorialDirector) -> void:
 	if not practice_rows.is_empty():
-		director.lay_practice(practice_rows, practice_marks, practice_arrow, practice_at_top)
+		director.lay_practice(practice_rows, practice_marks, practice_arrow, practice_at_top, director.letter("A") if twin_cards else Board.NO_COLOR)
 	if retrigger:
 		director.session.trigger_ability()
 	if prime:

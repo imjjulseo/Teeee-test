@@ -33,6 +33,9 @@ var _caption_tween: Tween
 @export var caption_margin: float = 60.0
 @export var skip_gap: float = 18.0
 
+## 직접 해 보는 칸(ACT)에 제목이 없을 때 붙는 제목. 설명만 보는 칸(TAP)과 구분한다 (노란 테두리 TaskPanel).
+@export var act_head: String = "직접 해 보기"
+
 var mode: Mode = Mode.TAP
 var _holes: Array[Rect2] = []
 
@@ -70,6 +73,9 @@ func open(p_mode: Mode, head: String, text: String, holes: Array[Rect2], button_
 	_segments.show_progress(0, 0)
 	if not was_open:
 		_fade_in()
+	_caption.theme_type_variation = &"TaskPanel" if mode == Mode.ACT else &"CaptionPanel"
+	if mode == Mode.ACT and head.is_empty():
+		head = act_head
 	_head.text = head
 	_head.visible = not head.is_empty()
 	_text.text = text
