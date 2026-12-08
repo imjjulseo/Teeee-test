@@ -9,7 +9,7 @@ extends "res://tests/smoke/smoke_base.gd"
 
 ## 활용 연습의 첫 장면만 찍는 모드 (체험 판으로 그 캐릭터 튜토리얼을 열고, 안내를 누르며 연습 화면이 뜨면 찍고 끝낸다).
 ## twins는 연습 판에서 실제 위 키로 매치하고 순간 설명(족보 두 칸)까지 본 뒤 끝낸다.
-const SHOT_MODES: Array[String] = ["twins", "marathon", "gambler", "alchemist"]
+const SHOT_MODES: Array[String] = ["twins", "marathon", "gambler", "alchemist", "joker", "bomber", "fever", "poseidon", "colorblind", "retro", "architect", "runner", "seer", "zeus", "photo", "vampire", "madan", "sewer", "bounty", "navigator", "explorer", "artisan", "wanderer", "mirror", "arson", "racer", "pachy", "ambi"]
 
 const KEYS: Dictionary[Vector2i, Key] = {Vector2i.UP: KEY_UP, Vector2i.DOWN: KEY_DOWN, Vector2i.LEFT: KEY_LEFT, Vector2i.RIGHT: KEY_RIGHT}
 
@@ -28,7 +28,7 @@ func _setup() -> void:
 	match mode:
 		"wall":
 			character = &"wall"
-		"twins", "marathon", "gambler", "alchemist", "gardener":
+		"twins", "marathon", "gambler", "alchemist", "gardener", "joker", "bomber", "fever", "poseidon", "colorblind", "retro", "architect", "runner", "seer", "zeus", "photo", "vampire", "madan", "sewer", "bounty", "navigator", "explorer", "artisan", "wanderer", "mirror", "arson", "racer", "pachy", "ambi":
 			character = StringName(mode)
 		"offer", "accept":
 			character = &"fever"
@@ -50,7 +50,7 @@ func _setup() -> void:
 			store.mark_seen(TutorialStore.SEEN_REAL_GAME)
 		"wall":
 			TrialRequest.character_id = &"wall"
-		"twins", "marathon", "gambler", "alchemist", "gardener":
+		"twins", "marathon", "gambler", "alchemist", "gardener", "joker", "bomber", "fever", "poseidon", "colorblind", "retro", "architect", "runner", "seer", "zeus", "photo", "vampire", "madan", "sewer", "bounty", "navigator", "explorer", "artisan", "wanderer", "mirror", "arson", "racer", "pachy", "ambi":
 			TrialRequest.character_id = StringName(mode)
 	if mode == "redo":
 		change_scene_to_file("res://scenes/character_select.tscn")
@@ -68,7 +68,7 @@ func _spot() -> SpotlightOverlay:
 
 func _tick() -> void:
 	match mode:
-		"first", "wall", "twins", "marathon", "gambler", "alchemist", "gardener":
+		"first", "wall", "twins", "marathon", "gambler", "alchemist", "gardener", "joker", "bomber", "fever", "poseidon", "colorblind", "retro", "architect", "runner", "seer", "zeus", "photo", "vampire", "madan", "sewer", "bounty", "navigator", "explorer", "artisan", "wanderer", "mirror", "arson", "racer", "pachy", "ambi":
 			_tick_lesson()
 		"offer", "accept":
 			_tick_offer()

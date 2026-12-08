@@ -42,5 +42,11 @@ static func on_edge(board: Board) -> bool:
 	return pos.x == 0 or pos.y == 0 or pos.x == last or pos.y == last
 
 
+## 튜토리얼 힌트: 가장자리 칸에 서서 하는 매치.
+func prefers_hint(session: GameSession, _color: int, center: Vector2i, _goal: int) -> bool:
+	var last: int = session.board.size - 1
+	return center.x == 0 or center.y == 0 or center.x == last or center.y == last
+
+
 func status_text() -> String:
 	return "양 끝 연결"

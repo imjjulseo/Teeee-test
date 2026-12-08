@@ -1272,7 +1272,7 @@ func _on_session_recipes(_recipes: RecipeSet, outcome: RecipeSet.ClearOutcome) -
 	if _step != null:
 		_step.on_match(self, info)
 		if info.completed > 0:
-			_step.on_event(self, CharacterLessonStep.RECIPE, info.completed)
+			_on_event(CharacterLessonStep.RECIPE, info.completed)  # 연습 단계와 처음 보는 순간 설명 모두에게
 
 
 ## 능력 표시가 바뀌면 안내 표시를 다시 덧붙인다.

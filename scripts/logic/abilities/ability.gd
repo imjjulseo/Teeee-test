@@ -199,12 +199,12 @@ func prefers_hint(_session: GameSession, _color: int, _center: Vector2i, _goal: 
 	return true
 
 
-## 캐릭터 튜토리얼 활용 연습이 시작할 때, 능력을 "이미 켜진 상태"로 만든다 (마라토너: 깃발이 이미 활성화).
 ## 튜토리얼 중에만 판에 덧붙일 강조 (기본 없음).
 func lesson_marks() -> Array[BoardMark]:
 	return []
 
 
+## 캐릭터 튜토리얼 활용 연습이 시작할 때, 능력을 "이미 켜진 상태"로 만든다 (마라토너: 깃발이 이미 활성화).
 func activate_for_lesson(_session: GameSession) -> void:
 	pass
 
