@@ -413,7 +413,7 @@ func _on_session_started(session: GameSession) -> void:
 	elif _lesson_pending:
 		_lesson_pending = false
 		_tutorial_store.mark_character_seen(_character.id)
-		tutorial_director.begin_lesson(session, tutorial_director.lesson_for(_character.id), _trial)
+		tutorial_director.begin_lesson(session, tutorial_director.lesson_for(_character.id), _trial, _tutorial_store.take_character_intros(_character.has_recipe()))
 	elif _carry_guide != null:
 		tutorial_director.watch_moments(session, _carry_guide)
 		_carry_guide = null
@@ -421,7 +421,7 @@ func _on_session_started(session: GameSession) -> void:
 		_offer_pending = false
 		if not _trial:
 			_tutorial_store.mark_character_seen(_character.id)
-		tutorial_director.offer_lesson(session, tutorial_director.lesson_for(_character.id))
+		tutorial_director.offer_lesson(session, tutorial_director.lesson_for(_character.id), _tutorial_store)
 	elif _show_intro:
 		_show_intro = false
 		_tutorial_store.mark_seen(TutorialStore.SEEN_REAL_GAME)

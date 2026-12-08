@@ -100,6 +100,7 @@ var _hint_marks: Array[BoardMark] = []
 var _ring_marks: Array[BoardMark] = []
 ## 족보 동시 진행 안내를 기다린다 (본 기록을 적을 저장).
 var _multi_store: TutorialStore
+var _offer_store: TutorialStore
 ## 규칙 튜토리얼: HTML 난수(고정 시드에서 이어 씀)와 배운 모양 계산. 캐릭터 튜토리얼이면 null.
 var _pick: HtmlRng
 var planner: TutorialPlanner
@@ -149,8 +150,9 @@ func begin(p_session: GameSession) -> void:
 
 ## 캐릭터 튜토리얼을 처음부터 (튜토리얼 판의 세션, 남은 시간은 흐르지 않는다).
 ## practice면 체험 판이라 끝난 뒤에도 판이 이어진다 (keep_practicing).
-func begin_lesson(p_session: GameSession, p_lesson: CharacterTutorial, practice: bool = false) -> void:
-	_start_steps(p_session, lessons.steps_for(p_lesson, p_session.character, practice), p_lesson)
+## explain = 덧붙일 처음 설명 (CharacterTutorialBook.INTRO_*).
+func begin_lesson(p_session: GameSession, p_lesson: CharacterTutorial, practice: bool = false, explain: PackedStringArray = PackedStringArray()) -> void:
+	_start_steps(p_session, lessons.steps_for(p_lesson, p_session.character, practice, explain), p_lesson)
 	skipped = false
 	guide = CharacterMomentGuide.new(p_lesson, p_session.character.has_recipe())
 
@@ -165,7 +167,9 @@ func watch_moments(p_session: GameSession, p_guide: CharacterMomentGuide) -> voi
 
 
 ## 처음 쓰는 캐릭터: "튜토리얼 / 바로 시작"을 묻는다 (판은 첫 이동 전이라 멈춰 있다).
-func offer_lesson(p_session: GameSession, p_lesson: CharacterTutorial) -> void:
+## store가 있으면 튜토리얼을 고른 뒤 아직 못 본 처음 설명(캐릭터 줄 · 족보 · 상시 능력)을 덧붙인다.
+func offer_lesson(p_session: GameSession, p_lesson: CharacterTutorial, store: TutorialStore = null) -> void:
+	_offer_store = store
 	_connect_session(p_session)
 	running = false
 	lesson = null
@@ -173,7 +177,7 @@ func offer_lesson(p_session: GameSession, p_lesson: CharacterTutorial) -> void:
 	_reset_tools()
 	_offer = p_lesson
 	_caption_holes = PackedStringArray(["chr"])
-	spotlight.open(SpotlightOverlay.Mode.TAP, p_session.character.display_name, "%s\n%s" % [p_lesson.cap, p_session.character.player_summary()],
+	spotlight.open(SpotlightOverlay.Mode.TAP, p_session.character.display_name, "%s\n%s" % [p_session.character.ability_name, p_session.character.player_summary()],
 		holes_for(_caption_holes), lessons.offer_button, false, false, lessons.offer_skip_button)
 
 
@@ -476,7 +480,7 @@ func holes_for(names: PackedStringArray) -> Array[Rect2]:
 		if target == "board" or target == "player":  # HTML: 판 전체·내 칸은 강조하지 않음
 			continue
 		match target:
-			"cards", "chr", "score", "coin", "time", "card:0", "card:1", "card:2":
+			"cards", "chr", "chr_recipe", "score", "coin", "time", "card:0", "card:1", "card:2":
 				rects.append_array(hud.target_rects(target))
 			"player":
 				rects.append(board_view.cells_rect([session.board.player_pos] as Array[Vector2i]))
@@ -996,7 +1000,8 @@ func _on_spotlight_tapped() -> void:
 		var offered: CharacterTutorial = _offer
 		_offer = null
 		spotlight.close()
-		begin_lesson(session, offered)
+		var explain: PackedStringArray = _offer_store.take_character_intros(session.character.has_recipe()) if _offer_store != null else PackedStringArray()
+		begin_lesson(session, offered, false, explain)
 		return
 	if _moment_open:
 		_close_moment()

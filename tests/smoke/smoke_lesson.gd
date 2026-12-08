@@ -81,7 +81,7 @@ func _tick_lesson() -> void:
 					expect(not controller.is_trial(), "not a trial")
 				else:
 					expect(controller.is_trial(), "tutorial again = trial game")
-				expect(_spot().caption_head().ends_with(_director().lesson.cap), "intro card (%s)" % _spot().caption_head())
+				expect(_spot().caption_head() != "", "first card (%s)" % _spot().caption_head())
 				shot("%s_intro" % mode)
 				_lesson_session = session()
 				next_step()
@@ -221,7 +221,7 @@ func _tick_offer() -> void:
 					expect(flow().state == S.PLAYING, "plays normally")
 				else:
 					expect(controller.is_lesson(), "tutorial chosen → character tutorial")
-					expect(_spot().is_open() and _spot().caption_head() == "축제꾼 / 피버", "intro (%s)" % _spot().caption_head())
+					expect(_spot().is_open() and _spot().caption_head() == "캐릭터 줄", "bar explained first (%s)" % _spot().caption_head())
 				finish()
 
 

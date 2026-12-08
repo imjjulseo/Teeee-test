@@ -27,6 +27,10 @@ const SEEN_ALL_CHARACTERS: String = "all_characters"
 const SEEN_MULTI_RECIPES: String = "multi_recipes"
 const SEEN_EXPERIENCE: String = "experience"
 const SEEN_HIDDEN_ACHIEVEMENTS: String = "hidden_achievements"
+## 캐릭터 튜토리얼의 처음 설명: 캐릭터 줄, 캐릭터 족보(발동형), 늘 켜진 능력(상시형). 한 번씩만 보여 준다.
+const SEEN_CHARACTER_BAR: String = "character_bar"
+const SEEN_CHARACTER_RECIPE: String = "character_recipe"
+const SEEN_PASSIVE_ABILITY: String = "passive_ability"
 const ALL_SEEN: PackedStringArray = [SEEN_LEVEL_SCREEN, SEEN_CHARACTERS, SEEN_ACHIEVEMENTS, SEEN_PUZZLES, SEEN_GACHA_GIFT, SEEN_REAL_GAME, SEEN_ALL_CHARACTERS,
 	SEEN_MULTI_RECIPES, SEEN_EXPERIENCE, SEEN_HIDDEN_ACHIEVEMENTS]
 
@@ -62,6 +66,21 @@ func _init(p_path: String = "") -> void:
 
 func has_seen(key: String) -> bool:
 	return seen.has(key)
+
+
+## 캐릭터 튜토리얼에 덧붙일 처음 설명 이름(CharacterTutorialBook.INTRO_*)을 정하고 본 것으로 적는다.
+## 캐릭터 줄은 처음 한 번, 발동형이면 캐릭터 족보를, 상시형이면 늘 켜진 능력을 처음 한 번.
+func take_character_intros(keyed: bool) -> PackedStringArray:
+	var names: PackedStringArray = PackedStringArray()
+	var pairs: Array[PackedStringArray] = [
+		PackedStringArray([SEEN_CHARACTER_BAR, CharacterTutorialBook.INTRO_BAR]),
+		PackedStringArray([SEEN_CHARACTER_RECIPE if keyed else SEEN_PASSIVE_ABILITY, CharacterTutorialBook.INTRO_RECIPE if keyed else CharacterTutorialBook.INTRO_PASSIVE]),
+	]
+	for pair: PackedStringArray in pairs:
+		if not has_seen(pair[0]):
+			names.append(pair[1])
+			mark_seen(pair[0])
+	return names
 
 
 func mark_seen(key: String) -> void:
