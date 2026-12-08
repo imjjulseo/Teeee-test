@@ -81,8 +81,13 @@ func remaining() -> float:
 	return minf(time_left, cap_left)
 
 
+## 남은 수 (칸).
+func status_pips() -> Vector2i:
+	return Vector2i(moves_left, moves) if active else Vector2i.ZERO
+
+
 func status_text() -> String:
-	return "%d수 / %s초" % [moves_left, Ability.format_seconds(remaining())] if active else ""
+	return "%s초" % Ability.format_seconds(remaining()) if active else ""
 
 
 func effect_remaining() -> float:

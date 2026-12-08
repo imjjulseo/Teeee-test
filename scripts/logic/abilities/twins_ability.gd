@@ -30,7 +30,7 @@ func override_clear(session: GameSession, color: int) -> RecipeSet.ClearOutcome:
 
 
 func status_text() -> String:
-	return "두 칸 진행 %d" % extra_steps
+	return "2칸 진행 %d" % extra_steps
 
 
 ## 방금 채운 칸과 다음 칸이 같은 색이다.

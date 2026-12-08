@@ -87,16 +87,16 @@ func test_zeus_absorbs_yellow_stops_time_and_strikes_recipes_in_order() -> void:
 	assert_eq(zeus.strikes_left, yellow * 2, "two strikes per absorbed yellow (1128j)")
 	assert_false(session.request_move(Vector2i.UP), "no input during the strikes")
 	var remaining: float = session.remaining_time()
-	_run(session, 0.99)
-	assert_eq(session.recipes.recipes[2].progress, 0, "first strike after 1 s")
+	_run(session, 0.59)
+	assert_eq(session.recipes.recipes[2].progress, 0, "first strike after 0.6 s (E55)")
 	_run(session, 0.02)
 	assert_eq(session.recipes.recipes[2].progress, 1, "4-step recipe first")
-	_run(session, 1.5)  # 1.5 · 2.0 · 2.5 초
+	_run(session, 0.9)  # 0.9 · 1.2 · 1.5 초
 	assert_eq(session.score, 1050, "4-step recipe completed (3,3,3,3 = 1,050)")
-	_run(session, 0.5)
+	_run(session, 0.3)
 	assert_eq(session.recipes.recipes[1].progress, 1, "then the 3-step recipe")
 	assert_near(session.remaining_time(), remaining, 1e-9, "time stopped")
-	_run(session, 0.5 * yellow * 2)
+	_run(session, 0.3 * yellow * 2)
 	assert_false(zeus.active, "ends one interval after the last strike")
 	assert_true(session.request_move(Vector2i.UP))
 

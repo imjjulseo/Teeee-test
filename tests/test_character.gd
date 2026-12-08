@@ -387,7 +387,8 @@ func test_fever_stacks_on_every_match_and_pays_at_the_end() -> void:
 	for color: int in [0, 1, 2, 3, 1]:  # 색 무관 매치 5번
 		_fever(session).on_match(session, color, [] as Array[Vector2i])
 	assert_eq(_fever(session).stacks, 5)
-	assert_eq(_fever(session).status_text(), "12초 / 5스택")
+	assert_eq(_fever(session).status_text(), "5스택")
+	assert_eq(_fever(session).status_pips(), Vector2i(5, 10), "stacks as pips")
 	session.apply_clear_to_recipes(1)
 	assert_eq(session.recipes.recipes[0].progress, 1, "recipes progress as usual during fever")
 	_run(session, 11.9)
@@ -508,6 +509,7 @@ func test_joker_wild_advances_all_recipes_for_three_matches() -> void:
 	var wild: WildAbility = session.ability as WildAbility
 	assert_eq(messages, ["와일드 3회 준비"] as Array[String])
 	assert_eq(wild.status_text(), "와일드 3")
+	assert_eq(wild.status_pips(), Vector2i(3, 3), "wilds as pips")
 	session.apply_clear_to_recipes(1)  # 빨강 매치지만 색 무관 전체 진행
 	assert_eq(session.score, 100, "slot 0 completed by wild")
 	assert_eq(session.recipes.recipes[1].progress, 1, "slot 1 advanced despite color")
@@ -567,3 +569,31 @@ func test_background_effect_only_for_timed_effects() -> void:
 func test_format_seconds() -> void:
 	assert_eq([Ability.format_seconds(4.0), Ability.format_seconds(3.66), Ability.format_seconds(0.04), Ability.format_seconds(-1.0)],
 		["4", "3.7", "0", "0"])
+
+
+func test_gambler_doubles_the_points_the_outcome_shows() -> void:
+	# 날아가는 "+점수"도 2배여야 한다 (E55): 결과에 담긴 완성 점수 자체를 키운다.
+	var session: GameSession = _gambler_with_recipes()
+	_trigger(session)
+	var ability: AllInAbility = session.ability as AllInAbility
+	assert_eq(ability.status_pips(), Vector2i(1, 2))
+	assert_eq(ability.score_multiplier_hint(), 2)
+	var shown: Array[int] = []
+	session.recipes_updated.connect(func(_r: RecipeSet, o: RecipeSet.ClearOutcome) -> void: shown.append_array(o.completed_points))
+	session.apply_clear_to_recipes(1)
+	session.apply_clear_to_recipes(2)
+	assert_eq(shown, [200] as Array[int])
+	assert_eq(ability.score_multiplier_hint(), 1, "no hint after the charge is spent")
+
+
+func test_paused_ability_keeps_its_effect_time() -> void:
+	var flow: GameFlow = GameFlow.new(make_config(), _roster().find(&"fever"))
+	flow.start_new_game(_rng())
+	flow.request_move(Vector2i.ZERO)
+	_trigger(flow.session)
+	flow.session.ability_paused = true  # 튜토리얼이 끝나 가는 효과를 붙잡는다 (E55)
+	flow.advance(5.0)
+	assert_near(_fever(flow.session).time_left, 12.0, 1e-9)
+	flow.session.ability_paused = false
+	flow.advance(5.0)
+	assert_near(_fever(flow.session).time_left, 7.0, 1e-9)

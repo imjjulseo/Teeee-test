@@ -10,6 +10,8 @@ const INTRO_RECIPE: StringName = &"recipe"
 const INTRO_PASSIVE: StringName = &"passive"
 
 @export var tutorials: Array[CharacterTutorial] = []
+## 캐릭터 튜토리얼 시작 판 seed (캐릭터가 따로 정하지 않으면).
+@export var start_seed: int = 1128
 ## 발동해 보기 퍼즐 (캐릭터 족보 마지막 칸 색으로 ㅗ 만들기).
 @export var trigger_puzzle: PuzzleDef
 
@@ -28,10 +30,10 @@ const INTRO_PASSIVE: StringName = &"passive"
 @export var lesson_head: String = ""
 @export var practice_label: String = "%s 연습 판"
 @export var ready_head: String = "준비 끝"
-@export_multiline var ready_text: String = "이제 실전이에요\n움직이면 시간이 흘러요"
+@export_multiline var ready_text: String = "이제 새 판에서 실전이에요\n움직이면 시간이 흘러요"
 ## "준비 끝" 칸의 버튼 문구. 비어 있으면 다른 설명 칸처럼 화면을 눌러 넘긴다.
-## 체험 판의 "준비 끝" 글: 튜토리얼이 끝나도 판이 이어진다 (실전이 아님).
-@export_multiline var ready_text_practice: String = "이제 마음껏 연습해 보세요\n일시정지 메뉴에서 나갈 수 있어요"
+## 체험 판의 "준비 끝" 글: 새 판에서 한 판 해 본다 (실전이 아님, 끝나면 연 화면으로).
+@export_multiline var ready_text_practice: String = "이제 새 판에서 한 판 해 보세요\n일시정지 메뉴에서 나갈 수 있어요"
 @export var ready_button: String = ""
 @export var cheer: String = "좋아요!"
 ## 처음 쓰는 캐릭터에게 묻기 (HTML coach).
@@ -72,7 +74,7 @@ func steps_for(tutorial: CharacterTutorial, character: CharacterData, practice: 
 		trigger.puzzle = trigger_puzzle
 		trigger.label = trigger_label.replace("%s", character.display_name)
 		trigger.sub = trigger_sub
-		trigger.caption = trigger_caption
+		trigger.caption = tutorial.trigger_caption if not tutorial.trigger_caption.is_empty() else trigger_caption
 		steps.append(trigger)
 	for lesson: CharacterLessonStep in tutorial.lessons:
 		steps.append(lesson)

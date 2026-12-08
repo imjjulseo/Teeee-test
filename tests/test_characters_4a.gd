@@ -90,7 +90,7 @@ func test_twins_advance_through_repeated_colors_with_one_match() -> void:
 	session.apply_clear_to_recipes(1)
 	assert_eq(session.recipes.recipes[0].progress, 1, "no repeat → one step")
 	assert_eq(session.recipes.recipes[1].progress, 2, "1, 1 filled at once")
-	assert_eq(session.ability.status_text(), "두 칸 진행 1")
+	assert_eq(session.ability.status_text(), "2칸 진행 1")
 	session.apply_clear_to_recipes(3)
 	assert_eq(session.score, 1050, "3,3,3,3 completes in one match, repeat bonus kept (600 × 1.75)")
 	session.recipes.set_recipe_colors(2, PackedInt32Array([0, 0, 0, 0]))  # 새로 나온 족보를 고정

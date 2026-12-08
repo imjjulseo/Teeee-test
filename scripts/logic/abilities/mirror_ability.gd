@@ -2,7 +2,7 @@ class_name MirrorAbility
 extends Ability
 ## 거울 (상시): 벽 밖으로 나가면 판이 뒤집히며 현실 ↔ 거울세계를 오간다 — 좌우 벽은 좌우반전, 위아래 벽은 상하반전
 ## (플레이어도 함께 뒤집혀 반대편 가장자리에 선다). 이 이동도 한 수로 세고, 도착 자리가 매치면 매치.
-## 거울세계에서는 족보를 뒤에서부터 채우고 카드의 칸도 거꾸로 보인다. 앞뒤에서 채워 가운데서 만나 완성하면 × meet_multiplier.
+## 거울세계에서는 족보를 뒤에서부터 채우고 HUD 전체가 좌우로 뒤집혀 보인다 (카드의 칸도 거꾸로, E55). 앞뒤에서 채워 가운데서 만나 완성하면 × meet_multiplier.
 
 @export var meet_multiplier: float = 2.0
 
@@ -42,7 +42,7 @@ func display_style() -> DisplayStyle:
 	if not in_mirror:
 		return null
 	var style: DisplayStyle = DisplayStyle.new()
-	style.reversed_recipes = true
+	style.mirrored_hud = true
 	return style
 
 

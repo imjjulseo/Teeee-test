@@ -32,6 +32,15 @@ func after_move(session: GameSession, matched: bool) -> void:
 		_teleport(session)
 
 
+func score_multiplier_hint() -> int:
+	return roundi(multiplier)
+
+
+## 순간이동까지 남은 수 (칸).
+func status_pips() -> Vector2i:
+	return Vector2i(moves_left, moves_per_jump)
+
+
 func status_text() -> String:
 	return "%d수 뒤 이동" % moves_left
 

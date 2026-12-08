@@ -17,6 +17,10 @@ signal ability_updated(recipe: RecipeSet.Recipe, character: CharacterData)
 signal ability_triggered(character: CharacterData, message: String)
 ## 캐릭터 카드 둘째 줄 상태 (남은 초·스택·남은 횟수). 비어 있으면 능력 이름.
 signal ability_status(text: String)
+## 캐릭터 줄 칸 표시가 바뀜 (Ability.status_pips: 채운 칸 / 전체 칸, 전체 0 = 없음).
+signal ability_pips(filled: int, total: int)
+## 족보 점수 배율이 바뀜 (Ability.score_multiplier_hint, 1 = 없음).
+signal score_multiplier_changed(multiplier: int)
 ## 능력 배경 효과. remaining < 0이면 꺼짐, INF면 끝없이 켜짐. 색은 block_color(블록 색 ID)가 있으면 그 색, 없으면 accent.
 ## blink_window: 깜빡이기 시작하는 남은 초 (음수면 테마 기본).
 signal effect_updated(accent: Color, block_color: int, remaining: float, blink_window: float)
@@ -37,6 +41,8 @@ var _session_ref: WeakRef
 ## 마지막으로 보낸 값(화면 표시 단위). 같으면 다시 보내지 않는다.
 var _last_time_key: String = ""
 var _last_status_key: String = ""
+var _last_pips: Vector2i = Vector2i(-1, -1)
+var _last_multiplier: int = -1
 var _last_effect_key: String = ""
 var _last_pulse: float = -1.0
 var _last_locked: bool = false
@@ -80,6 +86,14 @@ func publish_frame(session: GameSession, force: bool = false) -> void:
 	if always or status != _last_status_key:
 		_last_status_key = status
 		ability_status.emit(status)
+	var pips: Vector2i = ability.status_pips() if ability != null else Vector2i.ZERO
+	if always or pips != _last_pips:
+		_last_pips = pips
+		ability_pips.emit(pips.x, pips.y)
+	var multiplier: int = ability.score_multiplier_hint() if ability != null else 1
+	if always or multiplier != _last_multiplier:
+		_last_multiplier = multiplier
+		score_multiplier_changed.emit(multiplier)
 	# 배경 효과는 판이 흐르는 동안만 (첫 이동 전·0초 이후 꺼짐). 깜빡임이 남은 시간을 따라가므로 1/100초 단위로 보낸다.
 	var effect: float = ability.effect_remaining() if ability != null and (session.is_running() or session.is_waiting()) else -1.0
 	var block_color: int = ability.effect_block_color() if effect >= 0.0 else Board.NO_COLOR

@@ -117,10 +117,19 @@ func time_to_next_event() -> float:
 	return maxf(_devil_in if _firing else time_left, 0.0)
 
 
+func score_multiplier_hint() -> int:
+	return roundi(shot_multiplier) if armed else 1
+
+
+## 남은 탄 (칸).
+func status_pips() -> Vector2i:
+	return Vector2i(shots - shots_used, shots) if armed else Vector2i.ZERO
+
+
 func status_text() -> String:
 	if not armed:
 		return ""
-	return "%d발 / %s초 / %s" % [shots - shots_used, Ability.format_seconds(time_left), curse_name()]
+	return "%d번째 탄: %s" % [shots + 1, curse_name()]
 
 
 func effect_remaining() -> float:

@@ -392,29 +392,12 @@ class Stamp:
 ## 그 주변 창에 깐다: T = target, 나머지는 체크무늬 다른 색. 창 둘레 한 칸의 target 색 블록·씨앗은 다른 색으로 바꾼다.
 ## 난수는 HTML과 같은 순서로 pick에서 꺼낸다. 깐 뒤 BlockPuzzle.new(..., keep_board = true)로 시작한다.
 static func stamp(board: Board, source: PuzzleDef, target: int, color_count: int, pick: HtmlRng) -> Stamp:
-	var n: int = board.size
 	var span: int = source.size()
+	var placed: Array = BlockPuzzle._stamp_place(board, source)
+	var best_rows: PackedStringArray = placed[0]
+	var best_origin: Vector2i = placed[1]
+	var best_p: Vector2i = placed[2]
 	var player: Vector2i = board.player_pos
-	var best_rows: PackedStringArray
-	var best_origin: Vector2i
-	var best_p: Vector2i
-	var best_cost: int = -1
-	for f: int in 8:
-		var rows: PackedStringArray = BlockPuzzle.sym_rows(source.rows, f)
-		var p: Vector2i = Vector2i(span / 2, span / 2)
-		for y: int in span:
-			var x: int = rows[y].find(PuzzleDef.PLAYER)
-			if x >= 0:
-				p = Vector2i(x, y)
-		var origin: Vector2i = Vector2i(clampi(player.x - p.x, 0, n - span), clampi(player.y - p.y, 0, n - span))
-		var cost: int = Board.distance(origin + p, player)
-		if best_cost < 0 or cost < best_cost:
-			best_rows = rows
-			best_origin = origin
-			best_p = p
-			best_cost = cost
-		if cost == 0:
-			break
 	var to: Vector2i = best_origin + best_p
 	if to != player:
 		board.set_player(to)
@@ -449,6 +432,40 @@ static func stamp(board: Board, source: PuzzleDef, target: int, color_count: int
 	stamp_result.def.rows = best_rows
 	stamp_result.origin = best_origin
 	return stamp_result
+
+
+## stamp가 모양을 깔 창 (난수를 쓰지 않아 깔기 전에 알 수 있다: 발동해 보기 전에 창 밖에 씨앗 심기).
+static func stamp_window(board: Board, source: PuzzleDef) -> Rect2i:
+	var placed: Array = BlockPuzzle._stamp_place(board, source)
+	return Rect2i(placed[1], Vector2i.ONE * source.size())
+
+
+## 내 자리에서 가장 덜 옮기는 대칭·위치 [rows, origin, 모양 안 내 자리].
+static func _stamp_place(board: Board, source: PuzzleDef) -> Array:
+	var n: int = board.size
+	var span: int = source.size()
+	var player: Vector2i = board.player_pos
+	var best_rows: PackedStringArray
+	var best_origin: Vector2i
+	var best_p: Vector2i
+	var best_cost: int = -1
+	for f: int in 8:
+		var rows: PackedStringArray = BlockPuzzle.sym_rows(source.rows, f)
+		var p: Vector2i = Vector2i(span / 2, span / 2)
+		for y: int in span:
+			var x: int = rows[y].find(PuzzleDef.PLAYER)
+			if x >= 0:
+				p = Vector2i(x, y)
+		var origin: Vector2i = Vector2i(clampi(player.x - p.x, 0, n - span), clampi(player.y - p.y, 0, n - span))
+		var cost: int = Board.distance(origin + p, player)
+		if best_cost < 0 or cost < best_cost:
+			best_rows = rows
+			best_origin = origin
+			best_p = p
+			best_cost = cost
+		if cost == 0:
+			break
+	return [best_rows, best_origin, best_p]
 
 
 ## 모양을 f번째 대칭으로 (HTML symRows: f % 4번 시계 방향으로 돌린 뒤 f >= 4면 좌우 뒤집기).

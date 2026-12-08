@@ -25,6 +25,11 @@ func override_clear(session: GameSession, _color: int) -> RecipeSet.ClearOutcome
 	return outcome
 
 
+## 남은 와일드 (한 번 발동이 채우는 칸 수보다 많이 쌓이면 칸도 늘어난다).
+func status_pips() -> Vector2i:
+	return Vector2i(charges, maxi(charges, charges_per_trigger)) if charges > 0 else Vector2i.ZERO
+
+
 func status_text() -> String:
 	if charges <= 0:
 		return ""

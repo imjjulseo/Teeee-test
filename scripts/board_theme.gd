@@ -61,6 +61,12 @@ extends Resource
 @export var character_row_sheen_period: float = 3.8
 @export var character_row_pulse_period: float = 1.2
 @export var character_row_pulse_size: float = 30.0
+## 캐릭터 줄 칸 표시 (StatusPips): 칸 크기·간격(px), 빈 칸 투명도, 새로 찬 칸이 커지는 배율·시간(초).
+@export var pip_size: float = 18.0
+@export var pip_gap: float = 6.0
+@export var pip_empty_alpha: float = 0.25
+@export var pip_pop_scale: float = 1.6
+@export var pip_pop_duration: float = 0.3
 @export var character_burst_scale: float = 1.08
 @export var character_burst_brightness: float = 1.4
 @export var character_burst_duration: float = 0.6

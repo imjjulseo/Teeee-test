@@ -6,8 +6,8 @@ extends Ability
 ## 흡수할 노랑이 없으면 empty_delay초 뒤에 끝난다.
 
 @export var absorb_color: int = 0
-@export var first_delay: float = 1.0
-@export var strike_interval: float = 0.5
+@export var first_delay: float = 0.6
+@export var strike_interval: float = 0.3
 @export var empty_delay: float = 0.6
 ## 낙뢰를 받을 족보 슬롯 순서 (없는 슬롯은 건너뛴다).
 @export var strike_order: PackedInt32Array = PackedInt32Array([2, 1, 0])

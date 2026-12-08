@@ -133,8 +133,13 @@ func time_to_next_event() -> float:
 	return maxf(next, 0.0)
 
 
+## 물방울 (칸).
+func status_pips() -> Vector2i:
+	return Vector2i(water, water_max)
+
+
 func status_text() -> String:
-	return "물 %d/%d / 불 %d" % [water, water_max, _fire_count]
+	return "불 %d칸" % _fire_count
 
 
 func board_marks() -> Array[BoardMark]:

@@ -29,6 +29,8 @@ var _step_size: float = 0.0
 var _caption: String = ""
 var _status: String = ""
 var _points: int = 0
+## 능력이 족보 점수에 곱하는 배율 (1이면 표시 없음, 2면 "+300 ×2").
+var _multiplier: int = 1
 var _border_color: Color = Color.WHITE
 ## 능력의 표시 방식 (색약·레트로, null = 보통)과 마지막으로 보인 족보 (방식이 바뀌면 다시 칠한다).
 var _display: DisplayStyle
@@ -106,6 +108,12 @@ func set_display_style(style: DisplayStyle) -> void:
 	_display = style
 	if _recipe != null:
 		show_recipe(_recipe, _caption)
+
+
+## 족보 점수 배율 표시 (떠돌이 ×2 등). 1이면 지운다.
+func show_multiplier(multiplier: int) -> void:
+	_multiplier = multiplier
+	_refresh_caption()
 
 
 ## 지금 둘째 줄에 보이는 문구 (테스트/디버그용).
@@ -299,7 +307,7 @@ func _refresh_caption() -> void:
 	elif not _caption.is_empty():
 		_points_label.text = _caption
 	else:
-		_points_label.text = "+%d" % _points
+		_points_label.text = "+%d" % _points if _multiplier <= 1 else "+%d ×%d" % [_points, _multiplier]
 
 
 ## 족보 길이만큼 칸을 보인다. 씬의 칸보다 길면 (설정 오류) 알리고 있는 칸까지만.

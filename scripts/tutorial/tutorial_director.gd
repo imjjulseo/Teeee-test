@@ -17,6 +17,8 @@ extends Node
 signal finished
 ## 캐릭터 튜토리얼이 끝났다 (끝까지 또는 건너뛰기) — 실전 판으로.
 signal lesson_finished
+## 처음 쓰는 캐릭터의 "튜토리얼"을 골랐다 — 그 캐릭터의 시작 판으로 다시 깔고 튜토리얼을 시작한다 (GameController).
+signal lesson_requested
 ## 마지막 튜토리얼이 건너뛰기로 끝났는지 (체험 판은 건너뛰면 바로 나간다).
 var skipped: bool = false
 
@@ -105,7 +107,6 @@ var _hint_marks: Array[BoardMark] = []
 var _ring_marks: Array[BoardMark] = []
 ## 족보 동시 진행 안내를 기다린다 (본 기록을 적을 저장).
 var _multi_store: TutorialStore
-var _offer_store: TutorialStore
 ## 규칙 튜토리얼: HTML 난수(고정 시드에서 이어 씀)와 배운 모양 계산. 캐릭터 튜토리얼이면 null.
 var _pick: HtmlRng
 var planner: TutorialPlanner
@@ -125,6 +126,8 @@ var _hold_holes: PackedStringArray = PackedStringArray()
 var _holding: bool = false
 ## 시간 설명 단계: 남은 시간이 흐른다 (HTML timeOn).
 var _time_running: bool = false
+## 캐릭터 튜토리얼: 0초에서 멈춰 있다.
+var _time_floored: bool = false
 ## 설명 칸 아이콘과 진행 막대 (HTML icon · pre). 단계가 바뀌면 지운다.
 var _icon: CaptionIcon.Kind = CaptionIcon.Kind.NONE
 var _icon_colors: PackedInt32Array = PackedInt32Array()
@@ -155,11 +158,16 @@ func begin(p_session: GameSession) -> void:
 	clear_cards()
 
 
-## 캐릭터 튜토리얼을 처음부터 (튜토리얼 판의 세션, 남은 시간은 흐르지 않는다).
-## practice면 체험 판이라 끝난 뒤에도 판이 이어진다 (keep_practicing).
+## 캐릭터 튜토리얼을 처음부터 (튜토리얼 판의 세션). 남은 시간은 실제로 흐르고, 0초가 되면 멈췄다가 매치로 시간을 얻으면
+## 다시 흐른다 (판이 끝나지 않는다, E55). practice면 체험 판의 "준비 끝" 글.
 ## explain = 덧붙일 처음 설명 (CharacterTutorialBook.INTRO_*).
 func begin_lesson(p_session: GameSession, p_lesson: CharacterTutorial, practice: bool = false, explain: PackedStringArray = PackedStringArray()) -> void:
 	_start_steps(p_session, lessons.steps_for(p_lesson, p_session.character, practice, explain), p_lesson)
+	session.frozen_clocks.erase(TimedSystem.Clock.TIMER)
+	_time_running = true
+	_time_floored = false
+	if session.ability != null:
+		session.ability.lesson_preview = true  # 첫 발동은 미리 보여 주고 설명을 닫으면 실행 (예지안)
 	skipped = false
 	guide = CharacterMomentGuide.new(p_lesson, p_session.character.has_recipe())
 
@@ -173,10 +181,8 @@ func watch_moments(p_session: GameSession, p_guide: CharacterMomentGuide) -> voi
 	guide = p_guide
 
 
-## 처음 쓰는 캐릭터: "튜토리얼 / 바로 시작"을 묻는다 (판은 첫 이동 전이라 멈춰 있다).
-## store가 있으면 튜토리얼을 고른 뒤 아직 못 본 처음 설명(캐릭터 줄 · 족보 · 상시 능력)을 덧붙인다.
-func offer_lesson(p_session: GameSession, p_lesson: CharacterTutorial, store: TutorialStore = null) -> void:
-	_offer_store = store
+## 처음 쓰는 캐릭터: "튜토리얼 / 바로 시작"을 묻는다 (판은 첫 이동 전이라 멈춰 있다). 튜토리얼을 고르면 lesson_requested.
+func offer_lesson(p_session: GameSession, p_lesson: CharacterTutorial) -> void:
 	_connect_session(p_session)
 	running = false
 	lesson = null
@@ -200,6 +206,8 @@ func show_notice(head: String, text: String, holes: PackedStringArray) -> bool:
 		return false
 	_moment_open = true
 	_moment_holes = holes
+	if puzzle_bar != null:
+		puzzle_bar.visible = false  # 퍼즐 줄은 퍼즐 조작 설명에만
 	if running and lesson != null:
 		_emit_marks()  # 퍼즐이 끝나며 지운 능력 강조(연금술사의 바뀐 블록)를 설명과 함께 다시 보인다
 	spotlight.open(SpotlightOverlay.Mode.TAP, head, text, holes_for(_moment_holes), "", false)
@@ -223,14 +231,12 @@ func skip() -> void:
 		_complete()
 
 
-## 체험 판의 튜토리얼이 끝난 뒤 판을 이어 간다: 설명 없이 자유롭게 움직이고, 남은 시간은 흐르지 않는다.
-## 남은 순간 설명(guide)은 계속 이어진다.
-func keep_practicing() -> void:
-	running = false
-	lesson = null
-	_reset_tools()
-	if session != null:
-		session.frozen_clocks = [TimedSystem.Clock.TIMER] as Array[TimedSystem.Clock]
+## 캐릭터 튜토리얼의 시작 판 seed (캐릭터마다 정한 값, 없으면 공통 값). 튜토리얼 동안 판을 통째로 바꾸지 않는다 (E55).
+func lesson_seed(id: StringName) -> int:
+	var found: CharacterTutorial = lesson_for(id)
+	if found != null and found.start_seed != 0:
+		return found.start_seed
+	return lessons.start_seed if lessons != null else 0
 
 
 func is_running() -> bool:
@@ -331,6 +337,10 @@ func _complete() -> void:
 	spotlight.close()
 	if session != null:
 		session.frozen_clocks = [] as Array[TimedSystem.Clock]
+		session.ability_paused = false
+		if session.ability != null:  # 규칙 튜토리얼은 기본 캐릭터 (능력 없음)
+			session.ability.lesson_preview = false
+			session.ability.release_lesson_hold(session)
 	_step = null
 	if was_lesson:
 		lesson_finished.emit()
@@ -347,6 +357,7 @@ func _start_next() -> void:
 	_icon = CaptionIcon.Kind.NONE
 	_progress = Vector2i.ZERO
 	_step = _steps[step_index]
+	session.ability_paused = false
 	_step.start(self)
 
 
@@ -364,8 +375,8 @@ func _process(delta: float) -> void:
 		if not running:
 			return
 	_grow_seeds(delta)
-	if _time_running and session.remaining_time() < 0.25:  # HTML: 0초가 돼도 끝나지 않고 멈춘다
-		stop_tutorial_time()
+	if _time_running:
+		_hold_time_at_zero()
 	if _start_delay >= 0.0:
 		_start_delay -= delta
 		if _start_delay < 0.0:
@@ -502,6 +513,12 @@ func holes_for(names: PackedStringArray) -> Array[Rect2]:
 			"board":
 				var last: Vector2i = Vector2i.ONE * (session.board.size - 1)
 				rects.append(board_view.cells_rect([Vector2i.ZERO, last] as Array[Vector2i]))
+			"hint":  # 매치까지 갈 길 (show_match_path)
+				var hint_cells: Array[Vector2i] = []
+				for mark: BoardMark in _hint_marks:
+					hint_cells.append_array(mark.cells if not mark.cells.is_empty() else [mark.rect.position] as Array[Vector2i])
+				if not hint_cells.is_empty():
+					rects.append(board_view.cells_rect(hint_cells))
 			"marks":
 				for mark: BoardMark in session.board_marks():
 					rects.append(board_view.cells_rect([mark.rect.position, mark.rect.end - Vector2i.ONE] as Array[Vector2i]))
@@ -532,11 +549,14 @@ func _remember_caption(mode: SpotlightOverlay.Mode, head: String, text: String, 
 
 ## 순간 설명을 닫고 앞의 설명을 다시 띄운다.
 func _close_moment() -> void:
+	if running and lesson != null:
+		session.ability.release_lesson_hold(session)  # 미리 보여 준 발동을 이제 실행 (예지안 모양이 한꺼번에 매치)
 	_moment_open = false
 	_moment_holes = PackedStringArray()
 	if running and _caption_mode == SpotlightOverlay.Mode.ACT and _banner_left < 0.0 and not _puzzle_caption_is_stale():
 		spotlight.open(SpotlightOverlay.Mode.ACT, _caption_head, _caption_text, holes_for(_caption_holes))
 		_decorate_caption()
+		_on_puzzle_changed()  # 퍼즐 중이면 퍼즐 줄도 다시
 	else:
 		spotlight.close()
 
@@ -591,6 +611,20 @@ func recipe_target() -> int:
 	return recipe_nexts()[0]
 
 
+## 튜토리얼 시간은 0초가 돼도 끝나지 않는다 (HTML): 규칙 튜토리얼은 거기서 멈추고, 캐릭터 튜토리얼은 멈췄다가 시간을 얻으면 다시 흐른다.
+func _hold_time_at_zero() -> void:
+	if lesson == null:
+		if session.remaining_time() < 0.25:
+			stop_tutorial_time()
+		return
+	if not _time_floored and session.remaining_time() < 0.25:
+		_time_floored = true
+		session.frozen_clocks.append(TimedSystem.Clock.TIMER)
+	elif _time_floored and session.remaining_time() > 1.0:
+		_time_floored = false
+		session.frozen_clocks.erase(TimedSystem.Clock.TIMER)
+
+
 ## 시간 설명: 남은 시간을 제한시간 × ratio로 맞추고 흐르게 한다 (HTML timeLeft = fix × 0.6, timeOn).
 func run_tutorial_time(ratio: float) -> void:
 	session.set_remaining_time(roundf(session.get_config().game_duration * ratio))
@@ -604,12 +638,13 @@ func stop_tutorial_time() -> void:
 		session.frozen_clocks.append(TimedSystem.Clock.TIMER)
 
 
-## 내 주변 5x5 밖에 씨앗을 count개 심고 자라지 않게 묶어 둔다 (release_held_seeds로 푼다).
+## 발동해 보기 퍼즐이 깔릴 자리(내 주변 5×5) 밖에 씨앗을 count개 심고 자라지 않게 묶어 둔다 (release_held_seeds로 푼다).
 func plant_seeds(count: int) -> void:
 	var board: Board = session.board
+	var window: Rect2i = BlockPuzzle.stamp_window(board, lessons.trigger_puzzle)
 	var cells: Array[Vector2i] = []
 	for pos: Vector2i in board.positions_of_type(Board.CellType.COLOR_BLOCK):
-		if absi(pos.x - board.player_pos.x) > 2 or absi(pos.y - board.player_pos.y) > 2:
+		if not window.has_point(pos):
 			cells.append(pos)
 	GameRng.shuffle(cells, _rng)
 	var seeded: Array[Vector2i] = cells.slice(0, count)
@@ -820,6 +855,29 @@ func grow_held_seeds() -> void:
 	_grow_wait = seed_grow_delay
 	_hold_seeds = false
 	session.frozen_clocks.erase(TimedSystem.Clock.REFILL)
+
+
+## 매치까지 갈 길을 판 위에 점선으로 보인다 (다음 이동에서 지운다). filter = 고를 매치 (MatchPlanner.Plan → bool). 찾았으면 true.
+func show_match_path(filter: Callable = Callable()) -> bool:
+	var plan: MatchPlanner.Plan = MatchPlanner.best(session.board, plan_depth, plan_nodes, filter, _canonical())
+	if plan == null or plan.path.is_empty():
+		return false
+	var cells: Array[Vector2i] = [session.board.player_pos]
+	for dir: Vector2i in plan.path:
+		cells.append(session.board.step_from(cells.back(), dir))
+	var marks: Array[BoardMark] = [BoardMark.path(cells)]
+	for dir: Vector2i in Board.DIRECTIONS:
+		marks.append(BoardMark.at_cell(BoardMark.Kind.GOAL_SLOT, session.board.step_from(plan.center, dir)))
+	_show_hint_marks(marks)
+	return true
+
+
+## 연습 중 막혔을 때: 판을 멈추고 설명 한 장 + 매치까지 갈 길 (E55).
+## with_path가 아니면 길 없이 설명만 (벽 넘기·끈처럼 매치가 목표가 아닐 때, 밝힐 곳은 판).
+func guide_notice(text: String, filter: Callable = Callable(), holes: PackedStringArray = PackedStringArray(), with_path: bool = true) -> void:
+	var shown: bool = with_path and show_match_path(filter)
+	var default_holes: PackedStringArray = PackedStringArray(["hint"]) if shown else PackedStringArray(["board"])
+	show_notice("", fill(text), holes if not holes.is_empty() else default_holes)
 
 
 ## 첫 이동을 배울 때 옆 칸 화살표.
@@ -1035,11 +1093,9 @@ func _on_bar_hint() -> void:
 
 func _on_spotlight_tapped() -> void:
 	if _offer != null:
-		var offered: CharacterTutorial = _offer
 		_offer = null
 		spotlight.close()
-		var explain: PackedStringArray = _offer_store.take_character_intros(session.character.has_recipe()) if _offer_store != null else PackedStringArray()
-		begin_lesson(session, offered, false, explain)
+		lesson_requested.emit()
 		return
 	if _moment_open:
 		_close_moment()
@@ -1286,7 +1342,7 @@ func _on_ability_triggered(_message: String) -> void:
 
 
 func _on_session_moment(name: StringName) -> void:
-	_on_event(name, 0)
+	_on_event(name, 1)  # 순간은 한 번 일어난 것 (목표 at_least 1과 맞게)
 
 
 func _on_metric_changed(key: StringName, amount: int) -> void:
@@ -1356,6 +1412,7 @@ func _reset_tools() -> void:
 	if _time_running and session != null:
 		stop_tutorial_time()
 	_time_running = false
+	_time_floored = false
 	_hint_level = 0
 	_banner_left = -1.0
 	_grow_queue.clear()
