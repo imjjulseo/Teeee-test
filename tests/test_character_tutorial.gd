@@ -90,7 +90,7 @@ func test_steps_follow_the_html_lesson_order() -> void:
 	assert_true(not (practice[2] as SayStep).text.contains("실전"))
 	var wall: CharacterData = _roster().find(&"wall")
 	var wall_steps: Array[TutorialStep] = book.steps_for(book.find(&"wall"), wall)
-	assert_eq(wall_steps.size(), 4, "passive: intro → 2 lessons → ready")
+	assert_eq(wall_steps.size(), 3, "passive: intro → lesson → ready")
 	assert_eq((wall_steps[0] as SayStep).holes, PackedStringArray(["board", "chr"]), "passive intro lights its spot and the card")
 
 
@@ -240,3 +240,32 @@ func test_play_requests_are_taken_once() -> void:
 	assert_near(PlayRequest.take_game_seconds(), 5.0, 1e-9)
 	assert_near(PlayRequest.take_game_seconds(), 0.0, 1e-9)
 	assert_false(PlayRequest.is_pending())
+
+
+func test_marathon_lesson_can_start_with_the_flag_active() -> void:
+	var session: GameSession = _session(&"marathon")
+	var ability: MarathonAbility = session.ability as MarathonAbility
+	assert_true(not ability.flag_ready)
+	ability.activate_for_lesson(session)
+	assert_true(ability.flag_ready, "flag is already active: stepping on it gives the bonus")
+	var marks: Array[BoardMark] = ability.board_marks()
+	assert_eq(marks[0].kind, BoardMark.Kind.FLAG_READY)
+
+
+func test_alchemist_glows_the_changed_blocks_until_the_next_move() -> void:
+	var session: GameSession = _session(&"alchemist")
+	var ability: AlchemistAbility = session.ability as AlchemistAbility
+	ability.trigger(session)
+	var marks: Array[BoardMark] = ability.board_marks()
+	assert_eq(marks.size(), 5, "5 changed blocks glow")
+	assert_eq(marks[0].kind, BoardMark.Kind.TARGET)
+	ability.on_move(session, null)
+	assert_true(ability.board_marks().is_empty(), "glow ends with the next move")
+
+
+func test_twins_and_gambler_lessons_pause_to_explain_first() -> void:
+	var book: CharacterTutorialBook = _book()
+	for id: StringName in [&"twins", &"gambler"]:
+		var lesson: CharacterLessonStep = book.find(id).lessons[0]
+		assert_true(not lesson.intro_text.is_empty(), "%s: explain what to watch before practicing" % id)
+		assert_true(not lesson.intro_holes.is_empty())

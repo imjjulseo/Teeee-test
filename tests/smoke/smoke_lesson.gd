@@ -7,6 +7,10 @@ extends "res://tests/smoke/smoke_base.gd"
 ## - accept: 같은 질문에서 튜토리얼 실제 클릭 → 캐릭터 튜토리얼
 ## - redo  : 캐릭터 화면 → 가진 시계공 → 튜토리얼 / 체험 실제 클릭 → 체험 튜토리얼 판 → 건너뛰기 → 캐릭터 화면
 
+## 활용 연습의 첫 장면만 찍는 모드 (체험 판으로 그 캐릭터 튜토리얼을 열고, 안내를 누르며 연습 화면이 뜨면 찍고 끝낸다).
+## twins는 연습 판에서 실제 위 키로 매치하고 순간 설명(족보 두 칸)까지 본 뒤 끝낸다.
+const SHOT_MODES: Array[String] = ["twins", "marathon", "gambler", "alchemist"]
+
 const KEYS: Dictionary[Vector2i, Key] = {Vector2i.UP: KEY_UP, Vector2i.DOWN: KEY_DOWN, Vector2i.LEFT: KEY_LEFT, Vector2i.RIGHT: KEY_RIGHT}
 
 var _path: Array[Vector2i] = []
@@ -14,6 +18,7 @@ var _cooldown: float = 0.0
 var _lesson_session: GameSession
 var _shots: Dictionary[String, bool] = {}
 var _moments: int = 0
+var _moment_wait: float = 0.0
 var _moment_was_open: bool = false
 
 
@@ -22,6 +27,8 @@ func _setup() -> void:
 	match mode:
 		"wall":
 			character = &"wall"
+		"twins", "marathon", "gambler", "alchemist":
+			character = StringName(mode)
 		"offer", "accept":
 			character = &"fever"
 	ProgressStore.new().unlock(character)
@@ -42,6 +49,8 @@ func _setup() -> void:
 			store.mark_seen(TutorialStore.SEEN_REAL_GAME)
 		"wall":
 			TrialRequest.character_id = &"wall"
+		"twins", "marathon", "gambler", "alchemist":
+			TrialRequest.character_id = StringName(mode)
 	if mode == "redo":
 		change_scene_to_file("res://scenes/character_select.tscn")
 	else:
@@ -58,7 +67,7 @@ func _spot() -> SpotlightOverlay:
 
 func _tick() -> void:
 	match mode:
-		"first", "wall":
+		"first", "wall", "twins", "marathon", "gambler", "alchemist":
 			_tick_lesson()
 		"offer", "accept":
 			_tick_offer()
@@ -73,7 +82,7 @@ func _tick_lesson() -> void:
 		0:
 			if playing(0.5):
 				expect(controller.is_lesson(), "character tutorial game")
-				expect(session().character.id == StringName(mode if mode == "wall" else "clock"), "with that character")
+				expect(session().character.id == StringName("clock" if mode == "first" else mode), "with that character")
 				expect(session().frozen_clocks.has(TimedSystem.Clock.TIMER), "time does not flow")
 				expect(TutorialStore.new().has_seen_character(session().character.id), "first use recorded")
 				if mode == "first":
@@ -87,7 +96,7 @@ func _tick_lesson() -> void:
 				next_step()
 		1:
 			if not is_instance_valid(controller):  # 체험은 튜토리얼이 끝나면 연 화면으로 돌아간다 (E38)
-				if mode == "wall" and current_scene != null and current_scene.name == "CharacterSelect":
+				if mode in ["wall", "twins"] and current_scene != null and current_scene.name == "CharacterSelect":
 					expect(smoke_log_rows().is_empty(), "no playtest row")
 					finish()
 				return
@@ -100,7 +109,7 @@ func _tick_lesson() -> void:
 				_drive()
 		2:
 			if step_time > 0.5:
-				if mode == "wall":  # 체험 판: 튜토리얼이 끝나도 판이 이어진다 (E51), 나가기는 일시정지 메뉴
+				if mode in ["wall", "twins"]:  # 체험 판: 튜토리얼이 끝나도 판이 이어진다 (E51), 나가기는 일시정지 메뉴
 					expect(controller.is_trial() and not controller.is_lesson() and session() == _lesson_session, "trial game goes on after the tutorial")
 					expect(session().frozen_clocks.has(TimedSystem.Clock.TIMER), "practice: time stays stopped")
 					expect(not _spot().is_open(), "no caption after the tutorial")
@@ -143,6 +152,10 @@ func _drive() -> void:
 	var director: TutorialDirector = _director()
 	if _spot().is_blocking():
 		if director.is_moment_open():
+			if _moment_wait < 1.0:  # 배너·번쩍임이 가라앉은 뒤에 찍는다
+				_moment_wait += 1.0 / 60.0
+				return
+			_moment_wait = 0.0
 			_moments += 1
 			_shot_once("%s_moment_%d" % [mode, _moments])
 		else:
@@ -164,7 +177,10 @@ func _drive() -> void:
 	if lesson_step == null:
 		return
 	_shot_once("%s_lesson_%d" % [mode, director.step_index])
-	if mode == "wall" and not lesson_step.practice_rows.is_empty():
+	if mode in SHOT_MODES and mode != "twins":
+		finish()
+		return
+	if not lesson_step.practice_rows.is_empty():
 		press_key(KEY_UP)  # 연습 판: 벽으로 올라가면 3칸 매치
 	elif mode == "wall":
 		_make_wall_match()

@@ -373,7 +373,7 @@ func test_alchemist_changes_nearby_blocks_to_the_needed_color_skipping_neighbors
 	session.ability_triggered.connect(func(m: String) -> void: messages.append(m))
 	for color: int in session.character.condition_colors:
 		session.advance_ability_condition(color)
-	assert_eq(messages, ["변성: 블록 5개를 필요한 색으로"] as Array[String])
+	assert_eq(messages, ["블록 5개를 필요한 색으로 바꿨어요"] as Array[String])
 	assert_eq(changed.size(), 5)
 	for pos: Vector2i in changed:
 		assert_eq(board.get_color(pos), 3, "%s turned green" % pos)
@@ -389,7 +389,7 @@ func test_alchemist_counts_recipes_finished_soon_after() -> void:
 	session.recipes.set_recipe_colors(2, PackedInt32Array([0, 0, 0, 0]))
 	session.recipes.recipes[2].progress = 3
 	session.request_move(Vector2i.LEFT)
-	session.apply_clear_to_recipes(0)  # 변성 뒤 1수 → 빨리 완성, 다음 매치의 4칸 족보
+	session.apply_clear_to_recipes(0)  # 연금술 뒤 1수 → 빨리 완성, 다음 매치의 4칸 족보
 	assert_eq(session.metrics.value(AlchemistAbility.METRIC_QUICK_RECIPES), 1)
 	assert_eq(session.metrics.value(AlchemistAbility.METRIC_NEXT_LONG), 1)
 

@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://scenes/spotlight_overlay.tscn" id="80_spot"]
 [ext_resource type="Resource" path="res://resources/first_view_tips.tres" id="81_tips"]
 [ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="95_token_rect"]
+[ext_resource type="PackedScene" path="res://scenes/carousel_position.tscn" id="96_pos"]
 
 [node name="CharacterSelect" type="Control" node_paths=PackedStringArray("spotlight")]
 layout_mode = 3
@@ -64,6 +65,10 @@ grow_vertical = 2
 theme_override_constants/separation = 24
 
 [node name="TopBar" parent="SafeArea/Content/Layout" instance=ExtResource("6_top")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Position" parent="SafeArea/Content/Layout" instance=ExtResource("96_pos")]
 unique_name_in_owner = true
 layout_mode = 2
 
@@ -192,6 +197,8 @@ target_scene = "res://scenes/main.tscn"
 
 [node name="Spotlight" parent="." instance=ExtResource("80_spot")]
 
+[connection signal="scrolled" from="SafeArea/Content/Layout/Carousel" to="SafeArea/Content/Layout/Position" method="show_position"]
+[connection signal="jump_requested" from="SafeArea/Content/Layout/Position" to="SafeArea/Content/Layout/Carousel" method="jump_to"]
 [connection signal="pressed" from="SafeArea/Content/Layout/Carousel/LeftButton" to="SafeArea/Content/Layout/Carousel" method="_on_left_pressed"]
 [connection signal="pressed" from="SafeArea/Content/Layout/Carousel/RightButton" to="SafeArea/Content/Layout/Carousel" method="_on_right_pressed"]
 [connection signal="equip_requested" from="SafeArea/Content/Layout/Carousel/Page0" to="." method="_on_equip_requested"]

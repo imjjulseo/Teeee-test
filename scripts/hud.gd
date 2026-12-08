@@ -312,11 +312,15 @@ func _on_ability_announced(text: String) -> void:
 	_message_label.text = text
 
 
+## 능력 발동 배너를 띄운다. 캐릭터 튜토리얼 중에는 끈다 (배너가 바뀐 블록을 가리고, 설명 칸이 같은 말을 한다).
+var show_banner: bool = true
+
+
 ## 능력 발동: 캐릭터 카드 강조, 캐릭터 색 섬광, 배너, 메시지 줄에 결과 문구 (7.2).
 func _on_ability_triggered(character: CharacterData, message: String) -> void:
 	_character_row.play_burst()
 	_flash_screen()
-	if character != null:
+	if character != null and show_banner:
 		_show_banner("%s!" % character.ability_name, character.player_summary())
 	_message_label.text = message
 

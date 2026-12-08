@@ -153,6 +153,8 @@ func begin(p_session: GameSession) -> void:
 ## explain = 덧붙일 처음 설명 (CharacterTutorialBook.INTRO_*).
 func begin_lesson(p_session: GameSession, p_lesson: CharacterTutorial, practice: bool = false, explain: PackedStringArray = PackedStringArray()) -> void:
 	_start_steps(p_session, lessons.steps_for(p_lesson, p_session.character, practice, explain), p_lesson)
+	if hud != null:
+		hud.show_banner = false
 	skipped = false
 	guide = CharacterMomentGuide.new(p_lesson, p_session.character.has_recipe())
 
@@ -220,6 +222,8 @@ func keep_practicing() -> void:
 	running = false
 	lesson = null
 	_reset_tools()
+	if hud != null:
+		hud.show_banner = true
 	if session != null:
 		session.frozen_clocks = [TimedSystem.Clock.TIMER] as Array[TimedSystem.Clock]
 
@@ -686,11 +690,11 @@ func random_board() -> void:
 
 
 ## 캐릭터 튜토리얼 연습 판: 판 가운데(at_top이면 맨 위 줄) 5×5 창에 A = 같은 색, P = 나, . = 다른 색을 깐다.
-## marks의 C = 설 칸, S = 모을 자리, arrow = 첫 수 방향 (0이면 없음).
-func lay_practice(rows: PackedStringArray, marks: PackedStringArray, arrow: Vector2i, at_top: bool) -> void:
+## marks의 C = 설 칸, S = 모을 자리, T = 빛나게 강조할 블록, arrow = 첫 수 방향 (0이면 없음). same_color가 있으면 A를 그 색으로 (쌍둥이: 첫 족보의 색).
+func lay_practice(rows: PackedStringArray, marks: PackedStringArray, arrow: Vector2i, at_top: bool, same_color: int = Board.NO_COLOR) -> void:
 	var board: Board = session.board
 	var origin: Vector2i = Vector2i((board.size - PRACTICE_SIZE) / 2, 0 if at_top else (board.size - PRACTICE_SIZE) / 2)
-	var color: int = random_color()
+	var color: int = same_color if same_color != Board.NO_COLOR else random_color()
 	var others: Array[int] = _other_colors(color)
 	var player: Vector2i = board.player_pos
 	for y: int in rows.size():
@@ -711,6 +715,8 @@ func lay_practice(rows: PackedStringArray, marks: PackedStringArray, arrow: Vect
 					guide_marks.append(BoardMark.at_cell(BoardMark.Kind.GOAL_CENTER, origin + Vector2i(x, y)))
 				"S":
 					guide_marks.append(BoardMark.at_cell(BoardMark.Kind.GOAL_SLOT, origin + Vector2i(x, y)))
+				"T":
+					guide_marks.append(BoardMark.at_cell(BoardMark.Kind.TARGET, origin + Vector2i(x, y)))
 	if arrow != Vector2i.ZERO:
 		var mark: BoardMark = BoardMark.at_cell(BoardMark.Kind.ARROW, player + arrow)
 		mark.direction = arrow

@@ -248,7 +248,7 @@ func _on_cells_blasted(cells: Array[Vector2i], color: int) -> void:
 	_clear_cells(cells, color)
 
 
-## 능력(연금술사 "변성" 등)·튜토리얼 판 고치기로 색이 바뀐 칸을 다시 그리며 번쩍인다 (HTML retrigger pop).
+## 능력(연금술사 "연금술" 등)·튜토리얼 판 고치기로 색이 바뀐 칸을 다시 그리며 번쩍인다 (HTML retrigger pop).
 func _on_cells_changed(cells: Array[Vector2i]) -> void:
 	_pop_cells(cells)
 

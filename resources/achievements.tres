@@ -106,7 +106,7 @@ goals = PackedInt32Array(1, 15, 60)
 [sub_resource type="Resource" id="Chain_alchemist"]
 script = ExtResource("3_chain")
 character_id = &"alchemist"
-texts = PackedStringArray("변성 후 3수 안에 족보 완성", "변성 직후 다음 매치로 길이 4 족보 완성", "한 판에 변성 후 3수 안에 완성한 족보 20개")
+texts = PackedStringArray("연금술 후 3수 안에 족보 완성", "연금술 직후 다음 매치로 길이 4 족보 완성", "한 판에 연금술 후 3수 안에 완성한 족보 20개")
 metrics = PackedStringArray("alchemist_quick_recipes", "alchemist_next_long", "alchemist_quick_recipes")
 goals = PackedInt32Array(1, 1, 20)
 
