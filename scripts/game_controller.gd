@@ -416,6 +416,8 @@ static func achievement_lines(completions: Array[AchievementTracker.Completion])
 func _on_session_started(session: GameSession) -> void:
 	session.metrics.straight_run = achievements.straight_run
 	_run_level = _progress.level
+	if _lesson_pending:  # 캐릭터 튜토리얼 시작 판: 발동해 보기 모양·씨앗을 그리기 전에 깔아 둔다 (판이 중간에 바뀌지 않게, E55)
+		tutorial_director.prepare_lesson_board(session, tutorial_director.lesson_for(_character.id))
 	board_channel.bind(session, _character)
 	hud_channel.bind(session, _character)
 	if _tutorial:

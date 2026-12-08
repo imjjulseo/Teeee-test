@@ -21,6 +21,7 @@ var _says: int = 0
 var _moments: int = 0
 var _moment_wait: float = 0.0
 var _moment_was_open: bool = false
+var _start_board: PackedStringArray = PackedStringArray()
 
 
 func _setup() -> void:
@@ -95,6 +96,7 @@ func _tick_lesson() -> void:
 				expect(_spot().caption_head() != "", "first card (%s)" % _spot().caption_head())
 				shot("%s_intro" % mode)
 				_lesson_session = session()
+				_start_board = _board_text()
 				next_step()
 		1:
 			if not is_instance_valid(controller):  # 체험은 튜토리얼이 끝나면 연 화면으로 돌아간다 (E38)
@@ -172,6 +174,8 @@ func _drive() -> void:
 		if runner.is_playing():
 			if _path.is_empty():
 				_path = runner.puzzle.solution.path.duplicate()
+				if not _shots.has("%s_trigger_puzzle" % mode) and session().ability_recipe != null:
+					expect(_board_text() == _start_board, "trigger puzzle is already on the start board (E55)")
 				_shot_once("%s_trigger_puzzle" % mode)
 			press_key(KEYS[_path.pop_front()])
 			_cooldown = 0.08
@@ -270,6 +274,19 @@ func _tick_redo() -> void:
 			if in_scene("CharacterSelect", 0.3):
 				expect((current_scene as CharacterSelect).shown_character().id == &"clock", "back on the tried character, not the equipped one (%s)" % (current_scene as CharacterSelect).shown_character().id)
 				finish()
+
+## 판 칸 종류·색 (발동해 보기 퍼즐이 판을 바꾸지 않았는지 비교).
+func _board_text() -> PackedStringArray:
+	var board: Board = session().board
+	var rows: PackedStringArray = PackedStringArray()
+	for y: int in board.size:
+		var line: String = ""
+		for x: int in board.size:
+			var cell: BoardCell = board.get_cell(Vector2i(x, y))
+			line += "%d%d " % [cell.type, cell.color]
+		rows.append(line)
+	return rows
+
 
 func _shot_once(shot_name: String) -> void:
 	if not _shots.has(shot_name):

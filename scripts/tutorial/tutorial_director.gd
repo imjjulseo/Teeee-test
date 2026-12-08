@@ -91,6 +91,9 @@ var _puzzle_sub: String = ""
 var _puzzle_holes: PackedStringArray = PackedStringArray()
 var _puzzle_caption: String = ""
 var _hold_seeds: bool = false
+## 캐릭터 튜토리얼 시작 판에 미리 깐 발동해 보기 퍼즐 (prepare_lesson_board, 발동해 보기가 판을 바꾸지 않고 그대로 쓴다).
+var _prepared_stamp: BlockPuzzle.Stamp
+var _prepared_seeds: bool = false
 var _banner_left: float = -1.0
 var _banner_then: Callable
 var _free: bool = false
@@ -161,9 +164,30 @@ func begin(p_session: GameSession) -> void:
 ## 캐릭터 튜토리얼을 처음부터 (튜토리얼 판의 세션). 남은 시간은 실제로 흐르고, 0초가 되면 멈췄다가 매치로 시간을 얻으면
 ## 다시 흐른다 (판이 끝나지 않는다, E55). practice면 체험 판의 "준비 끝" 글.
 ## explain = 덧붙일 처음 설명 (CharacterTutorialBook.INTRO_*).
+## 캐릭터 튜토리얼 시작 판을 화면에 그리기 전에 준비한다: 발동형이면 발동해 보기 퍼즐의 모을 블록 4칸을 처음부터 깔아 두고,
+## 볼 곳 준비가 씨앗을 심으면 그 씨앗도 처음부터 심어 둔다. 튜토리얼 중 판이 바뀌어 보이지 않게 (E55).
+## GameController가 판을 채널에 넘기기 전에 부른다. 그 뒤 begin_lesson.
+func prepare_lesson_board(p_session: GameSession, p_lesson: CharacterTutorial) -> void:
+	_prepared_stamp = null
+	_prepared_seeds = false
+	if p_lesson == null or p_session.ability_recipe == null:
+		return
+	_connect_session(p_session)
+	_rng = GameRng.derive(p_session.base_seed, GameRng.Stream.TUTORIAL)
+	var recipe: RecipeSet.Recipe = p_session.ability_recipe
+	var target: int = recipe.colors[recipe.length() - 1]  # 발동해 보기는 족보 마지막 한 칸 (prime_ability_condition)
+	if p_lesson.before_trigger != null and p_lesson.before_trigger.seeds > 0:
+		plant_seeds(p_lesson.before_trigger.seeds)
+		_prepared_seeds = true
+	_prepared_stamp = BlockPuzzle.stamp_targets(p_session.board, lessons.trigger_puzzle, target, p_session.get_config().color_count, _rng)
+	_prepared_stamp.changed.clear()  # 처음부터 깔려 있어 튀어나오지 않는다
+
+
 func begin_lesson(p_session: GameSession, p_lesson: CharacterTutorial, practice: bool = false, explain: PackedStringArray = PackedStringArray()) -> void:
 	_start_steps(p_session, lessons.steps_for(p_lesson, p_session.character, practice, explain), p_lesson)
 	session.frozen_clocks.erase(TimedSystem.Clock.TIMER)
+	if _prepared_seeds:  # 미리 심은 씨앗은 발동해 보기가 끝날 때까지 그대로 (release_held_seeds)
+		session.frozen_clocks.append(TimedSystem.Clock.REFILL)
 	_time_running = true
 	_time_floored = false
 	if session.ability != null:
@@ -657,9 +681,15 @@ func plant_seeds(count: int) -> void:
 		session.frozen_clocks.append(TimedSystem.Clock.REFILL)
 
 
+## 시작 판에 씨앗을 미리 심어 두었는지 (prepare_lesson_board).
+func has_prepared_seeds() -> bool:
+	return _prepared_seeds
+
+
 ## 묶어 둔 씨앗을 평소처럼 자라게 한다 (HTML: 자라는 칸 설명 뒤 p.at = gclock).
 func release_held_seeds() -> void:
 	_hold_seeds = false
+	_prepared_seeds = false
 	session.frozen_clocks.erase(TimedSystem.Clock.REFILL)
 
 
@@ -919,7 +949,10 @@ func start_rule_puzzle(def: PuzzleDef, target: int, quick: bool, coins: int, pro
 	if _pick == null:  # 캐릭터 튜토리얼은 시작 판 없이 시작하므로 여기서 만든다
 		_pick = HtmlRng.new(_rng.randi())
 	var stamp: BlockPuzzle.Stamp
-	if keep_others:
+	if keep_others and _prepared_stamp_fits(def, target):
+		stamp = _prepared_stamp  # 시작 판에 이미 깔아 둔 모양: 판은 바뀌지 않는다
+		_prepared_stamp = null
+	elif keep_others:
 		stamp = BlockPuzzle.stamp_targets(session.board, def, target, color_count, _rng)
 	else:
 		stamp = BlockPuzzle.stamp(session.board, def, target, color_count, _pick)
@@ -948,6 +981,22 @@ func start_rule_puzzle(def: PuzzleDef, target: int, quick: bool, coins: int, pro
 		_start_delay = delay
 	else:
 		_open_puzzle()
+
+
+## 미리 깐 모양이 아직 그대로인지: 같은 퍼즐 · 같은 색이고, 모을 칸이 모두 그 색 블록이고, 내가 그 모양의 P 자리에 있다.
+func _prepared_stamp_fits(def: PuzzleDef, target: int) -> bool:
+	if _prepared_stamp == null or def.rows != lessons.trigger_puzzle.rows:
+		return false
+	var board: Board = session.board
+	for y: int in _prepared_stamp.def.size():
+		var x: int = _prepared_stamp.def.rows[y].find(PuzzleDef.PLAYER)
+		if x >= 0 and board.player_pos != _prepared_stamp.origin + Vector2i(x, y):
+			return false
+	for cell: Vector2i in _prepared_stamp.def.target_cells():
+		var block: BoardCell = board.get_cell(_prepared_stamp.origin + cell)
+		if not block.is_block() or block.color != target:
+			return false
+	return true
 
 
 ## 깐 5×5 칸(내 칸 빼고)이 내 칸에서 가까운 순서로 튀어나오게 알린다 (HTML pzStamp의 flipIn).

@@ -145,8 +145,9 @@ func _check_passive_followup() -> void:
 				var recipe: RecipeSet.Recipe = session().recipes.recipes[2]
 				var first: Panel = node("Hud/%Recipe2").get_node("%Steps").get_child(0)
 				var first_color: Color = (first.get_theme_stylebox("panel") as StyleBoxFlat).bg_color
-				var last: Color = _theme().color_for(recipe.colors[recipe.length() - 1])
-				expect(Color(first_color.r, first_color.g, first_color.b).is_equal_approx(Color(last.r, last.g, last.b)), "recipe card shown reversed")
+				var head: Color = _theme().color_for(recipe.colors[0])
+				expect(Color(first_color.r, first_color.g, first_color.b).is_equal_approx(Color(head.r, head.g, head.b)), "recipe card keeps its order (the whole HUD is flipped instead, E55)")
+				expect((node("Hud") as Hud).is_mirrored(), "HUD flipped in the mirror world")
 				expect(_effect().is_effect_on(), "mirror background")
 				shot("mirror_world")
 				finish()
