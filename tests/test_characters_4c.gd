@@ -153,7 +153,7 @@ func test_mirror_passes_through_the_wall_into_the_mirror_world() -> void:
 	assert_eq(session.stats.blocked_moves, 0)
 	assert_eq(rearranged[0], 1)
 	assert_eq(mirror.status_text(), "거울세계")
-	assert_true(session.display_style().reversed_recipes)
+	assert_true(session.display_style().mirrored_hud)
 	assert_eq(mirror.effect_remaining(), INF, "background on while in the mirror world")
 	session.request_move(Vector2i.UP)
 	session.request_move(Vector2i.UP)
@@ -289,7 +289,7 @@ func test_sewer_inside_cells() -> void:
 	assert_eq(sewer.inside_cells(session.board), [Vector2i(3, 3)] as Array[Vector2i])
 
 
-func test_sewer_fails_on_timeout_rope_or_empty_loop() -> void:
+func test_sewer_fails_on_timeout_or_rope_and_an_empty_loop_goes_on() -> void:
 	var timeout: GameSession = _session(&"sewer", _plain_board(9, Vector2i(2, 2)))
 	var announced: Array[String] = []
 	timeout.ability_announced.connect(func(t: String) -> void: announced.append(t))
@@ -299,15 +299,15 @@ func test_sewer_fails_on_timeout_rope_or_empty_loop() -> void:
 	assert_eq(announced, ["시간 끝"] as Array[String])
 	var rope: GameSession = _session(&"sewer", _plain_board(9, Vector2i(1, 4)))
 	_trigger(rope)
-	for i: int in 12:
-		rope.request_move(Vector2i.RIGHT if i % 2 == 0 else Vector2i.LEFT)  # 시작 칸으로 돌아오지만 끈만 쓴다 (안쪽 없음)
-	assert_false((rope.ability as SewerAbility).armed, "back on the start with nothing inside, or rope used up")
+	for i: int in 16:
+		rope.request_move(Vector2i.RIGHT if i % 2 == 0 else Vector2i.LEFT)  # 시작 칸을 지나가도 끊기지 않고 끈만 쓴다 (안쪽 없음)
+	assert_false((rope.ability as SewerAbility).armed, "rope used up")
 	var square: GameSession = _session(&"sewer", _plain_board(9, Vector2i(2, 2)))
 	var said: Array[String] = []
 	square.ability_announced.connect(func(t: String) -> void: said.append(t))
 	_trigger(square)
 	_moves(square, [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP] as Array[Vector2i])
-	assert_eq(said, ["안에 블록이 없어요"] as Array[String], "2x2 loop has no inside")
+	assert_true(said.is_empty() and (square.ability as SewerAbility).armed, "2x2 loop has no inside: the thread goes on (E55)")
 
 
 func test_sewer_character_recipe_frozen_while_armed() -> void:
@@ -325,3 +325,26 @@ func test_sewer_best_order_favors_the_highest_scoring_recipe() -> void:
 	session.recipes.set_recipe_colors(2, PackedInt32Array([2, 1, 0, 0]))  # 가장 높은 점수: 2 다음 1
 	var order: Array[int] = sewer.best_order([1, 2] as Array[int], session.recipes, sewer.canonical_color)
 	assert_eq(order, [2, 1] as Array[int], "2 first lets the 4-step recipe take both")
+
+
+func test_seer_lesson_preview_shows_the_shapes_before_matching() -> void:
+	var board: Board = _plain_board(9, Vector2i(8, 8))
+	_paint(board, [Vector2i(2, 2), Vector2i(2, 1), Vector2i(1, 2), Vector2i(3, 2)] as Array[Vector2i], 1)
+	var session: GameSession = _session(&"seer", board)
+	session.ability.lesson_preview = true
+	session.trigger_ability()
+	assert_eq(session.match_count, 0, "held: nothing matched yet")
+	assert_eq(session.ability.lesson_marks().size(), 4, "the shape is outlined")
+	session.ability.release_lesson_hold(session)
+	assert_eq(session.match_count, 1, "released: the shape pops")
+	assert_eq(session.ability.lesson_marks().size(), 0)
+	session.trigger_ability()
+	assert_eq(session.ability.lesson_marks().size(), 0, "only the first trigger is held")
+
+
+func test_mirror_world_flips_the_hud() -> void:
+	var session: GameSession = _session(&"mirror", _plain_board(9, Vector2i(0, 4)))
+	assert_eq(session.display_style(), null)
+	session.request_move(Vector2i.LEFT)
+	assert_true(session.display_style().mirrored_hud)
+	assert_false(session.display_style().reversed_recipes, "the flipped HUD already shows the cards reversed")

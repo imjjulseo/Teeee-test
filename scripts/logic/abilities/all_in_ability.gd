@@ -28,11 +28,19 @@ func modify_outcome(session: GameSession, outcome: RecipeSet.ClearOutcome) -> vo
 	if charges > 0 and not outcome.completed_slots.is_empty():
 		charges -= 1
 		session.metrics.add(METRIC_BONUS, outcome.points * (multiplier - 1))
-		outcome.points *= multiplier
+		outcome.scale_completed(multiplier)  # 카드마다 점수를 늘려야 날아가는 "+점수"도 2배로 보인다
 		session.metrics.record_max(METRIC_AT_ONCE, outcome.completed_slots.size())
 		for recipe: RecipeSet.Recipe in outcome.completed_recipes:
 			if recipe.length() >= LONG_RECIPE:
 				session.metrics.add(METRIC_LONG_RECIPES)
+
+
+func score_multiplier_hint() -> int:
+	return multiplier if charges > 0 else 1
+
+
+func status_pips() -> Vector2i:
+	return Vector2i(charges, max_charges)
 
 
 func status_text() -> String:

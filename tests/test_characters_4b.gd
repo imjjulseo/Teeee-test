@@ -364,7 +364,8 @@ func test_runner_stops_time_grows_seeds_and_ends_after_9_moves() -> void:
 	for i: int in 8:
 		session.request_move(Vector2i.LEFT if i % 2 == 0 else Vector2i.RIGHT)
 	assert_true(runner.active)
-	assert_eq(runner.status_text(), "1수 / 6초")
+	assert_eq(runner.status_text(), "6초")
+	assert_eq(runner.status_pips(), Vector2i(1, 9), "moves left as pips")
 	session.request_move(Vector2i.LEFT)
 	assert_false(runner.active, "9 moves → ends")
 	assert_eq(announced, ["수읽기 끝"] as Array[String])

@@ -43,8 +43,6 @@ const RECIPE: StringName = &"recipe"
 @export_group("Setup")
 ## 연습을 시작할 때 능력을 이미 켜진 상태로 만든다 (마라토너 깃발 활성화 등, Ability.activate_for_lesson).
 @export var activate: bool = false
-## 실제 판처럼 새로 섞는다.
-@export var fresh: bool = false
 @export var prime: bool = false
 ## 족보를 모두 한 칸 남게 채운다.
 @export var cards_near: bool = false
@@ -61,6 +59,14 @@ const RECIPE: StringName = &"recipe"
 ## 시작할 때 능력 효과가 이미 끝났으면 건너뛴다 (피버·마탄·제우스).
 @export var skip_when_inactive: bool = false
 
+@export_group("Guide")
+## 지속 효과가 STALL_AT초 남았는데 목표를 못 채웠으면: 효과를 붙잡아 두고(능력 시간 멈춤) 이 설명 + 매치까지 갈 길 (E55).
+@export_multiline var stall_text: String = ""
+## 연습 중 IDLE_GUIDE초 동안 가만히 있으면 이 설명 + 매치까지 갈 길 (다시 가만히 있으면 길만 다시).
+@export_multiline var idle_text: String = ""
+## 안내에 매치까지 갈 길을 그린다 (벽 넘기·끈처럼 매치가 목표가 아니면 끈다).
+@export var guide_path: bool = true
+
 @export_group("Retry")
 ## 목표 사건 값이 at_least보다 작으면 retry_text를 보여 준다 ({value} = 그 값).
 @export var retry_below: bool = false
@@ -68,17 +74,26 @@ const RECIPE: StringName = &"recipe"
 @export var retry_moment: StringName = &""
 @export var retrigger: bool = false
 @export_multiline var retry_text: String = ""
+## retry_text를 메시지 줄 대신 설명 칸으로 띄우고 매치까지 갈 길을 보인다 (사진사).
+@export var retry_notice: bool = false
 
 ## 능력이 발동한 뒤 캐릭터 족보를 다시 채우기까지(초), 다 채운 뒤 다음 단계까지(초).
 const REPRIME_DELAY: float = 0.7
 const RETRY_DELAY: float = 0.6
-const DONE_PAUSE: float = 0.5
+const DONE_PAUSE: float = 0.2
+## 지속 효과가 이만큼 남으면 붙잡는다(초), 가만히 이만큼 있으면 안내(초).
+const STALL_AT: float = 1.0
+const IDLE_GUIDE: float = 5.0
 
 var _done: int = 0
 var _intro_open: bool = false
 var _wait: float = -1.0
 var _reprime_in: float = -1.0
 var _retry_in: float = -1.0
+var _stalled: bool = false
+var _idle: float = 0.0
+var _idle_told: bool = false
+var _practicing: bool = false
 
 
 func start(director: TutorialDirector) -> void:
@@ -87,6 +102,10 @@ func start(director: TutorialDirector) -> void:
 	_reprime_in = -1.0
 	_retry_in = -1.0
 	_intro_open = false
+	_stalled = false
+	_idle = 0.0
+	_idle_told = false
+	_practicing = false
 	_prepare(director)
 	if skip_when_inactive and director.session.ability.effect_remaining() <= 0.0:
 		director.finish_step()
@@ -112,11 +131,16 @@ func _begin_practice(director: TutorialDirector) -> void:
 		return
 	director.act(director.lesson_head(), text, PackedStringArray())
 	director.begin_free(hint != Hint.NONE, _hint_filter(director))
+	_practicing = true
 
 
 ## 블록 모으기 한 판이 끝났다 (멈춤 뒤 매치까지 처리됨): 잠시 뒤 다음 단계.
 func on_puzzle_finished(_director: TutorialDirector, _stars: int) -> void:
 	_wait = DONE_PAUSE
+
+
+func on_move(_director: TutorialDirector) -> void:
+	_idle = 0.0
 
 
 func on_event(director: TutorialDirector, event: StringName, amount: int) -> void:
@@ -134,7 +158,7 @@ func on_event(director: TutorialDirector, event: StringName, amount: int) -> voi
 			director.cheer(retry_text.replace("{value}", str(amount)))
 	if event == retry_moment and retry_moment != &"":
 		director.show_ring(0)
-		if not retry_text.is_empty():
+		if not retry_text.is_empty() and not retry_notice:
 			director.cheer(retry_text)
 		_retry_in = RETRY_DELAY
 
@@ -153,6 +177,39 @@ func tick(director: TutorialDirector, delta: float) -> void:
 		_retry_in -= delta
 		if _retry_in < 0.0:
 			_retry(director)
+		return
+	if not _practicing:
+		return
+	_check_stall(director)
+	_check_idle(director, delta)
+
+
+## 지속 효과가 끝나려는데 아직 목표를 못 채웠다: 효과를 붙잡아 두고 어떻게 하는지 알려 준다.
+func _check_stall(director: TutorialDirector) -> void:
+	if _stalled or stall_text.is_empty():
+		return
+	var left: float = director.session.ability.effect_time_left()
+	if left < 0.0 or is_inf(left) or left > STALL_AT:
+		return
+	_stalled = true
+	director.session.ability_paused = true
+	director.guide_notice(stall_text, _hint_filter(director), PackedStringArray(), guide_path)
+
+
+## 가만히 있으면 어떻게 하는지 알려 준다 (설명은 한 번, 그 뒤에는 길만).
+func _check_idle(director: TutorialDirector, delta: float) -> void:
+	if idle_text.is_empty():
+		return
+	_idle += delta
+	if _idle < IDLE_GUIDE:
+		return
+	_idle = 0.0
+	if _idle_told:
+		if guide_path:
+			director.show_match_path(_hint_filter(director))
+		return
+	_idle_told = true
+	director.guide_notice(idle_text, _hint_filter(director), PackedStringArray(), guide_path)
 
 
 func is_finishing() -> bool:
@@ -179,8 +236,6 @@ func _prepare(director: TutorialDirector) -> void:
 		pass  # 퍼즐이 내 주변을 깐다
 	elif not practice_rows.is_empty():
 		director.lay_practice(practice_rows, practice_marks, practice_arrow, practice_at_top, director.letter("A") if twin_cards else Board.NO_COLOR)
-	elif fresh:
-		director.random_board()
 	if cards_near and not twin_cards:
 		director.fill_cards_near()
 	if prime:
@@ -191,11 +246,15 @@ func _prepare(director: TutorialDirector) -> void:
 
 func _count_goal(director: TutorialDirector) -> void:
 	_done += 1
+	if _stalled:  # 붙잡아 둔 효과를 다시 흐르게
+		_stalled = false
+		director.session.ability_paused = false
 	if _done < count:
 		if not progress_text.is_empty():
 			director.set_caption(progress_text.replace("{done}", str(_done)).replace("{count}", str(count)))
 		return
 	director.cheer(director.lessons.cheer)
+	_practicing = false
 	director.end_free()
 	director.show_ring(0)
 	director.clear_guide_marks()
@@ -209,6 +268,8 @@ func _retry(director: TutorialDirector) -> void:
 		director.session.trigger_ability()
 	if prime:
 		director.session.prime_ability_condition()
+	if retry_notice and not retry_text.is_empty():
+		director.guide_notice(retry_text, _hint_filter(director), PackedStringArray(), guide_path)
 
 
 ## 힌트가 고를 매치 (MatchPlanner.Plan) 조건.

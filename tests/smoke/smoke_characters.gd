@@ -355,7 +355,7 @@ func _check_triggered() -> void:
 		"seer":
 			expect(_seeds_revealed(), "seeds show their next color")
 		"sewer":
-			expect(_card().begins_with("16칸 / ") and _card().ends_with("초"), "card shows rope and time (%s)" % _card())
+			expect(_card().begins_with("끈 16칸 / ") and _card().ends_with("초"), "card shows rope and time (%s)" % _card())
 			expect(_marks().size() == 1 and _marks()[0].kind == BoardMark.Kind.PATH, "rope drawn")
 		"zeus":
 			expect(session().is_input_locked(), "no input during the strikes")
@@ -365,7 +365,9 @@ func _check_triggered() -> void:
 			expect((session().ability as PhotoAbility).planning, "photo taken")
 			expect(_marks().size() == 1 and _marks()[0].kind == BoardMark.Kind.PATH, "plan path drawn")
 		"madan":
-			expect(_card().begins_with("8발 / "), "card shows bullets (%s)" % _card())
+			var pips: StatusPips = node("Hud/%CharPips") as StatusPips
+			expect(pips.visible and pips.filled == 8 and pips.total == 8, "character row shows 8 bullets (%d/%d)" % [pips.filled, pips.total])
+			expect(_card().begins_with("9번째 탄: "), "card shows the curse (%s)" % _card())
 			expect(session().is_clock_stopped(), "time stopped")
 
 
@@ -524,7 +526,8 @@ func _check_followup() -> void:
 			elif step_time > 0.3:
 				expect(madan.shots_used == 1, "a real key fired one shot")
 				expect(session().board.player_pos == (_snap as Vector2i) + Vector2i.DOWN, "moved into the shot cell")
-				expect(_card().begins_with("7발 / "), "card counts bullets (%s)" % _card())
+				var pips: StatusPips = node("Hud/%CharPips") as StatusPips
+				expect(pips.filled == 7 and pips.total == 8, "character row counts bullets (%d/%d)" % [pips.filled, pips.total])
 				shot("madan_shot")
 				finish()
 		"sewer":

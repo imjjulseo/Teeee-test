@@ -46,6 +46,10 @@ func time_to_next_event() -> float:
 	return time_left if is_active() else INF
 
 
+func score_multiplier_hint() -> int:
+	return roundi(multiplier) if is_active() else 1
+
+
 func is_active() -> bool:
 	return time_left > 0.0
 

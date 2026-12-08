@@ -112,17 +112,24 @@ func _in_lesson() -> bool:
 	return tutorial_director != null and tutorial_director.is_lesson()
 
 
-## 캐릭터 튜토리얼이 끝났다: 실전 판이면 같은 캐릭터로 새 판 (남은 순간 설명은 이어서), 체험이면 판을 이어 간다 (체험 = 튜토리얼, E38, E51).
+## 캐릭터 튜토리얼이 끝났다: 같은 캐릭터로 새 무작위 판 (남은 순간 설명은 이어서). 체험이면 그 판이 끝나면 연 화면으로 (E38, E55).
 func _on_lesson_finished() -> void:
 	if not is_running():
 		return
-	if _trial:  # 체험 판은 튜토리얼이 끝나도 판이 이어진다 (나가기는 일시정지 메뉴). 건너뛰기면 바로 나간다.
-		if tutorial_director.skipped:
-			_leave_trial()
-		else:
-			tutorial_director.keep_practicing()
+	if _trial and tutorial_director.skipped:  # 체험 판을 건너뛰면 바로 나간다
+		_leave_trial()
 		return
+	# 튜토리얼 판의 점수·시간이 실전에 남지 않게 새 무작위 판으로 (체험이면 한 판 해 보기, 끝나면 연 화면으로, E55)
 	_carry_guide = tutorial_director.guide
+	_flow.set_config(_stage_config())
+	_flow.start_new_game()
+
+
+## 처음 쓰는 캐릭터의 "튜토리얼"을 골랐다: 그 캐릭터의 시작 판으로 다시 깔고 튜토리얼을 시작한다 (첫 이동 전).
+func _on_lesson_requested() -> void:
+	if not is_running():
+		return
+	_lesson_pending = true
 	_flow.set_config(_stage_config())
 	_flow.start_new_game()
 
@@ -284,6 +291,9 @@ func _stage_config() -> GameConfig:
 		return tutorial_director.tutorial.apply_to(config)
 	var stage: BoardStage = progression.stage_for_level(_progress.level)
 	var staged: GameConfig = stage.apply_to(config) if stage != null else config
+	if _lesson_pending:  # 캐릭터 튜토리얼은 캐릭터마다 정한 시작 판 (E55)
+		staged = staged.duplicate() as GameConfig
+		staged.initial_seed = tutorial_director.lesson_seed(_character.id)
 	if _debug_seconds <= 0.0:
 		return staged
 	var short: GameConfig = staged.duplicate() as GameConfig  # 디버그: 짧은 판 (PlayRequest.game_seconds)
@@ -341,7 +351,7 @@ func _on_flow_state_changed(state: GameFlow.GameState) -> void:
 		GameFlow.GameState.REVIVE:
 			flow_channel.revive_offered.emit(_flow.session.score, progression.revive_diamonds, _progress.diamonds, config.revive_time)
 		GameFlow.GameState.RESULT when _trial or _in_lesson():
-			# 체험 판·캐릭터 튜토리얼 판은 남은 시간이 흐르지 않아 결과에 오지 않는다. 혹시 오면 보상·기록 없이 연 화면으로.
+			# 체험: 튜토리얼 뒤 한 판이 끝나면 보상·기록 없이 연 화면으로 (E55). 튜토리얼 판은 남은 시간이 0에서 멈춰 오지 않는다.
 			if _trial:
 				_leave_trial()
 			else:
@@ -421,7 +431,7 @@ func _on_session_started(session: GameSession) -> void:
 		_offer_pending = false
 		if not _trial:
 			_tutorial_store.mark_character_seen(_character.id)
-		tutorial_director.offer_lesson(session, tutorial_director.lesson_for(_character.id), _tutorial_store)
+		tutorial_director.offer_lesson(session, tutorial_director.lesson_for(_character.id))
 	elif _show_intro:
 		_show_intro = false
 		_tutorial_store.mark_seen(TutorialStore.SEEN_REAL_GAME)

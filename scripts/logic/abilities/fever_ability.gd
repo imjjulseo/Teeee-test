@@ -67,8 +67,13 @@ func payout(n: int) -> int:
 	return roundi(stack_points * n * (n + 1) / 2.0)
 
 
+## 스택 (10칸, 넘으면 칸이 늘어난다).
+func status_pips() -> Vector2i:
+	return Vector2i(stacks, maxi(stacks, 10)) if is_active() else Vector2i.ZERO
+
+
 func status_text() -> String:
-	return "%s초 / %d스택" % [Ability.format_seconds(time_left), stacks] if is_active() else ""
+	return "%d스택" % stacks if is_active() else ""
 
 
 func effect_remaining() -> float:

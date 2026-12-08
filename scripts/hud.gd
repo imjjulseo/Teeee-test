@@ -36,6 +36,7 @@ var _coins_real: int = 0
 var _coins_flying: int = 0
 ## 마지막 매치 자리 (캔버스 좌표, BoardView.match_point). 금화가 여기서 날아간다.
 var _match_point: Vector2 = Vector2.ZERO
+var _mirrored: bool = false
 ## 효과 줄이기 옵션 (펄스·떠오르는 숫자·배너 확대 끔).
 var _reduce_motion: bool = false
 ## 캐릭터 색 (섬광·배너·캐릭터 카드 테두리).
@@ -80,10 +81,19 @@ func _ready() -> void:
 	_coin_icon.texture = ui_assets.coin_icon if ui_assets != null else null
 	_coin_icon.visible = _coin_icon.texture != null
 	_flash_art.visible = _flash_art.texture != null
+	if is_inside_tree():
+		get_viewport().size_changed.connect(_apply_mirror)
 
 
 ## 튜토리얼 스포트라이트가 밝힐 HUD 자리 (캔버스 좌표): cards(보이는 족보 카드) · chr(캐릭터 카드) · chr_recipe(캐릭터 족보 점) · score · coin · time.
 func target_rects(target: String) -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for rect: Rect2 in _layer_rects(target):
+		rects.append(transform * rect)  # 거울세계면 뒤집힌 자리
+	return rects
+
+
+func _layer_rects(target: String) -> Array[Rect2]:
 	var rects: Array[Rect2] = []
 	match target:
 		"cards":
@@ -163,7 +173,7 @@ func time_gain_point(text: String) -> Vector2:
 
 ## 매치 자리 (BoardView.match_point, 캔버스 좌표).
 func _on_match_point(canvas_position: Vector2) -> void:
-	_match_point = canvas_position
+	_match_point = transform.affine_inverse() * canvas_position  # 화면 좌표 → 이 층 좌표 (거울세계)
 
 
 ## 판에서 주운 코인. amount > 0이면 방금 주운 것: 매치 자리에서 "+10"이 코인으로 날아가고(닿으면 숫자가 오름),
@@ -206,6 +216,17 @@ func _on_ability_status(text: String) -> void:
 	_ability_status = text
 	_ability_view.show_status(text)
 	_character_row.show_status(text, _ability_name)
+
+
+## 족보 점수 배율 → 모든 족보 카드의 "+점수" 옆에 "×2".
+func _on_score_multiplier_changed(multiplier: int) -> void:
+	for view: RecipeView in _recipe_views:
+		view.show_multiplier(multiplier)
+
+
+## 캐릭터 줄 칸 표시 (남은 와일드·물방울·탄·스택).
+func _on_ability_pips(filled: int, total: int) -> void:
+	_character_row.show_pips(filled, total)
 
 
 ## 지속 효과 중 캐릭터 족보가 잠겼는지 → 캐릭터 줄의 족보 점을 흐리게 (1128j).
@@ -305,6 +326,21 @@ func _on_display_style_changed(style: DisplayStyle) -> void:
 	for view: RecipeView in _recipe_views:
 		view.set_display_style(style)
 	_ability_view.set_display_style(style)
+	_mirrored = style != null and style.mirrored_hud
+	_apply_mirror()
+
+
+## 거울세계면 HUD 층 전체를 좌우로 뒤집는다 (글자·숫자도, E55). 화면 폭이 바뀌면 다시 맞춘다.
+func _apply_mirror() -> void:
+	if not is_inside_tree():
+		return
+	var width: float = get_viewport().get_visible_rect().size.x
+	transform = Transform2D(Vector2(-1.0, 0.0), Vector2(0.0, 1.0), Vector2(width, 0.0)) if _mirrored else Transform2D.IDENTITY
+
+
+## 지금 HUD가 거울에 비친 듯 뒤집혀 있는지.
+func is_mirrored() -> bool:
+	return _mirrored
 
 
 ## 능력이 알리는 문구 (현상금 색 변경 등)를 메시지 줄에.

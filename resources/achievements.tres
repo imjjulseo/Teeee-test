@@ -141,7 +141,7 @@ goals = PackedInt32Array(1, 10, 60)
 [sub_resource type="Resource" id="Chain_twins"]
 script = ExtResource("3_chain")
 character_id = &"twins"
-texts = PackedStringArray("한 번에 두 칸 진행", "한 판에 두 칸 진행 8회", "한 판에 두 칸 진행 20회")
+texts = PackedStringArray("한 번에 2칸 진행", "한 판에 2칸 진행 8회", "한 판에 2칸 진행 20회")
 metrics = PackedStringArray("twins_doubles", "twins_doubles", "twins_doubles")
 goals = PackedInt32Array(1, 8, 20)
 

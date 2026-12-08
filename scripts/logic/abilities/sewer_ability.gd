@@ -3,7 +3,8 @@ extends Ability
 ## 수선사 "바늘": duration초(판 경과) 동안 끈(rope칸)이 플레이어를 따라온다. min_loop칸 이상 움직여 시작 칸으로 돌아오면
 ## 폐곡선 안쪽(판 가장자리에서 끈을 넘지 않고 닿을 수 없는 칸)의 다 자란 블록이 모두 뽑히며 매치 1회(매치 시간).
 ## 뽑힌 색들로 족보를 하나씩 진행하는데, 점수가 높은 족보부터 (완성 여부, 채운 칸)이 가장 좋아지는 순서를 고른다
-## (색이 max_permute개 이하일 때 모든 순서를 시험). 시간 초과·끈 소진·안쪽 블록 없음 = 실패.
+## (색이 max_permute개 이하일 때 모든 순서를 시험). 시간 초과·끈 소진 = 실패. 시작 칸으로 돌아왔는데 안쪽에 블록이 없으면
+## 끝나지 않고 끈이 계속 따라온다 (E55: 지나가다 시작 칸을 밟아도 끊기지 않게).
 ## 끈이 있는 동안과 수선 매치의 색은 캐릭터 족보를 진행하지 않는다.
 
 @export var duration: float = 6.0
@@ -56,7 +57,7 @@ func after_move(session: GameSession, _matched: bool) -> void:
 		return
 	if used >= min_loop and session.board.player_pos == path[0]:
 		_close(session)
-	elif used >= rope:
+	if armed and used >= rope:
 		_fail(session, "끈이 모자라요")
 
 
@@ -73,7 +74,11 @@ func time_to_next_event() -> float:
 
 
 func status_text() -> String:
-	return "%d칸 / %s초" % [rope - used, Ability.format_seconds(time_left)] if armed else ""
+	return "끈 %d칸 / %s초" % [rope - used, Ability.format_seconds(time_left)] if armed else ""
+
+
+func effect_time_left() -> float:
+	return time_left if armed else -1.0
 
 
 func board_marks() -> Array[BoardMark]:
@@ -133,8 +138,7 @@ func _close(session: GameSession) -> void:
 	for pos: Vector2i in inside_cells(board):
 		if board.get_cell_type(pos) == Board.CellType.COLOR_BLOCK:
 			blocks.append(pos)
-	if blocks.is_empty():
-		_fail(session, "안에 블록이 없어요")
+	if blocks.is_empty():  # 아직 감싼 블록이 없다: 끈은 그대로 이어진다
 		return
 	_disarm(session)
 	var canonical: Callable = canonical_color

@@ -31,6 +31,8 @@ extends Resource
 ##   on_game_end      판이 결과로 끝날 때 한 번 (피버 정산).
 ## 표시
 ##   status_text      캐릭터 카드 둘째 줄 (남은 초·스택·남은 횟수). 비어 있으면 능력 이름.
+##   score_multiplier_hint 다음에 완성할 족보 점수에 곱해질 배율 (족보 카드에 "×2"로 보인다: 떠돌이·레트로·올인·마탄).
+##   status_pips      캐릭터 줄의 칸 표시 (남은 와일드·물방울·탄·스택: 채운 칸 / 전체 칸). 늘면 통통 튄다.
 ##   effect_remaining 배경 효과가 켜진 남은 시간 (없으면 음수, 끝없이 켜져 있으면 INF).
 ##   effect_pulse_period 배경 효과 맥박 주기 (0 = 없음, 뱀파이어).
 ##   effect_block_color / effect_blink_window   배경 효과를 칠할 블록 색 ID (NO_COLOR = 캐릭터 색) / 깜빡이기 시작하는 남은 초 (음수 = 테마 기본).
@@ -38,7 +40,9 @@ extends Resource
 ##   display_style    블록·족보를 칠하는 방식 (색 합치기, 흑백). 바뀌면 session.notify_display_changed()를 부른다.
 ## 캐릭터 튜토리얼 (8.8장)
 ##   activate_for_lesson  활용 연습 시작 때 능력을 켜진 상태로 (마라토너 깃발).
-##   lesson_marks         튜토리얼 설명 중에만 판에 덧붙일 강조 (연금술사의 바뀐 블록). 실전 판에는 보이지 않는다.
+##   lesson_marks         튜토리얼 설명 중에만 판에 덧붙일 강조 (연금술사의 바뀐 블록, 예지안이 찾은 모양). 실전 판에는 보이지 않는다.
+##   lesson_preview / release_lesson_hold  튜토리얼 첫 발동을 미리 보여 주고 설명을 닫으면 실행 (예지안: 모양을 표시 → 누르면 매치).
+##   effect_time_left 연습을 마치기 전에 지속 효과가 끝나려 하는지 볼 남은 시간 (기본 effect_remaining, 수선사 끈).
 ##   prefers_hint     활용 연습의 힌트가 고를 매치 (정원사·시계공·연금술사·현상금·탐험가). 지표는 session.metrics, 효과의 한 순간은
 ##                    session.notify_moment(MOMENT_*)로 남기면 튜토리얼이 목표·처음 보는 순간으로 쓴다.
 
@@ -169,6 +173,21 @@ func effect_remaining() -> float:
 	return -1.0
 
 
+## 지금 족보를 완성하면 점수에 곱해질 배율 (족보 카드에 보인다). 조건이 붙는 배율(항해사·거울)은 1.
+func score_multiplier_hint() -> int:
+	return 1
+
+
+## 캐릭터 줄의 칸 표시: x = 채운 칸, y = 전체 칸 (y가 0이면 없음).
+func status_pips() -> Vector2i:
+	return Vector2i.ZERO
+
+
+## 캐릭터 튜토리얼이 "효과가 곧 끝난다"를 볼 남은 시간(초). 음수 = 효과 없음.
+func effect_time_left() -> float:
+	return effect_remaining()
+
+
 ## 배경 효과를 블록 색으로 칠할 때 그 색 ID (현상금). Board.NO_COLOR면 캐릭터 색.
 func effect_block_color() -> int:
 	return Board.NO_COLOR
@@ -202,6 +221,15 @@ func prefers_hint(_session: GameSession, _color: int, _center: Vector2i, _goal: 
 ## 튜토리얼 중에만 판에 덧붙일 강조 (기본 없음).
 func lesson_marks() -> Array[BoardMark]:
 	return []
+
+
+## 캐릭터 튜토리얼이 켜면 다음 발동을 바로 실행하지 않고 미리 보여 준다 (설명을 닫으면 release_lesson_hold). 능력이 쓰면 끈다.
+var lesson_preview: bool = false
+
+
+## 미리 보여 준 발동을 실행한다 (붙잡아 둔 것이 없으면 아무것도 안 함).
+func release_lesson_hold(_session: GameSession) -> void:
+	pass
 
 
 ## 캐릭터 튜토리얼 활용 연습이 시작할 때, 능력을 "이미 켜진 상태"로 만든다 (마라토너: 깃발이 이미 활성화).

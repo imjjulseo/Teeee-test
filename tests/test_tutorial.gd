@@ -329,3 +329,13 @@ func test_planner_seed_combos_match_the_slow_search() -> void:
 			assert_eq(a == null, b == null, "seed %d combo %d found" % [seed_value, m])
 			if a != null and b != null:
 				assert_eq([a.path, a.color, a.built, a.center], [b.path, b.color, b.built, b.center], "seed %d combo %d same plan" % [seed_value, m])
+
+
+func test_stamp_window_is_where_the_stamp_goes() -> void:
+	var book: PuzzleBook = load("res://resources/puzzles.tres") as PuzzleBook
+	for player: Vector2i in [Vector2i(4, 4), Vector2i(8, 4), Vector2i(0, 0)]:
+		var board: Board = _plain_board(9, player)
+		var window: Rect2i = BlockPuzzle.stamp_window(board, book.find_board("0a"))
+		assert_eq(board.player_pos, player, "only looks")
+		var stamp: BlockPuzzle.Stamp = BlockPuzzle.stamp(board, book.find_board("0a"), 0, 3, HtmlRng.new(1))
+		assert_eq(window, Rect2i(stamp.origin, Vector2i(5, 5)), "%s" % player)

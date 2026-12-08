@@ -22,10 +22,41 @@ const METRIC_SHAPES: StringName = &"seer_shapes"
 
 ## 예언으로 매치한 모양 수 (판 전체).
 var shapes_matched: int = 0
+## 캐릭터 튜토리얼: 찾아 표시만 하고 기다리는 모양 (설명을 닫으면 매치).
+var _held: Array[MatchRule.Found] = []
+var _holding: bool = false
 
 
 func trigger(session: GameSession) -> String:
 	var shapes: Array[MatchRule.Found] = find_shapes(session.board)
+	if lesson_preview:  # 튜토리얼: 매치하기 전에 찾은 모양을 먼저 보여 준다
+		lesson_preview = false
+		_held = shapes
+		_holding = true
+		session.notify_marks_changed()
+		return "예언: 모양 %d개" % shapes.size()
+	return _fulfil(session, shapes)
+
+
+func release_lesson_hold(session: GameSession) -> void:
+	if not _holding:
+		return
+	_holding = false
+	var shapes: Array[MatchRule.Found] = _held
+	_held = []
+	session.notify_marks_changed()
+	session.announce(_fulfil(session, shapes))
+
+
+func lesson_marks() -> Array[BoardMark]:
+	var marks: Array[BoardMark] = []
+	for shape: MatchRule.Found in _held:
+		for pos: Vector2i in shape.cells:
+			marks.append(BoardMark.at_cell(BoardMark.Kind.TARGET, pos))
+	return marks
+
+
+func _fulfil(session: GameSession, shapes: Array[MatchRule.Found]) -> String:
 	for shape: MatchRule.Found in shapes:
 		for pos: Vector2i in shape.cells:
 			session.blast_cell(pos, true)

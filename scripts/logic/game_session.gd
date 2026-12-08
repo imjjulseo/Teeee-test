@@ -84,6 +84,9 @@ var stats: SessionStats = SessionStats.new()
 var metrics: RunMetrics = RunMetrics.new()
 ## 멈춘 시계 (튜토리얼: 남은 시간이 줄지 않음, 설명 중 씨앗이 자라지 않음). 능력 배속보다 앞선다.
 var frozen_clocks: Array[TimedSystem.Clock] = []
+## 능력의 시간이 멈춤 (캐릭터 튜토리얼: 지속 효과가 끝나기 전에 연습을 못 마쳤으면 효과를 붙잡아 두고 안내한다).
+## 능력 배속(시간 정지 등)은 그대로이고, 능력 타이머·사건만 멈춘다.
+var ability_paused: bool = false
 
 var _config: GameConfig
 var _time: TimeKeeper
@@ -463,7 +466,7 @@ func _time_to_next_event() -> float:
 		var rate: float = _clock_rate(system.clock())
 		if rate > 0.0:
 			next = minf(next, system.time_to_next_event() / rate)
-	if ability != null:
+	if ability != null and not ability_paused:
 		next = minf(next, ability.time_to_next_event())
 	return maxf(next, 0.0)
 
@@ -480,7 +483,7 @@ func _step(dt: float) -> void:
 	_time.consume(dt * timer_rate)
 	for i: int in _timed_systems.size():
 		_timed_systems[i].advance(dt * rates[i])
-	if ability != null:
+	if ability != null and not ability_paused:
 		ability.advance(self, dt)
 	if _time.is_out():
 		phase = Phase.TIMED_OUT

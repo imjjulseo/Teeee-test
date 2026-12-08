@@ -24,6 +24,8 @@ var highlight: bool = false
 @onready var _name: Label = %CharName
 @onready var _grade: Label = %CharGrade
 @onready var _status: Label = %CharStatus
+## 칸 표시 (남은 와일드·물방울·탄·스택, Ability.status_pips).
+@onready var _pips: StatusPips = %CharPips
 @onready var _bar: Control = %CharBar
 @onready var _bar_fill: ColorRect = %CharBarFill
 @onready var _sheen: ColorRect = %Sheen
@@ -60,6 +62,7 @@ func show_character(character: CharacterData) -> void:
 		_style.border_color = _accent
 		_style.bg_color = theme_data.recipe_card_bg.lerp(_accent, theme_data.character_row_tint)
 	_bar_fill.color = _accent
+	_pips.set_accent(_accent)
 	var band: Color = _accent
 	band.a = theme_data.character_row_sheen_alpha
 	(_sheen.material as ShaderMaterial).set_shader_parameter("band_color", band)
@@ -80,6 +83,16 @@ func show_status(text: String, fallback: String) -> void:
 	_status.text = text if not text.is_empty() else fallback
 
 
+## 칸 표시 (total 0이면 숨김). 채운 칸이 늘면 그 칸이 통통 튄다.
+func show_pips(filled: int, total: int) -> void:
+	_pips.show_pips(filled, total)
+
+
+## 지금 보이는 칸 표시 (채운 칸, 전체 칸) (테스트/디버그용).
+func shown_pips() -> Vector2i:
+	return Vector2i(_pips.filled, _pips.total) if _pips.visible else Vector2i.ZERO
+
+
 ## 지속 효과 남은 시간 (음수 = 꺼짐, INF = 끝없음). 켜져 있으면 막대로 보인다.
 func show_effect(remaining: float) -> void:
 	if remaining < 0.0 or is_inf(remaining):
@@ -95,6 +108,7 @@ func show_effect(remaining: float) -> void:
 func set_reduce_motion(enabled: bool) -> void:
 	_reduce_motion = enabled
 	_sheen.visible = not enabled
+	_pips.set_reduce_motion(enabled)
 	recipe_view.set_reduce_motion(enabled)
 
 
