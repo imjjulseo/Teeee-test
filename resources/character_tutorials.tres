@@ -5,6 +5,11 @@
 [ext_resource type="Script" uid="uid://ctjjhh5405tlk" path="res://scripts/tutorial/tutorial_moment.gd" id="3_moment"]
 [ext_resource type="Script" uid="uid://bi32s1bqcovs1" path="res://scripts/tutorial/character_lesson_step.gd" id="4_lesson"]
 [ext_resource type="Script" uid="uid://24abgsam3xcq" path="res://scripts/logic/puzzle_def.gd" id="5_def"]
+[ext_resource type="Script" path="res://scripts/tutorial/character_prep_step.gd" id="6_prep"]
+
+[sub_resource type="Resource" id="Puzzle_hold"]
+script = ExtResource("5_def")
+rows = PackedStringArray("..T..", ".TTT.", "..P..", ".....", ".....")
 
 [sub_resource type="Resource" id="Puzzle_trigger"]
 script = ExtResource("5_def")
@@ -14,43 +19,54 @@ tip = "블록은 내가 있던 칸으로 와요\n빈 자리에 먼저 서서, �
 [sub_resource type="Resource" id="Moment_2"]
 script = ExtResource("3_moment")
 holes = PackedStringArray("board")
-text = "씨앗들이 한번에 다 자라요\n씨앗이 많을 때 발동해봐요!"
+text = "씨앗들이 한번에 다 자랐어요\n씨앗이 많을 때 발동해봐요!"
+
+[sub_resource type="Resource" id="Prep_gardener"]
+script = ExtResource("6_prep")
+text = "블록 사이에 씨앗이 자라고 있어요"
+holes = PackedStringArray("board")
+seeds = 9
 
 [sub_resource type="Resource" id="Tutorial_gardener_3"]
 script = ExtResource("2_tutorial")
 character_id = &"gardener"
 intro_holes = null
+before_trigger = SubResource("Prep_gardener")
 on_trigger = SubResource("Moment_2")
 
 
 [sub_resource type="Resource" id="Moment_5"]
 script = ExtResource("3_moment")
 holes = PackedStringArray("time")
-text = "2초 동안 시간이 멈춰요\n그동안 마음껏 매치해요"
+text = "2초 동안 시간이 멈췄어요\n그동안 마음껏 매치해요"
+
+[sub_resource type="Resource" id="Prep_clock"]
+script = ExtResource("6_prep")
+text = "족보를 완성하면 시간이 멈춰요\n줄어드는 시간을 잘 봐요"
+holes = PackedStringArray("time")
+run_time = true
 
 [sub_resource type="Resource" id="Tutorial_clock_6"]
 script = ExtResource("2_tutorial")
 character_id = &"clock"
 intro_holes = null
+before_trigger = SubResource("Prep_clock")
 on_trigger = SubResource("Moment_5")
 
 
 [sub_resource type="Resource" id="Lesson_7"]
 script = ExtResource("4_lesson")
-intro_text = "캐릭터 줄에 ×2가 켜졌어요\n지금 완성하는 족보 점수가 2배예요"
-intro_holes = PackedStringArray("chr", "cards")
 text = "족보를 완성해 보세요!"
 goal = &"gambler_bonus"
-hint = 3
-fresh = true
+hold_puzzle = SubResource("Puzzle_hold")
+hold_text = "올인할 족보가 완성됐어요"
+hold_holes = PackedStringArray("cards")
 cards_near = true
-practice_rows = null
-practice_marks = null
 
 [sub_resource type="Resource" id="Moment_8"]
 script = ExtResource("3_moment")
-holes = PackedStringArray("cards")
-text = "다음에 완성하는 족보 점수가 2배예요\n한 번에 여러 족보도 가능해요"
+holes = PackedStringArray("chr")
+text = "이번 족보에 올인!\n다음에 완성하는 점수가 2배예요"
 
 [sub_resource type="Resource" id="Moment_gambler_bonus"]
 script = ExtResource("3_moment")
@@ -236,7 +252,7 @@ lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_34")])
 
 [sub_resource type="Resource" id="Lesson_37"]
 script = ExtResource("4_lesson")
-text = "바뀐 블록으로 T 모양을 만들어 매치해 보세요"
+text = "바뀐 블록을 활용해서 매치해 보세요!"
 goal = &"alchemist_changed_matches"
 hint = 6
 prime = true
@@ -246,12 +262,19 @@ practice_marks = null
 [sub_resource type="Resource" id="Moment_38"]
 script = ExtResource("3_moment")
 holes = PackedStringArray("board")
-text = "가까운 블록 5개가 가장 많이 채운 족보의 다음 색으로 바뀌어요"
+text = "가까운 블록 5개가\n그 다음 색으로 바뀌었어요"
+
+[sub_resource type="Resource" id="Prep_alchemist"]
+script = ExtResource("6_prep")
+text = "연금술은 족보가 기다리는 색을 만들어요\n가장 많이 채운 족보를 먼저 봐요"
+holes = PackedStringArray("cards")
+
 
 [sub_resource type="Resource" id="Tutorial_alchemist_39"]
 script = ExtResource("2_tutorial")
 character_id = &"alchemist"
 intro_holes = null
+before_trigger = SubResource("Prep_alchemist")
 on_trigger = SubResource("Moment_38")
 lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_37")])
 
@@ -529,10 +552,10 @@ intro_text = "첫 족보를 보세요\n같은 색 두 칸이 이어져 있어요
 intro_holes = PackedStringArray("card:0")
 text = "표시된 블록을 모아 매치해 보세요!"
 goal = &"twins_doubles"
+hold_puzzle = SubResource("Puzzle_hold")
+hold_text = "쌍둥이는 연속된 두 칸을 한번에 채워요"
+hold_holes = PackedStringArray("card:0")
 twin_cards = true
-practice_rows = PackedStringArray("..A..", ".AAA.", "..P..", ".....", ".....")
-practice_marks = PackedStringArray("..T..", ".TTT.")
-practice_arrow = Vector2i(0, -1)
 
 [sub_resource type="Resource" id="Moment_79"]
 script = ExtResource("3_moment")

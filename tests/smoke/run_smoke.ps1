@@ -115,6 +115,7 @@ $runs = @(
     @{ Script = "smoke_lesson.gd"; Args = @("marathon") },
     @{ Script = "smoke_lesson.gd"; Args = @("gambler") },
     @{ Script = "smoke_lesson.gd"; Args = @("alchemist") },
+    @{ Script = "smoke_lesson.gd"; Args = @("gardener") },
     @{ Script = "smoke_lesson.gd"; Args = @("offer") },
     @{ Script = "smoke_lesson.gd"; Args = @("accept") },
     @{ Script = "smoke_lesson.gd"; Args = @("redo") },

@@ -17,6 +17,7 @@ var _path: Array[Vector2i] = []
 var _cooldown: float = 0.0
 var _lesson_session: GameSession
 var _shots: Dictionary[String, bool] = {}
+var _says: int = 0
 var _moments: int = 0
 var _moment_wait: float = 0.0
 var _moment_was_open: bool = false
@@ -27,7 +28,7 @@ func _setup() -> void:
 	match mode:
 		"wall":
 			character = &"wall"
-		"twins", "marathon", "gambler", "alchemist":
+		"twins", "marathon", "gambler", "alchemist", "gardener":
 			character = StringName(mode)
 		"offer", "accept":
 			character = &"fever"
@@ -49,7 +50,7 @@ func _setup() -> void:
 			store.mark_seen(TutorialStore.SEEN_REAL_GAME)
 		"wall":
 			TrialRequest.character_id = &"wall"
-		"twins", "marathon", "gambler", "alchemist":
+		"twins", "marathon", "gambler", "alchemist", "gardener":
 			TrialRequest.character_id = StringName(mode)
 	if mode == "redo":
 		change_scene_to_file("res://scenes/character_select.tscn")
@@ -67,7 +68,7 @@ func _spot() -> SpotlightOverlay:
 
 func _tick() -> void:
 	match mode:
-		"first", "wall", "twins", "marathon", "gambler", "alchemist":
+		"first", "wall", "twins", "marathon", "gambler", "alchemist", "gardener":
 			_tick_lesson()
 		"offer", "accept":
 			_tick_offer()
@@ -96,7 +97,7 @@ func _tick_lesson() -> void:
 				next_step()
 		1:
 			if not is_instance_valid(controller):  # 체험은 튜토리얼이 끝나면 연 화면으로 돌아간다 (E38)
-				if mode in ["wall", "twins"] and current_scene != null and current_scene.name == "CharacterSelect":
+				if mode in ["wall", "twins", "gardener"] and current_scene != null and current_scene.name == "CharacterSelect":
 					expect(smoke_log_rows().is_empty(), "no playtest row")
 					finish()
 				return
@@ -109,7 +110,7 @@ func _tick_lesson() -> void:
 				_drive()
 		2:
 			if step_time > 0.5:
-				if mode in ["wall", "twins"]:  # 체험 판: 튜토리얼이 끝나도 판이 이어진다 (E51), 나가기는 일시정지 메뉴
+				if mode in ["wall", "twins", "gardener"]:  # 체험 판: 튜토리얼이 끝나도 판이 이어진다 (E51), 나가기는 일시정지 메뉴
 					expect(controller.is_trial() and not controller.is_lesson() and session() == _lesson_session, "trial game goes on after the tutorial")
 					expect(session().frozen_clocks.has(TimedSystem.Clock.TIMER), "practice: time stays stopped")
 					expect(not _spot().is_open(), "no caption after the tutorial")
@@ -151,15 +152,16 @@ func _check_no_stale_caption() -> void:
 func _drive() -> void:
 	var director: TutorialDirector = _director()
 	if _spot().is_blocking():
+		if _moment_wait < 0.9:  # 배너·설명 칸 등장이 가라앉은 뒤에 찍는다
+			_moment_wait += 1.0 / 60.0
+			return
+		_moment_wait = 0.0
 		if director.is_moment_open():
-			if _moment_wait < 1.0:  # 배너·번쩍임이 가라앉은 뒤에 찍는다
-				_moment_wait += 1.0 / 60.0
-				return
-			_moment_wait = 0.0
 			_moments += 1
 			_shot_once("%s_moment_%d" % [mode, _moments])
 		else:
-			_shot_once("%s_say_%d" % [mode, director.step_index])
+			_shot_once("%s_say_%d_%d" % [mode, director.step_index, _says])
+			_says += 1
 		var button: Button = _spot().get_node("%CaptionButton")
 		click_control(button if button.visible else _spot().get_node("%Caption"))
 		_cooldown = 0.3

@@ -20,6 +20,8 @@ func start(director: TutorialDirector) -> void:
 
 
 func on_puzzle_finished(director: TutorialDirector, _stars: int) -> void:
+	director.release_held_seeds()  # 발동 준비 단계에서 묶어 둔 씨앗·흐르게 한 시간을 되돌린다
+	director.stop_tutorial_time()
 	director.finish_step()
 
 

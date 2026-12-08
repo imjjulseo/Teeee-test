@@ -66,6 +66,8 @@ func steps_for(tutorial: CharacterTutorial, character: CharacterData, practice: 
 	if keyed:
 		if explain.has(INTRO_RECIPE):  # 족보 점만 밝힌다 (캐릭터 줄 전체가 아니라)
 			steps.append(CharacterTutorialBook._say(recipe_head, recipe_text, PackedStringArray(["chr_recipe"])))
+		if tutorial.before_trigger != null:
+			steps.append(tutorial.before_trigger)
 		var trigger: CharacterTriggerStep = CharacterTriggerStep.new()
 		trigger.puzzle = trigger_puzzle
 		trigger.label = trigger_label.replace("%s", character.display_name)

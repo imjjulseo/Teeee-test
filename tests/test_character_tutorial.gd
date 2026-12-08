@@ -79,15 +79,16 @@ func test_steps_follow_the_html_lesson_order() -> void:
 	var book: CharacterTutorialBook = _book()
 	var clock: CharacterData = _roster().find(&"clock")
 	var steps: Array[TutorialStep] = book.steps_for(book.find(&"clock"), clock)
-	# 소개 → 발동해 보기 → 준비 끝 (시계공은 활용 연습 없음, 처음 설명은 explain으로만)
-	assert_eq(steps.size(), 3)
+	# 소개 → 볼 곳 준비(시간이 줄어든다) → 발동해 보기 → 준비 끝 (시계공은 활용 연습 없음, 처음 설명은 explain으로만)
+	assert_eq(steps.size(), 4)
 	assert_true(steps[0] is SayStep and (steps[0] as SayStep).head == "시간 정지", "title is the ability name only")
-	assert_true(steps[1] is CharacterTriggerStep)
-	assert_eq((steps[1] as CharacterTriggerStep).label, "", "no step label on the trigger puzzle")
-	assert_eq([(steps[2] as SayStep).head, (steps[2] as SayStep).button], ["준비 끝", ""])
+	assert_true(steps[1] is CharacterPrepStep and (steps[1] as CharacterPrepStep).run_time, "time runs so the stop can be seen")
+	assert_true(steps[2] is CharacterTriggerStep)
+	assert_eq((steps[2] as CharacterTriggerStep).label, "", "no step label on the trigger puzzle")
+	assert_eq([(steps[3] as SayStep).head, (steps[3] as SayStep).button], ["준비 끝", ""])
 	var practice: Array[TutorialStep] = book.steps_for(book.find(&"clock"), clock, true)
-	assert_eq((practice[2] as SayStep).text, book.ready_text_practice, "trial: the game goes on after the tutorial, not a real game")
-	assert_true(not (practice[2] as SayStep).text.contains("실전"))
+	assert_eq((practice[3] as SayStep).text, book.ready_text_practice, "trial: the game goes on after the tutorial, not a real game")
+	assert_true(not (practice[3] as SayStep).text.contains("실전"))
 	var wall: CharacterData = _roster().find(&"wall")
 	var wall_steps: Array[TutorialStep] = book.steps_for(book.find(&"wall"), wall)
 	assert_eq(wall_steps.size(), 3, "passive: intro → lesson → ready")
@@ -99,8 +100,8 @@ func test_first_time_explanations_are_added_once() -> void:
 	var clock: CharacterData = _roster().find(&"clock")
 	var all: PackedStringArray = PackedStringArray([CharacterTutorialBook.INTRO_BAR, CharacterTutorialBook.INTRO_RECIPE])
 	var steps: Array[TutorialStep] = book.steps_for(book.find(&"clock"), clock, false, all)
-	# 캐릭터 줄 → 소개 → 캐릭터 족보 → 발동해 보기 → 준비 끝
-	assert_eq(steps.size(), 5)
+	# 캐릭터 줄 → 소개 → 캐릭터 족보 → 볼 곳 준비 → 발동해 보기 → 준비 끝
+	assert_eq(steps.size(), 6)
 	assert_eq((steps[0] as SayStep).holes, PackedStringArray(["chr"]), "the bar explanation lights the whole bar")
 	assert_eq((steps[2] as SayStep).head, "캐릭터 족보")
 	assert_eq((steps[2] as SayStep).holes, PackedStringArray(["chr_recipe"]), "the recipe explanation lights only the recipe dots")
@@ -252,20 +253,22 @@ func test_marathon_lesson_can_start_with_the_flag_active() -> void:
 	assert_eq(marks[0].kind, BoardMark.Kind.FLAG_READY)
 
 
-func test_alchemist_glows_the_changed_blocks_until_the_next_move() -> void:
+func test_alchemist_marks_the_changed_blocks_for_the_lesson_only() -> void:
 	var session: GameSession = _session(&"alchemist")
 	var ability: AlchemistAbility = session.ability as AlchemistAbility
 	ability.trigger(session)
-	var marks: Array[BoardMark] = ability.board_marks()
-	assert_eq(marks.size(), 5, "5 changed blocks glow")
+	var marks: Array[BoardMark] = ability.lesson_marks()
+	assert_true(ability.board_marks().is_empty(), "the real game has no glow")
+	assert_eq(marks.size(), 5, "5 changed blocks are marked in the lesson")
 	assert_eq(marks[0].kind, BoardMark.Kind.TARGET)
 	ability.on_move(session, null)
-	assert_true(ability.board_marks().is_empty(), "glow ends with the next move")
+	assert_true(ability.lesson_marks().is_empty(), "mark ends with the next move")
 
 
-func test_twins_and_gambler_lessons_pause_to_explain_first() -> void:
+func test_twins_and_gambler_pause_right_before_the_match() -> void:
 	var book: CharacterTutorialBook = _book()
 	for id: StringName in [&"twins", &"gambler"]:
 		var lesson: CharacterLessonStep = book.find(id).lessons[0]
-		assert_true(not lesson.intro_text.is_empty(), "%s: explain what to watch before practicing" % id)
-		assert_true(not lesson.intro_holes.is_empty())
+		assert_true(lesson.hold_puzzle != null, "%s: a one-move puzzle that stops before the match" % id)
+		assert_true(not lesson.hold_text.is_empty(), "%s: says what to watch while stopped" % id)
+		assert_true(not lesson.hold_holes.is_empty())
