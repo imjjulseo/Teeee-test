@@ -4,7 +4,8 @@ extends TutorialStep
 ## 목표 사건(goal)이 값 at_least 이상으로 count번 일어나면 다음 단계.
 ## 사건 = 능력 지표 이름(RunMetrics.changed, 값 = 더한 값/잰 값) · 능력의 순간(GameSession.notify_moment) · RECIPE(족보 완성, 값 = 장 수).
 ## prime이면 캐릭터 족보를 마지막 한 칸만 남겨 두고, 능력이 발동하면 잠시 뒤 다시 채운다.
-## 연습 판(practice_rows): 판 가운데(또는 맨 위) 5×5 창에 A = 같은 색, P = 나, . = 다른 색. practice_marks의 C = 설 칸, S = 모을 자리.
+## 연습 판(practice_rows): 판 가운데(또는 맨 위) 5×5 창에 A = 같은 색, . = 다른 색 — 시작 판에 처음부터 깔아 둔다
+## (TutorialDirector.prepare_lesson_board, 튜토리얼 중 판을 바꾸지 않는다, E55). practice_marks의 C = 설 칸, S = 모을 자리.
 
 enum Hint {
 	NONE,  ## 힌트 없음
@@ -35,7 +36,7 @@ const RECIPE: StringName = &"recipe"
 
 @export_group("Hold")
 ## 있으면 자유 연습 대신 이 모양의 블록 모으기 한 판: 풀리면 매치 직전에 멈추고 hold_text를 보여 준 뒤(누르면) 매치한다.
-## 쌍둥이(twin_cards)는 A색, 아니면 일반 족보가 기다리는 색을 모은다.
+## 쌍둥이(twin_cards)는 A색, 아니면 일반 족보가 기다리는 색을 모은다. 판은 바꾸지 않고 지금 판의 매치 길로 퍼즐을 만든다.
 @export var hold_puzzle: PuzzleDef
 @export_multiline var hold_text: String = ""
 @export var hold_holes: PackedStringArray = PackedStringArray()
@@ -50,7 +51,7 @@ const RECIPE: StringName = &"recipe"
 @export var twin_cards: bool = false
 @export var practice_rows: PackedStringArray = PackedStringArray()
 @export var practice_marks: PackedStringArray = PackedStringArray()
-## 연습 판 첫 수 화살표 (없으면 0).
+## 내 칸에서 첫 수 화살표 (없으면 0).
 @export var practice_arrow: Vector2i = Vector2i.ZERO
 ## 연습 판을 판 맨 위 줄에 붙여 깐다 (벽 타는 자).
 @export var practice_at_top: bool = false
@@ -70,7 +71,7 @@ const RECIPE: StringName = &"recipe"
 @export_group("Retry")
 ## 목표 사건 값이 at_least보다 작으면 retry_text를 보여 준다 ({value} = 그 값).
 @export var retry_below: bool = false
-## 이 순간에 목표를 못 채웠으면 다시: retry_text, 연습 판을 다시 깔고, retrigger면 능력을 다시 켠다.
+## 이 순간에 목표를 못 채웠으면 다시: retry_text, retrigger면 능력을 다시 켠다 (판은 다시 깔지 않는다).
 @export var retry_moment: StringName = &""
 @export var retrigger: bool = false
 @export_multiline var retry_text: String = ""
@@ -126,8 +127,8 @@ func on_tap(director: TutorialDirector) -> void:
 
 func _begin_practice(director: TutorialDirector) -> void:
 	if hold_puzzle != null:
-		var target: int = director.letter("A") if twin_cards else director.recipe_target()
-		director.start_rule_puzzle(hold_puzzle, target, true, 0, Vector2i.ZERO, PackedStringArray(), false, text, 0.0, false, hold_text, hold_holes)
+		var target: int = director.letter("A") if twin_cards else director.board_target(hold_puzzle, director.recipe_nexts())
+		director.start_rule_puzzle(hold_puzzle, target, true, 0, Vector2i.ZERO, PackedStringArray(), false, text, 0.0, false, hold_text, hold_holes, true)
 		return
 	director.act(director.lesson_head(), text, PackedStringArray())
 	director.begin_free(hint != Hint.NONE, _hint_filter(director))
@@ -222,8 +223,8 @@ func validate(_book: PuzzleBook) -> PackedStringArray:
 		errors.append("lesson without goal")
 	if hold_puzzle != null and (hold_puzzle.target_cells().size() != 4 or hold_text.is_empty()):
 		errors.append("hold puzzle needs 4 targets and hold_text")
-	if not practice_rows.is_empty() and practice_rows.size() != 5:
-		errors.append("practice board must have 5 rows")
+	if practice_rows.size() > 5:
+		errors.append("practice board must have at most 5 rows")
 	if hint == Hint.COLOR and hint_color < 0:
 		errors.append("hint COLOR without hint_color")
 	return errors
@@ -232,10 +233,8 @@ func validate(_book: PuzzleBook) -> PackedStringArray:
 func _prepare(director: TutorialDirector) -> void:
 	if twin_cards:
 		director.set_twin_cards()  # 연습 판의 A가 첫 족보의 색이 되게 판보다 먼저
-	if hold_puzzle != null:
-		pass  # 퍼즐이 내 주변을 깐다
-	elif not practice_rows.is_empty():
-		director.lay_practice(practice_rows, practice_marks, practice_arrow, practice_at_top, director.letter("A") if twin_cards else Board.NO_COLOR)
+	if hold_puzzle == null and not practice_rows.is_empty():
+		director.show_practice_marks(practice_marks, practice_arrow, practice_at_top)
 	if cards_near and not twin_cards:
 		director.fill_cards_near()
 	if prime:
@@ -262,8 +261,6 @@ func _count_goal(director: TutorialDirector) -> void:
 
 
 func _retry(director: TutorialDirector) -> void:
-	if not practice_rows.is_empty():
-		director.lay_practice(practice_rows, practice_marks, practice_arrow, practice_at_top, director.letter("A") if twin_cards else Board.NO_COLOR)
 	if retrigger:
 		director.session.trigger_ability()
 	if prime:

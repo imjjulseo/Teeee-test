@@ -139,15 +139,16 @@ moments = Array[ExtResource("3_moment")]([SubResource("Moment_s1")])
 
 [sub_resource type="Resource" id="Lesson_18"]
 script = ExtResource("4_lesson")
-text = "화살표 쪽으로 2칸 올라가 매치해 보세요!\n같은 색 덩어리에 붙어 매치하면 이어진 블록이 전부 터져요"
+text = "위쪽 같은 색 덩어리에 붙어 매치해 보세요!\n이어진 블록이 전부 터져요"
 goal = &"bomber_chain_once"
 at_least = 5
-practice_rows = PackedStringArray("AAAAA", "A.A.A", ".AAA.", ".....", "..P..")
-practice_marks = PackedStringArray(".....", "..S..", ".SCS.", "..S..", ".....")
-practice_arrow = Vector2i(0, -1)
+hint = 6
+practice_rows = PackedStringArray("AAAAA", "AAAAA")
+practice_marks = PackedStringArray("..S..", ".SCS.", "..S..")
+practice_at_top = true
 retry_moment = &"bomber_end"
 retrigger = true
-retry_text = "같은 색 덩어리에 붙은 T 모양으로 매치해야 많이 터져요"
+retry_text = "같은 색 덩어리에 붙어 매치해야 많이 터져요"
 
 [sub_resource type="Resource" id="Moment_19"]
 script = ExtResource("3_moment")
@@ -547,7 +548,7 @@ moments = Array[ExtResource("3_moment")]([SubResource("Moment_s12")])
 script = ExtResource("4_lesson")
 text = "벽에서 매치해보세요!"
 goal = &"wall_matches"
-practice_rows = PackedStringArray(".AAA.", "..P..", ".....", ".....", ".....")
+practice_rows = PackedStringArray(".AAA.", ".....")
 practice_marks = PackedStringArray(".SCS.", "..S..")
 practice_arrow = Vector2i(0, -1)
 practice_at_top = true
