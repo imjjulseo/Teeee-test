@@ -34,7 +34,7 @@ func trigger(session: GameSession) -> String:
 	_moves_since = 0
 	_waiting_next_match = true
 	_glow_cells = picked.duplicate()
-	session.notify_marks_changed()
+	session.notify_marks_changed()  # 튜토리얼이 강조를 다시 그리게 알린다
 	if not picked.is_empty():
 		session.cells_changed.emit(picked)
 	return "블록 %d개를 필요한 색으로 바꿨어요" % picked.size()
@@ -48,8 +48,8 @@ func on_move(session: GameSession, _result: Board.MoveResult) -> void:
 		session.notify_marks_changed()
 
 
-## 바꾼 블록이 다음 이동 전까지 빛난다.
-func board_marks() -> Array[BoardMark]:
+## 튜토리얼 설명 중에만: 바꾼 블록이 다음 이동 전까지 강조된다 (실전 판에는 없다).
+func lesson_marks() -> Array[BoardMark]:
 	var marks: Array[BoardMark] = []
 	for pos: Vector2i in _glow_cells:
 		marks.append(BoardMark.at_cell(BoardMark.Kind.TARGET, pos))

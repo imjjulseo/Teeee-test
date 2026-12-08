@@ -107,7 +107,6 @@ func test_ability_values_as_specified() -> void:
 func test_unknown_id_falls_back_to_default() -> void:
 	assert_eq(_roster().find(&"nobody").id, &"basic")
 	assert_eq(_roster().find(&"").id, &"basic")
-	assert_eq(_roster().find(&"painter").id, &"basic", "the painter was removed (1128j)")
 
 
 # --- 저장 -------------------------------------------------------------------

@@ -8,6 +8,8 @@ extends Resource
 ## 소개 때 밝힐 곳 (캐릭터 카드는 늘 함께 밝힌다).
 @export var intro_holes: PackedStringArray = PackedStringArray()
 ## 처음 발동했을 때 (발동형만).
+## 발동형: 발동해 보기 전에 판을 준비하고 볼 곳을 한 장 설명한다 (없으면 바로 발동해 보기).
+@export var before_trigger: CharacterPrepStep
 @export var on_trigger: TutorialMoment
 ## 그 뒤 처음 일어나는 순간들.
 @export var moments: Array[TutorialMoment] = []

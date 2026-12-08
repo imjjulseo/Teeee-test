@@ -74,7 +74,12 @@ var _caption_head: String = ""
 var _caption_text: String = ""
 var _caption_holes: PackedStringArray = PackedStringArray()
 ## 순간 설명이 떠 있다 (누르면 앞의 설명으로 돌아간다).
+## 발동 배너(BoardTheme.ability_banner_duration)가 사라진 뒤 설명을 띄우기까지(초).
+const BANNER_WAIT: float = 1.2
 var _moment_open: bool = false
+## 발동 배너가 지나간 뒤에 띄우려고 기다리는 순간 설명.
+var _pending_moment: TutorialMoment = null
+var _pending_in: float = 0.0
 var _moment_holes: PackedStringArray = PackedStringArray()
 ## 첫 사용 질문이 떠 있다.
 var _offer: CharacterTutorial
@@ -115,6 +120,8 @@ var _start_delay: float = -1.0
 var _swipe_dir: Vector2i = Vector2i.ZERO
 ## 풀린 첫 매치를 멈추고 띄울 설명 (HTML holdM). 떠 있는 동안 _holding.
 var _hold_text: String = ""
+## 멈춤 설명이 밝힐 곳 (비면 내 주변 4칸).
+var _hold_holes: PackedStringArray = PackedStringArray()
 var _holding: bool = false
 ## 시간 설명 단계: 남은 시간이 흐른다 (HTML timeOn).
 var _time_running: bool = false
@@ -153,8 +160,6 @@ func begin(p_session: GameSession) -> void:
 ## explain = 덧붙일 처음 설명 (CharacterTutorialBook.INTRO_*).
 func begin_lesson(p_session: GameSession, p_lesson: CharacterTutorial, practice: bool = false, explain: PackedStringArray = PackedStringArray()) -> void:
 	_start_steps(p_session, lessons.steps_for(p_lesson, p_session.character, practice, explain), p_lesson)
-	if hud != null:
-		hud.show_banner = false
 	skipped = false
 	guide = CharacterMomentGuide.new(p_lesson, p_session.character.has_recipe())
 
@@ -195,6 +200,8 @@ func show_notice(head: String, text: String, holes: PackedStringArray) -> bool:
 		return false
 	_moment_open = true
 	_moment_holes = holes
+	if running and lesson != null:
+		_emit_marks()  # 퍼즐이 끝나며 지운 능력 강조(연금술사의 바뀐 블록)를 설명과 함께 다시 보인다
 	spotlight.open(SpotlightOverlay.Mode.TAP, head, text, holes_for(_moment_holes), "", false)
 	return true
 
@@ -222,8 +229,6 @@ func keep_practicing() -> void:
 	running = false
 	lesson = null
 	_reset_tools()
-	if hud != null:
-		hud.show_banner = true
 	if session != null:
 		session.frozen_clocks = [TimedSystem.Clock.TIMER] as Array[TimedSystem.Clock]
 
@@ -254,7 +259,7 @@ func lesson_for(id: StringName) -> CharacterTutorial:
 
 ## 설명·배너·결과 카드·순간 설명·첫 사용 질문이 떠 있어 판(시간·씨앗·능력)을 멈춰야 하는지.
 func halts_game() -> bool:
-	if _moment_open or _offer != null:
+	if _moment_open or _offer != null or _pending_moment != null:
 		return true
 	return running and (spotlight.is_blocking() or result_panel.visible or _banner_left >= 0.0 or _holding)
 
@@ -350,9 +355,10 @@ func _process(delta: float) -> void:
 		hud.highlight_character(_chr_lit and spotlight.is_open())
 	if spotlight.is_open():
 		spotlight.update_holes(holes_for(_moment_holes if _moment_open else _caption_holes))
+	_tick_pending_moment(delta)
 	if not running:
 		return
-	if _advance_pending:
+	if _advance_pending and _pending_moment == null:  # 발동 설명이 뜰 때까지 다음 단계를 미룬다
 		_advance_pending = false
 		_start_next()
 		if not running:
@@ -598,6 +604,24 @@ func stop_tutorial_time() -> void:
 		session.frozen_clocks.append(TimedSystem.Clock.TIMER)
 
 
+## 내 주변 5x5 밖에 씨앗을 count개 심고 자라지 않게 묶어 둔다 (release_held_seeds로 푼다).
+func plant_seeds(count: int) -> void:
+	var board: Board = session.board
+	var cells: Array[Vector2i] = []
+	for pos: Vector2i in board.positions_of_type(Board.CellType.COLOR_BLOCK):
+		if absi(pos.x - board.player_pos.x) > 2 or absi(pos.y - board.player_pos.y) > 2:
+			cells.append(pos)
+	GameRng.shuffle(cells, _rng)
+	var seeded: Array[Vector2i] = cells.slice(0, count)
+	session.refill.plant(seeded, random_color(), 0.0)
+	for pos: Vector2i in seeded:  # 대기를 건너뛰고 절반쯤 자란 모습으로 보이게
+		var cell: BoardCell = board.get_cell(pos)
+		cell.start_growing(cell.seed_grow_duration * 0.5)
+	session.cells_changed.emit(seeded)
+	if not session.frozen_clocks.has(TimedSystem.Clock.REFILL):
+		session.frozen_clocks.append(TimedSystem.Clock.REFILL)
+
+
 ## 묶어 둔 씨앗을 평소처럼 자라게 한다 (HTML: 자라는 칸 설명 뒤 p.at = gclock).
 func release_held_seeds() -> void:
 	_hold_seeds = false
@@ -774,6 +798,8 @@ func _show_hint_marks(marks: Array[BoardMark]) -> void:
 
 func _emit_marks() -> void:
 	var marks: Array[BoardMark] = session.board_marks().duplicate()
+	if running and lesson != null:
+		marks.append_array(session.ability.lesson_marks())
 	marks.append_array(_guide_marks)
 	marks.append_array(_hint_marks)
 	marks.append_array(_ring_marks)
@@ -828,8 +854,11 @@ func start_puzzle(def: PuzzleDef, target: int, hide_goal: bool, quick: bool, coi
 ## 결과 제목은 칭찬. delay초 동안 조작을 받지 않고(HTML 첫 판 800ms), swipe면 첫 수 쪽 손가락 안내와 swipe_caption,
 ## hold_text면 풀린 첫 매치를 멈추고 그 설명을 띄운 뒤 매치한다.
 func start_rule_puzzle(def: PuzzleDef, target: int, quick: bool, coins: int, progress: Vector2i, holes: PackedStringArray,
-		hold_seeds: bool, caption: String = "", delay: float = 0.0, swipe: bool = false, hold_text: String = "") -> void:
+		hold_seeds: bool, caption: String = "", delay: float = 0.0, swipe: bool = false, hold_text: String = "",
+		hold_holes: PackedStringArray = PackedStringArray()) -> void:
 	var color_count: int = session.get_config().color_count
+	if _pick == null:  # 캐릭터 튜토리얼은 시작 판 없이 시작하므로 여기서 만든다
+		_pick = HtmlRng.new(_rng.randi())
 	var stamp: BlockPuzzle.Stamp = BlockPuzzle.stamp(session.board, def, target, color_count, _pick)
 	var puzzle: BlockPuzzle = BlockPuzzle.new(session.board, stamp.def, target, stamp.origin, book, color_count, _rng, false, true)
 	puzzle.show_goal = false
@@ -837,7 +866,8 @@ func start_rule_puzzle(def: PuzzleDef, target: int, quick: bool, coins: int, pro
 	for y: int in def.size():
 		for x: int in def.size():
 			window_cells.append(stamp.origin + Vector2i(x, y))
-	planner.forget(window_cells)
+	if planner != null:
+		planner.forget(window_cells)
 	var cells: Array = puzzle.targets.duplicate()
 	_pick.shuffle(cells)
 	for i: int in mini(coins, cells.size()):
@@ -846,6 +876,7 @@ func start_rule_puzzle(def: PuzzleDef, target: int, quick: bool, coins: int, pro
 	_runner.cheer_heads = true
 	_progress = progress
 	_hold_text = hold_text
+	_hold_holes = hold_holes
 	_swipe_dir = puzzle.solution.path[0] if swipe and puzzle.solution != null and not puzzle.solution.path.is_empty() else Vector2i.ZERO
 	_runner.begin(puzzle)
 	_emit_stamped(window_cells)
@@ -916,16 +947,17 @@ func _attach_coins(puzzle: BlockPuzzle, coins: int) -> void:
 
 
 func _on_puzzle_solved(_center: Vector2i, _color: int) -> void:
-	if not _hold_text.is_empty():  # HTML holdM: 매치하기 전에 멈추고 둘러싼 4칸을 밝혀 설명
+	if not _hold_text.is_empty():  # HTML holdM: 매치하기 전에 멈추고 설명 (기본은 둘러싼 4칸을 밝힘)
 		_holding = true
 		var marks: Array[BoardMark] = []
-		for pos: Vector2i in session.board.neighbors(session.board.player_pos):
-			marks.append(BoardMark.at_cell(BoardMark.Kind.TARGET, pos))
+		if _hold_holes.is_empty():
+			for pos: Vector2i in session.board.neighbors(session.board.player_pos):
+				marks.append(BoardMark.at_cell(BoardMark.Kind.TARGET, pos))
 		board_channel.marks_changed.emit(marks)
 		_puzzle_caption_open = false
 		if puzzle_bar != null:
 			puzzle_bar.visible = false
-		_remember_caption(SpotlightOverlay.Mode.TAP, "", _hold_text, PackedStringArray(["player_area"]))
+		_remember_caption(SpotlightOverlay.Mode.TAP, "", _hold_text, _hold_holes if not _hold_holes.is_empty() else PackedStringArray(["player_area"]))
 		spotlight.open(SpotlightOverlay.Mode.TAP, "", _hold_text, holes_for(_caption_holes), "", true)
 		_progress = Vector2i.ZERO
 		_decorate_caption()
@@ -1240,12 +1272,12 @@ func _on_session_recipes(_recipes: RecipeSet, outcome: RecipeSet.ClearOutcome) -
 	if _step != null:
 		_step.on_match(self, info)
 		if info.completed > 0:
-			_step.on_event(self, CharacterLessonStep.RECIPE, info.completed)
+			_on_event(CharacterLessonStep.RECIPE, info.completed)  # 연습 단계와 처음 보는 순간 설명 모두에게
 
 
 ## 능력 표시가 바뀌면 안내 표시를 다시 덧붙인다.
 func _on_session_marks(_marks: Array[BoardMark]) -> void:
-	if _has_tutorial_marks():
+	if _has_tutorial_marks() or (running and lesson != null):
 		_emit_marks()
 
 
@@ -1268,8 +1300,28 @@ func _on_event(event: StringName, amount: int) -> void:
 	if guide == null or _moment_open or _offer != null:
 		return
 	var moment: TutorialMoment = guide.moment_for(event)
-	if moment != null:
-		show_notice(lessons.title_for(guide.tutorial, session.character), moment.text, moment.holes)
+	if moment == null:
+		return
+	if event == TutorialMoment.ABILITY and not moment.holes.is_empty():
+		_pending_moment = moment  # 발동 배너가 사라진 뒤에 판의 변화를 보여 준다
+		_pending_in = BANNER_WAIT
+		return
+	show_notice(lessons.title_for(guide.tutorial, session.character), moment.text, moment.holes)
+
+
+## 발동 배너가 지나갈 때까지 기다렸다가 순간 설명을 띄운다.
+func _tick_pending_moment(delta: float) -> void:
+	if _pending_moment == null:
+		return
+	if guide == null:
+		_pending_moment = null
+		return
+	_pending_in -= delta
+	if _pending_in > 0.0 or _moment_open or _offer != null:
+		return
+	var moment: TutorialMoment = _pending_moment
+	_pending_moment = null
+	show_notice(lessons.title_for(guide.tutorial, session.character), moment.text, moment.holes)
 
 
 func _check_multi_recipes() -> void:
@@ -1291,6 +1343,8 @@ func _emit_recipes() -> void:
 
 
 func _reset_tools() -> void:
+	_hold_holes = PackedStringArray()
+	_pending_moment = null
 	_runner = null
 	_free = false
 	_rule_free = false

@@ -33,6 +33,13 @@ const RECIPE: StringName = &"recipe"
 @export_multiline var intro_text: String = ""
 @export var intro_holes: PackedStringArray = PackedStringArray()
 
+@export_group("Hold")
+## 있으면 자유 연습 대신 이 모양의 블록 모으기 한 판: 풀리면 매치 직전에 멈추고 hold_text를 보여 준 뒤(누르면) 매치한다.
+## 쌍둥이(twin_cards)는 A색, 아니면 일반 족보가 기다리는 색을 모은다.
+@export var hold_puzzle: PuzzleDef
+@export_multiline var hold_text: String = ""
+@export var hold_holes: PackedStringArray = PackedStringArray()
+
 @export_group("Setup")
 ## 연습을 시작할 때 능력을 이미 켜진 상태로 만든다 (마라토너 깃발 활성화 등, Ability.activate_for_lesson).
 @export var activate: bool = false
@@ -99,8 +106,17 @@ func on_tap(director: TutorialDirector) -> void:
 
 
 func _begin_practice(director: TutorialDirector) -> void:
+	if hold_puzzle != null:
+		var target: int = director.letter("A") if twin_cards else director.recipe_target()
+		director.start_rule_puzzle(hold_puzzle, target, true, 0, Vector2i.ZERO, PackedStringArray(), false, text, 0.0, false, hold_text, hold_holes)
+		return
 	director.act(director.lesson_head(), text, PackedStringArray())
 	director.begin_free(hint != Hint.NONE, _hint_filter(director))
+
+
+## 블록 모으기 한 판이 끝났다 (멈춤 뒤 매치까지 처리됨): 잠시 뒤 다음 단계.
+func on_puzzle_finished(_director: TutorialDirector, _stars: int) -> void:
+	_wait = DONE_PAUSE
 
 
 func on_event(director: TutorialDirector, event: StringName, amount: int) -> void:
@@ -110,7 +126,7 @@ func on_event(director: TutorialDirector, event: StringName, amount: int) -> voi
 		director.show_ring(ring_size)
 		if prime:
 			_reprime_in = REPRIME_DELAY
-	if event == goal:
+	if event == goal and hold_puzzle == null:
 		if amount >= at_least:
 			_count_goal(director)
 			return
@@ -147,6 +163,8 @@ func validate(_book: PuzzleBook) -> PackedStringArray:
 	var errors: PackedStringArray = PackedStringArray()
 	if goal == &"":
 		errors.append("lesson without goal")
+	if hold_puzzle != null and (hold_puzzle.target_cells().size() != 4 or hold_text.is_empty()):
+		errors.append("hold puzzle needs 4 targets and hold_text")
 	if not practice_rows.is_empty() and practice_rows.size() != 5:
 		errors.append("practice board must have 5 rows")
 	if hint == Hint.COLOR and hint_color < 0:
@@ -157,7 +175,9 @@ func validate(_book: PuzzleBook) -> PackedStringArray:
 func _prepare(director: TutorialDirector) -> void:
 	if twin_cards:
 		director.set_twin_cards()  # 연습 판의 A가 첫 족보의 색이 되게 판보다 먼저
-	if not practice_rows.is_empty():
+	if hold_puzzle != null:
+		pass  # 퍼즐이 내 주변을 깐다
+	elif not practice_rows.is_empty():
 		director.lay_practice(practice_rows, practice_marks, practice_arrow, practice_at_top, director.letter("A") if twin_cards else Board.NO_COLOR)
 	elif fresh:
 		director.random_board()
