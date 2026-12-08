@@ -94,6 +94,8 @@ var _hold_seeds: bool = false
 ## 캐릭터 튜토리얼 시작 판에 미리 깐 발동해 보기 퍼즐 (prepare_lesson_board, 발동해 보기가 판을 바꾸지 않고 그대로 쓴다).
 var _prepared_stamp: BlockPuzzle.Stamp
 var _prepared_seeds: bool = false
+## 시작 판에 깔아 둔 연습 블록 색.
+var _practice_color: int = Board.NO_COLOR
 var _banner_left: float = -1.0
 var _banner_then: Callable
 var _free: bool = false
@@ -170,17 +172,49 @@ func begin(p_session: GameSession) -> void:
 func prepare_lesson_board(p_session: GameSession, p_lesson: CharacterTutorial) -> void:
 	_prepared_stamp = null
 	_prepared_seeds = false
-	if p_lesson == null or p_session.ability_recipe == null:
+	if p_lesson == null:
 		return
 	_connect_session(p_session)
 	_rng = GameRng.derive(p_session.base_seed, GameRng.Stream.TUTORIAL)
-	var recipe: RecipeSet.Recipe = p_session.ability_recipe
-	var target: int = recipe.colors[recipe.length() - 1]  # 발동해 보기는 족보 마지막 한 칸 (prime_ability_condition)
-	if p_lesson.before_trigger != null and p_lesson.before_trigger.seeds > 0:
-		plant_seeds(p_lesson.before_trigger.seeds)
-		_prepared_seeds = true
-	_prepared_stamp = BlockPuzzle.stamp_targets(p_session.board, lessons.trigger_puzzle, target, p_session.get_config().color_count, _rng)
-	_prepared_stamp.changed.clear()  # 처음부터 깔려 있어 튀어나오지 않는다
+	var keep_out: Rect2i = Rect2i()
+	var target: int = Board.NO_COLOR
+	if p_session.ability_recipe != null:
+		var recipe: RecipeSet.Recipe = p_session.ability_recipe
+		target = recipe.colors[recipe.length() - 1]  # 발동해 보기는 족보 마지막 한 칸 (prime_ability_condition)
+		keep_out = BlockPuzzle.stamp_window(p_session.board, lessons.trigger_puzzle)
+		if p_lesson.before_trigger != null and p_lesson.before_trigger.seeds > 0:
+			plant_seeds(p_lesson.before_trigger.seeds)
+			_prepared_seeds = true
+		_prepared_stamp = BlockPuzzle.stamp_targets(p_session.board, lessons.trigger_puzzle, target, p_session.get_config().color_count, _rng)
+		_prepared_stamp.changed.clear()  # 처음부터 깔려 있어 튀어나오지 않는다
+	for step: CharacterLessonStep in p_lesson.lessons:
+		if not step.practice_rows.is_empty():
+			_lay_practice_blocks(step.practice_rows, step.practice_at_top, keep_out, target)
+
+
+## 연습 블록을 시작 판에 깔아 둔다 (prepare_lesson_board): 판 가운데(at_top이면 맨 위 줄) 창의 A = 같은 색(avoid가 아닌 무작위),
+## . 칸이 그 색이면 다른 색으로. 나는 옮기지 않고, 내 칸 · 내 옆 칸 · keep_out(발동해 보기 자리)은 건드리지 않는다.
+func _lay_practice_blocks(rows: PackedStringArray, at_top: bool, keep_out: Rect2i, avoid: int) -> void:
+	var board: Board = session.board
+	var origin: Vector2i = _practice_origin(at_top)
+	var colors: Array[int] = _other_colors(avoid)
+	_practice_color = colors[_rng.randi_range(0, colors.size() - 1)]
+	var others: Array[int] = _other_colors(_practice_color)
+	var player: Vector2i = board.player_pos
+	for y: int in rows.size():
+		for x: int in rows[y].length():
+			var pos: Vector2i = origin + Vector2i(x, y)
+			if not board.is_inside(pos) or keep_out.has_point(pos) or pos == player or board.neighbors(player).has(pos):
+				continue
+			if rows[y][x] == "A":
+				board.set_color_block(pos, _practice_color)
+			elif board.get_cell_type(pos) == Board.CellType.COLOR_BLOCK and board.get_color(pos) == _practice_color:
+				board.set_color_block(pos, others[_rng.randi_range(0, others.size() - 1)])
+
+
+func _practice_origin(at_top: bool) -> Vector2i:
+	var size: int = session.board.size
+	return Vector2i((size - PRACTICE_SIZE) / 2, 0 if at_top else (size - PRACTICE_SIZE) / 2)
 
 
 func begin_lesson(p_session: GameSession, p_lesson: CharacterTutorial, practice: bool = false, explain: PackedStringArray = PackedStringArray()) -> void:
@@ -697,7 +731,12 @@ func release_held_seeds() -> void:
 func pick_letters(from_plan: bool) -> void:
 	var a: int = random_color()
 	if from_plan:
-		var plan: MatchPlanner.Plan = MatchPlanner.best(session.board, plan_depth - 1, plan_nodes)
+		var board: Board = session.board
+		var window: PuzzleDef = lessons.trigger_puzzle  # 퍼즐 창 하나에 들어가는 길 (매치 직전 멈춤 퍼즐을 판 그대로 만들 수 있게)
+		var plan: MatchPlanner.Plan = MatchPlanner.best(board, plan_depth - 1, plan_nodes,
+				func(p: MatchPlanner.Plan) -> bool: return BlockPuzzle.stamp_from_plan(board, p, window) != null)
+		if plan == null:
+			plan = MatchPlanner.best(board, plan_depth - 1, plan_nodes)
 		if plan != null:
 			a = plan.color
 	_letters = {"A": a}
@@ -778,24 +817,11 @@ func random_board() -> void:
 	session.notify_board_rearranged()
 
 
-## 캐릭터 튜토리얼 연습 판: 판 가운데(at_top이면 맨 위 줄) 5×5 창에 A = 같은 색, P = 나, . = 다른 색을 깐다.
-## marks의 C = 설 칸, S = 모을 자리, T = 빛나게 강조할 블록, arrow = 첫 수 방향 (0이면 없음). same_color가 있으면 A를 그 색으로 (쌍둥이: 첫 족보의 색).
-func lay_practice(rows: PackedStringArray, marks: PackedStringArray, arrow: Vector2i, at_top: bool, same_color: int = Board.NO_COLOR) -> void:
-	var board: Board = session.board
-	var origin: Vector2i = Vector2i((board.size - PRACTICE_SIZE) / 2, 0 if at_top else (board.size - PRACTICE_SIZE) / 2)
-	var color: int = same_color if same_color != Board.NO_COLOR else random_color()
-	var others: Array[int] = _other_colors(color)
-	var player: Vector2i = board.player_pos
-	for y: int in rows.size():
-		for x: int in rows[y].length():
-			var pos: Vector2i = origin + Vector2i(x, y)
-			if rows[y][x] == "P":
-				player = pos
-			board.set_color_block(pos, color if rows[y][x] == "A" else others[_rng.randi_range(0, others.size() - 1)])
-	if board.player_pos != player:
-		board.set_color_block(board.player_pos, others[_rng.randi_range(0, others.size() - 1)])
-	board.set_player(player)
-	session.notify_board_rearranged()
+## 캐릭터 튜토리얼 연습 판의 안내 표시 (블록은 prepare_lesson_board가 시작 판에 미리 깔아 둔다 — 판을 바꾸지 않는다).
+## 판 가운데(at_top이면 맨 위 줄) 창 기준 marks의 C = 설 칸, S = 모을 자리, T = 빛나게 강조할 블록, arrow = 내 칸에서 첫 수 방향 (0이면 없음).
+func show_practice_marks(marks: PackedStringArray, arrow: Vector2i, at_top: bool) -> void:
+	var origin: Vector2i = _practice_origin(at_top)
+	var player: Vector2i = session.board.player_pos
 	var guide_marks: Array[BoardMark] = []
 	for y: int in marks.size():
 		for x: int in marks[y].length():
@@ -953,7 +979,9 @@ func start_rule_puzzle(def: PuzzleDef, target: int, quick: bool, coins: int, pro
 		stamp = _prepared_stamp  # 시작 판에 이미 깔아 둔 모양: 판은 바뀌지 않는다
 		_prepared_stamp = null
 	elif keep_others:
-		stamp = BlockPuzzle.stamp_targets(session.board, def, target, color_count, _rng)
+		stamp = board_stamp(def, target)  # 지금 판의 매치 길 그대로 (판을 바꾸지 않음)
+		if stamp == null:  # 그 색 매치 길이 가까이 없을 때만 모을 블록 칸을 바꾼다
+			stamp = BlockPuzzle.stamp_targets(session.board, def, target, color_count, _rng)
 	else:
 		stamp = BlockPuzzle.stamp(session.board, def, target, color_count, _pick)
 	var puzzle: BlockPuzzle = BlockPuzzle.new(session.board, stamp.def, target, stamp.origin, book, color_count, _rng, false, true)
@@ -981,6 +1009,28 @@ func start_rule_puzzle(def: PuzzleDef, target: int, quick: bool, coins: int, pro
 		_start_delay = delay
 	else:
 		_open_puzzle()
+
+
+## 지금 판에 있는 target 색 매치 길 중 가장 짧고 창 하나에 들어가는 것으로 만든 퍼즐 (판은 그대로). 없으면 null.
+func board_stamp(def: PuzzleDef, target: int) -> BlockPuzzle.Stamp:
+	var found: BlockPuzzle.Stamp = null
+	var length: int = 0
+	for plan: MatchPlanner.Plan in MatchPlanner.find(session.board, plan_depth, plan_nodes):
+		if plan.color != target or (found != null and plan.path.size() >= length):
+			continue
+		var stamp: BlockPuzzle.Stamp = BlockPuzzle.stamp_from_plan(session.board, plan, def)
+		if stamp != null:
+			found = stamp
+			length = plan.path.size()
+	return found
+
+
+## candidates 중 지금 판에서 바로 퍼즐로 만들 수 있는(board_stamp) 첫 색. 없으면 첫 색.
+func board_target(def: PuzzleDef, candidates: Array[int]) -> int:
+	for color: int in candidates:
+		if board_stamp(def, color) != null:
+			return color
+	return candidates[0] if not candidates.is_empty() else random_color()
 
 
 ## 미리 깐 모양이 아직 그대로인지: 같은 퍼즐 · 같은 색이고, 모을 칸이 모두 그 색 블록이고, 내가 그 모양의 P 자리에 있다.

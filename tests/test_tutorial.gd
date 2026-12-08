@@ -363,3 +363,28 @@ func test_stamp_targets_changes_only_the_target_cells() -> void:
 			assert_eq("%d:%d" % [cell.type, cell.color], before[pos], "untouched %s" % pos)
 	for pos: Vector2i in stamp.changed:
 		assert_true(targets.has(pos), "only target cells are reported (%s)" % pos)
+
+
+func test_stamp_from_plan_keeps_the_board_and_solves_in_the_window() -> void:
+	var lessons: CharacterTutorialBook = load("res://resources/character_tutorials.tres") as CharacterTutorialBook
+	var board: Board = _plain_board(9, Vector2i(4, 4))
+	for pos: Vector2i in [Vector2i(4, 2), Vector2i(3, 3), Vector2i(5, 3), Vector2i(4, 3)] as Array[Vector2i]:
+		board.set_color_block(pos, 1)
+	var before: Dictionary[Vector2i, int] = {}
+	for pos: Vector2i in board.all_positions():
+		before[pos] = board.get_cell(pos).color
+	var plan: MatchPlanner.Plan = MatchPlanner.best(board, 4, 20000, func(p: MatchPlanner.Plan) -> bool: return p.color == 1)
+	assert_true(plan != null, "a red match is one move away")
+	var stamp: BlockPuzzle.Stamp = BlockPuzzle.stamp_from_plan(board, plan, lessons.trigger_puzzle)
+	assert_true(stamp != null, "fits in one window")
+	assert_eq(board.player_pos, Vector2i(4, 4), "player stays")
+	for pos: Vector2i in before:
+		assert_eq(board.get_cell(pos).color, before[pos], "untouched %s" % pos)
+	var targets: Array[Vector2i] = []
+	for cell: Vector2i in stamp.def.target_cells():
+		targets.append(stamp.origin + cell)
+	targets.sort()
+	assert_eq(targets, [Vector2i(3, 3), Vector2i(4, 2), Vector2i(4, 3), Vector2i(5, 3)] as Array[Vector2i], "the blocks that end up around me")
+	assert_eq(stamp.origin + stamp.def.player_cell(), Vector2i(4, 4), "P is where I stand")
+	var puzzle: BlockPuzzle = BlockPuzzle.new(board, stamp.def, 1, stamp.origin, PuzzleBook.new(), 4, RandomNumberGenerator.new(), false, true)
+	assert_eq(puzzle.distance, plan.path.size(), "solvable in the plan's moves")

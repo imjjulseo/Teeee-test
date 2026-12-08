@@ -78,6 +78,15 @@ func status_text() -> String:
 	return "폭발 %d" % charges if charges > 0 else ""
 
 
+## 튜토리얼 힌트: 그 매치 자리 옆에 같은 색 블록이 goal개 이상 이어져 있는 매치 (크게 터지는 곳).
+func prefers_hint(session: GameSession, color: int, center: Vector2i, goal: int) -> bool:
+	var around: Array[Vector2i] = []
+	for pos: Vector2i in session.board.neighbors(center):
+		around.append(pos)
+	around.append(center)
+	return _connected(session.board, around, color).size() >= goal
+
+
 ## 연쇄에서 한 칸을 꺼내 터뜨린다. 다 꺼낸 다음 차례에 연쇄가 끝난다.
 func _pop(session: GameSession) -> void:
 	if _index >= chain.size():

@@ -22,6 +22,8 @@ var _moments: int = 0
 var _moment_wait: float = 0.0
 var _moment_was_open: bool = false
 var _start_board: PackedStringArray = PackedStringArray()
+## 퍼즐이 시작되기 직전 판 (퍼즐이 판을 바꾸지 않는지 본다, E55).
+var _prev_board: PackedStringArray = PackedStringArray()
 
 
 func _setup() -> void:
@@ -154,6 +156,8 @@ func _check_no_stale_caption() -> void:
 
 func _drive() -> void:
 	var director: TutorialDirector = _director()
+	if director.runner() == null or not director.runner().is_playing():
+		_prev_board = _board_colors()
 	if _spot().is_blocking():
 		if _moment_wait < 0.9:  # 배너·설명 칸 등장이 가라앉은 뒤에 찍는다
 			_moment_wait += 1.0 / 60.0
@@ -176,6 +180,9 @@ func _drive() -> void:
 				_path = runner.puzzle.solution.path.duplicate()
 				if not _shots.has("%s_trigger_puzzle" % mode) and session().ability_recipe != null:
 					expect(_board_text() == _start_board, "trigger puzzle is already on the start board (E55)")
+				elif not _prev_board.is_empty():
+					expect(_board_colors() == _prev_board, "a puzzle keeps the board as it is (E55)")
+				_prev_board = PackedStringArray()
 				_shot_once("%s_trigger_puzzle" % mode)
 			press_key(KEYS[_path.pop_front()])
 			_cooldown = 0.08
@@ -183,9 +190,14 @@ func _drive() -> void:
 	var lesson_step: CharacterLessonStep = director.current_step() as CharacterLessonStep
 	if lesson_step == null:
 		return
+	if not lesson_step.practice_rows.is_empty() and not _shots.has("%s_lesson_%d" % [mode, director.step_index]) and session().ability_recipe == null:
+		expect(_board_text() == _start_board, "practice blocks are already on the start board (E55)")
 	_shot_once("%s_lesson_%d" % [mode, director.step_index])
-	if mode in SHOT_MODES and mode != "twins":
+	if mode in SHOT_MODES and not mode in ["twins", "gambler", "bomber"]:
 		finish()
+		return
+	if lesson_step.hint == CharacterLessonStep.Hint.ABILITY:
+		_follow_hint(lesson_step)
 		return
 	if not lesson_step.practice_rows.is_empty():
 		press_key(KEY_UP)  # 연습 판: 벽으로 올라가면 3칸 매치
@@ -197,6 +209,18 @@ func _drive() -> void:
 		prepare_match_above(0)
 		flow().request_move(Vector2i.UP)
 	_cooldown = 0.6
+
+
+## 능력이 고르는 매치(튜토리얼 힌트와 같은 조건)로 가는 길의 첫 수.
+func _follow_hint(lesson_step: CharacterLessonStep) -> void:
+	var game: GameSession = session()
+	var plan: MatchPlanner.Plan = MatchPlanner.best(game.board, 8, 20000,
+			func(p: MatchPlanner.Plan) -> bool: return game.ability.prefers_hint(game, p.color, p.center, lesson_step.at_least))
+	if plan == null:
+		plan = MatchPlanner.best(game.board, 8, 20000)
+	if plan != null:
+		press_key(KEYS[plan.path[0]])
+	_cooldown = 0.15
 
 
 ## 맨 위 줄 가운데에 3칸 십자를 칠하고 실제로 위로 움직여 벽 매치.
@@ -284,6 +308,19 @@ func _board_text() -> PackedStringArray:
 		for x: int in board.size:
 			var cell: BoardCell = board.get_cell(Vector2i(x, y))
 			line += "%d%d " % [cell.type, cell.color]
+		rows.append(line)
+	return rows
+
+
+## 판 칸 색과 내 자리 (씨앗이 자라는 것은 판이 바뀐 게 아니다).
+func _board_colors() -> PackedStringArray:
+	var board: Board = session().board
+	var rows: PackedStringArray = PackedStringArray()
+	for y: int in board.size:
+		var line: String = ""
+		for x: int in board.size:
+			var pos: Vector2i = Vector2i(x, y)
+			line += "P" if pos == board.player_pos else str(board.get_cell(pos).color)
 		rows.append(line)
 	return rows
 
