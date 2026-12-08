@@ -4,11 +4,20 @@ extends Resource
 ## steps_for가 한 캐릭터의 튜토리얼 단계 목록을 만든다: 소개 → (발동형) 캐릭터 족보 설명 · 발동해 보기 → 활용 연습 → 준비 끝.
 ## 문구의 %s는 캐릭터 이름.
 
+## steps_for의 explain 이름: 캐릭터 줄 · 캐릭터 족보(발동형) · 늘 켜진 능력(상시형) 설명 (처음 한 번씩, TutorialStore.take_character_intros).
+const INTRO_BAR: StringName = &"bar"
+const INTRO_RECIPE: StringName = &"recipe"
+const INTRO_PASSIVE: StringName = &"passive"
+
 @export var tutorials: Array[CharacterTutorial] = []
 ## 발동해 보기 퍼즐 (캐릭터 족보 마지막 칸 색으로 ㅗ 만들기).
 @export var trigger_puzzle: PuzzleDef
 
 @export_group("Texts")
+@export var bar_head: String = "캐릭터 줄"
+@export_multiline var bar_text: String = "내 캐릭터의 이름과 능력 상태가 여기에 나와요"
+@export var passive_head: String = "상시 능력"
+@export_multiline var passive_text: String = "족보 없이 늘 켜져 있는 능력이에요"
 @export var recipe_head: String = "캐릭터 족보"
 @export_multiline var recipe_text: String = "이 색 순서대로 매치하면 능력이 발동해요"
 ## 발동해 보기 설명 칸의 이름 줄. 비면 이름 줄을 보이지 않는다 (%s는 캐릭터 이름).
@@ -19,8 +28,10 @@ extends Resource
 @export var lesson_head: String = ""
 @export var practice_label: String = "%s 연습 판"
 @export var ready_head: String = "준비 끝"
-@export_multiline var ready_text: String = "이제 실전이에요.\n움직이면 시간이 흘러요"
+@export_multiline var ready_text: String = "이제 실전이에요\n움직이면 시간이 흘러요"
 ## "준비 끝" 칸의 버튼 문구. 비어 있으면 다른 설명 칸처럼 화면을 눌러 넘긴다.
+## 체험 판의 "준비 끝" 글: 튜토리얼이 끝나도 판이 이어진다 (실전이 아님).
+@export_multiline var ready_text_practice: String = "이제 마음껏 연습해 보세요\n일시정지 메뉴에서 나갈 수 있어요"
 @export var ready_button: String = ""
 @export var cheer: String = "좋아요!"
 ## 처음 쓰는 캐릭터에게 묻기 (HTML coach).
@@ -36,19 +47,25 @@ func find(id: StringName) -> CharacterTutorial:
 	return null
 
 
-## 소개 카드 제목 ("시계공 · 시간 정지").
-func title_for(tutorial: CharacterTutorial, character: CharacterData) -> String:
-	return "%s / %s" % [character.display_name, tutorial.cap]
+## 소개 카드 제목 (능력 이름만, "시간 정지").
+func title_for(_tutorial: CharacterTutorial, character: CharacterData) -> String:
+	return character.ability_name
 
 
 ## 한 캐릭터의 튜토리얼 단계 (발동형 = 캐릭터 족보가 있는 캐릭터).
-func steps_for(tutorial: CharacterTutorial, character: CharacterData) -> Array[TutorialStep]:
+## explain = 덧붙일 처음 설명(INTRO_*). 비어 있으면 소개 → 발동해 보기 → 활용 → 준비 끝만.
+func steps_for(tutorial: CharacterTutorial, character: CharacterData, practice: bool = false, explain: PackedStringArray = PackedStringArray()) -> Array[TutorialStep]:
 	var steps: Array[TutorialStep] = []
 	var keyed: bool = character.has_recipe()
 	var intro_holes: PackedStringArray = PackedStringArray(["chr"]) if keyed else tutorial.intro_holes + PackedStringArray(["chr"])
+	if explain.has(INTRO_BAR):
+		steps.append(CharacterTutorialBook._say(bar_head, bar_text, PackedStringArray(["chr"])))
 	steps.append(CharacterTutorialBook._say(title_for(tutorial, character), character.player_summary(), intro_holes))
+	if not keyed and explain.has(INTRO_PASSIVE):
+		steps.append(CharacterTutorialBook._say(passive_head, passive_text, PackedStringArray(["chr"])))
 	if keyed:
-		steps.append(CharacterTutorialBook._say(recipe_head, recipe_text, PackedStringArray(["chr"])))
+		if explain.has(INTRO_RECIPE):  # 족보 점만 밝힌다 (캐릭터 줄 전체가 아니라)
+			steps.append(CharacterTutorialBook._say(recipe_head, recipe_text, PackedStringArray(["chr_recipe"])))
 		var trigger: CharacterTriggerStep = CharacterTriggerStep.new()
 		trigger.puzzle = trigger_puzzle
 		trigger.label = trigger_label.replace("%s", character.display_name)
@@ -57,7 +74,7 @@ func steps_for(tutorial: CharacterTutorial, character: CharacterData) -> Array[T
 		steps.append(trigger)
 	for lesson: CharacterLessonStep in tutorial.lessons:
 		steps.append(lesson)
-	steps.append(CharacterTutorialBook._say(ready_head.replace("%s", character.display_name), ready_text, PackedStringArray(), ready_button))
+	steps.append(CharacterTutorialBook._say(ready_head.replace("%s", character.display_name), ready_text_practice if practice else ready_text, PackedStringArray(), ready_button))
 	return steps
 
 

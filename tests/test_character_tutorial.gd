@@ -79,17 +79,43 @@ func test_steps_follow_the_html_lesson_order() -> void:
 	var book: CharacterTutorialBook = _book()
 	var clock: CharacterData = _roster().find(&"clock")
 	var steps: Array[TutorialStep] = book.steps_for(book.find(&"clock"), clock)
-	# 소개 → 캐릭터 족보 → 발동해 보기 → 준비 끝 (시계공은 활용 연습 없음)
-	assert_eq(steps.size(), 4)
-	assert_true(steps[0] is SayStep and (steps[0] as SayStep).head == "시계공 / 시간 정지")
-	assert_eq((steps[1] as SayStep).head, "캐릭터 족보")
-	assert_true(steps[2] is CharacterTriggerStep)
-	assert_eq((steps[2] as CharacterTriggerStep).label, "", "no step label on the trigger puzzle")
-	assert_eq([(steps[3] as SayStep).head, (steps[3] as SayStep).button], ["준비 끝", ""])
+	# 소개 → 발동해 보기 → 준비 끝 (시계공은 활용 연습 없음, 처음 설명은 explain으로만)
+	assert_eq(steps.size(), 3)
+	assert_true(steps[0] is SayStep and (steps[0] as SayStep).head == "시간 정지", "title is the ability name only")
+	assert_true(steps[1] is CharacterTriggerStep)
+	assert_eq((steps[1] as CharacterTriggerStep).label, "", "no step label on the trigger puzzle")
+	assert_eq([(steps[2] as SayStep).head, (steps[2] as SayStep).button], ["준비 끝", ""])
+	var practice: Array[TutorialStep] = book.steps_for(book.find(&"clock"), clock, true)
+	assert_eq((practice[2] as SayStep).text, book.ready_text_practice, "trial: the game goes on after the tutorial, not a real game")
+	assert_true(not (practice[2] as SayStep).text.contains("실전"))
 	var wall: CharacterData = _roster().find(&"wall")
 	var wall_steps: Array[TutorialStep] = book.steps_for(book.find(&"wall"), wall)
 	assert_eq(wall_steps.size(), 4, "passive: intro → 2 lessons → ready")
 	assert_eq((wall_steps[0] as SayStep).holes, PackedStringArray(["board", "chr"]), "passive intro lights its spot and the card")
+
+
+func test_first_time_explanations_are_added_once() -> void:
+	var book: CharacterTutorialBook = _book()
+	var clock: CharacterData = _roster().find(&"clock")
+	var all: PackedStringArray = PackedStringArray([CharacterTutorialBook.INTRO_BAR, CharacterTutorialBook.INTRO_RECIPE])
+	var steps: Array[TutorialStep] = book.steps_for(book.find(&"clock"), clock, false, all)
+	# 캐릭터 줄 → 소개 → 캐릭터 족보 → 발동해 보기 → 준비 끝
+	assert_eq(steps.size(), 5)
+	assert_eq((steps[0] as SayStep).holes, PackedStringArray(["chr"]), "the bar explanation lights the whole bar")
+	assert_eq((steps[2] as SayStep).head, "캐릭터 족보")
+	assert_eq((steps[2] as SayStep).holes, PackedStringArray(["chr_recipe"]), "the recipe explanation lights only the recipe dots")
+	var wall: CharacterData = _roster().find(&"wall")
+	var passive: PackedStringArray = PackedStringArray([CharacterTutorialBook.INTRO_PASSIVE])
+	var wall_steps: Array[TutorialStep] = book.steps_for(book.find(&"wall"), wall, false, passive)
+	assert_eq((wall_steps[1] as SayStep).head, book.passive_head, "passive characters get the always-on explanation after the intro")
+
+
+func test_store_hands_out_each_intro_only_once() -> void:
+	var store: TutorialStore = TutorialStore.new(TEST_SAVE)
+	assert_eq(store.take_character_intros(true), PackedStringArray(["bar", "recipe"]), "first keyed character: bar + recipe")
+	assert_eq(store.take_character_intros(true), PackedStringArray(), "never again")
+	assert_eq(store.take_character_intros(false), PackedStringArray(["passive"]), "first passive character: only the passive explanation")
+	assert_eq(store.take_character_intros(false), PackedStringArray())
 
 
 func test_ring_path_goes_around_and_back() -> void:

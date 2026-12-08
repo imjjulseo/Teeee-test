@@ -2,7 +2,7 @@ extends "res://tests/smoke/smoke_base.gd"
 ## 6c 캐릭터 튜토리얼 (기획서 8.8장). 모드:
 ## - first : 첫 뽑기로 받은 시계공으로 시작 → 캐릭터 튜토리얼 판(시간 안 흐름) → 소개·캐릭터 족보 설명 클릭 → 발동해 보기 퍼즐(실제 방향키)
 ##           → 발동 순간 설명(시계공은 활용 연습 없음) → 준비 끝 "시작" → 같은 캐릭터 실전 판 (보상 있는 판, 순간 설명 이어짐)
-## - wall  : 튜토리얼 / 체험 요청(체험)으로 벽 타는 자 → 연습 판에서 실제 위 키로 벽 매치 → 벽 매치 순간 설명 → 한 번 더 → 캐릭터 화면으로
+## - wall  : 튜토리얼 / 체험 요청(체험)으로 벽 타는 자 → 연습 판에서 실제 위 키로 벽 매치 → 벽 매치 순간 설명 → 한 번 더 → 판이 이어짐(시간 정지) → 일시정지 메뉴로 캐릭터 화면
 ## - offer : 처음 쓰는 축제꾼 → "튜토리얼 / 바로 시작" 질문 → 바로 시작 실제 클릭 → 그냥 판, 처음 사용 기록
 ## - accept: 같은 질문에서 튜토리얼 실제 클릭 → 캐릭터 튜토리얼
 ## - redo  : 캐릭터 화면 → 가진 시계공 → 튜토리얼 / 체험 실제 클릭 → 체험 튜토리얼 판 → 건너뛰기 → 캐릭터 화면
@@ -26,6 +26,9 @@ func _setup() -> void:
 			character = &"fever"
 	ProgressStore.new().unlock(character)
 	CharacterStore.new().select(character)
+	if mode == "redo":  # 장착한 캐릭터와 체험할 캐릭터가 달라야 돌아왔을 때 어느 판이 보이는지 가린다
+		ProgressStore.new().unlock(&"gardener")
+		CharacterStore.new().select(&"gardener")
 	var store: TutorialStore = TutorialStore.new()
 	match mode:
 		"first":
@@ -78,7 +81,7 @@ func _tick_lesson() -> void:
 					expect(not controller.is_trial(), "not a trial")
 				else:
 					expect(controller.is_trial(), "tutorial again = trial game")
-				expect(_spot().caption_head().ends_with(_director().lesson.cap), "intro card (%s)" % _spot().caption_head())
+				expect(_spot().caption_head() != "", "first card (%s)" % _spot().caption_head())
 				shot("%s_intro" % mode)
 				_lesson_session = session()
 				next_step()
@@ -97,20 +100,43 @@ func _tick_lesson() -> void:
 				_drive()
 		2:
 			if step_time > 0.5:
+				if mode == "wall":  # 체험 판: 튜토리얼이 끝나도 판이 이어진다 (E51), 나가기는 일시정지 메뉴
+					expect(controller.is_trial() and not controller.is_lesson() and session() == _lesson_session, "trial game goes on after the tutorial")
+					expect(session().frozen_clocks.has(TimedSystem.Clock.TIMER), "practice: time stays stopped")
+					expect(not _spot().is_open(), "no caption after the tutorial")
+					expect(flow().state != S.RESULT and flow().state != S.ABANDONED, "still in the game (%s)" % flow().state)
+					auto_resume = false
+					flow().pause()
+					next_step()
+					return
 				_check_real_game()
+				finish()
+		3:
+			if step_time > 0.3:
+				click_control(node("PauseOverlay/Center/MainMenuButton"))
+				controller = null
+				next_step()
+		4:
+			if in_scene("CharacterSelect", 0.3):
+				expect(smoke_log_rows().is_empty(), "no playtest row")
 				finish()
 
 
-## 발동 순간 설명을 닫은 뒤, 이미 풀린 퍼즐의 설명이 잠깐 다시 뜨면 안 된다 (준비 끝 전에 앞 팝업이 깜빡이던 버그).
+## 발동 순간 설명을 닫은 뒤, 이미 풀린 퍼즐이나 끝낸 연습 단계의 설명이 잠깐 다시 뜨면 안 된다 (준비 끝 전에 앞 팝업이 깜빡이던 버그).
 func _check_no_stale_caption() -> void:
 	var director: TutorialDirector = _director()
 	if director.is_moment_open():
 		_moment_was_open = true
 		return
+	if not _moment_was_open:
+		return
+	_moment_was_open = false  # 팝업이 닫힌 바로 그 프레임만 본다 (뒤 단계의 정상 설명과 구분)
 	var runner: PuzzleRunner = director.runner()
-	if _moment_was_open and runner != null and not runner.is_playing() and _spot().is_open():
+	if runner != null and not runner.is_playing() and _spot().is_open():
 		fail("stale puzzle caption reopened after the moment (%s)" % _spot().caption_text())
-		_moment_was_open = false
+	var step_now: TutorialStep = director.current_step()
+	if step_now != null and step_now.is_finishing() and _spot().is_open():
+		fail("caption of a finished practice step reopened after the moment (%s)" % _spot().caption_text())
 
 
 func _drive() -> void:
@@ -195,7 +221,7 @@ func _tick_offer() -> void:
 					expect(flow().state == S.PLAYING, "plays normally")
 				else:
 					expect(controller.is_lesson(), "tutorial chosen → character tutorial")
-					expect(_spot().is_open() and _spot().caption_head() == "축제꾼 / 피버", "intro (%s)" % _spot().caption_head())
+					expect(_spot().is_open() and _spot().caption_head() == "캐릭터 줄", "bar explained first (%s)" % _spot().caption_head())
 				finish()
 
 
@@ -223,6 +249,7 @@ func _tick_redo() -> void:
 				next_step()
 		3:
 			if in_scene("CharacterSelect", 0.3):
+				expect((current_scene as CharacterSelect).shown_character().id == &"clock", "back on the tried character, not the equipped one (%s)" % (current_scene as CharacterSelect).shown_character().id)
 				finish()
 
 func _shot_once(shot_name: String) -> void:

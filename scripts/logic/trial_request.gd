@@ -10,6 +10,16 @@ static var character_id: StringName = &""
 static var back_to_shop: bool = false
 
 
+## 체험을 캐릭터 화면에서 열었다: 돌아오면 그 캐릭터 판을 먼저 보여 준다. 캐릭터 화면이 take_return_character로 지운다.
+static var return_character_id: StringName = &""
+
+
+static func take_return_character() -> StringName:
+	var id: StringName = return_character_id
+	return_character_id = &""
+	return id
+
+
 static func take_back_to_shop() -> bool:
 	var back: bool = back_to_shop
 	back_to_shop = false

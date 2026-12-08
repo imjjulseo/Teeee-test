@@ -112,12 +112,15 @@ func _in_lesson() -> bool:
 	return tutorial_director != null and tutorial_director.is_lesson()
 
 
-## 캐릭터 튜토리얼이 끝났다: 실전 판이면 같은 캐릭터로 새 판 (남은 순간 설명은 이어서), 체험이면 연 화면으로 (체험 = 튜토리얼, E38).
+## 캐릭터 튜토리얼이 끝났다: 실전 판이면 같은 캐릭터로 새 판 (남은 순간 설명은 이어서), 체험이면 판을 이어 간다 (체험 = 튜토리얼, E38, E51).
 func _on_lesson_finished() -> void:
 	if not is_running():
 		return
-	if _trial:
-		_leave_trial()
+	if _trial:  # 체험 판은 튜토리얼이 끝나도 판이 이어진다 (나가기는 일시정지 메뉴). 건너뛰기면 바로 나간다.
+		if tutorial_director.skipped:
+			_leave_trial()
+		else:
+			tutorial_director.keep_practicing()
 		return
 	_carry_guide = tutorial_director.guide
 	_flow.set_config(_stage_config())
@@ -240,7 +243,7 @@ func _on_cell_tapped(cell: Vector2i) -> void:
 func _on_restart_requested() -> void:
 	if not is_running():
 		return
-	_lesson_pending = _in_lesson()  # 튜토리얼 판의 다시 시작은 튜토리얼을 처음부터
+	_lesson_pending = _in_lesson() or _trial  # 튜토리얼 판·체험 판의 다시 시작은 튜토리얼을 처음부터
 	_flow.set_config(_stage_config())
 	_flow.restart()
 
@@ -410,7 +413,7 @@ func _on_session_started(session: GameSession) -> void:
 	elif _lesson_pending:
 		_lesson_pending = false
 		_tutorial_store.mark_character_seen(_character.id)
-		tutorial_director.begin_lesson(session, tutorial_director.lesson_for(_character.id))
+		tutorial_director.begin_lesson(session, tutorial_director.lesson_for(_character.id), _trial, _tutorial_store.take_character_intros(_character.has_recipe()))
 	elif _carry_guide != null:
 		tutorial_director.watch_moments(session, _carry_guide)
 		_carry_guide = null
@@ -418,7 +421,7 @@ func _on_session_started(session: GameSession) -> void:
 		_offer_pending = false
 		if not _trial:
 			_tutorial_store.mark_character_seen(_character.id)
-		tutorial_director.offer_lesson(session, tutorial_director.lesson_for(_character.id))
+		tutorial_director.offer_lesson(session, tutorial_director.lesson_for(_character.id), _tutorial_store)
 	elif _show_intro:
 		_show_intro = false
 		_tutorial_store.mark_seen(TutorialStore.SEEN_REAL_GAME)

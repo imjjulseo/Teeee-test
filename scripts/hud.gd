@@ -82,7 +82,7 @@ func _ready() -> void:
 	_flash_art.visible = _flash_art.texture != null
 
 
-## 튜토리얼 스포트라이트가 밝힐 HUD 자리 (캔버스 좌표): cards(보이는 족보 카드) · chr(캐릭터 카드) · score · coin · time.
+## 튜토리얼 스포트라이트가 밝힐 HUD 자리 (캔버스 좌표): cards(보이는 족보 카드) · chr(캐릭터 카드) · chr_recipe(캐릭터 족보 점) · score · coin · time.
 func target_rects(target: String) -> Array[Rect2]:
 	var rects: Array[Rect2] = []
 	match target:
@@ -93,6 +93,9 @@ func target_rects(target: String) -> Array[Rect2]:
 		"chr":
 			if _character_row.is_visible_in_tree():
 				rects.append(_character_row.get_global_rect())
+		"chr_recipe":  # 캐릭터 줄 오른쪽 캐릭터 족보 점만
+			if _ability_view.is_visible_in_tree():
+				rects.append(_ability_view.get_global_rect())
 		"score":
 			rects.append(_score_label.get_global_rect())
 		"coin":

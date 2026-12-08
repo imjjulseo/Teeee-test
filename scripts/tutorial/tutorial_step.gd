@@ -40,6 +40,11 @@ func tick(_director: TutorialDirector, _delta: float) -> void:
 	pass
 
 
+## 목표를 이미 채우고 다음 단계로 넘어가는 중인지. 순간 설명을 닫은 뒤 끝난 단계의 설명을 다시 띄우지 않는 데 쓴다.
+func is_finishing() -> bool:
+	return false
+
+
 ## 데이터 검사 (잘못된 설정이면 오류 문구).
 func validate(_book: PuzzleBook) -> PackedStringArray:
 	return PackedStringArray()
