@@ -526,7 +526,8 @@ func _check_followup() -> void:
 			elif step_time > 0.3:
 				expect(madan.shots_used == 1, "a real key fired one shot")
 				expect(session().board.player_pos == (_snap as Vector2i) + Vector2i.DOWN, "moved into the shot cell")
-				expect(_card().begins_with("7발 / "), "card counts bullets (%s)" % _card())
+				var pips: StatusPips = node("Hud/%CharPips") as StatusPips
+				expect(pips.filled == 7 and pips.total == 8, "character row counts bullets (%d/%d)" % [pips.filled, pips.total])
 				shot("madan_shot")
 				finish()
 		"sewer":
