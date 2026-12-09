@@ -52,6 +52,8 @@ var _holes: Array[Rect2] = []
 @onready var _tap_hint: TapRing = %TapHint
 
 var _fade: Tween
+## 이 시각(ms, Time.get_ticks_msec)까지는 눌러도 넘어가지 않는다 (lock_taps).
+var _tap_locked_until: int = 0
 
 
 func _ready() -> void:
@@ -67,6 +69,7 @@ func _ready() -> void:
 func open(p_mode: Mode, head: String, text: String, holes: Array[Rect2], button_text: String = "", skippable: bool = true, top: bool = false,
 		alt_text: String = "") -> void:
 	mode = p_mode
+	_tap_locked_until = 0
 	var was_open: bool = visible
 	visible = true
 	_icon.show_icon(CaptionIcon.Kind.NONE)
@@ -144,6 +147,7 @@ func set_text(text: String, head: String = "") -> void:
 
 func close() -> void:
 	visible = false
+	_tap_locked_until = 0
 	_holes.clear()
 	if _dim != null:
 		_apply_holes()
@@ -216,11 +220,23 @@ func _on_caption_resized() -> void:
 		_place_skip()
 
 
+## 지금 띄운 설명을 seconds초 동안 눌러도 넘어가지 않게 한다 (판을 조작하던 터치가 이어져 바로 넘어가지 않게, E56).
+func lock_taps(seconds: float) -> void:
+	_tap_locked_until = Time.get_ticks_msec() + int(seconds * 1000.0)
+
+
+## 설명이 막 떠서 아직 누를 수 없는지 (lock_taps).
+func is_tap_locked() -> bool:
+	return Time.get_ticks_msec() < _tap_locked_until
+
+
 ## 막이나 설명 칸을 누름 (TAP 모드, 버튼이 없을 때만 — 버튼이 있으면 그 버튼으로).
 func _on_blocker_gui_input(event: InputEvent) -> void:
 	if not (event is InputEventMouseButton and event.pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT):
 		return
 	get_viewport().set_input_as_handled()
+	if is_tap_locked():
+		return
 	if mode == Mode.TAP and not _button.visible:
 		tapped.emit()
 	elif mode == Mode.TAP:
@@ -228,6 +244,8 @@ func _on_blocker_gui_input(event: InputEvent) -> void:
 
 
 func _on_caption_button_pressed() -> void:
+	if is_tap_locked():
+		return
 	tapped.emit()
 
 

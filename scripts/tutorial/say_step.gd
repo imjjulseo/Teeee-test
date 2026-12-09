@@ -17,6 +17,8 @@ extends TutorialStep
 @export var release_seeds: bool = false
 @export var seed_min: float = 0.4
 @export var seed_max: float = 3.5
+## 설명이 뜬 뒤 이 시간(초) 동안은 눌러도 넘어가지 않는다 (판을 조작하던 터치가 이어져 바로 넘어가지 않게, "준비 끝").
+@export var tap_lock: float = 0.0
 
 var _waiting: float = -1.0
 
@@ -25,6 +27,8 @@ func start(director: TutorialDirector) -> void:
 	_waiting = -1.0
 	director.caption_icon(icon)
 	director.say(director.fill(head), director.fill(text), holes, button, top)
+	if tap_lock > 0.0:
+		director.spotlight.lock_taps(tap_lock)
 	if grow_seeds:
 		director.grow_held_seeds()
 
