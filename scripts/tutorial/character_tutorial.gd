@@ -21,6 +21,8 @@ extends Resource
 @export var any_moment: bool = false
 ## 활용 연습 단계.
 @export var lessons: Array[CharacterLessonStep] = []
+## "준비 끝" 전에 능력 효과가 남았을 때 설명 (비면 공통 문구, 조커 "남은 와일드를 다 써 보세요").
+@export_multiline var settle_text: String = ""
 
 
 func validate(book: PuzzleBook) -> PackedStringArray:

@@ -42,7 +42,11 @@ func _tick_passive() -> void:
 				var card: RecipeView = node("Hud/%AbilityView")
 				expect(card.visible, "character card shown")
 				expect((card as RecipeView).shown_step_count() == 0, "passive card has no recipe steps")
-				expect(_card() == session().ability.status_text(), "card shows the status (%s)" % _card())
+				var status: String = session().ability.status_text()
+				var pips: Vector2i = session().ability.status_pips()
+				var shown: String = status if not status.is_empty() else ("" if pips.x > 0 else session().character.ability_name)
+				expect(_card() == shown, "card shows the status (%s)" % _card())
+				expect(_pips() == (pips if pips.y > 0 else Vector2i.ZERO), "card shows the pips (%s)" % _pips())
 				expect(_recipes_fit(), "cards fit on screen")
 				_check_passive_start()
 				shot(mode)
@@ -267,9 +271,14 @@ func _hud() -> Hud:
 	return node("Hud") as Hud
 
 
-## 캐릭터 카드 둘째 줄.
+## 캐릭터 줄에 보이는 상태 글 (칸 표시가 찼으면 같은 수를 글로 쓰지 않는다).
 func _card() -> String:
-	return (node("Hud/%AbilityView") as RecipeView).caption_text()
+	return (node("Hud/%CharacterRow") as CharacterRow).shown_status()
+
+
+## 캐릭터 줄의 칸 표시 (채운 칸, 전체 칸).
+func _pips() -> Vector2i:
+	return (node("Hud/%CharacterRow") as CharacterRow).shown_pips()
 
 
 func _effect() -> EffectBackground:
@@ -323,10 +332,10 @@ func _check_triggered() -> void:
 			expect(_card() == "×2", "card shows the charge (%s)" % _card())
 			expect(not _effect().is_effect_on(), "waiting effect has no background")
 		"fever":
-			expect(_card().ends_with("0스택"), "card shows time and stacks (%s)" % _card())
+			expect(_card() == session().character.ability_name and _pips() == Vector2i(0, 10), "no stacks yet: name + 10 empty pips (%s, %s)" % [_card(), _pips()])
 			expect(_effect_on_in_character_color(), "background effect in the character color")
 		"joker":
-			expect(_card() == "와일드 3", "card shows wild charges (%s)" % _card())
+			expect(_card() == "" and _pips() == Vector2i(3, 3), "card shows the wilds as 3 pips, no text (%s, %s)" % [_card(), _pips()])
 		"bomber":
 			expect(_card() == "폭발 1", "card shows the bomb (%s)" % _card())
 		"poseidon":
@@ -491,7 +500,7 @@ func _check_followup() -> void:
 					progress.append(r.progress)
 				expect(session().match_count == int(_snap) + 1, "second match")
 				expect(progress == ([1, 1, 1] as Array[int]), "wild advanced all (%s)" % [progress])
-				expect(_card() == "와일드 2", "two wilds left (%s)" % _card())
+				expect(_pips() == Vector2i(2, 3), "two wilds left (%s)" % _pips())
 				finish()
 		"zeus":
 			var zeus: ZeusAbility = session().ability as ZeusAbility

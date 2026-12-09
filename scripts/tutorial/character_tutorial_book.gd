@@ -29,6 +29,8 @@ const INTRO_PASSIVE: StringName = &"passive"
 ## 활용 연습 설명 칸의 제목. 비면 글만 보인다 (%s는 캐릭터 이름).
 @export var lesson_head: String = ""
 @export var practice_label: String = "%s 연습 판"
+## "준비 끝" 전에 능력 효과가 남았을 때 (CharacterSettleStep). 캐릭터별로 CharacterTutorial.settle_text.
+@export_multiline var settle_text: String = "효과가 끝날 때까지 이어서 매치해 보세요"
 @export var ready_head: String = "준비 끝"
 @export_multiline var ready_text: String = "이제 새 판에서 실전이에요\n움직이면 시간이 흘러요"
 ## "준비 끝" 칸의 버튼 문구. 비어 있으면 다른 설명 칸처럼 화면을 눌러 넘긴다.
@@ -78,6 +80,9 @@ func steps_for(tutorial: CharacterTutorial, character: CharacterData, practice: 
 		steps.append(trigger)
 	for lesson: CharacterLessonStep in tutorial.lessons:
 		steps.append(lesson)
+	var settle: CharacterSettleStep = CharacterSettleStep.new()
+	settle.text = tutorial.settle_text if not tutorial.settle_text.is_empty() else settle_text
+	steps.append(settle)
 	steps.append(CharacterTutorialBook._say(ready_head.replace("%s", character.display_name), ready_text_practice if practice else ready_text, PackedStringArray(), ready_button))
 	return steps
 

@@ -41,8 +41,9 @@ func status_pips() -> Vector2i:
 	return Vector2i(moves_left, moves_per_jump)
 
 
+## 남은 이동은 칸으로만 보인다 (글은 비움).
 func status_text() -> String:
-	return "%d수 뒤 이동" % moves_left
+	return ""
 
 
 func _teleport(session: GameSession) -> void:

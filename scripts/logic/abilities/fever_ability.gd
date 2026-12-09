@@ -72,8 +72,9 @@ func status_pips() -> Vector2i:
 	return Vector2i(stacks, maxi(stacks, 10)) if is_active() else Vector2i.ZERO
 
 
+## 스택은 칸으로만 보인다 (글은 비움).
 func status_text() -> String:
-	return "%d스택" % stacks if is_active() else ""
+	return ""
 
 
 func effect_remaining() -> float:

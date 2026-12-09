@@ -79,19 +79,23 @@ func test_steps_follow_the_html_lesson_order() -> void:
 	var book: CharacterTutorialBook = _book()
 	var clock: CharacterData = _roster().find(&"clock")
 	var steps: Array[TutorialStep] = book.steps_for(book.find(&"clock"), clock)
-	# 소개 → 볼 곳 준비(줄어드는 시간) → 발동해 보기 → 준비 끝 (시계공은 활용 연습 없음, 처음 설명은 explain으로만)
-	assert_eq(steps.size(), 4)
+	# 소개 → 볼 곳 준비(줄어드는 시간) → 발동해 보기 → 효과 끝 기다리기 → 준비 끝 (시계공은 활용 연습 없음, 처음 설명은 explain으로만)
+	assert_eq(steps.size(), 5)
 	assert_true(steps[0] is SayStep and (steps[0] as SayStep).head == "시간 정지", "title is the ability name only")
 	assert_true(steps[1] is CharacterPrepStep and (steps[1] as CharacterPrepStep).holes.has("time"), "the prep points at the time")
 	assert_true(steps[2] is CharacterTriggerStep)
 	assert_eq((steps[2] as CharacterTriggerStep).label, "", "no step label on the trigger puzzle")
-	assert_eq([(steps[3] as SayStep).head, (steps[3] as SayStep).button], ["준비 끝", ""])
+	assert_true(steps[3] is CharacterSettleStep, "waits for the time stop to end before the ready step")
+	assert_eq((steps[3] as CharacterSettleStep).text, book.settle_text)
+	assert_eq([(steps[4] as SayStep).head, (steps[4] as SayStep).button], ["준비 끝", ""])
 	var practice: Array[TutorialStep] = book.steps_for(book.find(&"clock"), clock, true)
-	assert_eq((practice[3] as SayStep).text, book.ready_text_practice, "trial: a practice game follows, not a real game")
-	assert_true(not (practice[3] as SayStep).text.contains("실전"))
+	assert_eq((practice[4] as SayStep).text, book.ready_text_practice, "trial: a practice game follows, not a real game")
+	assert_true(not (practice[4] as SayStep).text.contains("실전"))
+	var joker: Array[TutorialStep] = book.steps_for(book.find(&"joker"), _roster().find(&"joker"))
+	assert_eq((joker[joker.size() - 2] as CharacterSettleStep).text, "남은 와일드를 다 써 보세요", "per-character wait caption")
 	var wall: CharacterData = _roster().find(&"wall")
 	var wall_steps: Array[TutorialStep] = book.steps_for(book.find(&"wall"), wall)
-	assert_eq(wall_steps.size(), 3, "passive: intro → lesson → ready")
+	assert_eq(wall_steps.size(), 4, "passive: intro → lesson → wait → ready")
 	assert_eq((wall_steps[0] as SayStep).holes, PackedStringArray(["board", "chr"]), "passive intro lights its spot and the card")
 
 
@@ -100,8 +104,8 @@ func test_first_time_explanations_are_added_once() -> void:
 	var clock: CharacterData = _roster().find(&"clock")
 	var all: PackedStringArray = PackedStringArray([CharacterTutorialBook.INTRO_BAR, CharacterTutorialBook.INTRO_RECIPE])
 	var steps: Array[TutorialStep] = book.steps_for(book.find(&"clock"), clock, false, all)
-	# 캐릭터 줄 → 소개 → 캐릭터 족보 → 볼 곳 준비 → 발동해 보기 → 준비 끝
-	assert_eq(steps.size(), 6)
+	# 캐릭터 줄 → 소개 → 캐릭터 족보 → 볼 곳 준비 → 발동해 보기 → 효과 끝 기다리기 → 준비 끝
+	assert_eq(steps.size(), 7)
 	assert_eq((steps[0] as SayStep).holes, PackedStringArray(["chr"]), "the bar explanation lights the whole bar")
 	assert_eq((steps[2] as SayStep).head, "캐릭터 족보")
 	assert_eq((steps[2] as SayStep).holes, PackedStringArray(["chr_recipe"]), "the recipe explanation lights only the recipe dots")
@@ -109,6 +113,17 @@ func test_first_time_explanations_are_added_once() -> void:
 	var passive: PackedStringArray = PackedStringArray([CharacterTutorialBook.INTRO_PASSIVE])
 	var wall_steps: Array[TutorialStep] = book.steps_for(book.find(&"wall"), wall, false, passive)
 	assert_eq((wall_steps[1] as SayStep).head, book.passive_head, "passive characters get the always-on explanation after the intro")
+
+
+func test_lesson_busy_waits_for_timed_effects_and_charges_only() -> void:
+	var clock: Ability = (_roster().find(&"clock").ability as Ability).duplicate()
+	assert_true(not clock.lesson_busy(), "nothing running")
+	var wild: WildAbility = (_roster().find(&"joker").ability as WildAbility).duplicate()
+	assert_true(not wild.lesson_busy())
+	wild.charges = 2
+	assert_true(wild.lesson_busy(), "joker: until every wild is used")
+	var bounty: Ability = (_roster().find(&"bounty").ability as Ability).duplicate()
+	assert_true(not bounty.lesson_busy(), "bounty's cycle runs all game: never waited on")
 
 
 func test_store_hands_out_each_intro_only_once() -> void:

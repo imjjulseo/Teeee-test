@@ -327,7 +327,8 @@ func test_gambler_charges_stack_up_to_two() -> void:
 	var ability: AllInAbility = session.ability as AllInAbility
 	assert_eq(ability.charges, 2, "capped at 2")
 	assert_eq(messages, ["올인: 다음 완성 족보 ×2", "올인: 다음 완성 ×2 (2회)", "올인: 다음 완성 ×2 (2회)"] as Array[String])
-	assert_eq(ability.status_text(), "×2 (2)")
+	assert_eq(ability.status_text(), "×2", "count is shown as pips, not text")
+	assert_eq(ability.status_pips(), Vector2i(2, 2))
 	session.apply_clear_to_recipes(1)
 	session.apply_clear_to_recipes(2)  # 완성 1번 → 기회 1번만 씀
 	assert_eq(ability.charges, 1)
@@ -387,7 +388,7 @@ func test_fever_stacks_on_every_match_and_pays_at_the_end() -> void:
 	for color: int in [0, 1, 2, 3, 1]:  # 색 무관 매치 5번
 		_fever(session).on_match(session, color, [] as Array[Vector2i])
 	assert_eq(_fever(session).stacks, 5)
-	assert_eq(_fever(session).status_text(), "5스택")
+	assert_eq(_fever(session).status_text(), "", "stacks are pips only")
 	assert_eq(_fever(session).status_pips(), Vector2i(5, 10), "stacks as pips")
 	session.apply_clear_to_recipes(1)
 	assert_eq(session.recipes.recipes[0].progress, 1, "recipes progress as usual during fever")
@@ -508,13 +509,13 @@ func test_joker_wild_advances_all_recipes_for_three_matches() -> void:
 	_trigger(session)
 	var wild: WildAbility = session.ability as WildAbility
 	assert_eq(messages, ["와일드 3회 준비"] as Array[String])
-	assert_eq(wild.status_text(), "와일드 3")
+	assert_eq(wild.status_text(), "", "wilds are pips only")
 	assert_eq(wild.status_pips(), Vector2i(3, 3), "wilds as pips")
 	session.apply_clear_to_recipes(1)  # 빨강 매치지만 색 무관 전체 진행
 	assert_eq(session.score, 100, "slot 0 completed by wild")
 	assert_eq(session.recipes.recipes[1].progress, 1, "slot 1 advanced despite color")
 	assert_eq(session.recipes.recipes[2].progress, 1, "slot 2 advanced despite color")
-	assert_eq(wild.status_text(), "와일드 2")
+	assert_eq(wild.status_pips(), Vector2i(2, 3))
 	session.apply_clear_to_recipes(1)
 	assert_eq(session.recipes.recipes[2].progress, 2, "second wild")
 	session.apply_clear_to_recipes(1)

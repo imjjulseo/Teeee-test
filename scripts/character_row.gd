@@ -1,7 +1,9 @@
 class_name CharacterRow
 extends PanelContainer
-## HUD 캐릭터 줄 (족보 카드 아래 한 줄): 왼쪽 아이콘(캐릭터 이미지, 없으면 캐릭터 색 칸에 이름 첫 글자), 이름, 등급 문자 + 상태
-## (남은 초·스택) + 지속 효과 남은 시간 막대, 오른쪽에 능력 발동 족보 점(발동형) 또는 능력 이름(상시형).
+## HUD 캐릭터 줄 (족보 카드 아래 한 줄): 왼쪽 아이콘(캐릭터 이미지, 없으면 캐릭터 색 칸에 이름 첫 글자),
+## 가운데 윗줄 = 이름 · 등급 문자 · 상태 글(남은 초 등, 없으면 능력 이름), 아랫줄 = 큰 칸 표시(남은 와일드·탄 등) +
+## 지속 효과 남은 시간 막대(줄 끝까지), 오른쪽에 능력 발동 족보 점(발동형).
+## 찬 칸이 있으면 같은 수를 글로 다시 쓰지 않는다 (능력 이름도 채우지 않음).
 ## 캐릭터 색 테두리·은은한 바탕, 빛 띠가 계속 지나가고(HTML sheen), 발동하면 커졌다 돌아오며 빛이 퍼진다(HTML chrBurst).
 ## 판넬 모양은 테마 변형 CharacterRowPanel (이미지 판넬로 바꿀 수 있음, 그때는 테두리 색을 바꾸지 않는다).
 ## 효과 줄이기면 빛 띠·발동 연출을 끈다. 로직을 읽기만 한다.
@@ -17,6 +19,8 @@ var _sheen_t: float = 0.0
 var _burst_tween: Tween
 ## 튜토리얼이 이 줄을 가리키는 중: 테두리 밖으로 캐릭터 색 빛이 맥박처럼 (HTML ctPulse 1.2초).
 var highlight: bool = false
+var _status_text: String = ""
+var _fallback: String = ""
 
 @onready var _icon: Panel = %CharIcon
 @onready var _portrait: PortraitRect = %CharPortrait
@@ -27,6 +31,8 @@ var highlight: bool = false
 ## 칸 표시 (남은 와일드·물방울·탄·스택, Ability.status_pips).
 @onready var _pips: StatusPips = %CharPips
 @onready var _bar: Control = %CharBar
+## 아랫줄 (칸 표시 + 효과 막대). 둘 다 없으면 숨겨 윗줄이 가운데에 온다.
+@onready var _line2: Control = %Line2
 @onready var _bar_fill: ColorRect = %CharBarFill
 @onready var _sheen: ColorRect = %Sheen
 ## 능력 발동 족보 점 (RecipeView, 점만).
@@ -39,6 +45,7 @@ func _ready() -> void:
 		_style = box.duplicate() as StyleBoxFlat
 		add_theme_stylebox_override("panel", _style)
 	_bar.visible = false
+	_refresh_line2()
 
 
 ## 캐릭터를 보인다. 능력이 없으면 줄을 숨긴다 (HUD 높이는 그대로라 판 크기는 변하지 않는다).
@@ -78,14 +85,35 @@ func shows_locked() -> bool:
 	return recipe_view.modulate != Color.WHITE
 
 
-## 둘째 줄 상태 문구 (남은 초·스택). 비어 있으면 능력 이름.
+## 상태 문구 (남은 초 등). 비어 있으면 능력 이름.
 func show_status(text: String, fallback: String) -> void:
-	_status.text = text if not text.is_empty() else fallback
+	_status_text = text
+	_fallback = fallback
+	_refresh_status()
+
+
+## 상태 글: 능력 문구, 없으면 능력 이름 (찬 칸이 보이면 이름은 쓰지 않는다 — 칸이 곧 상태).
+func _refresh_status() -> void:
+	if not _status_text.is_empty():
+		_status.text = _status_text
+	else:
+		_status.text = "" if _pips.visible and _pips.filled > 0 else _fallback
+
+
+## 지금 보이는 상태 글 (테스트/디버그용).
+func shown_status() -> String:
+	return _status.text
+
+
+func _refresh_line2() -> void:
+	_line2.visible = _pips.visible or _bar.visible
 
 
 ## 칸 표시 (total 0이면 숨김). 채운 칸이 늘면 그 칸이 통통 튄다.
 func show_pips(filled: int, total: int) -> void:
 	_pips.show_pips(filled, total)
+	_refresh_status()
+	_refresh_line2()
 
 
 ## 지금 보이는 칸 표시 (채운 칸, 전체 칸) (테스트/디버그용).
@@ -98,10 +126,12 @@ func show_effect(remaining: float) -> void:
 	if remaining < 0.0 or is_inf(remaining):
 		_bar.visible = false
 		_effect_total = 0.0
+		_refresh_line2()
 		return
 	if remaining > _effect_total:
 		_effect_total = remaining
 	_bar.visible = true
+	_refresh_line2()
 	_bar_fill.anchor_right = clampf(remaining / maxf(_effect_total, 0.001), 0.0, 1.0)
 
 
