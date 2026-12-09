@@ -88,6 +88,8 @@ func test_steps_follow_the_html_lesson_order() -> void:
 	assert_true(steps[3] is CharacterSettleStep, "waits for the time stop to end before the ready step")
 	assert_eq((steps[3] as CharacterSettleStep).text, book.settle_text)
 	assert_eq([(steps[4] as SayStep).head, (steps[4] as SayStep).button], ["준비 끝", ""])
+	assert_eq((steps[4] as SayStep).tap_lock, book.ready_tap_lock, "a touch carried over from the effect does not skip the ready card")
+	assert_true(book.ready_tap_lock > 0.0)
 	var practice: Array[TutorialStep] = book.steps_for(book.find(&"clock"), clock, true)
 	assert_eq((practice[4] as SayStep).text, book.ready_text_practice, "trial: a practice game follows, not a real game")
 	assert_true(not (practice[4] as SayStep).text.contains("실전"))

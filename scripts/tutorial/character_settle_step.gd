@@ -7,8 +7,8 @@ extends TutorialStep
 
 ## 직접 해 보기 설명 (비면 기다리기만 한다).
 @export_multiline var text: String = ""
-## 효과가 끝난 뒤 "준비 끝"까지 잠깐 쉬는 시간(초).
-@export var end_pause: float = 0.4
+## 효과가 끝난 뒤 "준비 끝"까지 쉬는 시간(초). 효과가 끝나는 모습을 보고 손을 뗄 틈 (E56).
+@export var end_pause: float = 1.2
 
 var _wait: float = -1.0
 

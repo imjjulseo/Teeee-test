@@ -37,6 +37,8 @@ const INTRO_PASSIVE: StringName = &"passive"
 ## 체험 판의 "준비 끝" 글: 새 판에서 한 판 해 본다 (실전이 아님, 끝나면 연 화면으로).
 @export_multiline var ready_text_practice: String = "이제 새 판에서 한 판 해 보세요\n일시정지 메뉴에서 나갈 수 있어요"
 @export var ready_button: String = ""
+## "준비 끝"이 뜬 뒤 눌러도 넘어가지 않는 시간(초). 능력 효과 동안 판을 조작하던 터치가 이어져 바로 넘어가지 않게 (E56).
+@export var ready_tap_lock: float = 0.8
 @export var cheer: String = "좋아요!"
 ## 처음 쓰는 캐릭터에게 묻기 (HTML coach).
 @export var offer_button: String = "튜토리얼"
@@ -83,7 +85,9 @@ func steps_for(tutorial: CharacterTutorial, character: CharacterData, practice: 
 	var settle: CharacterSettleStep = CharacterSettleStep.new()
 	settle.text = tutorial.settle_text if not tutorial.settle_text.is_empty() else settle_text
 	steps.append(settle)
-	steps.append(CharacterTutorialBook._say(ready_head.replace("%s", character.display_name), ready_text_practice if practice else ready_text, PackedStringArray(), ready_button))
+	var ready: SayStep = CharacterTutorialBook._say(ready_head.replace("%s", character.display_name), ready_text_practice if practice else ready_text, PackedStringArray(), ready_button)
+	ready.tap_lock = ready_tap_lock
+	steps.append(ready)
 	return steps
 
 
