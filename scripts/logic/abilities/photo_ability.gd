@@ -16,13 +16,16 @@ extends Ability
 @export var bonus_base: int = 250
 @export var bonus_cap: int = 4
 
-## 업적 지표: 사진 한 장(실행 한 번) 안의 매치·완성 수 (가장 큰 값).
+## 업적 지표: 사진 한 장(실행 한 번) 안의 매치·완성 수 (가장 큰 값), 한 판의 사진 속 매치 수,
+## 한 판의 사진 점수 (실행 중 완성한 족보 점수 + 사진 보너스, 12/06 업적 조정).
 const METRIC_PHOTO_MATCHES: StringName = &"photo_matches"
 const METRIC_PHOTO_RECIPES: StringName = &"photo_recipes"
+const METRIC_PHOTO_MATCHES_TOTAL: StringName = &"photo_matches_total"
+const METRIC_PHOTO_POINTS: StringName = &"photo_points"
 ## 계획 실행이 끝났다.
 const MOMENT_END: StringName = &"photo_end"
 
-var _window: EffectWindowMetrics = EffectWindowMetrics.new(METRIC_PHOTO_MATCHES, METRIC_PHOTO_RECIPES)
+var _window: EffectWindowMetrics = EffectWindowMetrics.new(METRIC_PHOTO_MATCHES, METRIC_PHOTO_RECIPES, METRIC_PHOTO_POINTS, METRIC_PHOTO_MATCHES_TOTAL)
 
 ## 사진(계획) 중.
 var planning: bool = false
@@ -178,6 +181,7 @@ func _finish(session: GameSession) -> void:
 	replaying = false
 	if hits > 0:
 		session.add_bonus_score(bonus_for(hits), "%d연속!" % hits)
+		session.metrics.add(METRIC_PHOTO_POINTS, bonus_for(hits))
 	session.announce("사진 실행: %d수, 매치 %d회" % [plan.size(), hits])
 	session.notify_moment(MOMENT_END)
 	plan = []

@@ -21,6 +21,8 @@ const STRAIGHT_MATCHES: StringName = &"hidden_straight_matches"
 ## "직선 이동 뒤 매치"로 치는 같은 방향 연속 칸 수 (8.7장 파키케팔로사우르스 조건 초안).
 ## 값은 AchievementBook.straight_run (판 시작 때 GameController가 넣는다).
 var straight_run: int = 5
+## 실력형 공통 업적 지표 (12/06): 한 색 몰이·벼랑 끝·동시 완성·금화 사냥·헛매치 없이·판 일주·한붓 그리기.
+var skill: PlaySkillMetrics = PlaySkillMetrics.new()
 
 var _values: Dictionary[StringName, int] = {}
 var _left_moves: int = 0
@@ -59,6 +61,26 @@ func on_move(dir: Vector2i) -> void:
 func on_move_match() -> void:
 	if _run_length >= straight_run:
 		add(STRAIGHT_MATCHES)
+
+
+## 플레이어가 pos 칸에 섰다 (세션이 부른다: 판 시작 자리, 이동, 순간이동).
+func on_visit(pos: Vector2i, cell_count: int) -> void:
+	skill.on_visit(self, pos, cell_count)
+
+
+## 플레이어 자리의 매치 한 번 (세션이 부른다, PlaySkillMetrics.on_player_match).
+func on_player_match(color: int, has_color: bool, remaining_before: float, gained: float, filled: bool, pos: Vector2i) -> void:
+	skill.on_player_match(self, color, has_color, remaining_before, gained, filled, pos)
+
+
+## 족보 진행 결과 한 번 (세션이 부른다).
+func on_outcome(outcome: RecipeSet.ClearOutcome) -> void:
+	skill.on_outcome(self, outcome)
+
+
+## 금화를 주웠다 (세션이 부른다).
+func on_coin_chain(chain: int) -> void:
+	skill.on_coin_chain(self, chain)
 
 
 ## 판이 끝날 때 판 공통 지표를 채운다.

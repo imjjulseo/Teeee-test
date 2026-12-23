@@ -46,7 +46,7 @@ func _tick_result() -> void:
 	match step:
 		0:
 			if playing(0.5):
-				session().metrics.record_max(GrowAllAbility.METRIC_GROWN_ONCE, 8)  # 정원사 입문 조건 (촉진 한 번에 씨앗 8개)
+				session().metrics.record_max(GrowAllAbility.METRIC_GROWN_ONCE, 16)  # 정원사 입문 조건 (촉진 한 번에 씨앗 16개)
 				flow().request_move(Vector2i.UP)
 				next_step()
 		1:
@@ -77,7 +77,7 @@ func _tick_result() -> void:
 		4:
 			if in_scene("Achievements", 0.4):
 				var screen: AchievementsScreen = current_scene as AchievementsScreen
-				expect(screen.common_rows().size() == 6 and screen.hidden_rows().size() == 3, "6 common + 3 hidden")
+				expect(screen.common_rows().size() == 14 and screen.hidden_rows().size() == 3, "14 common (12/06) + 3 hidden")
 				var games: AchievementRow = screen.common_rows()[3]
 				expect(games.shown_name() == "단골 II" and games.shown_value() == "10 / 100" and not games.claim_button().visible, "record only: next tier at once, no reward chip (E50) (%s %s)" % [games.shown_name(), games.shown_value()])
 				expect(screen.hidden_rows()[0].shown_name() == "양손 쓰기" and not screen.hidden_rows()[0].can_claim(), "hidden conditions are shown (E42)")
@@ -121,11 +121,11 @@ func _tick_character_tab() -> void:
 				expect(screen.tab == AchievementsScreen.Tab.CHARACTER and (node("%CharacterTab") as Button).button_pressed, "real click switches the tab")
 				expect((node("%CharacterScroll") as Control).is_visible_in_tree() and not (node("%Scroll") as Control).visible, "character page only")
 				var groups: Array[CharacterChainGroup] = screen.character_groups()
-				expect(groups.size() == 31, "31 characters: everyone with a chain, hidden grade too (%d)" % groups.size())
+				expect(groups.size() == 28, "28 gacha characters with a chain, no hidden ones (12/06) (%d)" % groups.size())
 				var ids: Array[StringName] = []
 				for group: CharacterChainGroup in groups:
 					ids.append(group.character.id)
-				expect(ids.has(&"zeus") and ids.has(&"ambi") and not ids.has(&"basic"), "every character with a chain, hidden ones too (%s)" % [ids])
+				expect(ids.has(&"zeus") and not ids.has(&"ambi") and not ids.has(&"basic"), "every gacha character with a chain, no hidden ones (12/06) (%s)" % [ids])
 				expect(groups[0].character.id == &"gardener", "grade order")
 				var rows: Array[AchievementRow] = groups[0].rows()
 				expect(rows.size() == 3, "three tiers")
@@ -137,7 +137,7 @@ func _tick_character_tab() -> void:
 				expect(not groups[0].shows_unowned(), "owned character")
 				expect(groups[1].shows_unowned(), "unowned characters are shown and marked")
 				expect(rows[0].can_claim(), "입문 can be claimed")
-				expect(screen.section_for(CharacterData.Grade.BASIC).is_preparing() and not screen.section_for(CharacterData.Grade.HIDDEN).is_preparing(), "일반: 준비 중, 히든은 업적이 있다")
+				expect(screen.section_for(CharacterData.Grade.BASIC).is_preparing() and screen.section_for(CharacterData.Grade.HIDDEN).is_preparing(), "일반 · 히든: 준비 중 (12/06 히든 캐릭터 업적 없앰)")
 				var unowned: Array[AchievementRow] = groups[1].rows()
 				expect(unowned[0].modulate.a < 1.0 and not unowned[0].can_claim(), "unowned character: even 입문 is locked")
 				expect(not screen.section_for(CharacterData.Grade.RARE).is_preparing(), "희귀 has characters")
@@ -168,7 +168,7 @@ func _tick_trial() -> void:
 		0:
 			if playing(0.5):
 				expect(controller.is_trial() and controller.is_lesson(), "trial = the character tutorial")
-				session().metrics.record_max(GrowAllAbility.METRIC_GROWN_ONCE, 8)
+				session().metrics.record_max(GrowAllAbility.METRIC_GROWN_ONCE, 16)
 				auto_resume = false
 				flow().pause()
 				next_step()

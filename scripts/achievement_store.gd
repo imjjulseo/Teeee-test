@@ -1,7 +1,8 @@
 class_name AchievementStore
 extends RefCounted
 ## 업적 진행·달성과 누적 통계 (기획서 8.9장). 저장 파일 입출력은 SaveData가 한다
-## ([achievements] done · claimed · progress, [stats] games · blocks · recipes · coins). 바꿀 때마다 전체를 한 번에 저장한다.
+## ([achievements] done · claimed · progress, [stats] games · blocks · recipes · coins · ability_characters).
+## 바꿀 때마다 전체를 한 번에 저장한다.
 
 const SECTION: String = "achievements"
 const KEY_DONE: String = "done"
@@ -10,6 +11,8 @@ const KEY_PROGRESS: String = "progress"
 const STATS_SECTION: String = "stats"
 ## 누적 통계 이름 (CommonAchievement.stat과 같은 이름).
 const STAT_KEYS: PackedStringArray = ["games", "blocks", "recipes", "coins"]
+## 능력을 발동해 본 캐릭터 id 목록 (공통 업적 "도감", 12/06).
+const KEY_ABILITY_CHARACTERS: String = "ability_characters"
 
 var path: String
 ## 달성한 업적 id.
@@ -20,6 +23,8 @@ var claimed: Dictionary[String, bool] = {}
 var progress: Dictionary[String, int] = {}
 ## 누적 통계.
 var stats: Dictionary[String, int] = {}
+## 능력을 발동해 본 캐릭터 id.
+var ability_characters: Dictionary[String, bool] = {}
 
 
 ## p_path가 비어 있으면 SaveData 기본 경로 (테스트·스모크는 SaveData.path_override).
@@ -44,6 +49,11 @@ func _init(p_path: String = "") -> void:
 	for key: String in STAT_KEYS:
 		var value: Variant = data.get_value(STATS_SECTION, key, 0)
 		stats[key] = maxi(value, 0) if typeof(value) == TYPE_INT else 0
+	var saved_characters: Variant = data.get_value(STATS_SECTION, KEY_ABILITY_CHARACTERS, PackedStringArray())
+	if saved_characters is PackedStringArray or saved_characters is Array:
+		for id: Variant in saved_characters:
+			if typeof(id) == TYPE_STRING:
+				ability_characters[id] = true
 
 
 func is_done(id: String) -> bool:
@@ -70,6 +80,16 @@ func add_stat(key: String, amount: int) -> void:
 	stats[key] = stat(key) + amount
 
 
+## 능력을 발동한 캐릭터를 기록한다.
+func add_ability_character(id: String) -> void:
+	ability_characters[id] = true
+
+
+## 능력을 발동해 본 서로 다른 캐릭터 수.
+func ability_character_count() -> int:
+	return ability_characters.size()
+
+
 ## 진행 값은 가장 큰 값만 남긴다.
 func record_progress(id: String, value: int) -> void:
 	progress[id] = maxi(progress_of(id), value)
@@ -86,4 +106,5 @@ func save() -> void:
 	data.set_value(SECTION, KEY_PROGRESS, progress.duplicate())
 	for key: String in STAT_KEYS:
 		data.set_value(STATS_SECTION, key, stat(key))
+	data.set_value(STATS_SECTION, KEY_ABILITY_CHARACTERS, PackedStringArray(ability_characters.keys()))
 	data.save()

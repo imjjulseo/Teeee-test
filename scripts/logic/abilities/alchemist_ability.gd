@@ -5,8 +5,8 @@ extends Ability
 ## 금화는 그대로. 바꾼 뒤 자동 판정 없음.
 
 @export var count: int = 5
-## 연금술 뒤 이 수 안에 완성한 족보를 업적으로 센다.
-@export var quick_moves: int = 3
+## 연금술 뒤 이 수 안에 완성한 족보를 업적으로 센다 (12/06 업적 조정: 3수 → 5수).
+@export var quick_moves: int = 5
 
 ## 업적 지표: 연금술 뒤 quick_moves수 안에 완성한 족보 수 (누적), 연금술 직후 다음 매치로 4칸 족보를 완성한 횟수.
 const METRIC_QUICK_RECIPES: StringName = &"alchemist_quick_recipes"

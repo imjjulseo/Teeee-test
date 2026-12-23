@@ -5,8 +5,9 @@ extends Ability
 
 @export var charges_per_trigger: int = 3
 
-## 업적 지표: 와일드 한 번에 완성한 족보 수 (가장 큰 값).
+## 업적 지표: 와일드 한 번에 완성한 족보 수 (가장 큰 값), 한 판에 와일드로 완성한 족보 수 (누적).
 const METRIC_WILD_RECIPES: StringName = &"joker_wild_recipes"
+const METRIC_WILD_RECIPES_TOTAL: StringName = &"joker_wild_recipes_total"
 
 var charges: int = 0
 
@@ -22,6 +23,7 @@ func override_clear(session: GameSession, _color: int) -> RecipeSet.ClearOutcome
 	charges -= 1
 	var outcome: RecipeSet.ClearOutcome = session.recipes.apply_wild()
 	session.metrics.record_max(METRIC_WILD_RECIPES, outcome.completed_slots.size())
+	session.metrics.add(METRIC_WILD_RECIPES_TOTAL, outcome.completed_slots.size())
 	return outcome
 
 
