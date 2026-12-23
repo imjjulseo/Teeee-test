@@ -3,7 +3,8 @@ extends RefCounted
 ## 업적 판정과 보상 (기획서 8.6 · 8.7장). 목록·목표·보상은 AchievementBook, 진행·달성·누적 통계는 AchievementStore,
 ## 보상 재화는 ProgressStore. 판이 결과로 끝나면 record_game이 한 번에 평가한다
 ## (메뉴로 나간 판·체험 판은 부르지 않는다 → 업적 진행 없음). 달성한 업적의 보상은 업적 화면에서 claim으로 받는다 (E38).
-## - 공통 업적: 누적 통계·최고 점수·모은 캐릭터 수가 단계 목표를 넘을 때마다 달성. 보상이 없으면(E50) 달성과 함께 받은 것으로.
+## - 공통 업적: 진행도형은 누적 통계·최고 점수·모은 캐릭터 수·능력을 발동한 캐릭터 수, 실력형(12/06)은 그 판의 지표가
+##   단계 목표를 넘을 때마다 달성. 보상이 없으면(E50) 달성과 함께 받은 것으로.
 ## - 캐릭터 업적: 그 캐릭터로 한 판의 지표(RunMetrics)가 목표 이상이면 달성. 앞 단계를 깨야 다음 단계가 열린다.
 ## - 히든 업적: 한 판의 지표가 목표 이상이면 달성하고 그 자리에서 히든 캐릭터를 해금한다 (E39, 받기 없음).
 
@@ -64,6 +65,8 @@ func record_game(session: GameSession, best: int) -> Array[Completion]:
 	store.add_stat("blocks", session.stats.blocks_cleared)
 	store.add_stat("recipes", session.stats.recipes_completed)
 	store.add_stat("coins", session.collected_coins())
+	if session.character != null and session.stats.ability_triggers > 0:
+		store.add_ability_character(String(session.character.id))
 	var completions: Array[Completion] = []
 	if session.character != null:
 		var chain: CharacterAchievementChain = book.chain_for(session.character.id)
@@ -71,7 +74,7 @@ func record_game(session: GameSession, best: int) -> Array[Completion]:
 			_advance_chain(chain, session.character.display_name, metrics, completions)
 	for item: HiddenAchievement in book.hidden:
 		_advance_hidden(item, metrics, completions)
-	completions.append_array(_check_common(best))
+	completions.append_array(_check_common(best, metrics))
 	store.save()
 	return completions
 
@@ -89,7 +92,7 @@ func complete_tutorial() -> Completion:
 	return Completion.new(book.tutorial_name, "● %d" % book.tutorial_coins)
 
 
-## 판 밖에서 공통 업적만 다시 본다 (업적 화면을 열 때: 뽑기·상점으로 모은 캐릭터 등).
+## 판 밖에서 진행도형 공통 업적만 다시 본다 (업적 화면을 열 때: 뽑기·상점으로 모은 캐릭터 등).
 func check_common(best: int) -> Array[Completion]:
 	var completions: Array[Completion] = _check_common(best)
 	store.save()
@@ -133,10 +136,11 @@ func common_status(item: CommonAchievement, best: int) -> TierStatus:
 	status.tier = tier
 	status.claimed = store.is_claimed(status.id)
 	status.name = "%s %s" % [item.name, book.common_tier_names[tier]]
-	status.text = "%s %s" % [item.text, AchievementTracker.format_count(item.goals[tier])]
+	status.text = item.text_for(tier)
 	status.goal = item.goals[tier]
 	status.done = store.is_done(status.id)
-	status.value = mini(common_value(item.stat, best), status.goal)
+	var value: int = store.progress_of(status.id) if item.is_run_skill() else common_value(item.stat, best)
+	status.value = status.goal if status.done else mini(value, status.goal)
 	status.reward = book.common_reward_text(tier)
 	status.coins = book.common_coin(tier)
 	status.diamonds = book.common_diamond(tier)
@@ -188,6 +192,8 @@ func common_value(stat: StringName, best: int) -> int:
 			return best
 		&"owned":
 			return maxi(progress.unlocked.size() - 1, 0)  # 기본 캐릭터 제외
+		&"ability_characters":
+			return store.ability_character_count()
 	return store.stat(String(stat))
 
 
@@ -228,14 +234,17 @@ func _advance_hidden(item: HiddenAchievement, metrics: RunMetrics, out: Array[Co
 	out.append(Completion.new(item.name, book.hidden_reward, false))
 
 
-func _check_common(best: int) -> Array[Completion]:
+## 공통 업적 평가. metrics = 결과로 끝난 판의 지표 (판 밖이면 null → 실력형은 건너뛴다).
+func _check_common(best: int, metrics: RunMetrics = null) -> Array[Completion]:
 	var out: Array[Completion] = []
 	for item: CommonAchievement in book.common:
-		var value: int = common_value(item.stat, best)
+		if item.is_run_skill() and metrics == null:
+			continue
 		for tier: int in item.goals.size():
 			var id: String = item.id_for(tier)
 			if store.is_done(id):
 				continue
+			var value: int = metrics.value(item.metric_for(tier)) if item.is_run_skill() else common_value(item.stat, best)
 			store.record_progress(id, value)
 			if value < item.goals[tier]:
 				continue

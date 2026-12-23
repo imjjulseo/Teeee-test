@@ -29,6 +29,8 @@ extends Resource
 
 ## 히든 업적 "직선 이동 뒤 매치"로 치는 같은 방향 연속 칸 수 (8.7장 파키케팔로사우르스 조건 초안).
 @export var straight_run: int = 5
+## 공통 업적 "벼랑 끝"으로 치는 남은 시간(초): 이보다 적게 남았을 때 매치해 시간을 얻으면 센다 (12/06).
+@export var clutch_seconds: float = 1.0
 
 
 ## 캐릭터의 업적 3단계 (없으면 null → 업적 화면에 나오지 않는다).
@@ -78,14 +80,17 @@ static func amounts_text(coins: int, diamonds: int) -> String:
 func validate() -> PackedStringArray:
 	var errors: PackedStringArray = PackedStringArray()
 	for item: CommonAchievement in common:
-		if item == null or item.goals.is_empty():
-			errors.append("common achievements need goals")
-			break
+		if item == null:
+			errors.append("empty common achievement")
+			continue
+		errors.append_array(item.validate())
 	for chain: CharacterAchievementChain in chains:
 		if chain == null or chain.tier_count() != chain_tier_names.size():
 			errors.append("chain %s needs %d texts, metrics and goals" % [chain.character_id if chain != null else &"?", chain_tier_names.size()])
 	if straight_run <= 0:
 		errors.append("straight_run must be > 0")
+	if clutch_seconds <= 0.0:
+		errors.append("clutch_seconds must be > 0")
 	return errors
 
 

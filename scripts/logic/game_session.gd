@@ -134,6 +134,7 @@ func _init(p_config: GameConfig, rng: RandomNumberGenerator, p_board: Board = nu
 	stats.max_remaining = remaining_time()
 	if ability != null:
 		ability.setup(self)
+	metrics.on_visit(board.player_pos, board.size * board.size)
 
 
 ## 이동 요청 (플레이어 입력). 0초가 지났으면 거절하고 false. 첫 이동이면 시계를 시작한다.
@@ -163,6 +164,7 @@ func perform_move(dir: Vector2i) -> bool:
 	else:
 		move_started.emit(result)
 		metrics.on_move(dir)
+		metrics.on_visit(board.player_pos, board.size * board.size)
 		if ability != null:
 			ability.on_move(self, result)
 	stats.count_move()
@@ -180,6 +182,7 @@ func shift_player(dir: Vector2i) -> Board.MoveResult:
 	if result.is_accepted():
 		stats.count_move()
 		move_started.emit(result)
+		metrics.on_visit(board.player_pos, board.size * board.size)
 	else:
 		move_blocked.emit(result)
 	return result
@@ -242,6 +245,7 @@ func teleport_player(to: Vector2i) -> bool:
 	if not result.is_accepted():
 		return false
 	move_started.emit(result)
+	metrics.on_visit(board.player_pos, board.size * board.size)
 	return _resolve_match()
 
 
@@ -265,6 +269,7 @@ func apply_recipe_outcome(outcome: RecipeSet.ClearOutcome) -> void:
 	if ability != null:
 		ability.modify_outcome(self, outcome)
 	recipes_updated.emit(recipes, outcome)
+	metrics.on_outcome(outcome)
 	stats.recipes_completed += outcome.completed_slots.size()
 	if outcome.points != 0:
 		score += outcome.points
@@ -397,12 +402,13 @@ func advance(delta: float) -> void:
 
 
 ## 매치 1회(color)를 족보·점수에 반영한다. 능력이 족보 처리를 대신하거나(와일드) 점수를 보정(올인)할 수 있다.
-## 매치 판정 후 세션이 부르며, 디버그·테스트에서 매치 없이 족보만 진행할 때도 쓴다.
-func apply_clear_to_recipes(color: int) -> void:
+## 매치 판정 후 세션이 부르며, 디버그·테스트에서 매치 없이 족보만 진행할 때도 쓴다. 반영한 결과를 돌려준다.
+func apply_clear_to_recipes(color: int) -> RecipeSet.ClearOutcome:
 	var outcome: RecipeSet.ClearOutcome = ability.override_clear(self, color) if ability != null else null
 	if outcome == null:
 		outcome = recipes.apply_clear(color, _canonical())
 	apply_recipe_outcome(outcome)
+	return outcome
 
 
 ## 매치 1회(color)로 캐릭터 능력 발동 조건을 진행한다. 완성하면 능력이 발동하고 진행이 0으로 돌아간다.
@@ -440,6 +446,8 @@ func _resolve_match() -> bool:
 	var gained: float = _config.clear_time_for(match_count)
 	if ability != null:
 		gained = ability.modify_match_time(self, gained, found)
+	var remaining_before: float = remaining_time()
+	var has_color: bool = ability == null or ability.match_has_color()
 	_time.add(gained)
 	refill.plant(cells, color, elapsed)
 	stats.max_remaining = maxf(stats.max_remaining, remaining_time())
@@ -448,7 +456,8 @@ func _resolve_match() -> bool:
 		time_gained.emit(gained)
 	if ability != null:
 		ability.on_match(self, color, cells)
-	apply_clear_to_recipes(color)
+	var outcome: RecipeSet.ClearOutcome = apply_clear_to_recipes(color)
+	metrics.on_player_match(color, has_color, remaining_before, gained, not outcome.advanced_slots.is_empty(), center)
 	advance_ability_condition(color)
 	return true
 
@@ -539,4 +548,5 @@ func _on_coins_changed(cells: Array[Vector2i]) -> void:
 
 
 func _on_coins_collected(amount: int, chain: int) -> void:
+	metrics.on_coin_chain(chain)
 	coins_collected.emit(amount, chain)

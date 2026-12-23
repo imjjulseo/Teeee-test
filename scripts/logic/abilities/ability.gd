@@ -19,6 +19,7 @@ extends Resource
 ##   refill_colors    씨앗에 심을 색을 바꾼다 (방화광: 빨강은 불이라 리필되지 않음).
 ##   pass_through_wall 벽에 막힌 이동을 능력이 대신 처리하면 true (거울: 판을 뒤집으며 통과). 이동으로 세고 매치를 판정한다.
 ##   condition_frozen true인 동안 캐릭터 족보가 진행되지 않는다 (피의 시간, 수선사 끈, 1128j: 지속 효과 중 — 시계공·축제꾼·색약·레트로·묘수꾼·사진 실행·마탄 장전).
+##   match_has_color      false면 지금 매치는 색과 무관하다 (피의 시간). 공통 업적 "한 색 몰이"가 끊긴다 (12/06).
 ##   on_move          이동이 받아들여진 직후, 매치 판정 전 (깃발, 지나온 길).
 ##   after_move       이동의 매치 판정이 끝난 뒤 (matched = 이 이동으로 매치했는지) (떠돌이·묘수꾼 수 세기).
 ##   trigger          캐릭터 족보 완성 (발동형). 메시지 줄에 띄울 결과 문구를 돌려준다.
@@ -102,6 +103,11 @@ func pass_through_wall(_session: GameSession, _result: Board.MoveResult) -> bool
 ## true인 동안 캐릭터 족보가 진행되지 않는다.
 func condition_frozen() -> bool:
 	return false
+
+
+## false면 지금 매치는 색과 무관하다 (뱀파이어 피의 시간). 공통 업적 "한 색 몰이"가 이 매치에서 끊긴다.
+func match_has_color() -> bool:
+	return true
 
 
 ## 비교에 쓰는 색. 기본은 그대로.

@@ -9,12 +9,13 @@ extends Ability
 @export var refill_rate: float = 2.5
 @export var blood_color: int = 1
 
-## 업적 지표: 피의 시간 한 번의 매치·완성 수 (가장 큰 값).
+## 업적 지표: 피의 시간 한 번의 매치·완성 수 (가장 큰 값), 한 판에 피의 시간 중 완성한 족보 수 (누적).
 const METRIC_BLOOD_MATCHES: StringName = &"vampire_matches"
 const METRIC_BLOOD_RECIPES: StringName = &"vampire_recipes"
+const METRIC_BLOOD_RECIPES_TOTAL: StringName = &"vampire_recipes_total"
 
 var time_left: float = 0.0
-var _window: EffectWindowMetrics = EffectWindowMetrics.new(METRIC_BLOOD_MATCHES, METRIC_BLOOD_RECIPES)
+var _window: EffectWindowMetrics = EffectWindowMetrics.new(METRIC_BLOOD_MATCHES, METRIC_BLOOD_RECIPES, &"", &"", METRIC_BLOOD_RECIPES_TOTAL)
 ## 지금 채우는 족보 슬롯.
 var target_slot: int = 0
 
@@ -42,6 +43,11 @@ func canonical_color(color: int) -> int:
 
 func condition_frozen() -> bool:
 	return is_active()
+
+
+## 피의 시간 매치는 색과 무관하다 (공통 업적 "한 색 몰이"가 끊긴다).
+func match_has_color() -> bool:
+	return not is_active()
 
 
 func modify_match_time(_session: GameSession, seconds: float, _found: MatchRule.Found) -> float:

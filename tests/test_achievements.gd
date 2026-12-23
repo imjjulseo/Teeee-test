@@ -74,7 +74,7 @@ func _names(completions: Array[AchievementTracker.Completion]) -> PackedStringAr
 func test_book_is_valid_and_covers_the_roster() -> void:
 	var book: AchievementBook = _book()
 	assert_true(book.validate().is_empty(), "%s" % [book.validate()])
-	assert_eq([book.common.size(), book.chains.size(), book.hidden.size()], [6, 31, 3])
+	assert_eq([book.common.size(), book.chains.size(), book.hidden.size()], [14, 28, 3], "6 progress + 7 skill + collection, gacha characters only (12/06)")
 	assert_eq([book.common_coin(0), book.common_coin(2), book.common_diamond(2), book.common_reward_text(1)], [0, 0, 0, ""],
 		"common achievements are records only (E50)")
 	assert_eq([book.tier_coin(0), book.tier_coin(1), book.tier_coin(2), book.tier_diamond(1), book.tier_diamond(2)], [50, 150, 300, 0, 0],
@@ -83,8 +83,8 @@ func test_book_is_valid_and_covers_the_roster() -> void:
 	for character: CharacterData in _roster().characters:
 		if book.chain_for(character.id) == null:
 			pending.append(character.id)
-	assert_eq(pending, [&"basic"] as Array[StringName],
-		"only the basic character has no achievements (E42)")
+	assert_eq(pending, [&"basic", &"racer", &"pachy", &"ambi"] as Array[StringName],
+		"basic and the hidden characters have no character achievements (12/06)")
 
 
 ## 업적이 보는 지표는 모두 누군가 남기는 지표다 (능력의 METRIC_* 또는 RunMetrics의 판 공통 지표).
@@ -106,6 +106,12 @@ func test_every_metric_is_produced() -> void:
 			assert_true(known.has(StringName(metric)), "%s uses a produced metric (%s)" % [chain.character_id, metric])
 	for item: HiddenAchievement in _book().hidden:
 		assert_true(known.has(item.metric), "hidden %s metric" % item.character_id)
+	var skill: Dictionary = PlaySkillMetrics.new().get_script().get_script_constant_map()
+	for key: String in skill:
+		known[skill[key]] = true
+	for item: CommonAchievement in _book().common:
+		for metric: String in item.run_metrics:
+			assert_true(known.has(StringName(metric)), "common %s uses a produced metric (%s)" % [item.stat, metric])
 
 
 func test_design_doc_matches_the_book() -> void:
@@ -119,6 +125,8 @@ func test_design_doc_matches_the_book() -> void:
 		for goal: int in item.goals:
 			goals.append(AchievementTracker.format_count(goal))
 		var row: String = "| %s | %s | %s |" % [item.name, item.text, " / ".join(goals)]
+		if not item.texts.is_empty():
+			row = "| %s | %s |" % [item.name, " | ".join(item.texts)]
 		assert_true(doc.contains(row), "8.6 row '%s'" % row)
 	for item: HiddenAchievement in book.hidden:
 		assert_true(doc.contains("| %s | %s |" % [_roster().find(item.character_id).display_name, item.text]), "8.7 %s" % item.character_id)
@@ -129,7 +137,7 @@ func test_design_doc_matches_the_book() -> void:
 
 func test_character_tiers_complete_in_order_and_are_claimed_by_hand() -> void:
 	var session: GameSession = _session(&"gardener")
-	session.metrics.record_max(GrowAllAbility.METRIC_GROWN_ONCE, 8)
+	session.metrics.record_max(GrowAllAbility.METRIC_GROWN_ONCE, 16)
 	session.metrics.add(GrowAllAbility.METRIC_USES, 15)
 	session.metrics.add(GrowAllAbility.METRIC_GROWN, 50)
 	var completions: Array[AchievementTracker.Completion] = _tracker().record_game(session, 0)
@@ -141,7 +149,7 @@ func test_character_tiers_complete_in_order_and_are_claimed_by_hand() -> void:
 	assert_eq([progress.coins, progress.diamonds], [0, 0], "nothing paid until claimed (E38)")
 	var tracker: AchievementTracker = _tracker()
 	var status: Array[AchievementTracker.TierStatus] = tracker.chain_status(&"gardener")
-	assert_eq([status[0].done, status[1].done, status[2].done, status[2].value, status[2].goal], [true, true, false, 50, 100])
+	assert_eq([status[0].done, status[1].done, status[2].done, status[2].value, status[2].goal], [true, true, false, 50, 130])
 	assert_true(status[0].can_claim() and status[1].can_claim() and not status[2].can_claim())
 	assert_true(tracker.has_claimable())
 	assert_true(tracker.claim(status[0]) and tracker.claim(status[1]))
@@ -304,3 +312,102 @@ func test_bounty_counts_hunts() -> void:
 	(session.ability as BountyAbility).bounty_color = 1
 	session.request_move(Vector2i.UP)
 	assert_eq(session.metrics.value(BountyAbility.METRIC_HUNTS), 1)
+
+
+# --- 실력형 공통 업적 (12/06) -----------------------------------------------------
+
+func _outcome(advanced: int, completed: int) -> RecipeSet.ClearOutcome:
+	var outcome: RecipeSet.ClearOutcome = RecipeSet.ClearOutcome.new()
+	for i: int in advanced:
+		outcome.advanced_slots.append(i)
+	for i: int in completed:
+		outcome.completed_slots.append(i)
+	return outcome
+
+
+func test_skill_color_streak_breaks_on_colorless_matches() -> void:
+	var metrics: RunMetrics = RunMetrics.new()
+	for color: int in [1, 1, 1, 2, 2]:
+		metrics.on_player_match(color, true, 30.0, 1.0, true, Vector2i.ZERO)
+	assert_eq(metrics.value(PlaySkillMetrics.COLOR_STREAK), 3)
+	metrics.on_player_match(2, false, 30.0, 0.0, true, Vector2i.ZERO)  # 피의 시간 매치
+	metrics.on_player_match(2, true, 30.0, 1.0, true, Vector2i.ZERO)
+	metrics.on_player_match(2, true, 30.0, 1.0, true, Vector2i.ZERO)
+	assert_eq(metrics.value(PlaySkillMetrics.COLOR_STREAK), 3, "the colorless match restarts the streak (2 after it)")
+
+
+func test_skill_clutch_useful_and_multi() -> void:
+	var metrics: RunMetrics = RunMetrics.new()
+	metrics.on_player_match(0, true, 0.5, 2.0, true, Vector2i.ZERO)
+	metrics.on_player_match(0, true, 0.5, 0.0, true, Vector2i.ZERO)  # 시간을 얻지 못함
+	metrics.on_player_match(0, true, 1.5, 2.0, false, Vector2i.ZERO)  # 헛매치
+	metrics.on_player_match(0, true, 1.5, 2.0, true, Vector2i.ZERO)
+	assert_eq(metrics.value(PlaySkillMetrics.CLUTCH_MATCHES), 1, "below 1 s and time gained")
+	assert_eq(metrics.value(PlaySkillMetrics.USEFUL_STREAK), 2, "two filling matches before the wasted one")
+	metrics.on_outcome(_outcome(2, 2))
+	metrics.on_outcome(_outcome(3, 3))
+	metrics.on_outcome(_outcome(1, 1))
+	assert_eq([metrics.value(PlaySkillMetrics.MULTI_COMPLETIONS), metrics.value(PlaySkillMetrics.COMPLETIONS_ONCE)], [2, 3])
+	metrics.on_coin_chain(1)
+	metrics.on_coin_chain(3)
+	metrics.on_coin_chain(2)
+	assert_eq(metrics.value(PlaySkillMetrics.COIN_CHAIN), 3)
+
+
+func test_skill_laps_and_clean_path() -> void:
+	var metrics: RunMetrics = RunMetrics.new()
+	var cells: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)]
+	for pos: Vector2i in cells:
+		metrics.on_visit(pos, 4)
+	assert_eq(metrics.value(PlaySkillMetrics.LAPS), 1, "every cell of a 2×2 board")
+	metrics.on_player_match(0, true, 30.0, 1.0, true, Vector2i(0, 1))
+	assert_eq(metrics.value(PlaySkillMetrics.CLEAN_PATH_STREAK), 1, "no cell twice since the start")
+	metrics.on_visit(Vector2i(1, 1), 4)
+	metrics.on_player_match(0, true, 30.0, 1.0, true, Vector2i(1, 1))
+	metrics.on_visit(Vector2i(1, 0), 4)
+	metrics.on_visit(Vector2i(1, 1), 4)  # 같은 구간에서 다시 밟음
+	metrics.on_player_match(0, true, 30.0, 1.0, true, Vector2i(1, 1))
+	metrics.on_visit(Vector2i(0, 1), 4)
+	metrics.on_player_match(0, true, 30.0, 1.0, true, Vector2i(0, 1))
+	assert_eq(metrics.value(PlaySkillMetrics.CLEAN_PATH_STREAK), 2, "the revisit broke the streak")
+
+
+func test_session_reports_skill_metrics() -> void:
+	var session: GameSession = _session(&"basic", _match_ready_board(1))
+	session.recipes.set_recipe_colors(0, PackedInt32Array([1, 2]))
+	session.request_move(Vector2i.UP)
+	assert_eq(session.metrics.value(PlaySkillMetrics.COLOR_STREAK), 1)
+	assert_eq(session.metrics.value(PlaySkillMetrics.USEFUL_STREAK), 1, "the match filled a recipe")
+	assert_eq(session.metrics.value(PlaySkillMetrics.CLEAN_PATH_STREAK), 1)
+	var vampire: GameSession = _session(&"vampire")
+	vampire.ability.trigger(vampire)
+	assert_false(vampire.ability.match_has_color(), "blood matches have no color")
+
+
+func test_skill_commons_complete_from_one_game_and_record_only() -> void:
+	var session: GameSession = _session(&"basic")
+	session.metrics.on_coin_chain(3)
+	var completions: Array[AchievementTracker.Completion] = _tracker().record_game(session, 0)
+	assert_eq(_names(completions), PackedStringArray(["금화 사냥 I", "금화 사냥 II"]))
+	assert_eq(GameController.achievement_lines(completions)[0], PackedStringArray(["업적 금화 사냥 I", "달성"]))
+	var tracker: AchievementTracker = _tracker()
+	var coin: CommonAchievement = tracker.book.common[9]
+	var status: AchievementTracker.TierStatus = tracker.common_status(coin, 0)
+	assert_eq([status.name, status.text, status.value, status.goal], ["금화 사냥 III", "금화를 4초 안에 이어서 4개", 3, 4],
+		"best value so far is the progress")
+	assert_eq(tracker.check_common(0).size(), 0, "skill achievements are only judged at the end of a game")
+	var multi: CommonAchievement = tracker.book.common[8]
+	assert_eq([String(multi.metric_for(0)), String(multi.metric_for(2))], ["skill_multi_completions", "skill_completions_once"])
+
+
+func test_collection_counts_characters_that_triggered() -> void:
+	for id: StringName in [&"gardener", &"clock", &"gardener", &"twins", &"joker", &"fever"]:
+		var session: GameSession = _session(id)
+		if id != &"twins":
+			session.trigger_ability()
+		_tracker().record_game(session, 0)
+	var store: AchievementStore = AchievementStore.new(TEST_SAVE)
+	assert_eq(store.ability_character_count(), 4, "gardener · clock · joker · fever (twins never triggered, duplicates once)")
+	var tracker: AchievementTracker = _tracker()
+	var collection: AchievementTracker.TierStatus = tracker.common_status(tracker.book.common[13], 0)
+	assert_eq([collection.name, collection.value, collection.goal], ["도감 I", 4, 5])
