@@ -3,6 +3,10 @@
 [ext_resource type="Script" path="res://scripts/recipe_view.gd" id="1_recipe"]
 [ext_resource type="Resource" path="res://resources/board_theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" path="res://scenes/recipe_step.tscn" id="3_step"]
+[ext_resource type="FontVariation" path="res://resources/points_font.tres" id="4_points"]
+
+[sub_resource type="StyleBoxEmpty" id="Box_points"]
+content_margin_left = 4.0
 
 [node name="RecipeView" type="PanelContainer"]
 mouse_filter = 2
@@ -44,5 +48,7 @@ layout_mode = 2
 [node name="PointsLabel" type="Label" parent="VBox"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_fonts/font = ExtResource("4_points")
 theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("Box_points")
 text = "+0"

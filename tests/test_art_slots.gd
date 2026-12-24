@@ -28,39 +28,76 @@ func _cell() -> CellView:
 
 func test_shipped_play_screen_art() -> void:
 	var theme: BoardTheme = load("res://resources/board_theme.tres") as BoardTheme
-	assert_eq([theme.block_textures.size(), theme.recipe_textures.size(), theme.recipe_card_colors.size()], [4, 4, 4], "one per color")
+	assert_eq([theme.block_textures.size(), theme.recipe_textures.size(), theme.recipe_card_colors.size()], [4, 4, 4], "block and recipe images one per color, card colors for 2~5 steps")
 	assert_true(not theme.block_textures.has(null) and not theme.recipe_textures.has(null), "every color has its image")
 	assert_true(theme.player_texture != null and theme.coin_texture != null and theme.recipe_card_texture != null)
 	assert_true((load("res://resources/ui_assets.tres") as UiAssets).coin_icon != null, "coin icon")
 
 
-## 족보 칸은 전용 이미지, 없으면 블록 이미지. 능력이 색을 바꾸는 동안은 블록처럼 그림으로. 카드 색도 표시 방식을 따른다.
+## 족보 칸은 전용 이미지, 없으면 블록 이미지. 능력이 색을 바꾸는 동안은 블록처럼 그림으로.
+## 카드 색은 족보 길이마다 정해져 있다 (E60: 2칸 노랑 · 3칸 빨강 · 4칸 초록 · 5칸 파랑). 흑백이면 회색.
 func test_recipe_art_and_card_color() -> void:
 	var theme: BoardTheme = (load("res://resources/board_theme.tres") as BoardTheme).duplicate() as BoardTheme
 	assert_eq(theme.recipe_art(1), theme.recipe_textures[1])
-	assert_eq(theme.recipe_card_color(2), theme.recipe_card_colors[2])
+	for length: int in [2, 3, 4, 5]:
+		assert_eq(theme.recipe_card_color(length), theme.recipe_card_colors[length - 2], "%d steps" % length)
+	assert_eq(theme.recipe_card_color(9), theme.recipe_card_colors[3], "longer recipes keep the last color")
 	var merged: DisplayStyle = DisplayStyle.new()
 	merged.color_alias = {1: 0} as Dictionary[int, int]
 	assert_true(theme.recipe_art(1, merged) == null, "drawn while colors change")
-	assert_eq(theme.recipe_card_color(1, merged), theme.recipe_card_colors[0], "merged color")
+	assert_eq(theme.recipe_card_color(3, merged), theme.recipe_card_colors[1], "merging block colors leaves the card color")
+	var gray_style: DisplayStyle = DisplayStyle.new()
+	gray_style.monochrome = true
+	var gray: Color = theme.recipe_card_color(3, gray_style)
+	assert_true(is_equal_approx(gray.r, gray.g) and is_equal_approx(gray.g, gray.b), "gray while monochrome")
 	theme.recipe_textures = [] as Array[Texture2D]
 	assert_eq(theme.recipe_art(1), theme.block_textures[1], "falls back to the block image")
 	theme.recipe_card_colors = PackedColorArray()
-	assert_eq(theme.recipe_card_color(1), theme.block_colors[1])
+	assert_eq(theme.recipe_card_color(3), theme.recipe_card_bg)
 
 
-## 화면 높이에 따라 HUD 배치가 바뀌어도 판이 디자인 크기(틀 포함 1008)로 들어간다.
+## 화면 높이에 따라 HUD 배치가 바뀌어도 판이 디자인 크기(틀 포함 1008)로 들어간다. 넓은 화면(태블릿, 스와이프)에서는 더 커진다.
 func test_hud_layout_leaves_room_for_the_board() -> void:
 	var hud: Hud = (load("res://scenes/hud.tscn") as PackedScene).instantiate() as Hud
 	var layout: HudLayout = hud.get_node("%Content") as HudLayout
-	var seen: Array[float] = []
-	layout.space_changed.connect(func(height: float) -> void: seen.append(height))
-	for height: float in [1920.0, 2145.0, 2340.0]:
-		layout.size = Vector2(1080, height)
-		layout.notification(Node.NOTIFICATION_READY)
-		assert_eq(layout.is_compact(), height < layout.compact_below, "compact at %d" % height)
-		assert_eq((layout.get_node("%TitleLabel") as Control).visible, not layout.is_compact(), "title only on tall screens")
-		assert_true(height - seen.back() - 300.0 >= 1008.0, "board fits at %d (hud %d)" % [height, seen.back()])
+	var space: Dictionary[String, float] = {}
+	layout.space_changed.connect(func(height: float) -> void: space["top"] = height)
+	layout.bottom_space_changed.connect(func(height: float) -> void: space["bottom"] = height)
+	layout.size = Vector2(1080, 1920)
+	layout.notification(Node.NOTIFICATION_READY)
+	# [화면 크기, 조작, 배치, 들어가야 하는 판 크기]
+	var swipe: OptionsStore.ControlMode = OptionsStore.ControlMode.SWIPE
+	for case: Array in [
+		[Vector2(1080, 1920), swipe, HudLayout.Shape.COMPACT, 1008.0],
+		[Vector2(1080, 2145), swipe, HudLayout.Shape.NORMAL, 1008.0],
+		[Vector2(1080, 2340), swipe, HudLayout.Shape.NORMAL, 1008.0],
+		[Vector2(1440, 1920), OptionsStore.ControlMode.DPAD, HudLayout.Shape.COMPACT, 1008.0],
+		[Vector2(1440, 1920), swipe, HudLayout.Shape.WIDE, 1300.0],
+		[Vector2(1260, 1920), swipe, HudLayout.Shape.WIDE, 1188.0],
+	]:
+		layout.size = case[0]
+		layout.set_control_mode(case[1])
+		assert_eq(layout.shape(), case[2], "shape at %s" % case[0])
+		assert_eq((layout.get_node("%TitleLabel") as Control).visible, case[2] == HudLayout.Shape.NORMAL, "title only on tall screens")
+		var room: float = case[0].y - space["top"] - space["bottom"]
+		assert_true(room >= case[3], "board fits at %s (%d)" % [case[0], room])
+	hud.free()
+
+
+## 튜토리얼 설명 칸이 화면 아래를 덮는 동안 안내 칸이 밑으로 비치지 않는다.
+func test_hint_hides_under_the_tutorial_caption() -> void:
+	var hud: Hud = (load("res://scenes/hud.tscn") as PackedScene).instantiate() as Hud
+	(Engine.get_main_loop() as SceneTree).root.add_child(hud)
+	var layout: HudLayout = hud.get_node("SafeArea/Content") as HudLayout
+	layout.size = Vector2(1080, 2340)
+	layout.notification(Node.NOTIFICATION_READY)
+	var hint: Control = layout.get_node("%HintPanel") as Control
+	var caption: Control = layout.get_node("%StartCaption") as Control
+	assert_true(hint.visible and caption.visible, "shown before the first move")
+	layout.set_covered(true)
+	assert_false(hint.visible or caption.visible, "hidden under the caption")
+	layout.set_covered(false)
+	assert_true(hint.visible and caption.visible, "back after the caption closes")
 	hud.free()
 
 

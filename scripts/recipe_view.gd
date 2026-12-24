@@ -1,6 +1,7 @@
 class_name RecipeView
 extends PanelContainer
-## 족보 1개 표시 (D9, HTML .rc.tint): 카드 바탕·테두리를 다음에 깰 색으로 은은하게 물들이고, 칸마다 색 순서를 문양과 함께
+## 족보 1개 표시: 이미지 카드(플레이 화면)는 족보 길이마다 정해진 색(E60), 그림 카드는 바탕·테두리를 다음에 깰 색으로
+## 은은하게 물들인다(D9, HTML .rc.tint). 칸마다 색 순서를 문양과 함께
 ## 왼쪽부터 보여 준다. 아직 안 깬 칸은 어둡게, 깬 칸은 또렷하게, 다음 칸만 흰 고리로 강조. 아래 줄은 "+점수". 로직(RecipeSet)을 읽기만 한다.
 ## 캐릭터 카드에도 쓴다 (is_ability: 캐릭터 색 테두리, 둘째 줄은 상태 문구 또는 능력 이름).
 ## 연출 (HTML, E32): 칸이 채워지면 그 점이 커지며 번쩍(dotHit), 완성되면 카드가 번쩍이며 작아져 빠지고(cardBreak) 새 카드가
@@ -19,7 +20,7 @@ extends PanelContainer
 ## 칸은 씬에 최대 길이(건축가 5칸)만큼 있고, 족보 길이만큼만 보인다.
 var _shown_steps: int = 0
 var _panel_style: StyleBoxFlat
-## 이미지 족보 카드 (BoardTheme.recipe_card_texture가 있을 때, 다음 색으로 물들인다). 없으면 null → _panel_style.
+## 이미지 족보 카드 (BoardTheme.recipe_card_texture가 있을 때, 족보 길이마다 정해진 색). 없으면 null → _panel_style.
 var _card_image: StyleBoxTexture
 var _steps_list: Array[Panel] = []
 var _step_styles: Array[StyleBoxFlat] = []
@@ -46,6 +47,7 @@ var _breaking: bool = false
 var _pending: RecipeSet.Recipe
 var _card_tween: Tween
 
+@onready var _box: VBoxContainer = $VBox
 @onready var _steps: HBoxContainer = %Steps
 @onready var _points_label: Label = %PointsLabel
 
@@ -80,7 +82,16 @@ func _use_card_image() -> void:
 	_card_image.texture_margin_top = margins.y
 	_card_image.texture_margin_right = margins.z
 	_card_image.texture_margin_bottom = margins.w
-	_card_image.set_content_margin_all(theme_data.recipe_card_padding)
+	var content: Vector4 = theme_data.recipe_card_content
+	if hide_points:  # 점수 글이 없으면 칸을 위아래 가운데에
+		content.y = (content.y + content.w) / 2.0
+		content.w = content.y
+	_card_image.content_margin_left = content.x
+	_card_image.content_margin_top = content.y
+	_card_image.content_margin_right = content.z
+	_card_image.content_margin_bottom = content.w
+	_box.alignment = BoxContainer.ALIGNMENT_BEGIN
+	_box.add_theme_constant_override("separation", theme_data.recipe_card_caption_gap)
 	add_theme_stylebox_override("panel", _card_image)
 
 
@@ -210,7 +221,7 @@ func show_recipe(recipe: RecipeSet.Recipe, caption: String = "") -> void:
 		_panel_style.bg_color = theme_data.recipe_card_bg.lerp(tint, theme_data.recipe_tint)
 		_panel_style.border_color = theme_data.recipe_card_bg.lerp(tint, theme_data.recipe_border_tint)
 		if _card_image != null:
-			_card_image.modulate_color = theme_data.recipe_card_color(recipe.next_color(), _display)
+			_card_image.modulate_color = theme_data.recipe_card_color(recipe.length(), _display)
 	_caption = caption
 	_points = recipe.points
 	_steps.visible = true

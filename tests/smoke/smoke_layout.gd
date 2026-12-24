@@ -1,6 +1,6 @@
 extends "res://tests/smoke/smoke_base.gd"
 ## 화면 비율·안전 영역별 배치. 창 크기는 --resolution으로 준다. 모드: plain | notch (가상 노치 위 90 / 아래 40)
-## 조작은 가상 방향키(가장 빡빡한 배치)로 확인한다.
+## 조작은 가상 방향키(가장 빡빡한 배치)로 확인한다. wide = 태블릿 + 스와이프의 넓은 배치 (판이 커지고 캐릭터 줄·안내 칸이 판 아래, E60).
 ## 예: godot --path . --resolution 360x780 -s tests/smoke/smoke_layout.gd -- notch
 
 const NOTCH: Vector4 = Vector4(0, 135, 0, 60)
@@ -9,14 +9,19 @@ const NOTCH: Vector4 = Vector4(0, 135, 0, 60)
 func _setup() -> void:
 	if mode == "notch":
 		SafeArea.debug_insets = NOTCH
-	OptionsStore.new().set_control_mode(OptionsStore.ControlMode.DPAD)
+	if mode == "wide":
+		ProgressStore.new().unlock(&"joker")  # 족보 다섯 칸 + 와일드 칸: 줄이 가장 길다
+		CharacterStore.new().select(&"joker")
+	OptionsStore.new().set_control_mode(OptionsStore.ControlMode.SWIPE if mode == "wide" else OptionsStore.ControlMode.DPAD)
 	change_scene_to_file("res://scenes/main.tscn")
 
 
 func _tick() -> void:
 	match step:
 		0:
-			if in_scene("Main", 0.8):
+			if mode == "wide":
+				_tick_wide()
+			elif in_scene("Main", 0.8):
 				_check_game()
 				var vp: Vector2 = root.get_visible_rect().size
 				shot("%dx%d_%s" % [vp.x, vp.y, mode])
@@ -55,6 +60,37 @@ func _tick() -> void:
 				finish()
 
 
+func _tick_wide() -> void:
+	if not in_scene("Main", 0.8):
+		return
+	if session().ability.status_pips().x == 0:
+		_check_wide("waiting")
+		flow().request_move(Vector2i.LEFT)
+		session().trigger_ability()
+		return
+	if step_time > 1.4:
+		_check_wide("pips and message")
+		expect((node("Hud") as Hud).message_text() != "", "message in the hint panel")
+		expect(not (node("Hud/%ModeLabel") as Control).visible, "one text at a time in the short panel")
+		shot("wide")
+		finish()
+
+
+func _check_wide(what: String) -> void:
+	var board: BoardView = node("BoardView")
+	var half: float = (board.board_extent() / 2.0 + board.theme_data.board_frame_padding) * board.scale.x
+	var board_rect: Rect2 = Rect2(board.global_position - Vector2.ONE * half, Vector2.ONE * half * 2.0)
+	var plate: Rect2 = (node("Hud/%InfoPlate") as Control).get_global_rect()
+	var row: Rect2 = (node("Hud/%CharacterRow") as Control).get_global_rect()
+	var hint: Rect2 = (node("Hud/%HintPanel") as Control).get_global_rect()
+	expect(board.scale.x > 1.2, "%s: the board grows on a tablet (%.2f)" % [what, board.scale.x])
+	expect(plate.end.y <= board_rect.position.y, "%s: plate above the board" % what)
+	expect(row.position.y >= board_rect.end.y and hint.position.y >= board_rect.end.y, "%s: row and hint below the board" % what)
+	expect(row.end.x <= hint.position.x, "%s: row and hint side by side (%s, %s)" % [what, row, hint])
+	for path: String in ["Hud/%InfoPlate", "Hud/%CharacterRow", "Hud/%HintPanel", "Hud/SafeArea/Content/MessageLabel"]:
+		_inside_safe(path, "%s: %s" % [what, path])
+
+
 func _safe_rect() -> Rect2:
 	var vp: Rect2 = root.get_visible_rect()
 	var i: Vector4 = SafeArea.debug_insets
@@ -83,7 +119,6 @@ func _check_game() -> void:
 	expect(absf(pad.get_center().x - vp.x / 2.0) < 1.0, "d-pad centered")
 	_inside_safe("Hud/%PauseButton", "pause button")
 	_inside_safe("Hud/%Records", "score/coins/time")
-	_inside_safe("Hud/%TimeBar", "time bar")
 	_inside_safe("Hud/SafeArea/Content/MessageLabel", "message line")
 	var message: Rect2 = (node("Hud/SafeArea/Content/MessageLabel") as Control).get_global_rect()
 	expect(message.position.y >= pad.end.y, "message line below the d-pad")

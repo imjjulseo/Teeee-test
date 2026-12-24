@@ -1,6 +1,6 @@
 extends "res://tests/smoke/smoke_base.gd"
 ## 게임 흐름. 모드:
-## - result : 메뉴 → START → 첫 이동 전 시간 정지 → 족보 완성 점수 → 포커스 이탈 자동 일시정지(보드 숨김, 시간 정지) → 5초 경고
+## - result : 메뉴 → START → 첫 이동 전 시간 정지 → 족보 완성 점수 → 포커스 이탈 자동 일시정지(보드 숨김, 시간 정지) → 한 자릿수 초 경고(빨간 숫자)
 ##            → RESULT(최고 기록, 최고점 저장, 주운 코인) → 다시 하기(화면·HUD 초기화) → 두 번째 결과(최고점 유지) → 메뉴
 ## - abandon: 일시정지 → 다시 시작 실제 클릭(새 판, 결과 없음) → 일시정지 → 메뉴 실제 클릭 → 메뉴로, 최고 점수 미반영
 
@@ -53,8 +53,8 @@ func _tick_result() -> void:
 				flow().resume()
 				next_step()
 		3:
-			if session().remaining_time() < 4.5:
-				expect(node("Hud").call("is_time_warning"), "<5s timer warning")
+			if session().remaining_time() < 9.8:
+				expect(node("Hud").call("is_time_warning"), "single-digit seconds: red number")
 				expect((node("Hud") as Hud).shown_score() == _points, "HUD score counted up to %d" % _points)
 				expect((node("Hud/%ScoreLabel") as Label).text == str(_points), "score label")
 				shot("warning")

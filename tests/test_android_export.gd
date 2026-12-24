@@ -15,7 +15,7 @@ func test_android_preset_values() -> void:
 	assert_true(String(config.get_value("preset.0", "exclude_filter")).contains("tests/*"), "tests are not shipped")
 	var options: String = "preset.0.options"
 	assert_eq(config.get_value(options, "package/unique_name"), "com.swapmatch.game")
-	assert_eq(config.get_value(options, "package/name"), "Swap match")
+	assert_eq(config.get_value(options, "package/name"), "Flipover")
 	assert_eq([config.get_value(options, "architectures/arm64-v8a"), config.get_value(options, "architectures/armeabi-v7a")], [true, false])
 	assert_false(config.get_value(options, "permissions/internet"), "no permissions")
 

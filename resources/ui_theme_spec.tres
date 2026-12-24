@@ -958,6 +958,7 @@ label_variations = Dictionary[StringName, StringName]({
 &"OnInkLabel": &"text_on_ink",
 &"NavyLabel": &"text_navy",
 &"PaperMutedLabel": &"text_paper_muted",
-&"HintLabel": &"text_hint"
+&"HintLabel": &"text_hint",
+&"HintCaptionLabel": &"text_hint_caption"
 })
 styles = Array[ExtResource("2_style")]([SubResource("Style_1"), SubResource("Style_4"), SubResource("Style_5"), SubResource("Style_6"), SubResource("Style_7"), SubResource("Style_8"), SubResource("Style_9"), SubResource("Style_10"), SubResource("Style_11"), SubResource("Style_12"), SubResource("Style_13"), SubResource("Style_14"), SubResource("Style_15"), SubResource("Style_16"), SubResource("Style_17"), SubResource("Style_18"), SubResource("Style_19"), SubResource("Style_20"), SubResource("Style_21"), SubResource("Style_22"), SubResource("Style_23"), SubResource("Style_24"), SubResource("Style_25"), SubResource("Style_26"), SubResource("Style_27"), SubResource("Style_28"), SubResource("Style_29"), SubResource("Style_30"), SubResource("Style_31"), SubResource("Style_32"), SubResource("Style_33"), SubResource("Style_34"), SubResource("Style_35"), SubResource("Style_36"), SubResource("Style_37"), SubResource("Style_38"), SubResource("Style_39"), SubResource("Style_40"), SubResource("Style_41"), SubResource("Style_42"), SubResource("Style_50"), SubResource("Style_51"), SubResource("Style_52"), SubResource("Style_53"), SubResource("Style_54"), SubResource("Style_55"), SubResource("Style_56"), SubResource("Style_57"), SubResource("Style_58"), SubResource("Style_59"), SubResource("Style_60"), SubResource("Style_61")])

@@ -1,7 +1,8 @@
 class_name Hud
 extends CanvasLayer
-## 플레이 HUD (기획서 7.1): 위 줄(일시정지 · 점수 · 주운 코인 · 남은 시간), 시간 막대, 족보 카드 + 캐릭터 카드,
-## 아래 메시지 줄. 점수는 부드럽게 차오르고, 매치 시간·금화는 떠오르는 숫자로 보여준다 (7.2).
+## 플레이 HUD (기획서 7.1): 정보 판(제목 · 일시정지 · GOLD · SCORE · TIME · 족보 카드) + 캐릭터 줄 + 아래 안내 칸.
+## 자리는 HudLayout이 정한다. 점수는 부드럽게 차오르고, 매치 시간·금화는 떠오르는 숫자로 보여준다 (7.2).
+## 남은 시간은 숫자만: 한 자릿수(GameConfig.warning_time_threshold)가 되면 빨갛게 바뀌고 매 초 살짝 커졌다 작아진다 (E60).
 ## HTML 연출 (E32, 수치는 BoardTheme HUD 그룹): 매치 시간 "+2.5"는 시간 옆에서 떠오르고(rise) 시간이 통통 튄다(bump).
 ## 족보 완성 "+점수"와 금화 "+10"은 카드·매치 자리에서 점수·코인으로 날아가고(fly), 닿는 순간 숫자가 오르며 통통 튄다.
 ## 족보 카드는 깨지며 파편을 뿌리고 새 카드가 내려온다 (RecipeView). 효과 줄이기면 날지 않고 바로 오른다.
@@ -15,6 +16,8 @@ signal pause_requested
 signal warning_tick
 ## HUD가 위에서 쓰는 높이가 바뀜 (화면 높이에 따라 배치가 달라진다, main.tscn HudSpace가 받는다).
 signal space_changed(height: float)
+## 판 아래에 비워 둘 높이가 바뀜 (main.tscn DpadSpace가 받는다).
+signal bottom_space_changed(height: float)
 
 @export var config: GameConfig
 @export var theme_data: BoardTheme
@@ -47,20 +50,19 @@ var _accent: Color = Color.WHITE
 var _banner_style: StyleBoxFlat
 var _banner_tween: Tween
 var _flash_tween: Tween
+## 시간 숫자의 맥박·튕김 (하나만 돈다).
+var _time_tween: Tween
 
 @onready var _layout: HudLayout = %Content
 @onready var _time_label: FitLabel = %TimeLabel
 @onready var _score_label: FitLabel = %ScoreLabel
 @onready var _coin_label: FitLabel = %CoinLabel
-## 기록 칸 (튜토리얼이 밝히는 자리)과 첫 이동 전 "밀어서 시작".
+## 기록 칸 (튜토리얼이 밝히는 자리).
 @onready var _score_card: Control = %ScoreCard
 @onready var _coin_card: Control = %CoinCard
 @onready var _time_card: Control = %TimeCard
-@onready var _start_hint: Label = %StartHint
 ## 코인 아이콘 (UiAssets.coin_icon, 없으면 숨기고 글자 "●").
 @onready var _coin_icon: TextureRect = %CoinIcon
-@onready var _time_bar: Control = %TimeBar
-@onready var _time_fill: ColorRect = %Fill
 @onready var _message_label: Label = %MessageLabel
 @onready var _pause_button: Button = %PauseButton
 @onready var _recipe_views: Array[RecipeView] = [%Recipe0, %Recipe1, %Recipe2]
@@ -137,10 +139,9 @@ func _process(delta: float) -> void:
 	_score_label.show_text(str(roundi(_score_shown)))
 
 
-## 남은 시간·시간 막대. fraction은 막대 길이 0~1, clock_stopped는 능력(시계공 "정지")으로 시간이 멈춘 상태.
-func _on_time_updated(remaining: float, fraction: float, clock_stopped: bool) -> void:
+## 남은 시간 숫자 (비율 _fraction은 쓰지 않는다). clock_stopped는 능력(시계공 "정지")으로 시간이 멈춘 상태.
+func _on_time_updated(remaining: float, _fraction: float, clock_stopped: bool) -> void:
 	_time_label.show_text("%.1f" % remaining)
-	_time_fill.anchor_right = clampf(fraction, 0.0, 1.0)
 	if clock_stopped:
 		_set_time_color(theme_data.hud_time_stop_color)
 		return
@@ -160,7 +161,9 @@ func _on_time_updated(remaining: float, fraction: float, clock_stopped: bool) ->
 func _on_time_gained(seconds: float) -> void:
 	var text: String = "+%s" % _format_seconds(seconds)
 	_rise_at(time_gain_point(text), text, theme_data.float_time_color, theme_data.float_time_size)
-	_bump(_time_label)
+	if _time_tween != null:
+		_time_tween.kill()
+	_time_tween = _bump(_time_label)
 
 
 ## 매치 시간 "+2.5"가 떠오르는 자리 (캔버스 좌표, FloatingText.rise의 기준점): 시간 칸의 제목 "TIME" 오른쪽 — 제목·숫자를 가리지 않는다 (E59).
@@ -263,8 +266,17 @@ func _on_control_mode_ready(mode: OptionsStore.ControlMode) -> void:
 	_layout.set_control_mode(mode)
 
 
+## 튜토리얼 설명 칸이 화면 아래를 덮는 동안 안내 칸을 숨긴다.
+func _on_spotlight_bottom_covered(covered: bool) -> void:
+	_layout.set_covered(covered)
+
+
 func _on_layout_space_changed(height: float) -> void:
 	space_changed.emit(height)
+
+
+func _on_layout_bottom_space_changed(height: float) -> void:
+	bottom_space_changed.emit(height)
 
 
 func _on_reduce_motion_ready(enabled: bool) -> void:
@@ -359,9 +371,14 @@ func is_mirrored() -> bool:
 	return _mirrored
 
 
+func _show_message(text: String) -> void:
+	_message_label.text = text
+	_layout.set_message_shown(not text.is_empty())
+
+
 ## 능력이 알리는 문구 (현상금 색 변경 등)를 메시지 줄에.
 func _on_ability_announced(text: String) -> void:
-	_message_label.text = text
+	_show_message(text)
 
 
 ## 능력 발동: 캐릭터 카드 강조, 캐릭터 색 섬광, 배너, 메시지 줄에 결과 문구 (7.2).
@@ -370,7 +387,7 @@ func _on_ability_triggered(character: CharacterData, message: String) -> void:
 	_flash_screen()
 	if character != null:
 		_show_banner("%s!" % character.ability_name, character.player_summary())
-	_message_label.text = message
+	_show_message(message)
 
 
 ## 지금 배너 제목 (보이지 않으면 빈 문자열, 테스트/디버그용).
@@ -385,8 +402,8 @@ func message_text() -> String:
 
 func _on_state_changed(state: GameFlow.GameState) -> void:
 	_pause_button.visible = state == GameFlow.GameState.WAITING or state == GameFlow.GameState.PLAYING
-	_message_label.text = ""
-	_start_hint.visible = state == GameFlow.GameState.WAITING
+	_show_message("")
+	_layout.set_waiting(state == GameFlow.GameState.WAITING)
 	if state == GameFlow.GameState.WAITING:  # 새 판: 족보 카드가 위에서 내려온다 (HTML newGame의 cardIn)
 		for view: RecipeView in _recipe_views:
 			if view.visible:
@@ -397,7 +414,7 @@ func _on_state_changed(state: GameFlow.GameState) -> void:
 ## (등급마다 크기·색, Great! 이상은 파편), -1 = 등급 없는 칭찬 글. 효과 줄이기면 메시지 줄에.
 func cheer(text: String, grade: int, at: Vector2) -> void:
 	if not _animates():
-		_message_label.text = text
+		_show_message(text)
 		return
 	var point: Vector2 = at - Vector2(0.0, theme_data.cheer_offset)
 	if grade < 0:
@@ -419,22 +436,24 @@ func _on_swiped() -> void:
 	_pause_button.notification(Control.NOTIFICATION_SCROLL_BEGIN)
 
 
-## 시간 색은 실제로 바뀔 때만 다시 설정한다 (테마 재계산 비용). 글자와 막대를 같은 색으로.
+## 시간 색은 실제로 바뀔 때만 다시 설정한다 (테마 재계산 비용).
 func _set_time_color(color: Color) -> void:
 	if _time_color == color:
 		return
 	_time_color = color
 	_time_label.add_theme_color_override("font_color", color)
-	_time_fill.color = color
 
 
+## 경고 구간의 맥박: 1초마다 살짝 커졌다 돌아온다 (매치로 얻은 시간의 튕김이 도는 중이면 그것이 끝난 다음 초부터).
 func _pulse_time_label() -> void:
-	if _reduce_motion:
+	if _reduce_motion or (_time_tween != null and _time_tween.is_running()):
 		return
 	_time_label.pivot_offset = _time_label.size / 2.0
-	_time_label.scale = Vector2.ONE * theme_data.hud_warning_pulse_scale
-	_time_label.create_tween().tween_property(_time_label, "scale", Vector2.ONE, theme_data.hud_warning_pulse_duration) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_time_tween = KeyframeAnim.play(_time_label, _time_label, theme_data.hud_warning_pulse_duration, [
+		[0.0, {"scale": Vector2.ONE}],
+		[0.4, {"scale": Vector2.ONE * theme_data.hud_warning_pulse_scale}],
+		[1.0, {"scale": Vector2.ONE}],
+	], KeyframeAnim.EASE_IN_OUT)
 
 
 ## 화면 전체를 캐릭터 색으로 덮었다가 사라진다.
@@ -519,9 +538,9 @@ func _on_score_arrived(points: int) -> void:
 
 
 ## 숫자가 바뀌어 통통 튄다 (HTML bump: 1.22배 → 원래, 글자 아래쪽 기준).
-func _bump(label: Label) -> void:
+func _bump(label: Label) -> Tween:
 	if _reduce_motion:
-		return
+		return null
 	var x: float = 0.0
 	match label.horizontal_alignment:
 		HORIZONTAL_ALIGNMENT_CENTER:
@@ -529,7 +548,7 @@ func _bump(label: Label) -> void:
 		HORIZONTAL_ALIGNMENT_RIGHT:
 			x = label.size.x
 	label.pivot_offset = Vector2(x, label.size.y)
-	KeyframeAnim.play(label, label, theme_data.bump_duration,
+	return KeyframeAnim.play(label, label, theme_data.bump_duration,
 		[[0.0, {"scale": Vector2.ONE * theme_data.bump_scale}], [1.0, {"scale": Vector2.ONE}]], KeyframeAnim.EASE_OUT)
 
 

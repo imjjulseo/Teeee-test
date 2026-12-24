@@ -72,6 +72,8 @@ const THEME_TYPE: StringName = &"Tokens"
 @export var text_navy: Color = Color("123a61")
 @export var text_paper_muted: Color = Color("89887b")
 @export var text_hint: Color = Color("bbd2ff")
+## 플레이 화면 맨 아래 한 줄 설명 (첫 이동 전).
+@export var text_hint_caption: Color = Color("dce6ff")
 
 @export_group("Text")
 ## 보조 문구 (회청색).

@@ -77,6 +77,7 @@ $runs = @(
     @{ Script = "smoke_progress.gd"; Args = @("revive") },
     @{ Script = "smoke_progress.gd"; Args = @("decline") },
     @{ Script = "smoke_progress.gd"; Args = @("timeout") },
+    @{ Script = "smoke_layout.gd"; Args = @("wide"); Extra = @("--resolution", "600x800") },
     @{ Script = "smoke_deal.gd"; Args = @("run") },
     @{ Script = "smoke_deal.gd"; Args = @("reduce") },
     @{ Script = "smoke_progress.gd"; Args = @("claim") },

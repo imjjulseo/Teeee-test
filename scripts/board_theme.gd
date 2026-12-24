@@ -2,6 +2,9 @@ class_name BoardTheme
 extends Resource
 ## 보드 시각 테마 (임시 그래픽). 색 팔레트, 크기, 연출 값을 데이터로 분리한다.
 
+## 가장 짧은 족보 길이 (recipe_card_colors의 첫 색).
+const FIRST_CARD_LENGTH: int = 2
+
 @export_group("Colors")
 ## 색 ID 순서의 블록 색 (E16: 0 노랑 · 1 빨강 · 2 파랑 · 3 초록, 기획서 7.3 팔레트).
 @export var block_colors: PackedColorArray = PackedColorArray([
@@ -71,9 +74,10 @@ extends Resource
 @export var character_row_sheen_period: float = 3.8
 @export var character_row_pulse_period: float = 1.2
 @export var character_row_pulse_size: float = 30.0
-## 캐릭터 줄 칸 표시 (StatusPips): 칸 높이 · 칸 하나의 최대 너비 · 칸 줄 전체 최대 너비(칸이 많으면 칸이 좁아진다) · 간격 ·
+## 캐릭터 줄 칸 표시 (StatusPips): 칸 높이 · 칸 하나의 최소·최대 너비 · 칸 줄 전체 최대 너비(칸이 많으면 칸이 좁아진다) · 간격 ·
 ## 모서리(px), 빈 칸 투명도, 새로 찬 칸이 커지는 배율·시간(초).
 @export var pip_size: float = 33.0
+@export var pip_min_width: float = 10.0
 @export var pip_max_width: float = 120.0
 @export var pip_track_width: float = 450.0
 @export var pip_gap: float = 9.0
@@ -276,9 +280,11 @@ extends Resource
 ## 족보 칸 이미지 (색 ID 순서). 비어 있으면 block_textures를 쓴다.
 @export var recipe_textures: Array[Texture2D] = []
 ## 족보 카드 바탕 이미지 (흰색으로 그린 것을 카드 색으로 물들인다, 9분할)와 늘어나지 않는 가장자리 폭(왼쪽·위·오른쪽·아래),
-## 다음 색별 카드 색(색 ID 순서, 비어 있으면 블록 색).
+## 카드 안 여백(왼쪽·위·오른쪽·아래), 족보 길이별 카드 색(2칸부터 — 피그마: +100 노랑 · +300 빨강 · +600 초록, 5칸은 파랑, E60).
 @export var recipe_card_texture: Texture2D
 @export var recipe_card_margins: Vector4 = Vector4.ZERO
+@export var recipe_card_content: Vector4 = Vector4(13, 23, 13, 9)
+@export var recipe_card_caption_gap: int = 11
 @export var recipe_card_colors: PackedColorArray = PackedColorArray()
 ## 씨앗(자라는 칸): 가운데서 자람 진행도만큼 커진다.
 @export var seed_texture: Texture2D
@@ -334,12 +340,15 @@ func recipe_art(color_id: int, style: DisplayStyle = null) -> Texture2D:
 	return recipe_textures[color_id] if block != null and color_id < recipe_textures.size() else block
 
 
-## 이미지 족보 카드의 색 (다음에 깰 색). 능력의 표시 방식은 블록 색과 같게 따른다.
-func recipe_card_color(color_id: int, style: DisplayStyle = null) -> Color:
-	var shown: int = style.fill_color_id(color_id) if style != null else color_id
-	if shown < 0 or shown >= recipe_card_colors.size() or (style != null and style.monochrome):
-		return display_color(color_id, style)
-	return recipe_card_colors[shown]
+## 이미지 족보 카드의 색: 족보 길이마다 정해져 있다 (다음에 깰 색과 상관없다). 흑백(레트로)이면 회색으로.
+func recipe_card_color(length: int, style: DisplayStyle = null) -> Color:
+	if recipe_card_colors.is_empty():
+		return recipe_card_bg
+	var color: Color = recipe_card_colors[clampi(length - FIRST_CARD_LENGTH, 0, recipe_card_colors.size() - 1)]
+	if style != null and style.monochrome:
+		var gray: float = color.get_luminance()
+		return Color(gray, gray, gray, color.a)
+	return color
 
 
 ## 판 위 표시 이미지 (없으면 null → 코드로 그림).

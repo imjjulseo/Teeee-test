@@ -4,7 +4,7 @@ extends Resource
 ## 넣는 방법과 권장 크기는 docs/art_assets.md 3장.
 
 @export_group("Common")
-## 인트로·메인 화면 로고 ("Swap match" 글자 대신).
+## 인트로·메인 화면 로고 ("Flipover" 글자 대신).
 @export var logo: Texture2D
 ## 지갑(위 줄)과 판 HUD 코인 앞의 "●" "◆" 대신 (버튼·문장 안의 ● ◆는 글자 그대로 둔다).
 @export var coin_icon: Texture2D

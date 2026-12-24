@@ -4,7 +4,7 @@
 
 ## 1. 지금까지 끝난 것 (2026-11-08 기준, `main`)
 
-- Godot 4.7.2 프로젝트 "Swap match" — HTML 프로토타입(`docs/reference/swap_match_html_1106.html`, 팀 11/06 판)을 옮기는 중. 규칙·구조는 `CLAUDE.md`, 기획은 `docs/game_design.md`.
+- Godot 4.7.2 프로젝트 "Flipover"(전 이름 Swap match) — HTML 프로토타입(`docs/reference/swap_match_html_1106.html`, 팀 11/06 판)을 옮기는 중. 규칙·구조는 `CLAUDE.md`, 기획은 `docs/game_design.md`.
 - 9단계까지 완료: 메뉴 > 퍼즐(11판), 튜토리얼 레벨제 없앰, 규칙 튜토리얼 = HTML `runRuleTut` 그대로(E29: 고정 시드 8907, 5×5 스탬프, 배운 모양 힌트), 화면 디자인 HTML 따르기(E30: 버튼·설명 칸·족보 카드·스포트라이트·블럭 빛남·버튼 노란 고리), **기준 해상도 1080×1920**(E31: 모든 픽셀 값 1.5배, 디자인 이미지는 1080 기준 1:1).
 - 웹 배포: `main`에 push하면 `.github/workflows/pages.yml`이 GitHub Pages에 올린다 (저장소 Settings → Pages → Source = GitHub Actions가 켜져 있어야 함).
 - 사용자(팀)의 결정: **UI·기본 디자인을 다듬은 뒤 애니메이션** — 이제 애니메이션 차례.
@@ -86,7 +86,7 @@ HTML 위치는 `docs/reference/swap_match_html_1106.html`의 줄 번호(대략).
 다음(B부터) 새 대화창에서:
 
 ```
-imjjulseo/Teeee-test 레포(Godot 4.7.2, Swap match)에서 이어서 작업하자.
+imjjulseo/Teeee-test 레포(Godot 4.7.2, Flipover)에서 이어서 작업하자.
 먼저 docs/handoff_animation.md 와 CLAUDE.md 를 읽어. 애니메이션 A(판 기본 손맛)는 끝났고 비교 도구(tools/html_anim_capture.js,
 smoke_anim, tools/anim_compare.py)가 있어. 3장 목록의 B(튜토리얼·UI)를 HTML 연출과 똑같은 느낌으로 옮겨 줘.
 장면을 두 쪽에 추가해 같은 시각으로 찍어 나란히 비교하면서 맞추고, 효과 줄이기에서는 꺼지게 해.
@@ -96,7 +96,7 @@ smoke_anim, tools/anim_compare.py)가 있어. 3장 목록의 B(튜토리얼·UI)
 처음(A) 때 쓴 프롬프트:
 
 ```
-imjjulseo/Teeee-test 레포(Godot 4.7.2, Swap match)에서 이어서 작업하자.
+imjjulseo/Teeee-test 레포(Godot 4.7.2, Flipover)에서 이어서 작업하자.
 먼저 docs/handoff_animation.md 와 CLAUDE.md 를 읽어. 지난 대화에서 UI·디자인을 HTML(docs/reference/swap_match_html_1106.html)에 맞췄고
 기준 해상도를 1080×1920으로 바꿨어. 이번엔 애니메이션 작업이야.
 handoff 문서 3장 목록의 A(판 기본 손맛)부터 HTML 연출과 똑같은 느낌으로 옮겨 줘.

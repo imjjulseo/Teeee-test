@@ -59,7 +59,7 @@ stretch_mode = 5
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 144
-text = "Swap match"
+text = "Flipover"
 horizontal_alignment = 1
 
 [node name="TapLabel" type="Label" parent="Center"]

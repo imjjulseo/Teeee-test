@@ -28,7 +28,6 @@
 [ext_resource type="Resource" path="res://resources/character_tutorials.tres" id="28_lessons"]
 [ext_resource type="Resource" path="res://resources/first_view_tips.tres" id="29_tips"]
 
-[ext_resource type="Script" path="res://scripts/control_mode_space.gd" id="30_space"]
 [ext_resource type="Script" path="res://scripts/reserved_space.gd" id="31_reserved"]
 [ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="32_token_rect"]
 
@@ -116,13 +115,13 @@ mouse_filter = 2
 custom_minimum_size = Vector2(0, 300)
 layout_mode = 2
 mouse_filter = 2
-script = ExtResource("30_space")
-pad_height = 300.0
+script = ExtResource("31_reserved")
 
 [node name="BoardView" parent="." unique_id=1724076225 node_paths=PackedStringArray("board_area") instance=ExtResource("3_board_view")]
 position = Vector2(540, 1050)
 config = ExtResource("2_config")
 board_area = NodePath("../LayoutLayer/GameLayout/SafeArea/Column/BoardArea")
+max_scale = 1.4
 
 [node name="Hud" parent="." unique_id=1013623480 instance=ExtResource("5_hud")]
 
@@ -227,7 +226,6 @@ script = ExtResource("16_audio_options")
 [connection signal="time_updated" from="GameController/HudChannel" to="Hud" method="_on_time_updated"]
 [connection signal="control_mode_ready" from="GameController/FlowChannel" to="InputRouter" method="_on_control_mode_ready"]
 [connection signal="control_mode_ready" from="GameController/FlowChannel" to="VirtualDpad" method="_on_control_mode_ready"]
-[connection signal="control_mode_ready" from="GameController/FlowChannel" to="LayoutLayer/GameLayout/SafeArea/Column/DpadSpace" method="_on_control_mode_ready"]
 [connection signal="quit_to_menu" from="GameController/FlowChannel" to="MenuNavigator" method="go"]
 [connection signal="result_ready" from="GameController/FlowChannel" to="ResultPanel" method="_on_result_ready"]
 [connection signal="character_best_ready" from="GameController/FlowChannel" to="ResultPanel" method="_on_character_best_ready"]
@@ -262,6 +260,7 @@ script = ExtResource("16_audio_options")
 [connection signal="lesson_finished" from="Tutorial" to="GameController" method="_on_lesson_finished"]
 [connection signal="lesson_requested" from="Tutorial" to="GameController" method="_on_lesson_requested"]
 [connection signal="alt_pressed" from="SpotlightOverlay" to="Tutorial" method="_on_spotlight_alt"]
+[connection signal="bottom_covered" from="SpotlightOverlay" to="Hud" method="_on_spotlight_bottom_covered"]
 [connection signal="tutorial_finished" from="GameController/FlowChannel" to="TutorialNavigator" method="go"]
 [connection signal="result_guided" from="GameController/FlowChannel" to="ResultPanel" method="_on_result_guided"]
 [connection signal="tapped" from="SpotlightOverlay" to="Tutorial" method="_on_spotlight_tapped"]
@@ -274,3 +273,4 @@ script = ExtResource("16_audio_options")
 [connection signal="hint_pressed" from="SpotlightOverlay/Caption/HBox/Body/Foot" to="Tutorial" method="_on_bar_hint"]
 [connection signal="control_mode_ready" from="GameController/FlowChannel" to="Hud" method="_on_control_mode_ready"]
 [connection signal="space_changed" from="Hud" to="LayoutLayer/GameLayout/SafeArea/Column/HudSpace" method="_on_space_changed"]
+[connection signal="bottom_space_changed" from="Hud" to="LayoutLayer/GameLayout/SafeArea/Column/DpadSpace" method="_on_space_changed"]

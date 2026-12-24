@@ -1,6 +1,6 @@
 # moving-puzzle
 
-Swap match (가제) — Godot 4.7.2 퍼즐 게임. 규칙은 `docs/game_design.md`, 작업 규칙은 `CLAUDE.md`.
+Flipover (가제) — Godot 4.7.2 퍼즐 게임. 규칙은 `docs/game_design.md`, 작업 규칙은 `CLAUDE.md`.
 
 ## 웹에서 하기 (GitHub Pages)
 

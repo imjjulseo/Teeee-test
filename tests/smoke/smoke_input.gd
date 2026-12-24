@@ -8,6 +8,8 @@ extends "res://tests/smoke/smoke_base.gd"
 
 const Mode = OptionsStore.ControlMode
 
+## 누르고 있던 패드를 뗀 입력이 처리된 뒤의 이동 수를 기준으로 잡았는지.
+var _release_counted: bool = false
 var _player_before: Vector2i = Vector2i.ZERO
 var _moves_before: int = 0
 
@@ -106,10 +108,14 @@ func _tick_dpad() -> void:
 				release_mouse()
 				var moved: int = session().stats.moves + session().stats.blocked_moves - _moves_before
 				expect(moved >= 4, "holding the pad repeats (0.17 s, then every 0.06 s): %d moves in 0.4 s" % moved)
-				_remember()
+				_release_counted = false
 				next_step()
 		9:
-			if step_time > 0.3:
+			if not _release_counted:
+				if step_time > 0.05:  # 뗀 입력은 다음 프레임에 처리된다: 그 사이 마지막 반복 한 번은 세지 않는다
+					_remember()
+					_release_counted = true
+			elif step_time > 0.35:
 				expect(session().stats.moves + session().stats.blocked_moves == _moves_before, "released → repeat stops (+%d, held %s)" % [session().stats.moves + session().stats.blocked_moves - _moves_before, (node("VirtualDpad") as VirtualDpad).held_direction()])
 				_remember()
 				touch(Vector2(540, 900), true)  # 패드 모드에서 스와이프 시도

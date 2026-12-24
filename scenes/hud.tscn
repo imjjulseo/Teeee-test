@@ -16,6 +16,22 @@
 [ext_resource type="Script" path="res://scripts/hud_layout.gd" id="12_layout"]
 [ext_resource type="Script" path="res://scripts/fit_label.gd" id="13_fit"]
 [ext_resource type="FontVariation" path="res://resources/number_font.tres" id="14_numbers"]
+[ext_resource type="FontVariation" path="res://resources/heading_font.tres" id="15_heading"]
+[ext_resource type="FontVariation" path="res://resources/points_font.tres" id="16_points"]
+[ext_resource type="Script" path="res://scripts/accent_bar.gd" id="17_accent_bar"]
+[ext_resource type="FontVariation" path="res://resources/name_font.tres" id="18_name"]
+
+[sub_resource type="FontVariation" id="Font_title"]
+base_font = ExtResource("14_numbers")
+spacing_glyph = 2
+
+[sub_resource type="FontVariation" id="Font_card_title"]
+base_font = ExtResource("14_numbers")
+spacing_glyph = 1
+
+[sub_resource type="FontVariation" id="Font_card_number"]
+base_font = ExtResource("14_numbers")
+spacing_glyph = -2
 
 [sub_resource type="ShaderMaterial" id="Mat_sheen"]
 shader = ExtResource("10_sheen")
@@ -86,11 +102,11 @@ layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 offset_left = 34.0
-offset_top = 24.0
+offset_top = 26.0
 offset_right = -200.0
-offset_bottom = 140.0
+offset_bottom = 142.0
 theme_type_variation = &"InkLabel"
-theme_override_fonts/font = ExtResource("14_numbers")
+theme_override_fonts/font = SubResource("Font_title")
 theme_override_font_sizes/font_size = 86
 text = "FLIPOVER"
 vertical_alignment = 1
@@ -110,37 +126,23 @@ grow_horizontal = 0
 focus_mode = 0
 mouse_filter = 1
 theme_type_variation = &"KeyButton"
-theme_override_fonts/font = ExtResource("14_numbers")
-theme_override_font_sizes/font_size = 60
+theme_override_fonts/font = ExtResource("15_heading")
+theme_override_font_sizes/font_size = 61
 text = "II"
 
-[node name="TimeBar" type="ColorRect" parent="SafeArea/Content/InfoPlate"]
+[node name="TitleRule" type="ColorRect" parent="SafeArea/Content/InfoPlate"]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 offset_left = 36.0
-offset_top = 168.0
+offset_top = 172.0
 offset_right = -36.0
-offset_bottom = 180.0
+offset_bottom = 177.0
 grow_horizontal = 2
 mouse_filter = 2
 script = ExtResource("95_token_rect")
-token = &"plate_track"
-
-[node name="Fill" type="ColorRect" parent="SafeArea/Content/InfoPlate/TimeBar"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
+token = &"ink"
 
 [node name="Records" type="HBoxContainer" parent="SafeArea/Content/InfoPlate"]
 unique_name_in_owner = true
@@ -168,8 +170,8 @@ anchor_right = 1.0
 anchor_bottom = 0.39
 grow_horizontal = 2
 theme_type_variation = &"OnPaperLabel"
-theme_override_fonts/font = ExtResource("14_numbers")
-theme_override_font_sizes/font_size = 33
+theme_override_fonts/font = SubResource("Font_card_title")
+theme_override_font_sizes/font_size = 34
 text = "GOLD"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -180,10 +182,10 @@ visible = false
 layout_mode = 1
 anchor_top = 0.61
 anchor_bottom = 0.61
-offset_left = 30.0
-offset_top = -34.0
-offset_right = 99.0
-offset_bottom = 35.0
+offset_left = 43.0
+offset_top = -31.0
+offset_right = 112.0
+offset_bottom = 38.0
 grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
@@ -195,12 +197,12 @@ layout_mode = 1
 anchor_top = 0.32
 anchor_right = 1.0
 anchor_bottom = 0.9
-offset_left = 96.0
-offset_right = -16.0
+offset_left = 104.0
+offset_right = -50.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"InkLabel"
-theme_override_fonts/font = ExtResource("14_numbers")
+theme_override_fonts/font = SubResource("Font_card_number")
 theme_override_font_sizes/font_size = 78
 text = "● 0"
 horizontal_alignment = 1
@@ -220,8 +222,8 @@ anchor_right = 1.0
 anchor_bottom = 0.39
 grow_horizontal = 2
 theme_type_variation = &"OnInkLabel"
-theme_override_fonts/font = ExtResource("14_numbers")
-theme_override_font_sizes/font_size = 33
+theme_override_fonts/font = SubResource("Font_card_title")
+theme_override_font_sizes/font_size = 34
 text = "SCORE"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -236,7 +238,7 @@ offset_left = 12.0
 offset_right = -12.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_fonts/font = ExtResource("14_numbers")
+theme_override_fonts/font = SubResource("Font_card_number")
 theme_override_font_sizes/font_size = 78
 text = "0"
 horizontal_alignment = 1
@@ -256,8 +258,8 @@ anchor_right = 1.0
 anchor_bottom = 0.39
 grow_horizontal = 2
 theme_type_variation = &"OnPaperLabel"
-theme_override_fonts/font = ExtResource("14_numbers")
-theme_override_font_sizes/font_size = 33
+theme_override_fonts/font = SubResource("Font_card_title")
+theme_override_font_sizes/font_size = 34
 text = "TIME"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -273,7 +275,7 @@ offset_right = -12.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"InkLabel"
-theme_override_fonts/font = ExtResource("14_numbers")
+theme_override_fonts/font = SubResource("Font_card_number")
 theme_override_font_sizes/font_size = 78
 text = "60.0"
 horizontal_alignment = 1
@@ -337,13 +339,13 @@ theme_type_variation = &"PaperLinePanel"
 [node name="Margin" type="MarginContainer" parent="SafeArea/Content/CharacterRow"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 16
+theme_override_constants/margin_left = 18
 theme_override_constants/margin_right = 26
 
 [node name="HBox" type="HBoxContainer" parent="SafeArea/Content/CharacterRow/Margin"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 35
 
 [node name="CharIcon" type="Panel" parent="SafeArea/Content/CharacterRow/Margin/HBox"]
 unique_name_in_owner = true
@@ -385,24 +387,19 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = -4
 
 [node name="Line1" type="HBoxContainer" parent="SafeArea/Content/CharacterRow/Margin/HBox/Info"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 16
 
 [node name="CharName" type="Label" parent="SafeArea/Content/CharacterRow/Margin/HBox/Info/Line1"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"NavyLabel"
+theme_override_fonts/font = ExtResource("18_name")
 theme_override_font_sizes/font_size = 38
-
-[node name="CharGrade" type="Label" parent="SafeArea/Content/CharacterRow/Margin/HBox/Info/Line1"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"PaperMutedLabel"
-theme_override_font_sizes/font_size = 30
 
 [node name="CharStatus" type="Label" parent="SafeArea/Content/CharacterRow/Margin/HBox/Info/Line1"]
 unique_name_in_owner = true
@@ -413,39 +410,41 @@ theme_override_font_sizes/font_size = 33
 text_overrun_behavior = 3
 
 [node name="Line2" type="HBoxContainer" parent="SafeArea/Content/CharacterRow/Margin/HBox/Info"]
-unique_name_in_owner = true
-visible = false
+custom_minimum_size = Vector2(0, 33)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 15
+
+[node name="CharGrade" type="Label" parent="SafeArea/Content/CharacterRow/Margin/HBox/Info/Line2"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PaperMutedLabel"
+theme_override_fonts/font = ExtResource("16_points")
+theme_override_font_sizes/font_size = 28
 
 [node name="CharPips" type="Control" parent="SafeArea/Content/CharacterRow/Margin/HBox/Info/Line2"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 4
+size_flags_stretch_ratio = 3.0
 mouse_filter = 2
 script = ExtResource("11_pips")
 theme_data = ExtResource("4_theme")
 
-[node name="CharBar" type="ColorRect" parent="SafeArea/Content/CharacterRow/Margin/HBox/Info/Line2"]
+[node name="CharBar" type="Control" parent="SafeArea/Content/CharacterRow/Margin/HBox/Info/Line2"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 12)
+custom_minimum_size = Vector2(120, 19)
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_horizontal = 0
 size_flags_vertical = 4
 mouse_filter = 2
-script = ExtResource("95_token_rect")
-token = &"plate_track"
+script = ExtResource("17_accent_bar")
 
-[node name="CharBarFill" type="ColorRect" parent="SafeArea/Content/CharacterRow/Margin/HBox/Info/Line2/CharBar"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Foot" type="Control" parent="SafeArea/Content/CharacterRow/Margin/HBox/Info"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
 mouse_filter = 2
 
 [node name="AbilityView" parent="SafeArea/Content/CharacterRow/Margin/HBox" instance=ExtResource("2_recipe")]
@@ -479,7 +478,8 @@ grow_vertical = 0
 mouse_filter = 2
 theme_type_variation = &"HintPanel"
 
-[node name="Tiles" type="HBoxContainer" parent="SafeArea/Content/HintPanel"]
+[node name="HintTiles" type="HBoxContainer" parent="SafeArea/Content/HintPanel"]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 4
 anchor_top = 0.5
@@ -492,25 +492,25 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_constants/separation = 9
 
-[node name="Yellow" type="Panel" parent="SafeArea/Content/HintPanel/Tiles"]
+[node name="Yellow" type="Panel" parent="SafeArea/Content/HintPanel/HintTiles"]
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HintYellowTile"
 
-[node name="Red" type="Panel" parent="SafeArea/Content/HintPanel/Tiles"]
+[node name="Red" type="Panel" parent="SafeArea/Content/HintPanel/HintTiles"]
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HintRedTile"
 
-[node name="Blue" type="Panel" parent="SafeArea/Content/HintPanel/Tiles"]
+[node name="Blue" type="Panel" parent="SafeArea/Content/HintPanel/HintTiles"]
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HintBlueTile"
 
-[node name="Green" type="Panel" parent="SafeArea/Content/HintPanel/Tiles"]
+[node name="Green" type="Panel" parent="SafeArea/Content/HintPanel/HintTiles"]
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 mouse_filter = 2
@@ -521,14 +521,16 @@ unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
-offset_left = 223.0
+offset_left = 231.0
 offset_right = 640.0
 grow_vertical = 2
-theme_override_font_sizes/font_size = 45
+theme_override_fonts/font = ExtResource("15_heading")
+theme_override_font_sizes/font_size = 47
 text = "밀어서 시작"
 vertical_alignment = 1
 
 [node name="ModeLabel" type="Label" parent="SafeArea/Content/HintPanel"]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 11
 anchor_left = 1.0
@@ -539,9 +541,30 @@ offset_right = -76.0
 grow_horizontal = 0
 grow_vertical = 2
 theme_type_variation = &"HintLabel"
-theme_override_font_sizes/font_size = 45
+theme_override_fonts/font = ExtResource("15_heading")
+theme_override_font_sizes/font_size = 47
 text = "스와이프"
 horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="StartCaption" type="Label" parent="SafeArea/Content"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -493.0
+offset_top = -68.0
+offset_right = 493.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"HintCaptionLabel"
+theme_override_font_sizes/font_size = 32
+text = "블록을 깨면 시간이 늘고, 족보를 맞추면 점수를 얻어요"
+horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="MessageLabel" type="Label" parent="SafeArea/Content"]
@@ -611,3 +634,4 @@ mouse_filter = 2
 
 [connection signal="pressed" from="SafeArea/Content/InfoPlate/PauseButton" to="." method="_on_pause_button_pressed"]
 [connection signal="space_changed" from="SafeArea/Content" to="." method="_on_layout_space_changed"]
+[connection signal="bottom_space_changed" from="SafeArea/Content" to="." method="_on_layout_bottom_space_changed"]
