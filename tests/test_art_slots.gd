@@ -28,32 +28,25 @@ func _cell() -> CellView:
 
 func test_shipped_play_screen_art() -> void:
 	var theme: BoardTheme = load("res://resources/board_theme.tres") as BoardTheme
-	assert_eq([theme.block_textures.size(), theme.recipe_textures.size(), theme.recipe_card_colors.size()], [4, 4, 4], "block and recipe images one per color, card colors for 2~5 steps")
+	assert_eq([theme.block_textures.size(), theme.recipe_textures.size(), theme.recipe_card_colors.size()], [4, 4, 4], "one per color")
 	assert_true(not theme.block_textures.has(null) and not theme.recipe_textures.has(null), "every color has its image")
 	assert_true(theme.player_texture != null and theme.coin_texture != null and theme.recipe_card_texture != null)
 	assert_true((load("res://resources/ui_assets.tres") as UiAssets).coin_icon != null, "coin icon")
 
 
-## 족보 칸은 전용 이미지, 없으면 블록 이미지. 능력이 색을 바꾸는 동안은 블록처럼 그림으로.
-## 카드 색은 족보 길이마다 정해져 있다 (E60: 2칸 노랑 · 3칸 빨강 · 4칸 초록 · 5칸 파랑). 흑백이면 회색.
+## 족보 칸은 전용 이미지, 없으면 블록 이미지. 능력이 색을 바꾸는 동안은 블록처럼 그림으로. 카드 색(다음에 깰 색, D9)도 표시 방식을 따른다.
 func test_recipe_art_and_card_color() -> void:
 	var theme: BoardTheme = (load("res://resources/board_theme.tres") as BoardTheme).duplicate() as BoardTheme
 	assert_eq(theme.recipe_art(1), theme.recipe_textures[1])
-	for length: int in [2, 3, 4, 5]:
-		assert_eq(theme.recipe_card_color(length), theme.recipe_card_colors[length - 2], "%d steps" % length)
-	assert_eq(theme.recipe_card_color(9), theme.recipe_card_colors[3], "longer recipes keep the last color")
+	assert_eq(theme.recipe_card_color(2), theme.recipe_card_colors[2])
 	var merged: DisplayStyle = DisplayStyle.new()
 	merged.color_alias = {1: 0} as Dictionary[int, int]
 	assert_true(theme.recipe_art(1, merged) == null, "drawn while colors change")
-	assert_eq(theme.recipe_card_color(3, merged), theme.recipe_card_colors[1], "merging block colors leaves the card color")
-	var gray_style: DisplayStyle = DisplayStyle.new()
-	gray_style.monochrome = true
-	var gray: Color = theme.recipe_card_color(3, gray_style)
-	assert_true(is_equal_approx(gray.r, gray.g) and is_equal_approx(gray.g, gray.b), "gray while monochrome")
+	assert_eq(theme.recipe_card_color(1, merged), theme.recipe_card_colors[0], "merged color")
 	theme.recipe_textures = [] as Array[Texture2D]
 	assert_eq(theme.recipe_art(1), theme.block_textures[1], "falls back to the block image")
 	theme.recipe_card_colors = PackedColorArray()
-	assert_eq(theme.recipe_card_color(3), theme.recipe_card_bg)
+	assert_eq(theme.recipe_card_color(1), theme.block_colors[1])
 
 
 ## 화면 높이에 따라 HUD 배치가 바뀌어도 판이 디자인 크기(틀 포함 1008)로 들어간다. 넓은 화면(태블릿, 스와이프)에서는 더 커진다.
@@ -226,6 +219,7 @@ func test_every_ui_image_slot_exists() -> void:
 
 func test_star_row_uses_art_when_given() -> void:
 	var stars: StarRow = (load("res://scenes/star_row.tscn") as PackedScene).instantiate() as StarRow
+	stars.assets = UiAssets.new()
 	stars.show_stars(2)
 	assert_eq(stars.shown_text(), "★★☆")
 	assert_true((stars.get_node("%StarsLabel") as Control).visible, "no art → text")
@@ -241,8 +235,11 @@ func test_star_row_uses_art_when_given() -> void:
 
 func test_chest_image() -> void:
 	var chest: GachaChest = (load("res://scenes/gacha_chest.tscn") as PackedScene).instantiate() as GachaChest
+	chest.theme_data = chest.theme_data.duplicate() as BoardTheme
+	chest.theme_data.chest_closed_texture = null
+	chest.theme_data.chest_open_texture = null
 	chest.notification(Node.NOTIFICATION_READY)
-	assert_false(chest.uses_art(), "drawn chest by default")
+	assert_false(chest.uses_art(), "no image → drawn chest")
 	chest.free()
 	var art_chest: GachaChest = (load("res://scenes/gacha_chest.tscn") as PackedScene).instantiate() as GachaChest
 	art_chest.theme_data = _theme_with_art()

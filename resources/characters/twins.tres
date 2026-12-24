@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bgwe17jyq7rbk" path="res://scripts/logic/character_data.gd" id="1_char"]
 [ext_resource type="Script" uid="uid://cdjj1grgjxech" path="res://scripts/logic/abilities/twins_ability.gd" id="2_ability"]
+[ext_resource type="Texture2D" path="res://assets/characters/twins_icon.png" id="3_icon"]
 
 [sub_resource type="Resource" id="Ability_1"]
 script = ExtResource("2_ability")
@@ -17,6 +18,8 @@ ability_description = "족보에 같은 색이 이어지면 그 색 매치 한 �
 summary = "족보에 같은 색이 이어져 있으면 한 번에 다 채워요"
 detail_effect = "족보에서 같은 색이 이어지면, 그 색을 한 번 매치할 때 이어진 칸이 모두 함께 채워져요."
 condition_colors = PackedInt32Array()
+icon = ExtResource("3_icon")
+tile_color = Color(0.203922, 0.482353, 0.882353, 1)
 accent_color = Color(1, 0.701961, 0.780392, 1)
 player_fill = Color(0.22, 0.154431, 0.171686, 1)
 player_border = Color(1, 0.701961, 0.780392, 1)

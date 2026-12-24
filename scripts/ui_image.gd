@@ -13,6 +13,12 @@ func _ready() -> void:
 	refresh()
 
 
+## 다른 자리의 이미지로 바꾼다.
+func show_slot(value: StringName) -> void:
+	slot = value
+	refresh()
+
+
 func refresh() -> void:
 	var value: Variant = assets.get(slot) if assets != null and not slot.is_empty() else null
 	texture = value as Texture2D

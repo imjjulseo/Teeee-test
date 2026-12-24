@@ -1,6 +1,6 @@
 class_name CharacterSheet
 extends Control
-## 상점의 캐릭터 설명창 (기획서 8.5장, E37·E38): 어두운 막 + 닫기 + 캐릭터 정보(CharacterInfo, 캐릭터 화면과 같은 내용).
+## 상점의 캐릭터 설명창 (기획서 8.5장, E37·E38): 어두운 막 + 창(제목 · 닫기) + 캐릭터 정보(CharacterInfo, 캐릭터 화면과 같은 내용).
 ## 장착 자리에 구매 가격 · 선택권 사용 · 보유. 무엇을 할지는 정하지 않고 signal로만 알린다 (ShopScreen이 처리).
 
 signal purchase_requested(character: CharacterData)
@@ -20,6 +20,7 @@ func _ready() -> void:
 func open_for_shop(data: CharacterData, action: CharacterCollection.PurchaseAction, best: int, has_lesson: bool = false) -> void:
 	info().show_for_shop(data, action, best, has_lesson)
 	visible = true
+	OverlayIn.play(%Window as Control)
 
 
 func close() -> void:

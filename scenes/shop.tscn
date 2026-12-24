@@ -1,22 +1,27 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/shop_screen.gd" id="1_shop"]
-[ext_resource type="Resource" path="res://resources/character_roster.tres" id="2_roster"]
-[ext_resource type="Resource" path="res://resources/progression.tres" id="3_progression"]
-[ext_resource type="Resource" path="res://resources/board_theme.tres" id="4_theme"]
-[ext_resource type="PackedScene" path="res://scenes/shop_grade_section.tscn" id="6_section"]
-[ext_resource type="PackedScene" path="res://scenes/character_sheet.tscn" id="7_sheet"]
-[ext_resource type="PackedScene" path="res://scenes/confirm_dialog.tscn" id="8_confirm"]
-[ext_resource type="Resource" path="res://resources/character_tutorials.tres" id="14_lessons"]
-[ext_resource type="PackedScene" path="res://scenes/gacha_chest.tscn" id="9_chest"]
-[ext_resource type="PackedScene" path="res://scenes/gacha_reveal.tscn" id="10_reveal"]
-[ext_resource type="Script" path="res://scripts/scene_navigator.gd" id="11_nav"]
-[ext_resource type="Script" path="res://scripts/safe_area.gd" id="90_safe"]
-[ext_resource type="Resource" path="res://resources/tutorial.tres" id="12_tutorial"]
-[ext_resource type="PackedScene" path="res://scenes/spotlight_overlay.tscn" id="13_spotlight"]
-[ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="95_token_rect"]
-[ext_resource type="PackedScene" path="res://scenes/top_bar.tscn" id="20_top"]
-[ext_resource type="PackedScene" path="res://scenes/bottom_nav.tscn" id="21_bottom"]
+[ext_resource type="Script" path="res://scripts/shop_screen.gd" id="1_shopscreen"]
+[ext_resource type="Resource" path="res://resources/character_roster.tres" id="2_characterr"]
+[ext_resource type="Resource" path="res://resources/progression.tres" id="3_progressio"]
+[ext_resource type="Resource" path="res://resources/board_theme.tres" id="4_boardtheme"]
+[ext_resource type="Resource" path="res://resources/character_tutorials.tres" id="5_charactert"]
+[ext_resource type="Resource" path="res://resources/tutorial.tres" id="6_tutorial"]
+[ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="7_tokenrect"]
+[ext_resource type="Script" path="res://scripts/safe_area.gd" id="8_safearea"]
+[ext_resource type="PackedScene" path="res://scenes/top_bar.tscn" id="9_topbar"]
+[ext_resource type="Script" path="res://scripts/page_column.gd" id="10_pagecolumn"]
+[ext_resource type="Script" path="res://scripts/stage_backdrop.gd" id="11_stagebackd"]
+[ext_resource type="PackedScene" path="res://scenes/gacha_chest.tscn" id="12_gachachest"]
+[ext_resource type="Script" path="res://scripts/grade_pill.gd" id="13_gradepill"]
+[ext_resource type="Script" path="res://scripts/loading_dots.gd" id="14_loadingdot"]
+[ext_resource type="FontVariation" path="res://resources/name_font.tres" id="15_namefont"]
+[ext_resource type="PackedScene" path="res://scenes/shop_grade_section.tscn" id="16_shopgrades"]
+[ext_resource type="PackedScene" path="res://scenes/gacha_reveal.tscn" id="17_gacharevea"]
+[ext_resource type="PackedScene" path="res://scenes/bottom_nav.tscn" id="18_bottomnav"]
+[ext_resource type="PackedScene" path="res://scenes/character_sheet.tscn" id="19_characters"]
+[ext_resource type="PackedScene" path="res://scenes/confirm_dialog.tscn" id="20_confirmdia"]
+[ext_resource type="PackedScene" path="res://scenes/spotlight_overlay.tscn" id="21_spotlighto"]
+[ext_resource type="Script" path="res://scripts/scene_navigator.gd" id="22_scenenavig"]
 
 [node name="Shop" type="Control" node_paths=PackedStringArray("spotlight")]
 layout_mode = 3
@@ -25,13 +30,13 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_shop")
-roster = ExtResource("2_roster")
-progression = ExtResource("3_progression")
-theme_data = ExtResource("4_theme")
-lessons = ExtResource("14_lessons")
-tutorial = ExtResource("12_tutorial")
+script = ExtResource("1_shopscreen")
 spotlight = NodePath("SpotlightOverlay")
+roster = ExtResource("2_characterr")
+progression = ExtResource("3_progressio")
+theme_data = ExtResource("4_boardtheme")
+lessons = ExtResource("5_charactert")
+tutorial = ExtResource("6_tutorial")
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
@@ -41,7 +46,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("95_token_rect")
+script = ExtResource("7_tokenrect")
 token = &"background"
 
 [node name="SafeArea" type="MarginContainer" parent="."]
@@ -52,7 +57,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("90_safe")
+script = ExtResource("8_safearea")
 
 [node name="Content" type="Control" parent="SafeArea"]
 layout_mode = 2
@@ -65,187 +70,366 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 21
+mouse_filter = 2
+theme_override_constants/separation = 0
 
-[node name="TopBar" parent="SafeArea/Content/Layout" instance=ExtResource("20_top")]
-unique_name_in_owner = true
+[node name="TopBar" parent="SafeArea/Content/Layout" instance=ExtResource("9_topbar")]
 layout_mode = 2
+unique_name_in_owner = true
 
 [node name="Page" type="MarginContainer" parent="SafeArea/Content/Layout"]
 layout_mode = 2
+unique_name_in_owner = true
 size_flags_vertical = 3
+theme_override_constants/margin_left = 47
+theme_override_constants/margin_top = 36
+theme_override_constants/margin_right = 47
+theme_override_constants/margin_bottom = 42
 mouse_filter = 2
-theme_override_constants/margin_left = 42
-theme_override_constants/margin_right = 42
+script = ExtResource("10_pagecolumn")
 
 [node name="Box" type="VBoxContainer" parent="SafeArea/Content/Layout/Page"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 21
+theme_override_constants/separation = 0
+
+[node name="TitleStrip" type="PanelContainer" parent="SafeArea/Content/Layout/Page/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0,134)
+mouse_filter = 2
+theme_type_variation = &"TitleStripPanel"
+
+[node name="Title" type="Label" parent="SafeArea/Content/Layout/Page/Box/TitleStrip"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_vertical = 4
+theme_type_variation = &"StripTitleLabel"
+theme_override_font_sizes/font_size = 58
+text = "캐릭터 뽑기"
 
 [node name="Tabs" type="HBoxContainer" parent="SafeArea/Content/Layout/Page/Box"]
 layout_mode = 2
-theme_override_constants/separation = 18
+custom_minimum_size = Vector2(883,149)
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_constants/separation = -25
 
 [node name="GachaTab" type="Button" parent="SafeArea/Content/Layout/Page/Box/Tabs"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 108)
 layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(454,121)
 size_flags_horizontal = 3
-focus_mode = 0
-theme_override_font_sizes/font_size = 45
-theme_type_variation = &"TabButton"
+size_flags_vertical = 4
+theme_type_variation = &"TabLeftButton"
 toggle_mode = true
+theme_override_font_sizes/font_size = 45
 text = "뽑기"
+focus_mode = 0
 
 [node name="ShopTab" type="Button" parent="SafeArea/Content/Layout/Page/Box/Tabs"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 108)
 layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(454,121)
 size_flags_horizontal = 3
-focus_mode = 0
-theme_override_font_sizes/font_size = 45
-theme_type_variation = &"TabButton"
+size_flags_vertical = 4
+theme_type_variation = &"TabRightButton"
 toggle_mode = true
+theme_override_font_sizes/font_size = 45
 text = "선택"
+focus_mode = 0
 
-[node name="GachaPage" type="ScrollContainer" parent="SafeArea/Content/Layout/Page/Box"]
+[node name="GachaPage" type="PanelContainer" parent="SafeArea/Content/Layout/Page/Box"]
+layout_mode = 2
 unique_name_in_owner = true
-layout_mode = 2
 size_flags_vertical = 3
-horizontal_scroll_mode = 0
+mouse_filter = 2
+theme_type_variation = &"WindowPanel"
 
-[node name="VBox" type="VBoxContainer" parent="SafeArea/Content/Layout/Page/Box/GachaPage"]
+[node name="Inner" type="PanelContainer" parent="SafeArea/Content/Layout/Page/Box/GachaPage"]
 layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-theme_override_constants/separation = 42
-alignment = 1
+mouse_filter = 2
+theme_type_variation = &"WindowInnerPanel"
 
-[node name="TierLabel" type="Label" parent="SafeArea/Content/Layout/Page/Box/GachaPage/VBox"]
+[node name="VBox" type="VBoxContainer" parent="SafeArea/Content/Layout/Page/Box/GachaPage/Inner"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 26
+
+[node name="Stage" type="Control" parent="SafeArea/Content/Layout/Page/Box/GachaPage/Inner/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0,380)
+size_flags_vertical = 3
+mouse_filter = 2
+clip_children = 2
+script = ExtResource("11_stagebackd")
+
+[node name="Chest" parent="SafeArea/Content/Layout/Page/Box/GachaPage/Inner/VBox/Stage" instance=ExtResource("12_gachachest")]
 unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"MutedLabel"
-theme_override_font_sizes/font_size = 54
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.14
+anchor_top = 0.03
+anchor_right = 0.86
+anchor_bottom = 0.76
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+focus_mode = 0
+
+[node name="TierLabel" type="Label" parent="SafeArea/Content/Layout/Page/Box/GachaPage/Inner/VBox/Stage"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -182.0
+offset_top = -154.0
+offset_right = 182.0
+offset_bottom = -66.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"PillInkLabel"
+theme_override_font_sizes/font_size = 36
 text = "뽑기 머신 1단계"
 horizontal_alignment = 1
-autowrap_mode = 3
+vertical_alignment = 1
 
-[node name="Chest" parent="SafeArea/Content/Layout/Page/Box/GachaPage/VBox" instance=ExtResource("9_chest")]
-mouse_filter = 1
-unique_name_in_owner = true
+[node name="RateTitle" type="Label" parent="SafeArea/Content/Layout/Page/Box/GachaPage/Inner/VBox"]
 layout_mode = 2
-size_flags_horizontal = 4
-
-[node name="RateLabel" type="Label" parent="SafeArea/Content/Layout/Page/Box/GachaPage/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 39
-text = "신화 0.1% / 전설 0.9% / 영웅 34% / 희귀 65%"
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 51
+text = "등급별 획득 확률"
 horizontal_alignment = 1
-autowrap_mode = 3
 
-[node name="TapLabel" type="Label" parent="SafeArea/Content/Layout/Page/Box/GachaPage/VBox"]
-unique_name_in_owner = true
+[node name="Rates" type="MarginContainer" parent="SafeArea/Content/Layout/Page/Box/GachaPage/Inner/VBox"]
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 25
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 25
+theme_override_constants/margin_bottom = 0
+
+[node name="RateRow" type="HBoxContainer" parent="SafeArea/Content/Layout/Page/Box/GachaPage/Inner/VBox/Rates"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,94)
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="RateMyth" type="Label" parent="SafeArea/Content/Layout/Page/Box/GachaPage/Inner/VBox/Rates/RateRow"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_horizontal = 3
+size_flags_vertical = 1
+theme_type_variation = &"GradePillLabel"
+theme_override_font_sizes/font_size = 36
+text = "신화 0%"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("13_gradepill")
+theme_data = ExtResource("4_boardtheme")
+
+[node name="RateLegend" type="Label" parent="SafeArea/Content/Layout/Page/Box/GachaPage/Inner/VBox/Rates/RateRow"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_horizontal = 3
+size_flags_vertical = 1
+theme_type_variation = &"GradePillLabel"
+theme_override_font_sizes/font_size = 36
+text = "전설 5%"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("13_gradepill")
+theme_data = ExtResource("4_boardtheme")
+
+[node name="RateHero" type="Label" parent="SafeArea/Content/Layout/Page/Box/GachaPage/Inner/VBox/Rates/RateRow"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_horizontal = 3
+size_flags_vertical = 1
+theme_type_variation = &"GradePillLabel"
+theme_override_font_sizes/font_size = 36
+text = "영웅 30%"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("13_gradepill")
+theme_data = ExtResource("4_boardtheme")
+
+[node name="RateRare" type="Label" parent="SafeArea/Content/Layout/Page/Box/GachaPage/Inner/VBox/Rates/RateRow"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_horizontal = 3
+size_flags_vertical = 1
+theme_type_variation = &"GradePillLabel"
+theme_override_font_sizes/font_size = 36
+text = "희귀 65%"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("13_gradepill")
+theme_data = ExtResource("4_boardtheme")
+
+[node name="PullBox" type="MarginContainer" parent="SafeArea/Content/Layout/Page/Box/GachaPage/Inner/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 0
+
+[node name="PullButton" type="Button" parent="SafeArea/Content/Layout/Page/Box/GachaPage/Inner/VBox/PullBox"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,150)
+mouse_filter = 1
+theme_type_variation = &"HotButton"
+theme_override_font_sizes/font_size = 53
+text = "1회 뽑기  500 코인"
+focus_mode = 0
+
+[node name="TapBox" type="Control" parent="SafeArea/Content/Layout/Page/Box/GachaPage/Inner/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0,64)
+mouse_filter = 2
+
+[node name="TapLabel" type="Label" parent="SafeArea/Content/Layout/Page/Box/GachaPage/Inner/VBox/TapBox"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_type_variation = &"MutedLabel"
-theme_override_font_sizes/font_size = 39
-text = "상자를 눌러 열기"
+theme_override_font_sizes/font_size = 35
+text = "상자를 눌러 뽑기"
 horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="PullButton" type="Button" parent="SafeArea/Content/Layout/Page/Box/GachaPage/VBox"]
-mouse_filter = 1
+[node name="OpeningDots" type="Control" parent="SafeArea/Content/Layout/Page/Box/GachaPage/Inner/VBox/TapBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 144)
-layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 54
-text = "뽑기 ● 500"
-
-[node name="AdButton" type="Button" parent="SafeArea/Content/Layout/Page/Box/GachaPage/VBox"]
-mouse_filter = 1
 visible = false
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 120)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("14_loadingdot")
+
+[node name="AdButton" type="Button" parent="SafeArea/Content/Layout/Page/Box/GachaPage/Inner/VBox"]
 layout_mode = 2
-focus_mode = 0
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0,120)
+mouse_filter = 1
 theme_override_font_sizes/font_size = 39
 text = "광고 보고 ◆ 5 (오늘 0/3)"
+focus_mode = 0
 
-[node name="ShopPage" type="ScrollContainer" parent="SafeArea/Content/Layout/Page/Box"]
+[node name="ShopPage" type="PanelContainer" parent="SafeArea/Content/Layout/Page/Box"]
+layout_mode = 2
 unique_name_in_owner = true
 visible = false
+size_flags_vertical = 3
+mouse_filter = 2
+theme_type_variation = &"WindowPanel"
+
+[node name="Inner" type="PanelContainer" parent="SafeArea/Content/Layout/Page/Box/ShopPage"]
 layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"WindowInnerPanel"
+
+[node name="Clip" type="VBoxContainer" parent="SafeArea/Content/Layout/Page/Box/ShopPage/Inner"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="ShopHint" type="Label" parent="SafeArea/Content/Layout/Page/Box/ShopPage/Inner/Clip"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_fonts/font = ExtResource("15_namefont")
+theme_override_font_sizes/font_size = 30
+text = "선택권은 사용을 누른 뒤 캐릭터를 골라 보세요"
+
+[node name="Scroll" type="ScrollContainer" parent="SafeArea/Content/Layout/Page/Box/ShopPage/Inner/Clip"]
+layout_mode = 2
+unique_name_in_owner = true
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
 
-[node name="Sections" type="VBoxContainer" parent="SafeArea/Content/Layout/Page/Box/ShopPage"]
-unique_name_in_owner = true
+[node name="Sections" type="VBoxContainer" parent="SafeArea/Content/Layout/Page/Box/ShopPage/Inner/Clip/Scroll"]
 layout_mode = 2
+unique_name_in_owner = true
 size_flags_horizontal = 3
-theme_override_constants/separation = 42
+mouse_filter = 2
+theme_override_constants/separation = 36
 
-[node name="RareSection" parent="SafeArea/Content/Layout/Page/Box/ShopPage/Sections" instance=ExtResource("6_section")]
+[node name="RareSection" parent="SafeArea/Content/Layout/Page/Box/ShopPage/Inner/Clip/Scroll/Sections" instance=ExtResource("16_shopgrades")]
 layout_mode = 2
 grade = 1
 
-[node name="HeroSection" parent="SafeArea/Content/Layout/Page/Box/ShopPage/Sections" instance=ExtResource("6_section")]
+[node name="HeroSection" parent="SafeArea/Content/Layout/Page/Box/ShopPage/Inner/Clip/Scroll/Sections" instance=ExtResource("16_shopgrades")]
 layout_mode = 2
 grade = 2
 
-[node name="LegendSection" parent="SafeArea/Content/Layout/Page/Box/ShopPage/Sections" instance=ExtResource("6_section")]
+[node name="LegendSection" parent="SafeArea/Content/Layout/Page/Box/ShopPage/Inner/Clip/Scroll/Sections" instance=ExtResource("16_shopgrades")]
 layout_mode = 2
 grade = 3
 
-[node name="MythSection" parent="SafeArea/Content/Layout/Page/Box/ShopPage/Sections" instance=ExtResource("6_section")]
+[node name="MythSection" parent="SafeArea/Content/Layout/Page/Box/ShopPage/Inner/Clip/Scroll/Sections" instance=ExtResource("16_shopgrades")]
 layout_mode = 2
 grade = 4
 
-[node name="BottomNav" parent="SafeArea/Content/Layout" node_paths=PackedStringArray("top_bar") instance=ExtResource("21_bottom")]
-unique_name_in_owner = true
+[node name="Reveal" parent="SafeArea/Content/Layout" instance=ExtResource("17_gacharevea")]
 layout_mode = 2
-current = 2
+unique_name_in_owner = true
+
+[node name="BottomNav" parent="SafeArea/Content/Layout" node_paths=PackedStringArray("top_bar") instance=ExtResource("18_bottomnav")]
+layout_mode = 2
+unique_name_in_owner = true
 top_bar = NodePath("../TopBar")
+current = 2
 
-[node name="Reveal" parent="." instance=ExtResource("10_reveal")]
-unique_name_in_owner = true
+[node name="CharacterSheet" parent="." instance=ExtResource("19_characters")]
 layout_mode = 1
-
-[node name="CharacterSheet" parent="." instance=ExtResource("7_sheet")]
 unique_name_in_owner = true
-layout_mode = 1
 
-[node name="ConfirmDialog" parent="." instance=ExtResource("8_confirm")]
+[node name="ConfirmDialog" parent="." instance=ExtResource("20_confirmdia")]
+layout_mode = 1
 unique_name_in_owner = true
-layout_mode = 1
 
-[node name="SpotlightOverlay" parent="." instance=ExtResource("13_spotlight")]
+[node name="SpotlightOverlay" parent="." instance=ExtResource("21_spotlighto")]
 
 [node name="GameNavigator" type="Node" parent="."]
-script = ExtResource("11_nav")
+script = ExtResource("22_scenenavig")
 target_scene = "res://scenes/main.tscn"
+transition = 2
 
 [connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/Tabs/GachaTab" to="." method="_on_gacha_tab_pressed"]
 [connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/Tabs/ShopTab" to="." method="_on_shop_tab_pressed"]
-[connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/GachaPage/VBox/Chest" to="." method="_on_pull_requested"]
-[connection signal="opened" from="SafeArea/Content/Layout/Page/Box/GachaPage/VBox/Chest" to="." method="_on_chest_opened"]
-[connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/GachaPage/VBox/PullButton" to="." method="_on_pull_requested"]
-[connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/GachaPage/VBox/AdButton" to="." method="_on_ad_button_pressed"]
-[connection signal="character_chosen" from="SafeArea/Content/Layout/Page/Box/ShopPage/Sections/RareSection" to="." method="_on_character_chosen"]
-[connection signal="use_toggled" from="SafeArea/Content/Layout/Page/Box/ShopPage/Sections/RareSection" to="." method="_on_use_toggled"]
-[connection signal="fuse_requested" from="SafeArea/Content/Layout/Page/Box/ShopPage/Sections/RareSection" to="." method="_on_fuse_requested"]
-[connection signal="character_chosen" from="SafeArea/Content/Layout/Page/Box/ShopPage/Sections/HeroSection" to="." method="_on_character_chosen"]
-[connection signal="use_toggled" from="SafeArea/Content/Layout/Page/Box/ShopPage/Sections/HeroSection" to="." method="_on_use_toggled"]
-[connection signal="fuse_requested" from="SafeArea/Content/Layout/Page/Box/ShopPage/Sections/HeroSection" to="." method="_on_fuse_requested"]
-[connection signal="character_chosen" from="SafeArea/Content/Layout/Page/Box/ShopPage/Sections/LegendSection" to="." method="_on_character_chosen"]
-[connection signal="use_toggled" from="SafeArea/Content/Layout/Page/Box/ShopPage/Sections/LegendSection" to="." method="_on_use_toggled"]
-[connection signal="fuse_requested" from="SafeArea/Content/Layout/Page/Box/ShopPage/Sections/LegendSection" to="." method="_on_fuse_requested"]
-[connection signal="character_chosen" from="SafeArea/Content/Layout/Page/Box/ShopPage/Sections/MythSection" to="." method="_on_character_chosen"]
-[connection signal="use_toggled" from="SafeArea/Content/Layout/Page/Box/ShopPage/Sections/MythSection" to="." method="_on_use_toggled"]
-[connection signal="fuse_requested" from="SafeArea/Content/Layout/Page/Box/ShopPage/Sections/MythSection" to="." method="_on_fuse_requested"]
+[connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/GachaPage/Inner/VBox/Stage/Chest" to="." method="_on_pull_requested"]
+[connection signal="opened" from="SafeArea/Content/Layout/Page/Box/GachaPage/Inner/VBox/Stage/Chest" to="." method="_on_chest_opened"]
+[connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/GachaPage/Inner/VBox/PullBox/PullButton" to="." method="_on_pull_requested"]
+[connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/GachaPage/Inner/VBox/AdButton" to="." method="_on_ad_button_pressed"]
+[connection signal="character_chosen" from="SafeArea/Content/Layout/Page/Box/ShopPage/Inner/Clip/Scroll/Sections/RareSection" to="." method="_on_character_chosen"]
+[connection signal="use_toggled" from="SafeArea/Content/Layout/Page/Box/ShopPage/Inner/Clip/Scroll/Sections/RareSection" to="." method="_on_use_toggled"]
+[connection signal="fuse_requested" from="SafeArea/Content/Layout/Page/Box/ShopPage/Inner/Clip/Scroll/Sections/RareSection" to="." method="_on_fuse_requested"]
+[connection signal="character_chosen" from="SafeArea/Content/Layout/Page/Box/ShopPage/Inner/Clip/Scroll/Sections/HeroSection" to="." method="_on_character_chosen"]
+[connection signal="use_toggled" from="SafeArea/Content/Layout/Page/Box/ShopPage/Inner/Clip/Scroll/Sections/HeroSection" to="." method="_on_use_toggled"]
+[connection signal="fuse_requested" from="SafeArea/Content/Layout/Page/Box/ShopPage/Inner/Clip/Scroll/Sections/HeroSection" to="." method="_on_fuse_requested"]
+[connection signal="character_chosen" from="SafeArea/Content/Layout/Page/Box/ShopPage/Inner/Clip/Scroll/Sections/LegendSection" to="." method="_on_character_chosen"]
+[connection signal="use_toggled" from="SafeArea/Content/Layout/Page/Box/ShopPage/Inner/Clip/Scroll/Sections/LegendSection" to="." method="_on_use_toggled"]
+[connection signal="fuse_requested" from="SafeArea/Content/Layout/Page/Box/ShopPage/Inner/Clip/Scroll/Sections/LegendSection" to="." method="_on_fuse_requested"]
+[connection signal="character_chosen" from="SafeArea/Content/Layout/Page/Box/ShopPage/Inner/Clip/Scroll/Sections/MythSection" to="." method="_on_character_chosen"]
+[connection signal="use_toggled" from="SafeArea/Content/Layout/Page/Box/ShopPage/Inner/Clip/Scroll/Sections/MythSection" to="." method="_on_use_toggled"]
+[connection signal="fuse_requested" from="SafeArea/Content/Layout/Page/Box/ShopPage/Inner/Clip/Scroll/Sections/MythSection" to="." method="_on_fuse_requested"]
 [connection signal="purchase_requested" from="CharacterSheet" to="." method="_on_purchase_requested"]
 [connection signal="lesson_requested" from="CharacterSheet" to="." method="_on_lesson_requested"]
 [connection signal="accepted" from="ConfirmDialog" to="." method="_on_confirm_accepted"]
 [connection signal="trial_started" from="." to="GameNavigator" method="go"]
-[connection signal="closed" from="Reveal" to="." method="_on_reveal_closed"]
+[connection signal="closed" from="SafeArea/Content/Layout/Reveal" to="." method="_on_reveal_closed"]
 [connection signal="tapped" from="SpotlightOverlay" to="." method="_on_spotlight_tapped"]

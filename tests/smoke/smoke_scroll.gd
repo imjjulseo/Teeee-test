@@ -55,14 +55,13 @@ func _pick() -> void:
 			_target = (current_scene as CharacterSelect).carousel().current_page().get_node("%EquipButton")
 			_axis = Vector2.LEFT
 		"shop":
-			_scroll = node("%ShopPage")
+			_scroll = node("%Scroll")
 			_target = (current_scene as ShopScreen).shop_card_for(&"gardener")
 		"puzzle":
-			_scroll = node("%Scroll")
-			_target = (current_scene as PuzzleMenuScreen).buttons()[0]
+			_target = (current_scene as PuzzleMenuScreen).cards()[0].start_button()
 			_axis = Vector2.LEFT
 		"options":
-			_scroll = node("SafeArea/Content/Layout/Page/Box/Scroll")
+			_scroll = node("SafeArea/Content/Page/Window/Box/Clip/Scroll")
 			_target = node("%QuickOptions/%DpadButton")  # 끌어도 패드로 바뀌면 안 된다
 		"achievements":  # 공통 업적이 없어(1128j) 일반 탭은 짧다 → 긴 캐릭터 탭에서 본다
 			_scroll = node("%CharacterScroll")
@@ -80,7 +79,7 @@ func _first_box(scroll: ScrollContainer) -> Node:
 func _visible_child(box: Node) -> Control:
 	var area: Rect2 = _scroll.get_global_rect()
 	for child: Node in box.get_children():
-		if child is Control and not (child is GradeHeader) and (child as Control).visible and area.has_point((child as Control).get_global_rect().get_center()):
+		if child is Control and (child as Control).visible and area.has_point((child as Control).get_global_rect().get_center()):
 			return child
 	return null
 
@@ -150,7 +149,7 @@ func _tick_drag() -> void:
 
 func _scroll_value() -> int:
 	if _scroll == null:
-		return (current_scene as CharacterSelect).carousel().index
+		return (node("%Pager") as SwipePager).index if mode == "puzzle" else (current_scene as CharacterSelect).carousel().index
 	return _scroll.scroll_horizontal if _axis.y == 0.0 else _scroll.scroll_vertical
 
 

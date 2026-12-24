@@ -1,7 +1,7 @@
 class_name MainMenu
 extends Control
-## 메인 화면 (기획서 8.1장, E38). 위 줄(TopBar), 경험치 2배 칸(충전 수, E44)과 설정 톱니바퀴, 로고, BEST 최고점, 시작 칸, 아래 줄(BottomNav).
-## 아래 줄 가운데 캐릭터 블록을 위로 밀면 블록이 시작 칸으로 올라가 게임이 시작된다. 누르면 캐릭터 화면 (BottomNav).
+## 메인 화면 (기획서 8.1장, E38 · E61). 위 줄(TopBar), 경험치 2배 칸(충전 수, E44), 로고, BEST 최고점, 장착한 캐릭터, 아래 줄(BottomNav).
+## 아래 줄 가운데 빨간 버튼을 위로 밀거나 누르면 버튼이 캐릭터 자리로 올라가며 게임이 시작된다 (BottomNav.start_swiped).
 ## 메뉴 버튼은 튜토리얼 흐름(TutorialFlow)에 따라 열린다. 첫 뽑기 유도 단계에서는 밀어도 상점으로 간다 (shop_requested).
 ## 씬 전환은 main_menu.tscn에서 signal → SceneNavigator로 연결한다.
 
@@ -13,7 +13,7 @@ signal shop_requested
 @export var progression: ProgressionConfig
 ## 판을 이만큼 하기 전까지 스와이프 안내를 보인다.
 @export var hint_games: int = 3
-## 블록이 시작 칸으로 올라가는 시간, 안내가 깜빡이는 주기.
+## 버튼이 캐릭터 자리로 올라가는 시간, 안내가 깜빡이는 주기.
 @export var start_fly_time: float = 0.2
 @export var hint_period: float = 1.2
 ## 저장 파일. 비어 있으면 SaveData 기본 경로 (테스트·스모크는 SaveData.path_override).
@@ -41,7 +41,7 @@ func _ready() -> void:
 	_reduce_motion = OptionsStore.new(save_path).reduce_motion
 	_top_bar.setup(save_path)
 	_nav.setup(save_path)
-	_best_label.text = str(BestScoreStore.new(save_path).best)
+	_best_label.text = NumberText.with_commas(BestScoreStore.new(save_path).best)
 	_show_boosts()
 	_show_ghost()
 	_show_hint()
@@ -119,7 +119,7 @@ func shown_boosts() -> int:
 	return filled
 
 
-## 홈 블록을 시작 칸(최고점 아래 블록 자리)까지 끌어 올릴 수 있게 한다. 자리가 정해진 뒤에 잰다.
+## 시작 버튼을 캐릭터 자리까지 끌어 올릴 수 있게 한다. 자리가 정해진 뒤에 잰다.
 func _set_block_reach() -> void:
 	await get_tree().process_frame
 	if is_inside_tree():
@@ -140,7 +140,7 @@ func _show_hint() -> void:
 		tween.tween_property(_hint, "modulate:a", 1.0, hint_period / 2.0).set_trans(Tween.TRANS_SINE)
 
 
-## 블록을 위로 밀었다 (main_menu.tscn에서 BottomNav.start_swiped에 연결).
+## 시작 버튼을 위로 밀었거나 눌렀다 (main_menu.tscn에서 BottomNav.start_swiped에 연결).
 func _on_start_swiped() -> void:
 	if _starting:
 		return

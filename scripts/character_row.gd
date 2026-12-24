@@ -1,6 +1,6 @@
 class_name CharacterRow
 extends PanelContainer
-## HUD 캐릭터 줄 (족보 카드 아래 한 줄): 왼쪽 아이콘(캐릭터 이미지, 없으면 캐릭터 색 칸에 이름 첫 글자),
+## HUD 캐릭터 줄 (족보 카드 아래 한 줄): 왼쪽 아이콘(캐릭터 색 칸에 흰 아이콘, 없으면 이름 첫 글자),
 ## 가운데 윗줄 = 이름 · 상태 글(남은 초 등, 없으면 능력 이름), 아랫줄 = 등급 문자 · 큰 칸 표시(남은 와일드·탄 등) ·
 ## 지속 효과 남은 시간 막대(줄 끝까지, 효과가 없으면 캐릭터 색의 짧은 선), 오른쪽에 능력 발동 족보 점(발동형).
 ## 찬 칸이 있으면 같은 수를 글로 다시 쓰지 않는다 (능력 이름도 채우지 않음).
@@ -56,12 +56,14 @@ func show_character(character: CharacterData) -> void:
 	_grade.text = character.grade_letter()
 	_grade.visible = not _grade.text.is_empty()
 	var has_art: bool = _portrait.show_icon(character)
+	var inset: float = theme_data.character_icon_inset if character.icon != null else 0.0  # 한 장 이미지는 칸 가득
+	_portrait.set_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, roundi(inset))
 	_initial.visible = not has_art
 	_initial.text = character.display_name.left(1)
 	var icon_box: StyleBox = _icon.get_theme_stylebox("panel")
 	if icon_box is StyleBoxFlat:
 		var icon_style: StyleBoxFlat = icon_box.duplicate() as StyleBoxFlat
-		icon_style.bg_color = Color.TRANSPARENT if has_art else _accent
+		icon_style.bg_color = Color.TRANSPARENT if has_art and character.icon == null else _icon_color(character)
 		_icon.add_theme_stylebox_override("panel", icon_style)
 	if _style != null:
 		_style.border_color = _accent
@@ -71,6 +73,12 @@ func show_character(character: CharacterData) -> void:
 	var band: Color = _accent
 	band.a = theme_data.character_row_sheen_alpha
 	(_sheen.material as ShaderMaterial).set_shader_parameter("band_color", band)
+
+
+## 아이콘 칸 바탕: 캐릭터 색. 흰 아이콘이 묻힐 만큼 밝으면 메뉴 타일 색 (메뉴에서 보던 얼굴과 같게).
+func _icon_color(character: CharacterData) -> Color:
+	var hides_icon: bool = character.icon != null and _accent.get_luminance() > theme_data.character_icon_max_luminance
+	return character.menu_color() if hides_icon else _accent
 
 
 ## 지속 효과 중이라 캐릭터 족보가 채워지지 않는 동안 족보 점을 흐리게 한다 (1128j).

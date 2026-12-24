@@ -16,7 +16,9 @@ extends Resource
 @export var characters_icon: Texture2D
 @export var achievements_icon: Texture2D
 @export var puzzle_icon: Texture2D
-## 메인의 설정 톱니바퀴 (경험치 2배 칸 오른쪽, 비면 코드로 그린 톱니바퀴).
+## 가운데 시작 버튼의 화살표.
+@export var play_icon: Texture2D
+## 위 줄의 설정 톱니바퀴 (비면 코드로 그린 톱니바퀴).
 @export var options_icon: Texture2D
 
 @export_group("Main")
@@ -24,11 +26,10 @@ extends Resource
 @export var swipe_hint: Texture2D
 
 @export_group("Screens")
-## 레벨 화면 뒤로가기 ("‹" 대신).
-@export var back_icon: Texture2D
-## 캐릭터 화면 좌우 화살표 ("‹" "›" 대신).
-@export var left_arrow: Texture2D
-@export var right_arrow: Texture2D
+## 창 닫기 (설정 · 상점 설명창, "×" 대신).
+@export var close_icon: Texture2D
+## 업적 화면 "모두 받기" 앞 그림.
+@export var download_icon: Texture2D
 ## 잠긴 퍼즐 판 자물쇠 ("잠김" 글자 대신).
 @export var lock_icon: Texture2D
 ## 별점의 채운 별 · 빈 별 ("★" "☆" 대신).

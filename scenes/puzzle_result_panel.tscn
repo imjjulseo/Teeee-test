@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/puzzle_result_panel.gd" id="1_panel"]
+[ext_resource type="Script" path="res://scripts/puzzle_result_panel.gd" id="1_puzzleresu"]
+[ext_resource type="PackedScene" path="res://scenes/color_tiles.tscn" id="2_colortiles"]
+[ext_resource type="PackedScene" path="res://scenes/star_row.tscn" id="3_starrow"]
 
 [node name="PuzzleResultPanel" type="Control"]
 layout_mode = 3
@@ -9,7 +11,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_panel")
+script = ExtResource("1_puzzleresu")
 
 [node name="Dim" type="Panel" parent="."]
 layout_mode = 1
@@ -20,101 +22,151 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"DimPanel"
 
-[node name="Card" type="PanelContainer" parent="."]
+[node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -450.0
-offset_top = -390.0
-offset_right = 450.0
-offset_bottom = 390.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_type_variation = &"CardPanel"
+mouse_filter = 2
 
-[node name="VBox" type="VBoxContainer" parent="Card"]
+[node name="Card" type="PanelContainer" parent="Center"]
 layout_mode = 2
-theme_override_constants/separation = 27
-alignment = 1
-
-[node name="ResultStars" type="Label" parent="Card/VBox"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"AccentLabel"
-theme_override_font_sizes/font_size = 108
-text = "★★★"
-horizontal_alignment = 1
+custom_minimum_size = Vector2(986,0)
+theme_type_variation = &"PopupWindowPanel"
 
-[node name="ResultHead" type="Label" parent="Card/VBox"]
-unique_name_in_owner = true
+[node name="Inner" type="PanelContainer" parent="Center/Card"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 54
+mouse_filter = 1
+theme_type_variation = &"WindowInnerPanel"
+
+[node name="VBox" type="VBoxContainer" parent="Center/Card/Inner"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 30
+
+[node name="TilesBox" type="MarginContainer" parent="Center/Card/Inner/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 6
+
+[node name="Tiles" parent="Center/Card/Inner/VBox/TilesBox" instance=ExtResource("2_colortiles")]
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="Paper" type="PanelContainer" parent="Center/Card/Inner/VBox"]
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"PaperCardPanel"
+
+[node name="PaperBox" type="VBoxContainer" parent="Center/Card/Inner/VBox/Paper"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 30
+
+[node name="ResultHead" type="Label" parent="Center/Card/Inner/VBox/Paper/PaperBox"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_type_variation = &"InkHeadingLabel"
+theme_override_font_sizes/font_size = 60
 text = "최소 수로 성공!"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="ResultDetail" type="Label" parent="Card/VBox"]
-unique_name_in_owner = true
+[node name="ResultStars" parent="Center/Card/Inner/VBox/Paper/PaperBox" instance=ExtResource("3_starrow")]
 layout_mode = 2
-theme_type_variation = &"DimLabel"
-theme_override_font_sizes/font_size = 36
+unique_name_in_owner = true
+star_size = 169.0
+middle_size = 205.0
+
+[node name="ResultCount" type="Label" parent="Center/Card/Inner/VBox/Paper/PaperBox"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_type_variation = &"InkHeadingLabel"
+theme_override_font_sizes/font_size = 50
+text = "내 기록 9수"
+horizontal_alignment = 1
+
+[node name="ResultDetail" type="Label" parent="Center/Card/Inner/VBox/Paper/PaperBox"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_type_variation = &"RecordCaptionLabel"
+theme_override_font_sizes/font_size = 44
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="ReplayButton" type="Button" parent="Card/VBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 126)
+[node name="ResultNote" type="Label" parent="Center/Card/Inner/VBox/Paper/PaperBox"]
 layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 42
+unique_name_in_owner = true
+custom_minimum_size = Vector2(600,96)
+size_flags_horizontal = 4
+theme_type_variation = &"PillAccentLabel"
+theme_override_font_sizes/font_size = 40
+text = "첫 클리어 보상 20 코인"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ReplayButton" type="Button" parent="Center/Card/Inner/VBox"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,170)
+theme_override_font_sizes/font_size = 58
 text = "정답 보기"
-
-[node name="NextButton" type="Button" parent="Card/VBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 138)
-layout_mode = 2
 focus_mode = 0
+
+[node name="NextButton" type="Button" parent="Center/Card/Inner/VBox"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,190)
 theme_type_variation = &"HotButton"
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 62
 text = "다음"
-
-[node name="Row" type="HBoxContainer" parent="Card/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 18
-
-[node name="RetryButton" type="Button" parent="Card/VBox/Row"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 126)
-layout_mode = 2
-size_flags_horizontal = 3
 focus_mode = 0
-theme_override_font_sizes/font_size = 42
-text = "다시 하기"
 
-[node name="ExitButton" type="Button" parent="Card/VBox/Row"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 126)
+[node name="Row" type="HBoxContainer" parent="Center/Card/Inner/VBox"]
 layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-theme_override_font_sizes/font_size = 42
-text = "나가기"
+mouse_filter = 2
+theme_override_constants/separation = 20
 
-[node name="TapHint" type="Label" parent="Card/VBox"]
+[node name="RetryButton" type="Button" parent="Center/Card/Inner/VBox/Row"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,164)
+size_flags_horizontal = 3
+theme_type_variation = &"SlateButton"
+theme_override_font_sizes/font_size = 48
+text = "다시 도전"
+focus_mode = 0
+
+[node name="ExitButton" type="Button" parent="Center/Card/Inner/VBox/Row"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,164)
+size_flags_horizontal = 3
+theme_type_variation = &"SlateButton"
+theme_override_font_sizes/font_size = 42
+text = "퍼즐 선택으로"
+focus_mode = 0
+
+[node name="TapHint" type="Label" parent="Center/Card/Inner/VBox"]
+layout_mode = 2
 unique_name_in_owner = true
 visible = false
-layout_mode = 2
-theme_type_variation = &"DimLabel"
+custom_minimum_size = Vector2(0,60)
+theme_type_variation = &"MutedLabel"
 theme_override_font_sizes/font_size = 36
 text = "화면을 눌러 계속"
 horizontal_alignment = 1
+vertical_alignment = 1
 
 [connection signal="gui_input" from="Dim" to="." method="_on_tap_area_input"]
-[connection signal="gui_input" from="Card" to="." method="_on_tap_area_input"]
-[connection signal="pressed" from="Card/VBox/ReplayButton" to="." method="_on_replay_button_pressed"]
-[connection signal="pressed" from="Card/VBox/Row/RetryButton" to="." method="_on_retry_button_pressed"]
-[connection signal="pressed" from="Card/VBox/Row/ExitButton" to="." method="_on_exit_button_pressed"]
-[connection signal="pressed" from="Card/VBox/NextButton" to="." method="_on_next_button_pressed"]
+[connection signal="gui_input" from="Center/Card" to="." method="_on_tap_area_input"]
+[connection signal="pressed" from="Center/Card/Inner/VBox/ReplayButton" to="." method="_on_replay_button_pressed"]
+[connection signal="pressed" from="Center/Card/Inner/VBox/Row/RetryButton" to="." method="_on_retry_button_pressed"]
+[connection signal="pressed" from="Center/Card/Inner/VBox/Row/ExitButton" to="." method="_on_exit_button_pressed"]
+[connection signal="pressed" from="Center/Card/Inner/VBox/NextButton" to="." method="_on_next_button_pressed"]

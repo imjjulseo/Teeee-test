@@ -1,95 +1,188 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/top_bar.gd" id="1_bar"]
-[ext_resource type="Resource" path="res://resources/progression.tres" id="2_progression"]
-[ext_resource type="PackedScene" path="res://scenes/wallet_view.tscn" id="3_wallet"]
-[ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="4_token"]
-[ext_resource type="Script" path="res://scripts/scene_navigator.gd" id="5_nav"]
+[ext_resource type="Script" path="res://scripts/top_bar.gd" id="1_topbar"]
+[ext_resource type="Resource" path="res://resources/progression.tres" id="2_progressio"]
+[ext_resource type="Script" path="res://scripts/page_column.gd" id="3_pagecolumn"]
+[ext_resource type="PackedScene" path="res://scenes/wallet_view.tscn" id="4_walletview"]
+[ext_resource type="Script" path="res://scripts/gear_icon.gd" id="5_gearicon"]
+[ext_resource type="Script" path="res://scripts/ui_image.gd" id="6_uiimage"]
+[ext_resource type="Resource" path="res://resources/ui_assets.tres" id="7_uiassets"]
+[ext_resource type="Script" path="res://scripts/scene_navigator.gd" id="8_scenenavig"]
 
-[node name="TopBar" type="PanelContainer"]
-theme_type_variation = &"TopBarPanel"
-script = ExtResource("1_bar")
-progression = ExtResource("2_progression")
+[node name="TopBar" type="Control"]
+custom_minimum_size = Vector2(0,172)
+mouse_filter = 2
+script = ExtResource("1_topbar")
+progression = ExtResource("2_progressio")
 
-[node name="HBox" type="HBoxContainer" parent="."]
-layout_mode = 2
-theme_override_constants/separation = 30
-
-[node name="LevelButton" type="Button" parent="HBox"]
+[node name="Plate" type="Panel" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(345, 123)
-layout_mode = 2
-focus_mode = 0
-
-[node name="LevelBox" type="VBoxContainer" parent="HBox/LevelButton"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 27.0
-offset_top = 12.0
-offset_right = -27.0
-offset_bottom = -12.0
+offset_top = -400.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = 9
-alignment = 1
+theme_type_variation = &"HeaderPanel"
 
-[node name="LevelLabel" type="Label" parent="HBox/LevelButton/LevelBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 48
-text = "Lv 1"
-
-[node name="ExpBar" type="ColorRect" parent="HBox/LevelButton/LevelBox"]
-custom_minimum_size = Vector2(0, 15)
-layout_mode = 2
-mouse_filter = 2
-script = ExtResource("4_token")
-token = &"track"
-
-[node name="ExpFill" type="ColorRect" parent="HBox/LevelButton/LevelBox/ExpBar"]
+[node name="Column" type="MarginContainer" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 9
+anchors_preset = 15
+anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 47
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 47
+theme_override_constants/margin_bottom = 44
+mouse_filter = 2
+script = ExtResource("3_pagecolumn")
+
+[node name="Row" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="LevelButton" type="Button" parent="Column/Row"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(327,106)
+size_flags_vertical = 8
+theme_type_variation = &"LevelButton"
+focus_mode = 0
+
+[node name="LevelBox" type="Control" parent="Column/Row/LevelButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 21.0
+offset_top = 14.0
+offset_right = -21.0
+offset_bottom = -14.0
+grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("4_token")
-token = &"info"
 
-[node name="ClaimMark" type="Label" parent="HBox/LevelButton"]
+[node name="LevelLabel" type="Label" parent="Column/Row/LevelButton/LevelBox"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+offset_left = 3.0
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"LevelLabel"
+theme_override_font_sizes/font_size = 37
+text = "Lv 1"
+vertical_alignment = 1
+
+[node name="ExpBar" type="Panel" parent="Column/Row/LevelButton/LevelBox"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -16.0
+offset_bottom = -5.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+clip_children = 2
+theme_type_variation = &"LevelTrackPanel"
+
+[node name="ExpFill" type="Panel" parent="Column/Row/LevelButton/LevelBox/ExpBar"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"LevelFillPanel"
+
+[node name="ClaimMark" type="Label" parent="Column/Row/LevelButton"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
-anchors_preset = 1
+anchors_preset = -1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -120.0
-offset_top = 12.0
-offset_right = -24.0
-offset_bottom = 57.0
-grow_horizontal = 0
-theme_type_variation = &"AccentLabel"
-theme_override_font_sizes/font_size = 36
+offset_left = -126.0
+offset_top = -12.0
+offset_right = -30.0
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"ClaimMarkLabel"
+theme_override_font_sizes/font_size = 30
 text = "받기"
-horizontal_alignment = 2
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="Spacer" type="Control" parent="HBox"]
+[node name="Space" type="Control" parent="Column/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="WalletLabel" parent="HBox" instance=ExtResource("3_wallet")]
-unique_name_in_owner = true
+[node name="WalletLabel" parent="Column/Row" instance=ExtResource("4_walletview")]
 layout_mode = 2
-font_size = 48
+unique_name_in_owner = true
+size_flags_vertical = 8
+
+[node name="OptionsButton" type="Button" parent="Column/Row"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100,106)
+size_flags_vertical = 8
+flat = true
+focus_mode = 0
+
+[node name="Gear" type="Control" parent="Column/Row/OptionsButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 17.0
+offset_top = 40.0
+offset_right = -17.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_gearicon")
+
+[node name="Icon" type="TextureRect" parent="Column/Row/OptionsButton" node_paths=PackedStringArray("fallback")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 17.0
+offset_top = 40.0
+offset_right = -17.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("6_uiimage")
+assets = ExtResource("7_uiassets")
+slot = &"options_icon"
+fallback = NodePath("../Gear")
 
 [node name="LevelNavigator" type="Node" parent="."]
 unique_name_in_owner = true
-script = ExtResource("5_nav")
+script = ExtResource("8_scenenavig")
 target_scene = "res://scenes/level_rewards.tscn"
 
-[connection signal="pressed" from="HBox/LevelButton" to="." method="_on_level_button_pressed"]
+[node name="OptionsNavigator" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("8_scenenavig")
+target_scene = "res://scenes/options.tscn"
 
+[connection signal="pressed" from="Column/Row/LevelButton" to="." method="_on_level_button_pressed"]
+[connection signal="pressed" from="Column/Row/OptionsButton" to="." method="_on_options_button_pressed"]

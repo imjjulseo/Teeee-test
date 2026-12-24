@@ -1,13 +1,13 @@
 class_name PuzzleMenuScreen
 extends Control
-## 메뉴 > 퍼즐 (기획서 8.1 · 8.8장, E28·E38): 블록 모으기 판 카드(가로 스크롤, 단계 구분 없이 I번부터, PuzzleMenu).
-## 판마다 미리보기 + 별 + 첫 클리어 코인. 앞 판을 풀어야 다음 판이 열린다. 풀기는 PuzzleRequest를 적고 play_requested
+## 메뉴 > 퍼즐 (기획서 8.1 · 8.8장, E28·E38): 블록 모으기 판 카드를 한 장씩 좌우로 넘긴다(PuzzlePager, 이전 · 다음 버튼, 단계 구분 없이 1번부터, PuzzleMenu).
+## 판마다 미리보기 + 최소 수 + 첫 클리어 코인 또는 별. 앞 판을 풀어야 다음 판이 열린다. 풀기는 PuzzleRequest를 적고 play_requested
 ## (puzzle_menu.tscn에서 씬 전환). 처음 열면 스포트라이트로 한 번 안내한다 (HTML spotOnce _pz, 튜토리얼 흐름의 마지막 단계).
 
 signal play_requested
 
 @export var book: PuzzleBook
-@export var board_button_scene: PackedScene
+@export var board_card_scene: PackedScene
 ## 처음 볼 때 안내 문구 (비어 있으면 안내 없이 본 것으로만 적는다).
 @export var tips: FirstViewTips
 @export var spotlight: SpotlightOverlay
@@ -16,11 +16,11 @@ signal play_requested
 
 var store: PuzzleStore
 var menu: PuzzleMenu
-var _buttons: Array[PuzzleBoardButton] = []
+var _cards: Array[PuzzleBoardCard] = []
 var _guides: GuideQueue
 
-@onready var _boards_box: HBoxContainer = %Boards
-@onready var _scroll: ScrollContainer = %Scroll
+@onready var _pager: PuzzlePager = %Pager
+@onready var _window: Control = %Window
 
 
 func _ready() -> void:
@@ -29,20 +29,25 @@ func _ready() -> void:
 	menu = PuzzleMenu.new(book, store)
 	var boards: Array[PuzzleDef] = menu.boards()
 	for i: int in boards.size():
-		var button: PuzzleBoardButton = board_button_scene.instantiate() as PuzzleBoardButton
-		_boards_box.add_child(button)
-		button.setup(boards[i], i + 1, store.stars_of(boards[i].id), menu.pending_reward(boards[i].id), menu.is_open(boards[i].id), i < boards.size() - 1)
-		button.chosen.connect(_on_board_chosen)
-		_buttons.append(button)
+		var id: String = boards[i].id
+		var card: PuzzleBoardCard = board_card_scene.instantiate() as PuzzleBoardCard
+		_pager.add_child(card)
+		card.setup(boards[i], i + 1, menu.min_moves(id), store.stars_of(id), menu.pending_reward(id), menu.is_open(id))
+		card.chosen.connect(_on_board_chosen)
+		_cards.append(card)
+	_pager.begin(boards.size(), _next_to_solve())
 	(%TopBar as TopBar).setup(save_path)
 	(%BottomNav as BottomNav).setup(save_path)
 	_queue_guides(TutorialStore.new(save_path))
-	if is_inside_tree():
-		_scroll_to_next.call_deferred()
 
 
-func buttons() -> Array[PuzzleBoardButton]:
-	return _buttons
+func cards() -> Array[PuzzleBoardCard]:
+	return _cards
+
+
+## 그 번호(0부터)의 판으로 바로 넘긴다 (테스트/디버그용).
+func show_board(index: int) -> void:
+	_pager.go_to(index, false)
 
 
 ## 처음 볼 때 안내가 떠 있는지 / 그 키 (테스트/디버그용).
@@ -55,7 +60,7 @@ func _queue_guides(tutorial: TutorialStore) -> void:
 		tutorial.mark_seen(TutorialStore.SEEN_PUZZLES)
 		return
 	_guides = GuideQueue.new(spotlight, tutorial)
-	var grid: Control = _scroll
+	var grid: Control = _window
 	_guides.add(TutorialStore.SEEN_PUZZLES, tips.puzzles_head, tips.puzzles_text,
 		func() -> Array[Rect2]: return [grid.get_global_rect()] as Array[Rect2])
 	_guides.start(self)
@@ -66,17 +71,21 @@ func _on_spotlight_tapped() -> void:
 		_guides.next()
 
 
-## 처음 열면 풀 차례인 판(열린 마지막 판)이 가운데 오게.
-func _scroll_to_next() -> void:
-	await get_tree().process_frame  # 크기가 정해진 뒤
-	if not is_inside_tree():
-		return
-	var target: PuzzleBoardButton = null
-	for button: PuzzleBoardButton in _buttons:
-		if not button.is_locked():
-			target = button
-	if target != null:
-		_scroll.scroll_horizontal = int(target.get_global_rect().get_center().x - _scroll.get_global_rect().get_center().x) + _scroll.scroll_horizontal
+## 처음 보일 판: 풀 차례인 판 (열린 마지막 판).
+func _next_to_solve() -> int:
+	var last_open: int = 0
+	for i: int in _cards.size():
+		if not _cards[i].is_locked():
+			last_open = i
+	return last_open
+
+
+## 넘길 때마다 "2 / 11"과 이전 · 다음 버튼 (puzzle_menu.tscn에서 연결).
+func _on_pager_scrolled(position_now: float, count: int) -> void:
+	(%CurrentLabel as Label).text = str(roundi(position_now) + 1)
+	(%TotalLabel as Label).text = "/ %d" % count
+	(%PrevButton as Button).disabled = position_now <= 0.5
+	(%NextButton as Button).disabled = position_now >= float(count) - 1.5
 
 
 func _on_board_chosen(id: String) -> void:

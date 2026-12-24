@@ -163,9 +163,9 @@ func test_main_menu_shows_level_wallet_stage_and_character() -> void:
 	menu.save_path = TEST_SAVE
 	menu.notification(Node.NOTIFICATION_READY)
 	assert_eq((menu.get_node("%TopBar/%LevelLabel") as Label).text, "Lv 2")
-	assert_eq((menu.get_node("%TopBar/%WalletLabel") as WalletView).text, "120  ◆ 5", "coin icon replaces the symbol")
+	assert_eq((menu.get_node("%TopBar/%WalletLabel") as WalletView).text, "120  5", "icons replace the symbols")
 	assert_eq((menu.get_node("%BestLabel") as Label).text, "0")
-	assert_eq((menu.get_node("%BottomNav") as BottomNav).block().shown_letter(), "시", "the equipped character on the block")
+	assert_eq((menu.get_node("%GhostBlock") as CharacterBlockView).shown_letter(), "시", "the equipped character on the start slot")
 	for entry: int in MenuUnlocks.Entry.values():
 		assert_true(menu.is_entry_enabled(entry), "entry %d open" % entry)
 	menu.free()

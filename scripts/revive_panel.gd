@@ -6,10 +6,10 @@ extends CanvasLayer
 signal revive_accepted
 signal revive_declined
 
-@onready var _score_label: Label = %ReviveScoreLabel
+@onready var _score_label: FitLabel = %ReviveScoreLabel
 @onready var _revive_button: Button = %ReviveButton
 @onready var _wallet_label: Label = %ReviveWalletLabel
-@onready var _gauge_fill: ColorRect = %ReviveGaugeFill
+@onready var _gauge_fill: Panel = %ReviveGaugeFill
 
 
 func _ready() -> void:
@@ -18,9 +18,9 @@ func _ready() -> void:
 
 ## 부활 제안 내용: 점수, 비용(다이아), 가진 다이아, 부활하면 남는 시간.
 func _on_revive_offered(score: int, cost: int, diamonds: int, seconds: float) -> void:
-	_score_label.text = str(score)
+	_score_label.show_text(NumberText.with_commas(score))
 	_revive_button.text = "◆ %d  부활 +%s초" % [cost, Ability.format_number(seconds)]
-	_wallet_label.text = "보유 ◆ %d" % diamonds
+	_wallet_label.text = "보유 다이아 %s" % NumberText.with_commas(diamonds)
 	_on_revive_countdown(1.0)
 
 
@@ -37,7 +37,7 @@ func _on_state_changed(state: GameFlow.GameState) -> void:
 	var was_visible: bool = visible
 	visible = state == GameFlow.GameState.REVIVE
 	if visible and not was_visible:
-		OverlayIn.play(get_node_or_null("Center") as Control)  # 카드가 커지며 나타남 (HTML ovgIn)
+		OverlayIn.play(%Card as Control)  # 카드가 커지며 나타남 (HTML ovgIn)
 
 
 func _on_revive_button_pressed() -> void:

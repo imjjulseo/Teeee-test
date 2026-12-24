@@ -1,19 +1,18 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/gacha_reveal.gd" id="1_reveal"]
-[ext_resource type="Resource" path="res://resources/board_theme.tres" id="2_theme"]
-[ext_resource type="Script" path="res://scripts/portrait_rect.gd" id="96_portrait"]
+[ext_resource type="Script" path="res://scripts/gacha_reveal.gd" id="1_gacharevea"]
+[ext_resource type="Resource" path="res://resources/board_theme.tres" id="2_boardtheme"]
+[ext_resource type="Script" path="res://scripts/stage_backdrop.gd" id="3_stagebackd"]
+[ext_resource type="PackedScene" path="res://scenes/character_block.tscn" id="4_characterb"]
+[ext_resource type="Script" path="res://scripts/grade_pill.gd" id="5_gradepill"]
+[ext_resource type="FontVariation" path="res://resources/name_font.tres" id="6_namefont"]
 
 [node name="GachaReveal" type="Control"]
-z_index = 2
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("1_reveal")
-theme_data = ExtResource("2_theme")
+visible = false
+size_flags_vertical = 3
+mouse_filter = 2
+script = ExtResource("1_gacharevea")
+theme_data = ExtResource("2_boardtheme")
 
 [node name="Dim" type="Button" parent="."]
 layout_mode = 1
@@ -22,92 +21,132 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+flat = true
 focus_mode = 0
-theme_type_variation = &"DimButtonStrong"
 
 [node name="Center" type="VBoxContainer" parent="."]
 layout_mode = 1
-anchors_preset = 8
+anchors_preset = -1
 anchor_left = 0.5
-anchor_top = 0.5
 anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -300.0
-offset_top = -480.0
-offset_right = 300.0
-offset_bottom = 480.0
+offset_left = -493.0
+offset_top = 36.0
+offset_right = 493.0
+offset_bottom = 1576.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = 60
-alignment = 1
+theme_override_constants/separation = 45
+
+[node name="TitleStrip" type="PanelContainer" parent="Center"]
+layout_mode = 2
+custom_minimum_size = Vector2(0,134)
+mouse_filter = 2
+theme_type_variation = &"TitleStripPanel"
+
+[node name="Title" type="Label" parent="Center/TitleStrip"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"StripTitleLabel"
+theme_override_font_sizes/font_size = 65
+text = "캐릭터 획득"
 
 [node name="Card" type="PanelContainer" parent="Center"]
+layout_mode = 2
 unique_name_in_owner = true
+size_flags_vertical = 3
+mouse_filter = 2
+theme_type_variation = &"PopupWindowPanel"
+
+[node name="Inner" type="PanelContainer" parent="Center/Card"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"RevealCardPanel"
+theme_type_variation = &"WindowInnerPanel"
 
-[node name="VBox" type="VBoxContainer" parent="Center/Card"]
+[node name="VBox" type="VBoxContainer" parent="Center/Card/Inner"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 24
-alignment = 1
+theme_override_constants/separation = 16
 
-[node name="RevealSwatch" type="Panel" parent="Center/Card/VBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(210, 210)
+[node name="Stage" type="Control" parent="Center/Card/Inner/VBox"]
 layout_mode = 2
-size_flags_horizontal = 4
+custom_minimum_size = Vector2(0,722)
 mouse_filter = 2
+script = ExtResource("3_stagebackd")
 
-[node name="Portrait" type="TextureRect" parent="Center/Card/VBox/RevealSwatch"]
+[node name="RevealBlock" parent="Center/Card/Inner/VBox/Stage" instance=ExtResource("4_characterb")]
 unique_name_in_owner = true
-visible = false
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 6.0
-offset_top = 6.0
-offset_right = -6.0
-offset_bottom = -6.0
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -192.0
+offset_top = 166.0
+offset_right = 192.0
+offset_bottom = 550.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-script = ExtResource("96_portrait")
-[node name="RevealName" type="Label" parent="Center/Card/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 66
-text = "이름"
-horizontal_alignment = 1
-autowrap_mode = 3
 
-[node name="RevealGrade" type="Label" parent="Center/Card/VBox"]
+[node name="RevealGrade" type="Label" parent="Center/Card/Inner/VBox/Stage"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 42
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -104.0
+offset_top = 591.0
+offset_right = 104.0
+offset_bottom = 679.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"GradePillLabel"
+theme_override_font_sizes/font_size = 43
 text = "희귀"
 horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("5_gradepill")
+theme_data = ExtResource("2_boardtheme")
 
-[node name="RevealTag" type="Label" parent="Center/Card/VBox"]
-unique_name_in_owner = true
+[node name="RevealName" type="Label" parent="Center/Card/Inner/VBox"]
 layout_mode = 2
-theme_type_variation = &"AccentLabel"
-theme_override_font_sizes/font_size = 45
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,140)
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 88
+text = "이름"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RevealTag" type="Label" parent="Center/Card/Inner/VBox"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_type_variation = &"MutedLabel"
+theme_override_fonts/font = ExtResource("6_namefont")
+theme_override_font_sizes/font_size = 46
 text = "NEW"
 horizontal_alignment = 1
 
-[node name="OkButton" type="Button" parent="Center"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 144)
+[node name="Space" type="Control" parent="Center/Card/Inner/VBox"]
 layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 54
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="OkBox" type="MarginContainer" parent="Center/Card/Inner/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 50
+
+[node name="OkButton" type="Button" parent="Center/Card/Inner/VBox/OkBox"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,165)
+theme_type_variation = &"HotButton"
+theme_override_font_sizes/font_size = 59
 text = "확인"
+focus_mode = 0
 
 [connection signal="pressed" from="Dim" to="." method="_on_dim_pressed"]
-[connection signal="pressed" from="Center/OkButton" to="." method="_on_ok_button_pressed"]
+[connection signal="pressed" from="Center/Card/Inner/VBox/OkBox/OkButton" to="." method="_on_ok_button_pressed"]

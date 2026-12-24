@@ -1,8 +1,7 @@
 class_name RecipeView
 extends PanelContainer
-## 족보 1개 표시: 이미지 카드(플레이 화면)는 족보 길이마다 정해진 색(E60), 그림 카드는 바탕·테두리를 다음에 깰 색으로
-## 은은하게 물들인다(D9, HTML .rc.tint). 칸마다 색 순서를 문양과 함께
-## 왼쪽부터 보여 준다. 아직 안 깬 칸은 어둡게, 깬 칸은 또렷하게, 다음 칸만 흰 고리로 강조. 아래 줄은 "+점수". 로직(RecipeSet)을 읽기만 한다.
+## 족보 1개 표시: 카드를 다음에 깰 색으로 칠한다 (D9 — 이미지 카드는 그 색 그대로, 그림 카드는 은은하게, HTML .rc.tint).
+## 칸마다 색 순서를 문양과 함께 왼쪽부터 보여 준다. 아직 안 깬 칸은 어둡게, 깬 칸은 또렷하게, 다음 칸만 흰 고리로 강조. 아래 줄은 "+점수". 로직(RecipeSet)을 읽기만 한다.
 ## 캐릭터 카드에도 쓴다 (is_ability: 캐릭터 색 테두리, 둘째 줄은 상태 문구 또는 능력 이름).
 ## 연출 (HTML, E32): 칸이 채워지면 그 점이 커지며 번쩍(dotHit), 완성되면 카드가 번쩍이며 작아져 빠지고(cardBreak) 새 카드가
 ## 위에서 내려온다(cardIn). 효과 줄이기면 바로 바꾼다. 수치는 BoardTheme Recipe 그룹.
@@ -20,7 +19,7 @@ extends PanelContainer
 ## 칸은 씬에 최대 길이(건축가 5칸)만큼 있고, 족보 길이만큼만 보인다.
 var _shown_steps: int = 0
 var _panel_style: StyleBoxFlat
-## 이미지 족보 카드 (BoardTheme.recipe_card_texture가 있을 때, 족보 길이마다 정해진 색). 없으면 null → _panel_style.
+## 이미지 족보 카드 (BoardTheme.recipe_card_texture가 있을 때, 다음에 깰 색으로 물들인다). 없으면 null → _panel_style.
 var _card_image: StyleBoxTexture
 var _steps_list: Array[Panel] = []
 var _step_styles: Array[StyleBoxFlat] = []
@@ -221,7 +220,7 @@ func show_recipe(recipe: RecipeSet.Recipe, caption: String = "") -> void:
 		_panel_style.bg_color = theme_data.recipe_card_bg.lerp(tint, theme_data.recipe_tint)
 		_panel_style.border_color = theme_data.recipe_card_bg.lerp(tint, theme_data.recipe_border_tint)
 		if _card_image != null:
-			_card_image.modulate_color = theme_data.recipe_card_color(recipe.length(), _display)
+			_card_image.modulate_color = theme_data.recipe_card_color(recipe.next_color(), _display)
 	_caption = caption
 	_points = recipe.points
 	_steps.visible = true

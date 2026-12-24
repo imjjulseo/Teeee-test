@@ -236,8 +236,8 @@ func _tick_flow() -> void:
 				step_time = 0.0
 			elif flow() != null and flow().state == S.RESULT and step_time > 0.4 and not result_panel.is_guiding() \
 					and TutorialStore.new().has_seen(TutorialStore.SEEN_EXPERIENCE):  # 경험치 안내를 보고 닫은 뒤
-				expect(not (node("ResultPanel/Center/RetryButton") as Control).visible, "first real game → no retry, go to the menu")
-				click_control(node("ResultPanel/Center/MainMenuButton"))
+				expect(not (node("ResultPanel/%RetryButton") as Control).visible, "first real game → no retry, go to the menu")
+				click_control(node("ResultPanel/%MainMenuButton"))
 				controller = null
 				next_step()
 			elif step_time > 6.0:
@@ -280,7 +280,7 @@ func _tick_flow() -> void:
 			if reveal.visible and step_time > 2.5:
 				var id: StringName = (current_scene as ShopScreen).last_result().character.id
 				expect(id == &"gardener", "first pull fixed to the gardener (%s)" % id)
-				click_control(reveal.get_node("Center/OkButton"))
+				click_control(reveal.get_node("%OkButton"))
 				next_step()
 			elif step_time > 6.0:
 				fail("first pull did not open")
@@ -311,7 +311,7 @@ func _tick_flow() -> void:
 				step_time = 0.0
 			elif in_scene("CharacterSelect", 0.4):
 				expect(TutorialStore.new().has_seen(TutorialStore.SEEN_CHARACTERS), "characters seen")
-				click_control(node("%BottomNav/%BlockGesture"))
+				click_control(node("%BottomNav/%CharactersButton"))
 				next_step()
 		13:
 			if in_scene("MainMenu", 0.4):
@@ -330,7 +330,7 @@ func _tick_flow() -> void:
 				next_step()
 		15:
 			if step_time > 0.3:
-				click_control(node("PauseOverlay/Center/MainMenuButton"))
+				click_control(node("PauseOverlay/%MainMenuButton"))
 				controller = null
 				next_step()
 		16:

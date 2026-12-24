@@ -1,13 +1,22 @@
 class_name PuzzleMiniView
 extends Control
-## 퍼즐 판 모양 미리보기 (설정 > 블록 모으기 목록): 모을 블록 칸·내 칸·나머지를 작은 칸으로 그린다.
+## 퍼즐 판 모양 미리보기 (메뉴 > 퍼즐 카드): 모을 블록 칸·내 칸·나머지를 작은 칸으로 그린다. 모양이 있는 줄·칸만 잘라 크게 보인다.
+## 블록 이미지가 있으면 그 이미지로, 없으면 색 칸으로.
 
-@export var target_color: Color = Color("5b8def")
+@export var target_texture: Texture2D
+@export var player_texture: Texture2D
+@export var target_color: Color = Color("ffbc18")
 @export var player_color: Color = Color.WHITE
-@export var other_color: Color = Color(1, 1, 1, 0.12)
-@export var gap: float = 3.0
+@export var other_color: Color = Color(1, 1, 1, 0.1)
+## 칸 사이 간격 (칸 크기에 대한 비율), 가장 큰 칸(px).
+@export var gap_ratio: float = 0.08
+@export var max_cell: float = 99.0
 
 var _def: PuzzleDef
+
+
+func _init() -> void:
+	resized.connect(queue_redraw)
 
 
 func show_def(def: PuzzleDef) -> void:
@@ -15,13 +24,37 @@ func show_def(def: PuzzleDef) -> void:
 	queue_redraw()
 
 
+## 블록과 내가 있는 칸만 담는 가장 작은 네모.
+func _used_area() -> Rect2i:
+	var area: Rect2i = Rect2i(_def.player_cell(), Vector2i.ONE)
+	for cell: Vector2i in _def.target_cells():
+		area = area.merge(Rect2i(cell, Vector2i.ONE))
+	return area
+
+
 func _draw() -> void:
 	if _def == null or _def.size() == 0:
 		return
-	var n: int = _def.size()
-	var step: float = minf(size.x, size.y) / n
-	for y: int in n:
-		for x: int in _def.rows[y].length():
-			var mark: String = _def.rows[y][x]
-			var color: Color = target_color if mark == PuzzleDef.TARGET else (player_color if mark == PuzzleDef.PLAYER else other_color)
-			draw_rect(Rect2(Vector2(x, y) * step, Vector2.ONE * (step - gap)), color)
+	var area: Rect2i = _used_area()
+	var step: float = minf(minf(size.x / area.size.x, size.y / area.size.y), max_cell * (1.0 + gap_ratio))
+	var side: float = step / (1.0 + gap_ratio)
+	var origin: Vector2 = (size - Vector2(area.size) * step + Vector2.ONE * (step - side)) / 2.0
+	for y: int in area.size.y:
+		for x: int in area.size.x:
+			var cell: Vector2i = area.position + Vector2i(x, y)
+			_draw_cell(Rect2(origin + Vector2(x, y) * step, Vector2.ONE * side), _def.rows[cell.y][cell.x])
+
+
+func _draw_cell(rect: Rect2, mark: String) -> void:
+	var texture: Texture2D = target_texture if mark == PuzzleDef.TARGET else (player_texture if mark == PuzzleDef.PLAYER else null)
+	if texture != null:
+		draw_texture_rect(texture, rect, false)
+		return
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.bg_color = target_color if mark == PuzzleDef.TARGET else other_color
+	box.set_corner_radius_all(int(rect.size.x * 0.1))
+	if mark == PuzzleDef.PLAYER:  # 내 자리: 흰 테두리 빈칸
+		box.draw_center = false
+		box.border_color = player_color
+		box.set_border_width_all(maxi(int(rect.size.x * 0.05), 2))
+	draw_style_box(box, rect)

@@ -1,15 +1,15 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/filter_chip.gd" id="1_chip"]
+[ext_resource type="Script" path="res://scripts/filter_chip.gd" id="1_filterchip"]
 
 [node name="FilterChip" type="Button"]
+custom_minimum_size = Vector2(91,91)
 mouse_filter = 1
-custom_minimum_size = Vector2(0, 96)
-focus_mode = 0
-theme_override_font_sizes/font_size = 36
 theme_type_variation = &"ChipButton"
 toggle_mode = true
+theme_override_font_sizes/font_size = 30
 text = "전체"
-script = ExtResource("1_chip")
+focus_mode = 0
+script = ExtResource("1_filterchip")
 
 [connection signal="pressed" from="." to="." method="_on_pressed"]

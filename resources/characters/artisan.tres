@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bgwe17jyq7rbk" path="res://scripts/logic/character_data.gd" id="1_char"]
 [ext_resource type="Script" uid="uid://db8xdb5wtujdp" path="res://scripts/logic/abilities/artisan_ability.gd" id="2_ability"]
+[ext_resource type="Texture2D" path="res://assets/characters/artisan_icon.png" id="3_icon"]
 
 [sub_resource type="Resource" id="Ability_1"]
 script = ExtResource("2_ability")
@@ -18,6 +19,8 @@ ability_description = "족보가 4칸 두 장만"
 summary = "족보가 4칸 두 장만 나와요"
 detail_effect = "족보가 4칸짜리 두 장만 나와요."
 condition_colors = PackedInt32Array()
+icon = ExtResource("3_icon")
+tile_color = Color(0.937255, 0.619608, 0.0980392, 1)
 accent_color = Color(0.909804, 0.752941, 0.490196, 1)
 player_fill = Color(0.200157, 0.165647, 0.107843, 1)
 player_border = Color(0.909804, 0.752941, 0.490196, 1)

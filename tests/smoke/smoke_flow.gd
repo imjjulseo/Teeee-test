@@ -62,9 +62,9 @@ func _tick_result() -> void:
 		4:
 			if flow().state == S.RESULT and ((node("ResultPanel/%FinalScoreLabel") as Label).text == str(_points) or step_time > 16.0):  # 점수가 차오른 뒤
 				expect((node("ResultPanel/%FinalScoreLabel") as Label).text == str(_points), "final score %d" % _points)
-				expect((node("ResultPanel/%CharacterBestLabel") as Label).text == "기본 최고점\n%d" % _points, "character best (%s)" % (node("ResultPanel/%CharacterBestLabel") as Label).text)
+				expect((node("ResultPanel/%CharacterBestLabel") as Label).text == str(_points), "character best (%s)" % (node("ResultPanel/%CharacterBestLabel") as Label).text)
 				expect(BestScoreStore.new().best_of(&"basic") == _points, "character best saved")
-				expect((node("ResultPanel/%BestScoreLabel") as Label).text == "전체 최고점\n%d" % _points, "best 100 → %d" % _points)
+				expect((node("ResultPanel/%BestScoreLabel") as Label).text == str(_points), "best 100 → %d" % _points)
 				expect(not (node("ResultPanel/%CoinLabel") as Label).text.contains("+"), "held coins, not the earned amount (%s)" % (node("ResultPanel/%CoinLabel") as Label).text)
 				var run_coins: int = RunRewards.compute(_points, session().stats.play_time, session().get_config().game_duration, session().collected_coins(), 1, 0, progression).coins  # 레벨 보상은 레벨 화면에서
 				expect(ProgressStore.new().coins == run_coins, "coins saved (%d, expected %d)" % [ProgressStore.new().coins, run_coins])
@@ -77,7 +77,7 @@ func _tick_result() -> void:
 						"log row: basic / result / %d (%s)" % [_points, ",".join(rows[0])])
 					expect(int(rows[0][8]) >= 1 and int(rows[0][9]) >= 1, "log counts the match and the recipe")
 				shot("result")
-				(node("ResultPanel/Center/RetryButton") as Button).pressed.emit()
+				(node("ResultPanel/%RetryButton") as Button).pressed.emit()
 				next_step()
 		5:
 			if step_time > 0.3:
@@ -91,9 +91,9 @@ func _tick_result() -> void:
 				next_step()
 		6:
 			if flow().state == S.RESULT and step_time > 0.2:
-				expect((node("ResultPanel/%BestScoreLabel") as Label).text == "전체 최고점\n%d" % _points, "best kept")
+				expect((node("ResultPanel/%BestScoreLabel") as Label).text == str(_points), "best kept")
 				expect(not (node("ResultPanel/%NewBestLabel") as Label).visible, "no NEW BEST")
-				(node("ResultPanel/Center/MainMenuButton") as Button).pressed.emit()
+				(node("ResultPanel/%MainMenuButton") as Button).pressed.emit()
 				controller = null
 				next_step()
 		7:
@@ -113,7 +113,7 @@ func _tick_abandon() -> void:
 		1:
 			if step_time > 0.2:
 				expect(flow().state == S.PAUSED, "paused")
-				var restart: Button = node("PauseOverlay/Center/RestartButton")
+				var restart: Button = node("PauseOverlay/%RestartButton")
 				expect(restart.is_visible_in_tree(), "Restart on pause screen")
 				_old_session = session()
 				click_control(restart)
@@ -127,7 +127,7 @@ func _tick_abandon() -> void:
 		3:
 			if step_time > 0.2:
 				expect(flow().state == S.PAUSED, "can pause before the first move")
-				var button: Button = node("PauseOverlay/Center/MainMenuButton")
+				var button: Button = node("PauseOverlay/%MainMenuButton")
 				expect(button.is_visible_in_tree(), "Menu on pause screen")
 				click_control(button)
 				controller = null

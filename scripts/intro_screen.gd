@@ -24,7 +24,7 @@ func _ready() -> void:
 	var logo: Texture2D = ui_assets.logo if ui_assets != null else null
 	(%LogoImage as TextureRect).texture = logo
 	(%LogoImage as TextureRect).visible = logo != null
-	(%Logo as Label).visible = logo == null
+	(%Logo as Control).visible = logo == null
 	_reduce_motion = OptionsStore.new().reduce_motion
 
 

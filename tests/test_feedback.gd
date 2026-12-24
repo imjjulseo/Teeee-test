@@ -85,3 +85,35 @@ func test_each_color_has_a_distinct_glyph() -> void:
 		assert_false(shapes.has(shape), "color %d glyph is unique" % color)
 		shapes.append(shape)
 	assert_eq(theme_data.glyph_for(Board.NO_COLOR), GlyphView.Shape.NONE)
+
+
+## 시간 칸이 곧 막대다 (E61): 남은 비율만큼 차 있고, 한 자릿수가 되면 막대 색이 바뀐다.
+func test_time_cell_is_the_gauge() -> void:
+	var hud: Hud = (load("res://scenes/hud.tscn") as PackedScene).instantiate() as Hud
+	var channel: HudChannel = HudChannel.new()
+	var wired: int = SceneWiring.connect_like("res://scenes/main.tscn", {"GameController/HudChannel": channel, "Hud": hud}, PackedStringArray(["Hud"]))
+	assert_true(wired > 0)
+	hud.notification(Node.NOTIFICATION_READY)
+	var fill: TokenRect = hud.get_node("%TimeFill") as TokenRect
+	channel.time_updated.emit(45.0, 0.75, false)
+	assert_near(hud.time_gauge(), 0.75)
+	assert_eq(fill.token, &"time_gauge")
+	channel.time_updated.emit(9.5, 0.16, false)
+	assert_eq([(hud.get_node("%TimeLabel") as Label).text, fill.token], ["9.5", &"time_gauge_low"])
+	channel.time_updated.emit(70.0, 1.2, false)
+	assert_eq([hud.time_gauge(), fill.token], [1.0, &"time_gauge"], "never wider than the cell")
+	hud.free()
+	channel.free()
+
+
+## 화면 전환은 표현일 뿐이라 그릴 화면이 없으면(헤드리스) 아무것도 남기지 않는다.
+func test_scene_transition_does_nothing_without_a_screen() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var theme_data: BoardTheme = BoardTheme.new()
+	assert_true(SceneTransition.begin(tree, SceneTransition.Kind.PUSH_FROM_BOTTOM, theme_data) == null)
+	for kind: int in SceneTransition.Kind.values():
+		assert_true(kind == SceneTransition.Kind.NONE or SceneTransition.time_of(kind as SceneTransition.Kind, theme_data) > 0.0, "time for %d" % kind)
+
+
+func test_numbers_have_thousands_separators() -> void:
+	assert_eq([NumberText.with_commas(0), NumberText.with_commas(999), NumberText.with_commas(12345), NumberText.with_commas(-1000000)], ["0", "999", "12,345", "-1,000,000"])

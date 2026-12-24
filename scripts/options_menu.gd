@@ -1,6 +1,6 @@
 class_name OptionsMenu
 extends Control
-## 설정 화면 (기획서 8.1장): 한 페이지에 조작 방법·마스터 볼륨·효과 줄이기(QuickOptions, 일시정지 화면과 같은 부품),
+## 설정 창 (기획서 8.1장, E61): 위 줄의 톱니바퀴로 열고 ×를 누르면 연 화면으로 돌아간다. 한 페이지에 조작 방법·마스터 볼륨·효과 줄이기(QuickOptions, 일시정지 화면과 같은 부품),
 ## 튜토리얼 다시 보기, 진행 초기화, 디버그.
 ## - 진행 초기화 (HTML resetMeta): 한 번 누르면 "한 번 더 누르면 초기화"로 바뀌고, reset_confirm_time초 안에 다시 누르면
 ##   설정만 남기고 진행을 지운 뒤 progress_reset (메뉴로). 그 시간이 지나면 처음 문구로 돌아간다.
@@ -9,6 +9,9 @@ extends Control
 signal progress_reset
 ## 규칙 튜토리얼을 다시 본다 (씬에서 게임 씬으로 가는 SceneNavigator에 연결).
 signal tutorial_replay_requested
+
+## ×가 돌아갈 화면 (위 줄이 적는다, 비면 메인).
+static var return_scene: String = ""
 
 const RESET_TEXT: String = "진행 초기화"
 const RESET_CONFIRM_TEXT: String = "한 번 더 누르면 초기화"
@@ -28,8 +31,8 @@ var _reset_armed_left: float = 0.0
 func _ready() -> void:
 	_quick.save_path = save_path
 	_quick.reload()
-	(%TopBar as TopBar).setup(save_path)
-	(%BottomNav as BottomNav).setup(save_path)
+	if not OptionsMenu.return_scene.is_empty():
+		(%CloseNavigator as SceneNavigator).target_scene = OptionsMenu.return_scene
 
 
 func _process(delta: float) -> void:
@@ -79,9 +82,3 @@ func _on_tutorial_button_pressed() -> void:
 	_quick.save_pending()
 	PlayRequest.replay_tutorial = true
 	tutorial_replay_requested.emit()
-
-
-## 디버그 패널이 진행을 바꿨다: 위·아래 줄(지갑, 잠금)을 다시 그린다.
-func _on_debug_progress_changed() -> void:
-	(%TopBar as TopBar).refresh()
-	(%BottomNav as BottomNav).refresh()

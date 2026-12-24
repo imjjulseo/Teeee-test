@@ -59,7 +59,7 @@ func _tick_intro() -> void:
 		1:
 			if in_scene("MainMenu", 0.4):
 				expect((node("%TopBar/%LevelLabel") as Label).text == "Lv %d" % LEVEL, "level button")
-				expect((node("%TopBar/%WalletLabel") as WalletView).text == "340  ◆ 25", "wallet (%s)" % (node("%TopBar/%WalletLabel") as WalletView).text)
+				expect((node("%TopBar/%WalletLabel") as WalletView).text == "340  25", "wallet (%s)" % (node("%TopBar/%WalletLabel") as WalletView).text)
 				expect((node("%BestLabel") as Label).text == "0", "best score")
 				expect(not (node("%BottomNav/%ShopButton") as Button).disabled and not (node("%BottomNav/%AchievementsButton") as Button).disabled, "shop and achievements open")
 				expect((current_scene as MainMenu).shows_swipe_hint(), "swipe hint for new players")
@@ -73,8 +73,8 @@ func _tick_intro() -> void:
 				expect(rows.size() == 40, "40 levels (%d)" % rows.size())
 				expect(rows[0].level == 40 and rows[rows.size() - 1].level == 1, "Lv1 at the bottom")
 				expect(rows[rows.size() - 1].rewards_text() == "시작 보드 / 3색, 족보 2칸", "Lv1 reward (%s)" % rows[rows.size() - 1].rewards_text())
-				expect(rows[40 - 10].rewards_text().contains("영웅 선택권") and rows[40 - 10].is_big(), "Lv10 hero ticket: big node")
-				expect(not rows[40 - 9].is_big(), "normal level: small node")
+				expect(rows[40 - 10].rewards_text().contains("영웅 선택권") and rows[40 - 10].has_ticket(), "Lv10 hero ticket")
+				expect(not rows[40 - 9].has_ticket(), "normal level: coins")
 				var current: LevelRewardRow = screen.current_row()
 				expect(current != null and current.level == LEVEL, "current level row")
 				var view: Rect2 = (node("%Scroll") as Control).get_global_rect()
@@ -145,35 +145,33 @@ func _tick_tap() -> void:
 	match step:
 		0:
 			if in_scene("MainMenu", 0.5):
-				expect(not node("%BottomNav").has_node("Buttons/OptionsButton") and node("%BottomNav").has_node("Buttons/CharactersButton"), "settings left the bottom nav, characters joined")
-				click_control(node("%BottomNav/%BlockGesture"))  # 메인에서 홈은 아무 일 없음
-				next_step()
-		1:
-			if step_time > 0.4:
-				expect(current_scene.name == "MainMenu", "home on the main screen stays")
 				click_control(node("%BottomNav/%CharactersButton"))
 				next_step()
-		2:
+		1:
 			if in_scene("CharacterSelect", 0.6):
-				click_control(node("%BottomNav/%BlockGesture"))  # 홈 → 메인
+				click_control(node("%BottomNav/%CharactersButton"))  # 지금 화면 버튼을 다시 → 메인
+				next_step()
+		2:
+			if in_scene("MainMenu", 0.4):
+				click_control(node("%BottomNav/%AchievementsButton"))
 				next_step()
 		3:
-			if in_scene("MainMenu", 0.4):
-				click_control(node("%OptionsButton"))  # 톱니바퀴
+			if in_scene("Achievements", 0.4):
+				click_control(node("%TopBar/%OptionsButton"))  # 톱니바퀴는 메뉴 화면마다
 				next_step()
 		4:
 			if in_scene("OptionsMenu", 0.4):
-				click_control(node("%BottomNav/%BlockGesture"))
+				click_control(node("%CloseButton"))
 				next_step()
 		5:
-			if in_scene("MainMenu", 0.4):
+			if in_scene("Achievements", 0.4):  # 연 화면으로 돌아온다
 				click_control(node("%BottomNav/%ShopButton"))
 				next_step()
 		6:
 			if in_scene("Shop", 0.4):
 				expect((current_scene as ShopScreen).tab == ShopScreen.Tab.GACHA, "the shop opens on gacha")
-				var active: Button = node("%BottomNav/%ShopButton")
-				expect(active.scale.x > 1.0 and active.theme_type_variation == &"NavButtonActive", "this screen's button pops out")
+				var nav: BottomNav = node("%BottomNav") as BottomNav
+				expect(nav.is_popped(MenuUnlocks.Entry.SHOP) and not nav.is_popped(MenuUnlocks.Entry.PUZZLES), "this screen's button pops out")
 				shot("nav_shop")
 				click_control(node("%TopBar/%LevelButton"))
 				next_step()
@@ -183,10 +181,10 @@ func _tick_tap() -> void:
 				next_step()
 		8:
 			if in_scene("Shop", 0.3):
-				click_control(node("%BottomNav/%ShopButton"))
+				click_control(node("%BottomNav/%BlockGesture"))  # 다른 화면의 가운데 버튼은 바로 게임 시작 (E61)
 				next_step()
 		9:
-			if in_scene("MainMenu", 0.3):
+			if in_scene("Main", 0.3):
 				finish()
 
 
@@ -209,16 +207,16 @@ func _tick_sheet() -> void:
 		1:
 			if step_time > 0.2:
 				expect(_page().shown_actions() == PackedStringArray(["장착하기", "튜토리얼 / 체험"]), "owned → equip (%s)" % [_page().shown_actions()])
-				expect((_page().get_node("%CharacterBestLabel") as Label).text == "최고점 0", "character best")
+				expect((_page().get_node("%CharacterBestLabel") as Label).text == "0", "character best")
 				click_control(_page().get_node("%EquipButton"))
 				next_step()
 		2:
 			if step_time > 0.3:
 				expect(CharacterStore.new().selected_id == &"gardener", "equipped")
 				expect(_page().shown_actions() == PackedStringArray(["장착 중", "튜토리얼 / 체험"]) and (_page().get_node("%EquipButton") as Button).disabled, "equipped button")
-				expect((node("%BottomNav") as BottomNav).block().shown_letter() == "정", "nav block follows the equipped character")
+				expect(_page().get_node("%EquipButton").theme_type_variation == &"DoneButton", "green equipped button")
 				shot("sheet_equipped")
-				click_control(node("SafeArea/Content/Layout/Carousel/RightButton"))
+				click_control(node("%RightButton"))
 				next_step()
 		3:
 			if step_time > 0.5:
@@ -257,7 +255,7 @@ func _tick_trial_quit() -> void:
 				next_step()
 		1:
 			if step_time > 0.3:
-				click_control(node("PauseOverlay/Center/MainMenuButton"))
+				click_control(node("PauseOverlay/%MainMenuButton"))
 				controller = null
 				next_step()
 		2:

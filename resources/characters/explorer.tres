@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bgwe17jyq7rbk" path="res://scripts/logic/character_data.gd" id="1_char"]
 [ext_resource type="Script" uid="uid://b2w2f1cpunoks" path="res://scripts/logic/abilities/explorer_ability.gd" id="2_ability"]
+[ext_resource type="Texture2D" path="res://assets/characters/explorer_icon.png" id="3_icon"]
 
 [sub_resource type="Resource" id="Ability_1"]
 script = ExtResource("2_ability")
@@ -17,6 +18,8 @@ ability_description = "3×3 탐험 구역 안에서 매치하면 그 매치로 �
 summary = "점선 구역 안에서 매치하면 그 매치로 찬 족보가 3칸 더 차요"
 detail_effect = "판에 3×3 탐험 구역이 점선으로 표시돼요.\n구역 안에서 매치하면 그 매치로 채워진 족보가 모두 3칸 더 채워져요.\n채워진 족보가 없으면 가장 많이 채워진 족보가 1칸 채워져요.\n쓴 구역은 사라지고 5초 뒤에 다른 곳에 생겨요."
 condition_colors = PackedInt32Array()
+icon = ExtResource("3_icon")
+tile_color = Color(0.882353, 0.576471, 0.0627451, 1)
 accent_color = Color(0.498039, 0.819608, 0.72549, 1)
 player_fill = Color(0.109569, 0.180314, 0.159608, 1)
 player_border = Color(0.498039, 0.819608, 0.72549, 1)

@@ -1,16 +1,17 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/confirm_dialog.gd" id="1_dialog"]
+[ext_resource type="Script" path="res://scripts/confirm_dialog.gd" id="1_confirmdia"]
+[ext_resource type="PackedScene" path="res://scenes/color_tiles.tscn" id="2_colortiles"]
 
 [node name="ConfirmDialog" type="Control"]
-z_index = 2
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_dialog")
+z_index = 2
+script = ExtResource("1_confirmdia")
 
 [node name="Dim" type="Panel" parent="."]
 layout_mode = 1
@@ -31,45 +32,57 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="Card" type="PanelContainer" parent="Center"]
+layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(840, 0)
-layout_mode = 2
-theme_type_variation = &"CardPanel"
+custom_minimum_size = Vector2(920,0)
+theme_type_variation = &"PopupWindowPanel"
 
-[node name="VBox" type="VBoxContainer" parent="Center/Card"]
+[node name="Paper" type="PanelContainer" parent="Center/Card"]
 layout_mode = 2
-theme_override_constants/separation = 42
+mouse_filter = 2
+theme_type_variation = &"PaperCardPanel"
 
-[node name="Message" type="Label" parent="Center/Card/VBox"]
+[node name="VBox" type="VBoxContainer" parent="Center/Card/Paper"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 44
+
+[node name="Tiles" parent="Center/Card/Paper/VBox" instance=ExtResource("2_colortiles")]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="Message" type="Label" parent="Center/Card/Paper/VBox"]
+layout_mode = 2
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 45
+theme_type_variation = &"InkHeadingLabel"
+theme_override_font_sizes/font_size = 48
 text = "할까요?"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Buttons" type="HBoxContainer" parent="Center/Card/VBox"]
+[node name="Buttons" type="HBoxContainer" parent="Center/Card/Paper/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 24
+mouse_filter = 2
+theme_override_constants/separation = 20
 
-[node name="CancelButton" type="Button" parent="Center/Card/VBox/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 132)
+[node name="CancelButton" type="Button" parent="Center/Card/Paper/VBox/Buttons"]
 layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,160)
 size_flags_horizontal = 3
-focus_mode = 0
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 52
 text = "취소"
-
-[node name="AcceptButton" type="Button" parent="Center/Card/VBox/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 132)
-layout_mode = 2
-size_flags_horizontal = 3
 focus_mode = 0
-theme_type_variation = &"HotButton"
-theme_override_font_sizes/font_size = 48
-text = "확인"
 
-[connection signal="pressed" from="Center/Card/VBox/Buttons/CancelButton" to="." method="_on_cancel_button_pressed"]
-[connection signal="pressed" from="Center/Card/VBox/Buttons/AcceptButton" to="." method="_on_accept_button_pressed"]
+[node name="AcceptButton" type="Button" parent="Center/Card/Paper/VBox/Buttons"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,160)
+size_flags_horizontal = 3
+theme_type_variation = &"HotButton"
+theme_override_font_sizes/font_size = 52
+text = "확인"
+focus_mode = 0
+
+[connection signal="pressed" from="Center/Card/Paper/VBox/Buttons/CancelButton" to="." method="_on_cancel_button_pressed"]
+[connection signal="pressed" from="Center/Card/Paper/VBox/Buttons/AcceptButton" to="." method="_on_accept_button_pressed"]

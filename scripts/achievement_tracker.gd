@@ -111,15 +111,45 @@ func claim(status: TierStatus) -> bool:
 
 ## 받을 수 있는 업적 보상이 있는지 (메뉴의 업적 버튼 빨간 점).
 func has_claimable() -> bool:
+	return claimable_count() > 0
+
+
+## 받을 수 있는 업적 보상 수.
+func claimable_count() -> int:
+	return _claimable().size()
+
+
+## 받을 수 있는 보상을 모두 받는다. 받은 수를 돌려준다.
+func claim_all() -> int:
+	var list: Array[TierStatus] = _claimable()
+	for status: TierStatus in list:
+		store.mark_claimed(status.id)
+		progress.add_currency(status.coins, status.diamonds)
+	if not list.is_empty():
+		store.save()
+	return list.size()
+
+
+## 달성했고 아직 받지 않은 단계 (받는 데 필요한 id와 재화만 채운다).
+func _claimable() -> Array[TierStatus]:
+	var list: Array[TierStatus] = []
 	for item: CommonAchievement in book.common:
 		for tier: int in item.goals.size():
-			if _can_claim_id(item.id_for(tier)):
-				return true
+			_add_claimable(list, item.id_for(tier), book.common_coin(tier), book.common_diamond(tier))
 	for chain: CharacterAchievementChain in book.chains:
 		for tier: int in chain.tier_count():
-			if _can_claim_id(chain.id_for(tier)):
-				return true
-	return false
+			_add_claimable(list, chain.id_for(tier), book.tier_coin(tier), book.tier_diamond(tier))
+	return list
+
+
+func _add_claimable(list: Array[TierStatus], id: String, coins: int, diamonds: int) -> void:
+	if not _can_claim_id(id):
+		return
+	var status: TierStatus = TierStatus.new()
+	status.id = id
+	status.coins = coins
+	status.diamonds = diamonds
+	list.append(status)
 
 
 func _can_claim_id(id: String) -> bool:

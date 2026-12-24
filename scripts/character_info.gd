@@ -1,8 +1,7 @@
 class_name CharacterInfo
-extends PanelContainer
-## 캐릭터 정보 한 장 (기획서 8.1 · 8.5장, E37·E38·E42): 왼쪽 위에 블록·이름·등급, 오른쪽 위에 캐릭터 최고점·능력명 + 족보형/상시형·족보 카드,
-## 가운데 아래에 효과 설명,
-## 장착 자리(장착 / 구매), 튜토리얼 · 체험. 캐릭터 화면의 넘기는 판과 상점 설명창이 함께 쓴다.
+extends VBoxContainer
+## 캐릭터 정보 한 장 (기획서 8.1 · 8.5장, E37·E38·E61): 위 무대에 등급 알약·이름·캐릭터 최고 기록·큰 타일,
+## 아래 카드에 능력명 + 족보형/상시형 + 족보 점과 효과 설명(길면 카드 안에서 스크롤), 맨 아래에 튜토리얼 · 체험과 장착 자리(장착 / 구매). 캐릭터 화면의 넘기는 판과 상점 설명창이 함께 쓴다.
 ## 무엇을 할지는 정하지 않고 signal로만 알린다.
 
 signal equip_requested(character: CharacterData)
@@ -14,8 +13,10 @@ signal lesson_requested(character: CharacterData)
 var character: CharacterData
 
 @onready var _block: CharacterBlockView = %InfoBlock
-@onready var _name_label: Label = %SheetNameLabel
-@onready var _grade_label: Label = %SheetGradeLabel
+@onready var _stage: Control = %Stage
+@onready var _name_label: FitLabel = %SheetNameLabel
+@onready var _grade_label: GradePill = %SheetGradeLabel
+@onready var _best_caption: Label = %BestCaption
 @onready var _best_label: Label = %CharacterBestLabel
 @onready var _condition: RecipeView = %SheetCondition
 @onready var _ability_name: Label = %AbilityName
@@ -42,6 +43,7 @@ func show_for_equip(data: CharacterData, status: CharacterCollection.Status, vei
 		_equip_button.text = "장착 중"
 	else:
 		_equip_button.text = "장착하기" if owned else "미보유"
+	_equip_button.theme_type_variation = &"DoneButton" if status == CharacterCollection.Status.EQUIPPED else &"HotButton"
 
 
 ## 상점용: 장착 자리에 구매 자리 (action은 CharacterCollection.purchase_action).
@@ -67,14 +69,19 @@ func block() -> CharacterBlockView:
 	return _block
 
 
+## 위 무대 (넘기는 판이 이전 · 다음 버튼과 위치 점을 이 위에 놓는다).
+func stage() -> Control:
+	return _stage
+
+
 func _show_common(data: CharacterData, veiled: bool, best: int, has_lesson: bool) -> void:
 	character = data
 	_block.show_character(data, veiled)
-	_name_label.text = "???" if veiled else data.display_name
-	_grade_label.text = CharacterData.GRADE_NAMES[data.grade]
-	_grade_label.add_theme_color_override("font_color", theme_data.grade_color(data.grade))
-	_best_label.text = "최고점 %d" % best
+	_name_label.show_text("???" if veiled else data.display_name)
+	_grade_label.show_grade(data.grade)
+	_best_label.text = NumberText.with_commas(best)
 	_best_label.visible = not veiled
+	_best_caption.visible = not veiled
 	_ability_name.text = data.ability_name if data.has_ability() else "능력 없음"
 	_ability_kind.visible = data.has_ability()
 	_ability_kind.text = "족보형" if data.has_recipe() else "상시형"

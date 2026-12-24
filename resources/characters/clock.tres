@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bgwe17jyq7rbk" path="res://scripts/logic/character_data.gd" id="1_char"]
 [ext_resource type="Script" uid="uid://bg4b7hv4qj8hb" path="res://scripts/logic/abilities/time_stop_ability.gd" id="2_ability"]
+[ext_resource type="Texture2D" path="res://assets/characters/clock_icon.png" id="3_icon"]
 
 [sub_resource type="Resource" id="Ability_1"]
 script = ExtResource("2_ability")
@@ -17,6 +18,8 @@ ability_description = "시간 정지: 2초 동안 시간이 줄지 않음"
 summary = "2초 동안 시간이 멈춰요"
 detail_effect = "2초 동안 남은 시간이 줄지 않아요.\n멈춘 동안에는 캐릭터 족보가 차지 않아요."
 condition_colors = PackedInt32Array(2, 3, 2)
+icon = ExtResource("3_icon")
+tile_color = Color(0.858824, 0.231373, 0.345098, 1)
 accent_color = Color(0.968627, 0.886275, 0.478431, 1)
 player_fill = Color(0.11, 0.14, 0.25, 1)
 player_border = Color(0.968627, 0.886275, 0.478431, 1)

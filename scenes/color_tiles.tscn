@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+
+[node name="ColorTiles" type="HBoxContainer"]
+custom_minimum_size = Vector2(163,34)
+mouse_filter = 2
+theme_override_constants/separation = 9
+
+[node name="Yellow" type="Panel" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"HintYellowTile"
+
+[node name="Red" type="Panel" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"HintRedTile"
+
+[node name="Blue" type="Panel" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"HintBlueTile"
+
+[node name="Green" type="Panel" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"HintGreenTile"

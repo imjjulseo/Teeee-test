@@ -73,7 +73,7 @@ func _tick() -> void:
 		7:
 			if step_time > 0.3:
 				expect(not (node("PauseOverlay") as PauseOverlay).is_options_open(), "back to the pause buttons")
-				click_control(node("PauseOverlay/Center/ResumeButton"))
+				click_control(node("PauseOverlay/%ResumeButton"))
 				next_step()
 		8:
 			if step_time > 0.4:

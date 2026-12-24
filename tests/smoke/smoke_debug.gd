@@ -5,8 +5,8 @@ extends "res://tests/smoke/smoke_base.gd"
 ## - short  : 디버그의 "짧은 판" 실제 클릭 → 몇 초 뒤 결과 화면
 ## - folded : 배포 빌드처럼 접힌 상태 — 설정 화면을 열자마자(스크롤 없이) 디버그 버튼이 보이고, 누르면 펼쳐진다
 
-const PANEL: String = "SafeArea/Content/Layout/Page/Box/Scroll/Inner/DebugPanel"
-const SCROLL: String = "SafeArea/Content/Layout/Page/Box/Scroll"
+const PANEL: String = "%DebugPanel"
+const SCROLL: String = "SafeArea/Content/Page/Window/Box/Clip/Scroll"
 
 var _coins: int = 0
 
@@ -79,7 +79,11 @@ func _tick_unlock() -> void:
 				expect(TutorialStore.new().done, "tutorial skipped")
 				for entry: int in MenuUnlocks.Entry.values():
 					expect(TutorialFlow.current().unlocks().is_open(entry), "entry %d open" % entry)
-				expect(not (node("%BottomNav/%ShopButton") as Button).disabled, "bottom bar redrawn right away")
+				click_control(node("%CloseButton"))
+				next_step()
+		3:
+			if in_scene("MainMenu", 0.3):
+				expect(not (node("%BottomNav/%ShopButton") as Button).disabled, "menu buttons open")
 				finish()
 
 

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bgwe17jyq7rbk" path="res://scripts/logic/character_data.gd" id="1_char"]
 [ext_resource type="Script" uid="uid://cfoxpvsws742j" path="res://scripts/logic/abilities/wall_ability.gd" id="2_ability"]
+[ext_resource type="Texture2D" path="res://assets/characters/wall_icon.png" id="3_icon"]
 
 [sub_resource type="Resource" id="Ability_1"]
 script = ExtResource("2_ability")
@@ -17,6 +18,8 @@ ability_description = "벽에 붙은 칸에서는 벽 쪽 1칸을 빼고 3칸만
 summary = "벽에 붙어 세 방향만 같은 색이어도 매치돼요\n(단, 얻는 시간은 절반이에요)"
 detail_effect = "벽에 붙어 있으면 벽이 아닌 다른 3방향만 같은 색이어도 매치돼요.\n대신 벽에 붙어서 매치해 얻는 시간은 0.5배예요."
 condition_colors = PackedInt32Array()
+icon = ExtResource("3_icon")
+tile_color = Color(0.247059, 0.447059, 0.878431, 1)
 accent_color = Color(0.498039, 0.878431, 0.658824, 1)
 player_fill = Color(0.109569, 0.193255, 0.144941, 1)
 player_border = Color(0.498039, 0.878431, 0.658824, 1)

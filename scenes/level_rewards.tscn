@@ -1,14 +1,15 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/level_rewards_screen.gd" id="1_screen"]
-[ext_resource type="Resource" path="res://resources/progression.tres" id="2_progression"]
-[ext_resource type="PackedScene" path="res://scenes/level_reward_row.tscn" id="3_row"]
-[ext_resource type="Script" path="res://scripts/scene_navigator.gd" id="4_nav"]
-[ext_resource type="Script" path="res://scripts/safe_area.gd" id="90_safe"]
-[ext_resource type="PackedScene" path="res://scenes/spotlight_overlay.tscn" id="5_spotlight"]
-[ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="95_token_rect"]
-[ext_resource type="Script" path="res://scripts/ui_image.gd" id="20_image"]
-[ext_resource type="Resource" path="res://resources/ui_assets.tres" id="21_assets"]
+[ext_resource type="Script" path="res://scripts/level_rewards_screen.gd" id="1_levelrewar"]
+[ext_resource type="Resource" path="res://resources/progression.tres" id="2_progressio"]
+[ext_resource type="PackedScene" path="res://scenes/level_reward_row.tscn" id="3_levelrewar"]
+[ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="4_tokenrect"]
+[ext_resource type="Script" path="res://scripts/safe_area.gd" id="5_safearea"]
+[ext_resource type="PackedScene" path="res://scenes/top_bar.tscn" id="6_topbar"]
+[ext_resource type="Script" path="res://scripts/page_column.gd" id="7_pagecolumn"]
+[ext_resource type="FontVariation" path="res://resources/name_font.tres" id="8_namefont"]
+[ext_resource type="PackedScene" path="res://scenes/spotlight_overlay.tscn" id="9_spotlighto"]
+[ext_resource type="Script" path="res://scripts/scene_navigator.gd" id="10_scenenavig"]
 
 [node name="LevelRewards" type="Control" node_paths=PackedStringArray("spotlight")]
 layout_mode = 3
@@ -17,10 +18,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_screen")
-progression = ExtResource("2_progression")
-row_scene = ExtResource("3_row")
+script = ExtResource("1_levelrewar")
 spotlight = NodePath("SpotlightOverlay")
+progression = ExtResource("2_progressio")
+row_scene = ExtResource("3_levelrewar")
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
@@ -30,7 +31,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("95_token_rect")
+script = ExtResource("4_tokenrect")
 token = &"background"
 
 [node name="SafeArea" type="MarginContainer" parent="."]
@@ -41,7 +42,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("90_safe")
+script = ExtResource("5_safearea")
 
 [node name="Content" type="Control" parent="SafeArea"]
 layout_mode = 2
@@ -54,111 +55,149 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 theme_override_constants/separation = 0
 
-[node name="Header" type="HBoxContainer" parent="SafeArea/Content/Layout"]
-custom_minimum_size = Vector2(0, 150)
+[node name="TopBar" parent="SafeArea/Content/Layout" instance=ExtResource("6_topbar")]
 layout_mode = 2
-
-[node name="BackButton" type="Button" parent="SafeArea/Content/Layout/Header"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 132)
-layout_mode = 2
-size_flags_vertical = 4
-focus_mode = 0
-flat = true
 
-[node name="BackLabel" type="Label" parent="SafeArea/Content/Layout/Header/BackButton"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_font_sizes/font_size = 96
-text = "‹"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="BackIcon" type="TextureRect" parent="SafeArea/Content/Layout/Header/BackButton" node_paths=PackedStringArray("fallback")]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-script = ExtResource("20_image")
-assets = ExtResource("21_assets")
-slot = &"back_icon"
-fallback = NodePath("../BackLabel")
-
-[node name="Scroll" type="ScrollContainer" parent="SafeArea/Content/Layout"]
-unique_name_in_owner = true
+[node name="Page" type="MarginContainer" parent="SafeArea/Content/Layout"]
 layout_mode = 2
 size_flags_vertical = 3
-horizontal_scroll_mode = 0
+theme_override_constants/margin_left = 47
+theme_override_constants/margin_top = 36
+theme_override_constants/margin_right = 47
+theme_override_constants/margin_bottom = 30
+mouse_filter = 2
+script = ExtResource("7_pagecolumn")
 
-[node name="Rows" type="VBoxContainer" parent="SafeArea/Content/Layout/Scroll"]
-unique_name_in_owner = true
+[node name="Box" type="VBoxContainer" parent="SafeArea/Content/Layout/Page"]
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="TitleStrip" type="PanelContainer" parent="SafeArea/Content/Layout/Page/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0,134)
+mouse_filter = 2
+theme_type_variation = &"TitleStripPanel"
+
+[node name="Line" type="HBoxContainer" parent="SafeArea/Content/Layout/Page/Box/TitleStrip"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="SafeArea/Content/Layout/Page/Box/TitleStrip/Line"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"StripTitleLabel"
+theme_override_font_sizes/font_size = 58
+text = "레벨 보상"
+
+[node name="BackButton" type="Button" parent="SafeArea/Content/Layout/Page/Box/TitleStrip/Line"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(147,108)
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 42
+text = "닫기"
+focus_mode = 0
+
+[node name="CaptionLabel" type="Label" parent="SafeArea/Content/Layout/Page/Box"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,92)
+theme_type_variation = &"MutedLabel"
+theme_override_fonts/font = ExtResource("8_namefont")
+theme_override_font_sizes/font_size = 35
+vertical_alignment = 1
+text = "받을 보상 0개"
+
+[node name="Window" type="PanelContainer" parent="SafeArea/Content/Layout/Page/Box"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_type_variation = &"WindowPanel"
+
+[node name="Inner" type="PanelContainer" parent="SafeArea/Content/Layout/Page/Box/Window"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"WindowInnerPanel"
+
+[node name="Scroll" type="ScrollContainer" parent="SafeArea/Content/Layout/Page/Box/Window/Inner"]
+layout_mode = 2
+unique_name_in_owner = true
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+
+[node name="Rows" type="VBoxContainer" parent="SafeArea/Content/Layout/Page/Box/Window/Inner/Scroll"]
+layout_mode = 2
+unique_name_in_owner = true
 size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 0
 
-[node name="LevelHud" type="PanelContainer" parent="SafeArea/Content/Layout"]
+[node name="Gap" type="Control" parent="SafeArea/Content/Layout/Page/Box"]
 layout_mode = 2
+custom_minimum_size = Vector2(0,30)
+mouse_filter = 2
+
+[node name="LevelHud" type="PanelContainer" parent="SafeArea/Content/Layout/Page/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0,161)
+mouse_filter = 2
 theme_type_variation = &"LevelHudPanel"
 
-[node name="VBox" type="VBoxContainer" parent="SafeArea/Content/Layout/LevelHud"]
+[node name="VBox" type="VBoxContainer" parent="SafeArea/Content/Layout/Page/Box/LevelHud"]
 layout_mode = 2
-theme_override_constants/separation = 15
+mouse_filter = 2
+theme_override_constants/separation = 14
 
-[node name="Line" type="HBoxContainer" parent="SafeArea/Content/Layout/LevelHud/VBox"]
+[node name="Line" type="HBoxContainer" parent="SafeArea/Content/Layout/Page/Box/LevelHud/VBox"]
 layout_mode = 2
+mouse_filter = 2
 
-[node name="SummaryLabel" type="Label" parent="SafeArea/Content/Layout/LevelHud/VBox/Line"]
+[node name="SummaryLabel" type="Label" parent="SafeArea/Content/Layout/Page/Box/LevelHud/VBox/Line"]
+layout_mode = 2
 unique_name_in_owner = true
-layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 54
+theme_type_variation = &"OnInkHeadingLabel"
+theme_override_font_sizes/font_size = 41
 text = "레벨 1"
 
-[node name="NextLabel" type="Label" parent="SafeArea/Content/Layout/LevelHud/VBox/Line"]
-unique_name_in_owner = true
+[node name="NextLabel" type="Label" parent="SafeArea/Content/Layout/Page/Box/LevelHud/VBox/Line"]
 layout_mode = 2
-size_flags_vertical = 8
-theme_type_variation = &"MutedLabel"
-theme_override_font_sizes/font_size = 39
+unique_name_in_owner = true
+theme_type_variation = &"OnInkHeadingLabel"
+theme_override_font_sizes/font_size = 41
 text = "다음 레벨까지 0"
 
-[node name="ExpBar" type="ColorRect" parent="SafeArea/Content/Layout/LevelHud/VBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 30)
+[node name="ExpBar" type="Panel" parent="SafeArea/Content/Layout/Page/Box/LevelHud/VBox"]
 layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,27)
 mouse_filter = 2
-script = ExtResource("95_token_rect")
-token = &"track"
+clip_children = 2
+theme_type_variation = &"LevelHudTrackPanel"
 
-[node name="ExpFill" type="ColorRect" parent="SafeArea/Content/Layout/LevelHud/VBox/ExpBar"]
+[node name="ExpFill" type="Panel" parent="SafeArea/Content/Layout/Page/Box/LevelHud/VBox/ExpBar"]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 9
+anchors_preset = -1
 anchor_bottom = 1.0
+grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("95_token_rect")
-token = &"info"
+theme_type_variation = &"LevelHudFillPanel"
 
-[node name="SpotlightOverlay" parent="." instance=ExtResource("5_spotlight")]
+[node name="SpotlightOverlay" parent="." instance=ExtResource("9_spotlighto")]
 
 [node name="BackNavigator" type="Node" parent="."]
 unique_name_in_owner = true
-script = ExtResource("4_nav")
+script = ExtResource("10_scenenavig")
 target_scene = "res://scenes/main_menu.tscn"
+transition = 4
 
-[connection signal="pressed" from="SafeArea/Content/Layout/Header/BackButton" to="BackNavigator" method="go"]
+[connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/TitleStrip/Line/BackButton" to="BackNavigator" method="go"]
 [connection signal="tapped" from="SpotlightOverlay" to="." method="_on_spotlight_tapped"]

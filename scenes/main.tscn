@@ -136,14 +136,17 @@ max_scale = 1.4
 [node name="MenuNavigator" type="Node" parent="." unique_id=1270239003]
 script = ExtResource("8_nav")
 target_scene = "res://scenes/main_menu.tscn"
+transition = 3
 
 [node name="CharacterNavigator" type="Node" parent="."]
 script = ExtResource("8_nav")
 target_scene = "res://scenes/character_select.tscn"
+transition = 3
 
 [node name="ShopNavigator" type="Node" parent="."]
 script = ExtResource("8_nav")
 target_scene = "res://scenes/shop.tscn"
+transition = 3
 
 [node name="Tutorial" type="Node" parent="." node_paths=PackedStringArray("board_channel", "spotlight", "hud", "board_view", "result_panel")]
 script = ExtResource("22_tutorial_dir")

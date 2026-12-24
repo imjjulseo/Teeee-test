@@ -39,7 +39,7 @@ func _tick_options() -> void:
 	match step:
 		0:
 			if in_scene("MainMenu"):
-				click_control(node("%OptionsButton"))  # 메인의 톱니바퀴
+				click_control(node("%TopBar/%OptionsButton"))  # 위 줄의 톱니바퀴
 				next_step()
 		1:
 			if in_scene("OptionsMenu") and not _debug_folded:
@@ -48,7 +48,7 @@ func _tick_options() -> void:
 				step_time = 0.0
 			elif in_scene("OptionsMenu"):
 				expect((node("%QuickOptions/%SwipeButton") as Button).button_pressed, "swipe selected by default")
-				expect(not (node("%QuickOptions/%ReduceMotionToggle") as CheckButton).button_pressed, "reduce motion off by default")
+				expect(not (node("%QuickOptions/%ReduceMotionToggle") as Button).button_pressed, "reduce motion off by default")
 				click_control(node("%QuickOptions/%DpadButton") if mode == "dpad" else node("%QuickOptions/%ReduceMotionToggle"))
 				next_step()
 		2:
@@ -65,10 +65,10 @@ func _tick_options() -> void:
 			if step_time > 0.3:
 				var saved: int = OptionsStore.new().master_volume
 				expect(saved > 35 and saved < 65, "click on the slider middle saved about 50 (%d)" % saved)
-				expect((node("%QuickOptions/%MasterVolumeLabel") as Label).text == str(saved), "label shows the value")
+				expect((node("%QuickOptions/%MuteButton") as Button).text == "%d%%" % saved, "label shows the value")
 				expect(is_equal_approx(_master_db(), OptionsStore.volume_to_db(saved)), "Master bus follows the slider")
 				(node("%QuickOptions/%MasterVolumeSlider") as HSlider).value = 30  # 손을 떼는 신호 없이 바뀜 (마우스 휠 등)
-				click_control(node("%BottomNav/%BlockGesture"))  # 홈 → 메인
+				click_control(node("%CloseButton"))  # × → 연 화면(메인)
 				next_step()
 		4:
 			if in_scene("MainMenu", 0.2):

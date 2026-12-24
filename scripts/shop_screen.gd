@@ -41,6 +41,7 @@ var _first_pull: bool = false
 
 @onready var _top_bar: TopBar = %TopBar
 @onready var _nav: BottomNav = %BottomNav
+@onready var _page: Control = %Page
 @onready var _gacha_tab: Button = %GachaTab
 @onready var _shop_tab: Button = %ShopTab
 @onready var _gacha_page: Control = %GachaPage
@@ -48,7 +49,8 @@ var _first_pull: bool = false
 @onready var _chest: GachaChest = %Chest
 @onready var _tap_label: Label = %TapLabel
 @onready var _pull_button: Button = %PullButton
-@onready var _rate_label: Label = %RateLabel
+@onready var _title: Label = %Title
+@onready var _opening_dots: Control = %OpeningDots
 @onready var _tier_label: Label = %TierLabel
 @onready var _ad_button: Button = %AdButton
 @onready var _sections_box: VBoxContainer = %Sections
@@ -102,6 +104,7 @@ func _on_spotlight_tapped() -> void:
 
 func set_tab(p_tab: Tab) -> void:
 	tab = p_tab
+	_title.text = "캐릭터 뽑기" if tab == Tab.GACHA else "캐릭터 선택권"
 	_gacha_page.visible = tab == Tab.GACHA
 	_shop_page.visible = tab == Tab.SHOP
 	_gacha_tab.set_pressed_no_signal(tab == Tab.GACHA)
@@ -151,11 +154,13 @@ func _refresh_gacha(progress: ProgressStore) -> void:
 	var gacha: GachaConfig = progression.gacha
 	var tier: GachaTier = gacha.tier_for(progress.level)
 	var price: int = shop.pull_price()
-	_pull_button.text = "뽑기 ● %d" % price
+	_pull_button.text = "상자 여는 중…" if busy else "1회 뽑기  %d 코인" % price
+	_opening_dots.visible = busy
 	_pull_button.disabled = busy or not shop.can_pull()
+	_pull_button.theme_type_variation = &"BusyButton" if busy else &"HotButton"
 	if not busy:
 		_tap_label.text = "상자를 눌러 뽑기" if shop.can_pull() else "코인이 부족해요"
-	_rate_label.text = ShopScreen.rate_text(tier)
+	_show_rates(tier)
 	_tier_label.text = ShopScreen.tier_text(gacha, progress.level)
 	var left: int = shop.ads_left(CharacterShop.today())
 	_ad_button.text = "광고 보고 ◆ %d (오늘 %d/%d)" % [gacha.ad_diamonds, gacha.ad_daily_max - left, gacha.ad_daily_max]
@@ -173,14 +178,17 @@ func _refresh_shop(progress: ProgressStore) -> void:
 			card.show_action(collection.purchase_action(card.character, _ticket_use.is_on(section.grade)))
 
 
-## "신화 0.1% · 전설 0.9% · 영웅 34% · 희귀 65%"
-static func rate_text(tier: GachaTier) -> String:
-	if tier == null:
-		return ""
-	var parts: PackedStringArray = PackedStringArray()
-	for grade: int in GachaTier.ROLL_ORDER:
-		parts.append("%s %s%%" % [CharacterData.GRADE_NAMES[grade], Ability.format_number(tier.rate_of(grade))])
-	return " / ".join(parts)
+## 등급 확률 알약 4개 (씬의 순서 = GachaTier.ROLL_ORDER: 신화 → 희귀).
+func _show_rates(tier: GachaTier) -> void:
+	var pills: Array[Node] = %RateRow.get_children()
+	for i: int in pills.size():
+		var grade: int = GachaTier.ROLL_ORDER[i]
+		(pills[i] as GradePill).show_grade(grade, ShopScreen.rate_text(tier, grade))
+
+
+## "신화 0.1%"
+static func rate_text(tier: GachaTier, grade: int) -> String:
+	return "%s %s%%" % [CharacterData.GRADE_NAMES[grade], Ability.format_number(tier.rate_of(grade) if tier != null else 0.0)]
 
 
 ## "뽑기 머신 1단계"
@@ -211,15 +219,20 @@ func _on_pull_requested() -> void:
 	_tap_label.text = ""
 	_refresh()
 	var charge: float = 0.0 if _reduce_motion else theme_data.chest_charge_times[_last.grade]
-	_chest.play_open(theme_data.grade_color(_last.grade), charge, 0.0 if _reduce_motion else theme_data.chest_open_time)
+	_chest.play_open(theme_data.grade_glow(_last.grade), charge, 0.0 if _reduce_motion else theme_data.chest_open_time)
 
 
+## 획득 화면: 위 줄만 남기고 상점 내용 자리에 결과를 보인다.
 func _on_chest_opened() -> void:
+	_page.visible = false
+	_nav.visible = false
 	_reveal.show_result(_last, 0.0 if _reduce_motion else theme_data.card_flip_time)
 
 
 func _on_reveal_closed() -> void:
 	busy = false
+	_page.visible = true
+	_nav.visible = true
 	_chest.reset()
 	_refresh()
 	_nav.refresh()
@@ -251,7 +264,7 @@ func _on_use_toggled(grade: int) -> void:
 func _on_fuse_requested(grade: int) -> void:
 	if not shop.can_fuse(grade):
 		return
-	_ask("%s 선택권 %d장을 %s 선택권 1장으로 합성할까요?" % [CharacterData.GRADE_NAMES[grade], progression.gacha.fuse_count,
+	_ask("%s 선택권 %d장을\n%s 선택권 1장으로 합성할까요?" % [CharacterData.GRADE_NAMES[grade], progression.gacha.fuse_count,
 		CharacterData.GRADE_NAMES[progression.gacha.next_grade(grade)]], "합성", _fuse.bind(grade))
 
 
@@ -275,9 +288,9 @@ func _on_purchase_requested(character: CharacterData) -> void:
 	var action: CharacterCollection.PurchaseAction = collection.purchase_action(character, _ticket_use.is_on(character.grade))
 	match action.kind:
 		CharacterCollection.Purchase.DIAMOND:
-			_ask("%s 캐릭터를 %s에 해금할까요?" % [character.display_name, action.text], "해금", _buy.bind(character))
+			_ask("%s 캐릭터를\n%s에 해금할까요?" % [character.display_name, action.text], "해금", _buy.bind(character))
 		CharacterCollection.Purchase.TICKET:
-			_ask("%s 선택권 1장을 써서 %s 캐릭터를 해금할까요?" % [CharacterData.GRADE_NAMES[character.grade], character.display_name],
+			_ask("%s 선택권 1장을 써서\n%s 캐릭터를 해금할까요?" % [CharacterData.GRADE_NAMES[character.grade], character.display_name],
 				"사용", _use_ticket.bind(character))
 
 

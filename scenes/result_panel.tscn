@@ -1,171 +1,375 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/result_panel.gd" id="1_result"]
-[ext_resource type="PackedScene" path="res://scenes/reward_row.tscn" id="2_row"]
-[ext_resource type="PackedScene" path="res://scenes/spotlight_overlay.tscn" id="3_spot"]
-[ext_resource type="Resource" path="res://resources/first_view_tips.tres" id="4_tips"]
-[ext_resource type="Resource" path="res://resources/board_theme.tres" id="5_theme"]
-[ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="95_token_rect"]
+[ext_resource type="Script" path="res://scripts/result_panel.gd" id="1_resultpane"]
+[ext_resource type="PackedScene" path="res://scenes/reward_row.tscn" id="2_rewardrow"]
+[ext_resource type="Resource" path="res://resources/first_view_tips.tres" id="3_firstviewt"]
+[ext_resource type="Resource" path="res://resources/board_theme.tres" id="4_boardtheme"]
+[ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="5_tokenrect"]
+[ext_resource type="Script" path="res://scripts/safe_area.gd" id="6_safearea"]
+[ext_resource type="Script" path="res://scripts/page_column.gd" id="7_pagecolumn"]
+[ext_resource type="PackedScene" path="res://scenes/color_tiles.tscn" id="8_colortiles"]
+[ext_resource type="PackedScene" path="res://scenes/character_block.tscn" id="9_characterb"]
+[ext_resource type="FontVariation" path="res://resources/number_font.tres" id="10_numberfont"]
+[ext_resource type="Script" path="res://scripts/fit_label.gd" id="11_fitlabel"]
+[ext_resource type="FontVariation" path="res://resources/name_font.tres" id="12_namefont"]
+[ext_resource type="Script" path="res://scripts/ui_image.gd" id="13_uiimage"]
+[ext_resource type="Resource" path="res://resources/ui_assets.tres" id="14_uiassets"]
+[ext_resource type="FontVariation" path="res://resources/heading_font.tres" id="15_headingfon"]
+[ext_resource type="Script" path="res://scripts/fit_scroll.gd" id="16_fitscroll"]
+[ext_resource type="PackedScene" path="res://scenes/spotlight_overlay.tscn" id="17_spotlighto"]
 
 [node name="ResultPanel" type="CanvasLayer"]
 layer = 10
-script = ExtResource("1_result")
-reward_row_scene = ExtResource("2_row")
-tips = ExtResource("4_tips")
-theme_data = ExtResource("5_theme")
+script = ExtResource("1_resultpane")
+reward_row_scene = ExtResource("2_rewardrow")
+tips = ExtResource("3_firstviewt")
+theme_data = ExtResource("4_boardtheme")
 
 [node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("95_token_rect")
-token = &"overlay_glass"
+script = ExtResource("5_tokenrect")
+token = &"overlay"
 
-[node name="Center" type="VBoxContainer" parent="."]
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -390.0
-offset_top = -690.0
-offset_right = 390.0
-offset_bottom = 690.0
+[node name="SafeArea" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 30
-alignment = 1
+mouse_filter = 2
+script = ExtResource("6_safearea")
 
-[node name="Title" type="Label" parent="Center"]
-unique_name_in_owner = true
+[node name="Page" type="MarginContainer" parent="SafeArea"]
 layout_mode = 2
-theme_type_variation = &"MutedLabel"
-theme_override_font_sizes/font_size = 66
-text = "점수"
+theme_override_constants/margin_left = 47
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 47
+theme_override_constants/margin_bottom = 30
+mouse_filter = 2
+script = ExtResource("7_pagecolumn")
+max_width = 986.0
+
+[node name="Card" type="PanelContainer" parent="SafeArea/Page"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"PopupWindowPanel"
+
+[node name="Inner" type="PanelContainer" parent="SafeArea/Page/Card"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"WindowInnerPanel"
+
+[node name="Box" type="VBoxContainer" parent="SafeArea/Page/Card/Inner"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 26
+
+[node name="Paper" type="PanelContainer" parent="SafeArea/Page/Card/Inner/Box"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"PaperCardPanel"
+
+[node name="PaperBox" type="VBoxContainer" parent="SafeArea/Page/Card/Inner/Box/Paper"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Head" type="Control" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0,150)
+mouse_filter = 2
+
+[node name="Tiles" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox/Head" instance=ExtResource("8_colortiles")]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 6.0
+offset_right = 163.0
+offset_bottom = 40.0
+
+[node name="Tile" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox/Head" instance=ExtResource("9_characterb")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -120.0
+offset_bottom = 120.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CharacterName" type="Label" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox/Head"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -96.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"InkHeadingLabel"
+theme_override_font_sizes/font_size = 63
+text = "기본"
 horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="FinalScoreLabel" type="Label" parent="Center"]
-unique_name_in_owner = true
+[node name="ScoreBox" type="Control" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 144
+custom_minimum_size = Vector2(0,212)
+mouse_filter = 2
+
+[node name="FinalScoreLabel" type="Label" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox/ScoreBox"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"InkHeadingLabel"
+theme_override_fonts/font = ExtResource("10_numberfont")
+theme_override_font_sizes/font_size = 195
 text = "0"
 horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("11_fitlabel")
+full_size = 195
 
-[node name="NewBestLabel" type="Label" parent="Center"]
+[node name="NewBestLabel" type="Label" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox"]
+layout_mode = 2
 unique_name_in_owner = true
 visible = false
-layout_mode = 2
-theme_type_variation = &"WarmAccentLabel"
-theme_override_font_sizes/font_size = 54
+size_flags_horizontal = 4
+theme_type_variation = &"NewPillLabel"
+theme_override_font_sizes/font_size = 45
 text = "최고 기록"
 horizontal_alignment = 1
 
-[node name="BestRow" type="HBoxContainer" parent="Center"]
+[node name="Records" type="HBoxContainer" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox"]
 layout_mode = 2
-theme_override_constants/separation = 24
+mouse_filter = 2
+theme_override_constants/separation = 17
 
-[node name="BestScoreLabel" type="Label" parent="Center/BestRow"]
-unique_name_in_owner = true
+[node name="Total" type="PanelContainer" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox/Records"]
 layout_mode = 2
+custom_minimum_size = Vector2(0,196)
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 48
-text = "전체 최고점
-0"
-horizontal_alignment = 1
+mouse_filter = 2
+theme_type_variation = &"RecordTilePanel"
 
-[node name="CharacterBestLabel" type="Label" parent="Center/BestRow"]
-unique_name_in_owner = true
+[node name="TotalBox" type="VBoxContainer" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox/Records/Total"]
 layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 48
-text = "기본 최고점
-0"
-horizontal_alignment = 1
-
-[node name="LevelLabel" type="Label" parent="Center"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 45
-text = "Lv 1"
-horizontal_alignment = 1
-
-[node name="LevelUpLabel" type="Label" parent="Center"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_type_variation = &"WarmAccentLabel"
-theme_override_font_sizes/font_size = 54
-text = "레벨 업!"
-horizontal_alignment = 1
-
-[node name="ExpBar" type="ColorRect" parent="Center"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 21)
-layout_mode = 2
-script = ExtResource("95_token_rect")
-token = &"track"
-
-[node name="ExpFill" type="ColorRect" parent="Center/ExpBar"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 9
-anchor_bottom = 1.0
-grow_vertical = 2
-script = ExtResource("95_token_rect")
-token = &"info"
-
-[node name="CoinRow" type="HBoxContainer" parent="Center"]
-layout_mode = 2
-theme_override_constants/separation = 30
+mouse_filter = 2
+theme_override_constants/separation = 0
 alignment = 1
 
-[node name="CoinLabel" type="Label" parent="Center/CoinRow"]
-unique_name_in_owner = true
+[node name="TotalCaption" type="Label" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox/Records/Total/TotalBox"]
 layout_mode = 2
-theme_type_variation = &"AccentLabel"
-theme_override_font_sizes/font_size = 51
-text = "보유 코인 ● 0"
+theme_type_variation = &"RecordCaptionLabel"
+theme_override_font_sizes/font_size = 40
+text = "전체 최고점"
 horizontal_alignment = 1
 
-[node name="BoostButton" type="Button" parent="Center/CoinRow"]
+[node name="BestScoreLabel" type="Label" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox/Records/Total/TotalBox"]
+layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 96)
+theme_type_variation = &"InkHeadingLabel"
+theme_override_font_sizes/font_size = 68
+text = "0"
+horizontal_alignment = 1
+
+[node name="Mine" type="PanelContainer" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox/Records"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,196)
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"RecordTilePanel"
+
+[node name="MineBox" type="VBoxContainer" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox/Records/Mine"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="MineCaption" type="Label" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox/Records/Mine/MineBox"]
+layout_mode = 2
+theme_type_variation = &"RecordCaptionLabel"
+theme_override_font_sizes/font_size = 40
+text = "캐릭터 최고점"
+horizontal_alignment = 1
+
+[node name="CharacterBestLabel" type="Label" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox/Records/Mine/MineBox"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_type_variation = &"InkHeadingLabel"
+theme_override_font_sizes/font_size = 68
+text = "0"
+horizontal_alignment = 1
+
+[node name="Exp" type="PanelContainer" parent="SafeArea/Page/Card/Inner/Box"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"DeckCardPanel"
+
+[node name="ExpBox" type="VBoxContainer" parent="SafeArea/Page/Card/Inner/Box/Exp"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 30
+
+[node name="ExpHead" type="HBoxContainer" parent="SafeArea/Page/Card/Inner/Box/Exp/ExpBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 40
+
+[node name="LevelLabel" type="Label" parent="SafeArea/Page/Card/Inner/Box/Exp/ExpBox/ExpHead"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220,93)
+size_flags_vertical = 4
+theme_type_variation = &"PillDoneLabel"
+theme_override_font_sizes/font_size = 43
+text = "Lv 1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LevelUpLabel" type="Label" parent="SafeArea/Page/Card/Inner/Box/Exp/ExpBox/ExpHead"]
+layout_mode = 2
+unique_name_in_owner = true
+visible = false
+size_flags_vertical = 4
+theme_type_variation = &"AccentHeadingLabel"
+theme_override_font_sizes/font_size = 58
+text = "레벨 업!"
+
+[node name="NextLabel" type="Label" parent="SafeArea/Page/Card/Inner/Box/Exp/ExpBox/ExpHead"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"MutedLabel"
+theme_override_fonts/font = ExtResource("12_namefont")
+theme_override_font_sizes/font_size = 38
+horizontal_alignment = 2
+autowrap_mode = 3
+
+[node name="ExpBar" type="Panel" parent="SafeArea/Page/Card/Inner/Box/Exp/ExpBox"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,49)
+mouse_filter = 2
+clip_children = 2
+theme_type_variation = &"ResultTrackPanel"
+
+[node name="ExpFill" type="Panel" parent="SafeArea/Page/Card/Inner/Box/Exp/ExpBox/ExpBar"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"ResultFillPanel"
+
+[node name="CoinRow" type="HBoxContainer" parent="SafeArea/Page/Card/Inner/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0,146)
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="CoinIcon" type="TextureRect" parent="SafeArea/Page/Card/Inner/Box/CoinRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(72,72)
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("13_uiimage")
+assets = ExtResource("14_uiassets")
+slot = &"coin_icon"
+
+[node name="CoinCaption" type="Label" parent="SafeArea/Page/Card/Inner/Box/CoinRow"]
 layout_mode = 2
 size_flags_vertical = 4
-focus_mode = 0
-theme_type_variation = &"HotButton"
-theme_override_font_sizes/font_size = 36
+theme_type_variation = &"MutedLabel"
+theme_override_fonts/font = ExtResource("15_headingfon")
+theme_override_font_sizes/font_size = 41
+text = "보유 코인"
+
+[node name="CoinLabel" type="Label" parent="SafeArea/Page/Card/Inner/Box/CoinRow"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 49
+text = "0"
+
+[node name="BoostButton" type="Button" parent="SafeArea/Page/Card/Inner/Box/CoinRow"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(392,146)
+size_flags_vertical = 4
+theme_type_variation = &"AccentButton"
+theme_override_font_sizes/font_size = 44
 disabled = true
 text = "경험치 2배 (0)"
-
-[node name="RewardsList" type="VBoxContainer" parent="Center"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 9
-
-[node name="RetryButton" type="Button" parent="Center"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 144)
-layout_mode = 2
 focus_mode = 0
-theme_override_font_sizes/font_size = 60
-text = "다시 하기"
 
-[node name="MainMenuButton" type="Button" parent="Center"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 144)
+[node name="Rewards" type="ScrollContainer" parent="SafeArea/Page/Card/Inner/Box" node_paths=PackedStringArray("bounds", "frame")]
 layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 60
-text = "메뉴"
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+script = ExtResource("16_fitscroll")
+bounds = NodePath("../../../..")
+frame = NodePath("../../..")
 
-[node name="Spotlight" parent="." instance=ExtResource("3_spot")]
+[node name="RewardsList" type="VBoxContainer" parent="SafeArea/Page/Card/Inner/Box/Rewards"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Buttons" type="HBoxContainer" parent="SafeArea/Page/Card/Inner/Box"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="RetryButton" type="Button" parent="SafeArea/Page/Card/Inner/Box/Buttons"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,211)
+size_flags_horizontal = 3
+theme_type_variation = &"WarnButton"
+theme_override_font_sizes/font_size = 58
+text = "다시 시작"
+focus_mode = 0
+
+[node name="MainMenuButton" type="Button" parent="SafeArea/Page/Card/Inner/Box/Buttons"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,211)
+size_flags_horizontal = 3
+theme_type_variation = &"HotButton"
+theme_override_font_sizes/font_size = 58
+text = "홈으로"
+focus_mode = 0
+
+[node name="Spotlight" parent="." instance=ExtResource("17_spotlighto")]
 unique_name_in_owner = true
 layer = 11
 
-[connection signal="pressed" from="Center/CoinRow/BoostButton" to="." method="_on_boost_button_pressed"]
-[connection signal="pressed" from="Center/RetryButton" to="." method="_on_retry_button_pressed"]
-[connection signal="pressed" from="Center/MainMenuButton" to="." method="_on_main_menu_button_pressed"]
+[connection signal="pressed" from="SafeArea/Page/Card/Inner/Box/CoinRow/BoostButton" to="." method="_on_boost_button_pressed"]
+[connection signal="pressed" from="SafeArea/Page/Card/Inner/Box/Buttons/RetryButton" to="." method="_on_retry_button_pressed"]
+[connection signal="pressed" from="SafeArea/Page/Card/Inner/Box/Buttons/MainMenuButton" to="." method="_on_main_menu_button_pressed"]
 [connection signal="tapped" from="Spotlight" to="." method="_on_spotlight_tapped"]

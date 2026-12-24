@@ -2,7 +2,7 @@ class_name Hud
 extends CanvasLayer
 ## 플레이 HUD (기획서 7.1): 정보 판(제목 · 일시정지 · GOLD · SCORE · TIME · 족보 카드) + 캐릭터 줄 + 아래 안내 칸.
 ## 자리는 HudLayout이 정한다. 점수는 부드럽게 차오르고, 매치 시간·금화는 떠오르는 숫자로 보여준다 (7.2).
-## 남은 시간은 숫자만: 한 자릿수(GameConfig.warning_time_threshold)가 되면 빨갛게 바뀌고 매 초 살짝 커졌다 작아진다 (E60).
+## 남은 시간: 숫자 + 시간 칸 자체가 오른쪽부터 줄어드는 막대 (E61). 한 자릿수(GameConfig.warning_time_threshold)가 되면 빨갛게 바뀌고 매 초 살짝 커졌다 작아진다 (E60).
 ## HTML 연출 (E32, 수치는 BoardTheme HUD 그룹): 매치 시간 "+2.5"는 시간 옆에서 떠오르고(rise) 시간이 통통 튄다(bump).
 ## 족보 완성 "+점수"와 금화 "+10"은 카드·매치 자리에서 점수·코인으로 날아가고(fly), 닿는 순간 숫자가 오르며 통통 튄다.
 ## 족보 카드는 깨지며 파편을 뿌리고 새 카드가 내려온다 (RecipeView). 효과 줄이기면 날지 않고 바로 오른다.
@@ -61,6 +61,7 @@ var _time_tween: Tween
 @onready var _score_card: Control = %ScoreCard
 @onready var _coin_card: Control = %CoinCard
 @onready var _time_card: Control = %TimeCard
+@onready var _time_fill: TokenRect = %TimeFill
 ## 코인 아이콘 (UiAssets.coin_icon, 없으면 숨기고 글자 "●").
 @onready var _coin_icon: TextureRect = %CoinIcon
 @onready var _message_label: Label = %MessageLabel
@@ -139,9 +140,11 @@ func _process(delta: float) -> void:
 	_score_label.show_text(str(roundi(_score_shown)))
 
 
-## 남은 시간 숫자 (비율 _fraction은 쓰지 않는다). clock_stopped는 능력(시계공 "정지")으로 시간이 멈춘 상태.
-func _on_time_updated(remaining: float, _fraction: float, clock_stopped: bool) -> void:
+## 남은 시간 숫자와 시간 칸 막대. fraction은 제한시간에 대한 비율, clock_stopped는 능력(시계공 "정지")으로 시간이 멈춘 상태.
+func _on_time_updated(remaining: float, fraction: float, clock_stopped: bool) -> void:
 	_time_label.show_text("%.1f" % remaining)
+	_time_fill.anchor_right = clampf(fraction, 0.0, 1.0)
+	_time_fill.token = &"time_gauge_low" if remaining < config.warning_time_threshold else &"time_gauge"
 	if clock_stopped:
 		_set_time_color(theme_data.hud_time_stop_color)
 		return
@@ -289,6 +292,11 @@ func _on_reduce_motion_ready(enabled: bool) -> void:
 ## 남은 시간이 경고 구간인지 (테스트/디버그용).
 func is_time_warning() -> bool:
 	return _time_color == theme_data.hud_warning_color
+
+
+## 시간 칸 막대가 차 있는 비율 0~1 (테스트/디버그용).
+func time_gauge() -> float:
+	return _time_fill.anchor_right
 
 
 ## 지금 화면에 보이는 점수 (테스트/디버그용).

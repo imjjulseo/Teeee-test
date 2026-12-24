@@ -1,6 +1,6 @@
 class_name CharacterChainGroup
 extends VBoxContainer
-## 업적 화면 캐릭터 탭의 캐릭터 하나 (기획서 8.6장, E36): 이름·등급(등급 색)·미보유 표시와 업적 3단계 줄.
+## 업적 화면 캐릭터 탭의 캐릭터 하나 (기획서 8.6장, E36): 타일·이름·등급 알약·미보유 표시와 업적 3단계 줄.
 ## 줄 수는 데이터로 정해지므로 row_scene을 코드에서 인스턴스화한다.
 
 signal claim_requested(status: AchievementTracker.TierStatus)
@@ -11,16 +11,16 @@ var character: CharacterData
 var _rows: Array[AchievementRow] = []
 
 @onready var _name_label: Label = %ChainName
-@onready var _grade_label: Label = %ChainGrade
+@onready var _grade_label: GradePill = %ChainGrade
 @onready var _owned_label: Label = %ChainOwned
 @onready var _list: VBoxContainer = %ChainRows
 
 
-func show_chain(data: CharacterData, grade_color: Color, owned: bool, tiers: Array[AchievementTracker.TierStatus]) -> void:
+func show_chain(data: CharacterData, owned: bool, tiers: Array[AchievementTracker.TierStatus]) -> void:
 	character = data
 	_name_label.text = data.display_name
-	_grade_label.text = CharacterData.GRADE_NAMES[data.grade]
-	_grade_label.add_theme_color_override("font_color", grade_color)
+	_grade_label.show_grade(data.grade)
+	(%ChainBlock as CharacterBlockView).show_character(data)
 	_owned_label.visible = not owned
 	CharacterChainGroup._lock_if_unowned(owned, tiers)
 	for status: AchievementTracker.TierStatus in tiers:

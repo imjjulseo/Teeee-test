@@ -178,13 +178,18 @@ func session() -> GameSession:
 
 
 func in_scene(scene_name: String, min_time: float = 0.3) -> bool:
-	return current_scene != null and current_scene.name == scene_name and step_time > min_time
+	return current_scene != null and current_scene.name == scene_name and step_time > min_time and not changing_scene()
+
+
+## 화면 전환 연출이 도는 중 (화면이 밀리는 동안은 누를 자리도 움직인다).
+func changing_scene() -> bool:
+	return get_node_count_in_group(SceneTransition.GROUP) > 0
 
 
 ## 판이 깔려 이동을 받을 수 있는 상태 (첫 이동 전 WAITING 포함).
 func playing(min_time: float = 0.3) -> bool:
 	var f: GameFlow = flow()
-	return f != null and (f.state == S.WAITING or f.state == S.PLAYING) and step_time > min_time
+	return f != null and (f.state == S.WAITING or f.state == S.PLAYING) and step_time > min_time and not changing_scene()
 
 
 func shot(shot_name: String) -> void:

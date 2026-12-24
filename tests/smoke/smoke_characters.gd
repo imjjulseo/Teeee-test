@@ -201,7 +201,7 @@ func _tick_select() -> void:
 	match step:
 		0:
 			if in_scene("MainMenu"):
-				expect((node("%BottomNav") as BottomNav).block().shown_letter() == "기", "the block shows the equipped character")
+				expect((node("%GhostBlock") as CharacterBlockView).shown_letter() == "기", "the start slot shows the equipped character")
 				click_control(node("%BottomNav/%CharactersButton"))
 				next_step()
 		1:
@@ -241,7 +241,7 @@ func _tick_select() -> void:
 				for character: CharacterData in select.collection.sorted():
 					select.show_character(character.id)  # 32명 모두 그려진다
 				expect(select.shown_character() == select.collection.sorted().back(), "32 pages")
-				click_control(node("%BottomNav/%BlockGesture"))
+				click_control(node("%BottomNav/%CharactersButton"))
 				next_step()
 		5:
 			if in_scene("MainMenu"):

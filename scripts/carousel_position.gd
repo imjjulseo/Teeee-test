@@ -6,9 +6,9 @@ extends Control
 signal jump_requested(index: int)
 
 ## 점 반지름과 지금 점 반지름, 줄 양 끝 여백(px).
-@export var dot_radius: float = 7.5
-@export var current_radius: float = 15.0
-@export var side_margin: float = 48.0
+@export var dot_radius: float = 7.0
+@export var current_radius: float = 11.0
+@export var side_margin: float = 60.0
 
 var _count: int = 0
 var _position: float = 0.0
@@ -53,12 +53,14 @@ func _jump(x: float) -> void:
 
 
 func _draw() -> void:
-	var on: Color = get_theme_color(&"accent", DesignTokens.THEME_TYPE)
-	var off: Color = get_theme_color(&"text_dim", DesignTokens.THEME_TYPE)
-	off.a = 0.45
+	var on: Color = get_theme_color(&"text_on_dark", DesignTokens.THEME_TYPE)
+	var off: Color = get_theme_color(&"stage_orbit", DesignTokens.THEME_TYPE)
 	var y: float = size.y / 2.0
 	for i: int in _count:
 		draw_circle(Vector2(dot_x(i), y), dot_radius, off)
 	if _count > 0:
 		var x: float = side_margin + maxf(size.x - side_margin * 2.0, 1.0) * (_position / float(maxi(_count - 1, 1)))
-		draw_circle(Vector2(x, y), current_radius, on)
+		var half: Vector2 = Vector2(current_radius, 0.0)  # 지금 위치는 옆으로 긴 알약
+		draw_line(Vector2(x, y) - half, Vector2(x, y) + half, on, current_radius * 2.0)
+		draw_circle(Vector2(x, y) - half, current_radius, on)
+		draw_circle(Vector2(x, y) + half, current_radius, on)
