@@ -12,6 +12,10 @@ theme_data = ExtResource("2_theme")
 cell_scene = ExtResource("3_cell")
 burst_scene = ExtResource("4_burst")
 
+[node name="Frame" type="Panel" parent="."]
+mouse_filter = 2
+theme_type_variation = &"BoardFramePanel"
+
 [node name="Cells" type="Node2D" parent="."]
 
 [node name="Marks" type="Node2D" parent="."]

@@ -19,6 +19,8 @@ extends PanelContainer
 ## 칸은 씬에 최대 길이(건축가 5칸)만큼 있고, 족보 길이만큼만 보인다.
 var _shown_steps: int = 0
 var _panel_style: StyleBoxFlat
+## 이미지 족보 카드 (BoardTheme.recipe_card_texture가 있을 때, 다음 색으로 물들인다). 없으면 null → _panel_style.
+var _card_image: StyleBoxTexture
 var _steps_list: Array[Panel] = []
 var _step_styles: Array[StyleBoxFlat] = []
 var _step_glyphs: Array[GlyphView] = []
@@ -62,9 +64,35 @@ func _ready() -> void:
 	if hide_points:
 		_points_label.visible = false
 	add_theme_stylebox_override("panel", _panel_style)
+	if theme_data.recipe_card_texture != null and not is_ability and not dots_only:
+		_use_card_image()
 	if _step_size <= 0.0:
-		_step_size = theme_data.recipe_step_size
+		_step_size = _fit_step_size(0)
 	_collect_steps()
+
+
+## 판넬을 이미지 카드로 바꾼다 (9분할: 카드 폭이 달라도 모서리와 홈이 찌그러지지 않는다).
+func _use_card_image() -> void:
+	_card_image = StyleBoxTexture.new()
+	_card_image.texture = theme_data.recipe_card_texture
+	var margins: Vector4 = theme_data.recipe_card_margins
+	_card_image.texture_margin_left = margins.x
+	_card_image.texture_margin_top = margins.y
+	_card_image.texture_margin_right = margins.z
+	_card_image.texture_margin_bottom = margins.w
+	_card_image.set_content_margin_all(theme_data.recipe_card_padding)
+	add_theme_stylebox_override("panel", _card_image)
+
+
+## 칸 수에 맞는 칸 크기: 줄 너비를 넘으면 들어가게 줄인다 (0이면 정해진 크기 그대로).
+func _fit_step_size(count: int) -> float:
+	var slots: bool = dots_only and theme_data.slot_step_size > 0.0
+	var base: float = theme_data.slot_step_size if slots else theme_data.recipe_step_size
+	var width: float = theme_data.slot_row_width if slots else theme_data.recipe_row_width
+	if count <= 0 or width <= 0.0:
+		return base
+	var gap: float = _steps.get_theme_constant("separation")
+	return minf(base, floorf((width - gap * (count - 1)) / count))
 
 
 ## 씬에 있는 칸을 모은다. 칸마다 자기 스타일을 갖는다 (색·고리가 칸별로 다르다).
@@ -181,6 +209,8 @@ func show_recipe(recipe: RecipeSet.Recipe, caption: String = "") -> void:
 		var tint: Color = theme_data.display_color(recipe.next_color(), _display)
 		_panel_style.bg_color = theme_data.recipe_card_bg.lerp(tint, theme_data.recipe_tint)
 		_panel_style.border_color = theme_data.recipe_card_bg.lerp(tint, theme_data.recipe_border_tint)
+		if _card_image != null:
+			_card_image.modulate_color = theme_data.recipe_card_color(recipe.next_color(), _display)
 	_caption = caption
 	_points = recipe.points
 	_steps.visible = true
@@ -199,12 +229,12 @@ func show_recipe(recipe: RecipeSet.Recipe, caption: String = "") -> void:
 		glyph_color.a *= alpha
 		style.bg_color = color
 		_step_glyphs[slot_index].set_glyph(theme_data.glyph_for(recipe.colors[i]), glyph_color)
-		var art: Texture2D = theme_data.block_art(recipe.colors[i], _display)
+		var art: Texture2D = theme_data.recipe_art(recipe.colors[i], _display)
 		_step_arts[slot_index].texture = art
 		_step_arts[slot_index].visible = art != null
 		_step_arts[slot_index].modulate.a = alpha
 		if art != null:  # 이미지에 색·문양이 다 있다 (테두리는 다음 칸 표시로 남긴다)
-			style.bg_color = Color.TRANSPARENT
+			style.bg_color = theme_data.slot_color if dots_only else Color.TRANSPARENT
 			_step_glyphs[slot_index].set_glyph(GlyphView.Shape.NONE, glyph_color)
 		_set_ring(style, i == next)
 	_hit_new_steps(recipe, same)
@@ -315,6 +345,11 @@ func _ensure_steps(count: int) -> void:
 	if count > _steps_list.size():
 		push_error("RecipeView: recipe of %d steps, the scene has %d" % [count, _steps_list.size()])
 	_shown_steps = mini(count, _steps_list.size())
+	var fit: float = _fit_step_size(_shown_steps)
+	if not is_equal_approx(fit, _step_size):
+		_step_size = fit
+		for i: int in _steps_list.size():
+			_apply_step_size(_steps_list[i], _step_glyphs[i])
 	for i: int in _steps_list.size():
 		_steps_list[i].visible = i < _shown_steps
 
@@ -337,3 +372,7 @@ func _apply_step_size(step: Panel, glyph: GlyphView) -> void:
 	glyph.offset_top = inset
 	glyph.offset_right = -inset
 	glyph.offset_bottom = -inset
+	if dots_only:  # 캐릭터 줄: 칸 바탕 안에 색 칸이 들어간다
+		var art: TextureRect = step.get_node("Art") as TextureRect
+		var edge: float = roundf(_step_size / 18.0) if theme_data.slot_step_size > 0.0 else 0.0
+		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, int(edge))

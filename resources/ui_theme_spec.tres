@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/theme/ui_theme_spec.gd" id="1_spec"]
 [ext_resource type="Script" path="res://scripts/theme/ui_style.gd" id="2_style"]
 [ext_resource type="FontFile" path="res://assets/fonts/Pretendard-SemiBold.otf" id="3_font"]
+[ext_resource type="Texture2D" path="res://assets/ui/key_button.png" id="5_key"]
+[ext_resource type="Texture2D" path="res://assets/ui/key_button_pressed.png" id="6_key_down"]
 
 [sub_resource type="StyleBoxFlat" id="Box_1"]
 content_margin_left = 30.0
@@ -416,18 +418,14 @@ border_token = &"line"
 font_token = &"warn"
 
 [sub_resource type="StyleBoxFlat" id="Box_26"]
-content_margin_left = 15.0
-content_margin_top = 9.0
-content_margin_right = 15.0
-content_margin_bottom = 9.0
-border_width_left = 5
-border_width_top = 5
-border_width_right = 5
-border_width_bottom = 5
-corner_radius_top_left = 21
-corner_radius_top_right = 21
-corner_radius_bottom_right = 21
-corner_radius_bottom_left = 21
+content_margin_left = 20.0
+content_margin_top = 15.0
+content_margin_right = 20.0
+content_margin_bottom = 17.0
+corner_radius_top_left = 29
+corner_radius_top_right = 29
+corner_radius_bottom_right = 29
+corner_radius_bottom_left = 29
 
 [sub_resource type="Resource" id="Style_26"]
 script = ExtResource("2_style")
@@ -435,8 +433,7 @@ name = &"CharacterRowPanel"
 base_type = &"PanelContainer"
 slots = PackedStringArray("panel")
 template = SubResource("Box_26")
-bg_token = &"panel"
-border_token = &"line"
+bg_token = &"paper"
 
 [sub_resource type="StyleBoxFlat" id="Box_27"]
 corner_radius_top_left = 15
@@ -732,6 +729,219 @@ template = SubResource("Box_42")
 bg_token = &"caption"
 border_token = &"accent_line"
 
+[sub_resource type="StyleBoxFlat" id="Box_50"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+border_width_left = 10
+border_width_top = 10
+border_width_right = 10
+border_width_bottom = 10
+corner_radius_top_left = 51
+corner_radius_top_right = 51
+corner_radius_bottom_right = 51
+corner_radius_bottom_left = 51
+
+[sub_resource type="Resource" id="Style_50"]
+script = ExtResource("2_style")
+name = &"PlayInfoPanel"
+base_type = &"Panel"
+slots = PackedStringArray("panel")
+template = SubResource("Box_50")
+bg_token = &"plate"
+border_token = &"ink"
+
+[sub_resource type="StyleBoxFlat" id="Box_51"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+corner_radius_top_left = 29
+corner_radius_top_right = 29
+corner_radius_bottom_right = 29
+corner_radius_bottom_left = 29
+
+[sub_resource type="Resource" id="Style_51"]
+script = ExtResource("2_style")
+name = &"PaperPanel"
+base_type = &"Panel"
+slots = PackedStringArray("panel")
+template = SubResource("Box_51")
+bg_token = &"paper"
+
+[sub_resource type="StyleBoxFlat" id="Box_52"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+corner_radius_top_left = 29
+corner_radius_top_right = 29
+corner_radius_bottom_right = 29
+corner_radius_bottom_left = 29
+
+[sub_resource type="Resource" id="Style_52"]
+script = ExtResource("2_style")
+name = &"InkPanel"
+base_type = &"Panel"
+slots = PackedStringArray("panel")
+template = SubResource("Box_52")
+bg_token = &"ink"
+
+[sub_resource type="StyleBoxFlat" id="Box_53"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+corner_radius_top_left = 45
+corner_radius_top_right = 45
+corner_radius_bottom_right = 45
+corner_radius_bottom_left = 45
+
+[sub_resource type="Resource" id="Style_53"]
+script = ExtResource("2_style")
+name = &"BoardFramePanel"
+base_type = &"Panel"
+slots = PackedStringArray("panel")
+template = SubResource("Box_53")
+bg_token = &"ink"
+border_token = &"board_edge"
+
+[sub_resource type="StyleBoxFlat" id="Box_54"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+corner_radius_top_left = 29
+corner_radius_top_right = 29
+corner_radius_bottom_right = 29
+corner_radius_bottom_left = 29
+
+[sub_resource type="Resource" id="Style_54"]
+script = ExtResource("2_style")
+name = &"HintPanel"
+base_type = &"Panel"
+slots = PackedStringArray("panel")
+template = SubResource("Box_54")
+bg_token = &"hint_panel"
+
+[sub_resource type="StyleBoxFlat" id="Box_55"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="Resource" id="Style_55"]
+script = ExtResource("2_style")
+name = &"PaperLinePanel"
+base_type = &"Panel"
+slots = PackedStringArray("panel")
+template = SubResource("Box_55")
+bg_token = &"paper"
+border_token = &"paper_edge"
+
+[sub_resource type="StyleBoxFlat" id="Box_56"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 17.0
+
+[sub_resource type="Resource" id="Style_56"]
+script = ExtResource("2_style")
+name = &"KeyButton"
+base_type = &"Button"
+slots = PackedStringArray("normal", "hover", "disabled")
+template = SubResource("Box_56")
+bg_token = &"paper"
+font_token = &"text_ink"
+texture = ExtResource("5_key")
+texture_margins = Vector4(40, 36, 40, 46)
+
+[sub_resource type="StyleBoxFlat" id="Box_57"]
+content_margin_left = 12.0
+content_margin_top = 16.0
+content_margin_right = 12.0
+content_margin_bottom = 7.0
+
+[sub_resource type="Resource" id="Style_57"]
+script = ExtResource("2_style")
+name = &"KeyButton"
+base_type = &"Button"
+slots = PackedStringArray("pressed", "hover_pressed")
+template = SubResource("Box_57")
+bg_token = &"paper"
+font_token = &"text_ink"
+texture = ExtResource("6_key_down")
+texture_margins = Vector4(40, 46, 40, 36)
+
+[sub_resource type="StyleBoxFlat" id="Box_58"]
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="Resource" id="Style_58"]
+script = ExtResource("2_style")
+name = &"HintYellowTile"
+base_type = &"Panel"
+slots = PackedStringArray("panel")
+template = SubResource("Box_58")
+bg_token = &"block_yellow"
+
+[sub_resource type="StyleBoxFlat" id="Box_59"]
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="Resource" id="Style_59"]
+script = ExtResource("2_style")
+name = &"HintRedTile"
+base_type = &"Panel"
+slots = PackedStringArray("panel")
+template = SubResource("Box_59")
+bg_token = &"block_red"
+
+[sub_resource type="StyleBoxFlat" id="Box_60"]
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="Resource" id="Style_60"]
+script = ExtResource("2_style")
+name = &"HintBlueTile"
+base_type = &"Panel"
+slots = PackedStringArray("panel")
+template = SubResource("Box_60")
+bg_token = &"block_blue"
+
+[sub_resource type="StyleBoxFlat" id="Box_61"]
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="Resource" id="Style_61"]
+script = ExtResource("2_style")
+name = &"HintGreenTile"
+base_type = &"Panel"
+slots = PackedStringArray("panel")
+template = SubResource("Box_61")
+bg_token = &"block_green"
+
 [resource]
 script = ExtResource("1_spec")
 default_font = ExtResource("3_font")
@@ -742,6 +952,12 @@ label_variations = Dictionary[StringName, StringName]({
 &"InfoLabel": &"info",
 &"MutedLabel": &"text_muted",
 &"OnAccentLabel": &"text_on_accent",
-&"WarmAccentLabel": &"accent_warm"
+&"WarmAccentLabel": &"accent_warm",
+&"InkLabel": &"text_ink",
+&"OnPaperLabel": &"text_on_paper",
+&"OnInkLabel": &"text_on_ink",
+&"NavyLabel": &"text_navy",
+&"PaperMutedLabel": &"text_paper_muted",
+&"HintLabel": &"text_hint"
 })
-styles = Array[ExtResource("2_style")]([SubResource("Style_1"), SubResource("Style_4"), SubResource("Style_5"), SubResource("Style_6"), SubResource("Style_7"), SubResource("Style_8"), SubResource("Style_9"), SubResource("Style_10"), SubResource("Style_11"), SubResource("Style_12"), SubResource("Style_13"), SubResource("Style_14"), SubResource("Style_15"), SubResource("Style_16"), SubResource("Style_17"), SubResource("Style_18"), SubResource("Style_19"), SubResource("Style_20"), SubResource("Style_21"), SubResource("Style_22"), SubResource("Style_23"), SubResource("Style_24"), SubResource("Style_25"), SubResource("Style_26"), SubResource("Style_27"), SubResource("Style_28"), SubResource("Style_29"), SubResource("Style_30"), SubResource("Style_31"), SubResource("Style_32"), SubResource("Style_33"), SubResource("Style_34"), SubResource("Style_35"), SubResource("Style_36"), SubResource("Style_37"), SubResource("Style_38"), SubResource("Style_39"), SubResource("Style_40"), SubResource("Style_41"), SubResource("Style_42")])
+styles = Array[ExtResource("2_style")]([SubResource("Style_1"), SubResource("Style_4"), SubResource("Style_5"), SubResource("Style_6"), SubResource("Style_7"), SubResource("Style_8"), SubResource("Style_9"), SubResource("Style_10"), SubResource("Style_11"), SubResource("Style_12"), SubResource("Style_13"), SubResource("Style_14"), SubResource("Style_15"), SubResource("Style_16"), SubResource("Style_17"), SubResource("Style_18"), SubResource("Style_19"), SubResource("Style_20"), SubResource("Style_21"), SubResource("Style_22"), SubResource("Style_23"), SubResource("Style_24"), SubResource("Style_25"), SubResource("Style_26"), SubResource("Style_27"), SubResource("Style_28"), SubResource("Style_29"), SubResource("Style_30"), SubResource("Style_31"), SubResource("Style_32"), SubResource("Style_33"), SubResource("Style_34"), SubResource("Style_35"), SubResource("Style_36"), SubResource("Style_37"), SubResource("Style_38"), SubResource("Style_39"), SubResource("Style_40"), SubResource("Style_41"), SubResource("Style_42"), SubResource("Style_50"), SubResource("Style_51"), SubResource("Style_52"), SubResource("Style_53"), SubResource("Style_54"), SubResource("Style_55"), SubResource("Style_56"), SubResource("Style_57"), SubResource("Style_58"), SubResource("Style_59"), SubResource("Style_60"), SubResource("Style_61")])

@@ -49,6 +49,30 @@ const THEME_TYPE: StringName = &"Tokens"
 ## 흰 테두리.
 @export var outline: Color = Color(1, 1, 1, 1)
 
+@export_group("Play screen")
+## 플레이 화면 새 디자인 (Figma "Main 2" 22번): 화면 바탕, 짙은 남색(테두리·점수 칸), 종이색 칸, 정보 판 회색.
+@export var play_background: Color = Color("1e41a0")
+@export var ink: Color = Color("1c1d2d")
+@export var paper: Color = Color("f9f5ed")
+@export var plate: Color = Color("d6d6d6")
+## 종이색 칸의 안쪽 선, 판 테두리(가장 짙은 색), 정보 판 위 시간 막대 바탕, 아래 안내 칸.
+@export var paper_edge: Color = Color("ded5c8")
+@export var board_edge: Color = Color("111727")
+@export var plate_track: Color = Color(0.109804, 0.113725, 0.176471, 0.18)
+@export var hint_panel: Color = Color("193688")
+## 안내 칸의 작은 네 색 (장식).
+@export var block_yellow: Color = Color("ffbc18")
+@export var block_red: Color = Color("fa424f")
+@export var block_blue: Color = Color("488aff")
+@export var block_green: Color = Color("57bd5b")
+## 글자: 종이색 위 숫자·제목, 종이색 위 작은 제목, 짙은 칸 위 작은 제목, 캐릭터 이름, 등급, 안내 칸.
+@export var text_ink: Color = Color("222329")
+@export var text_on_paper: Color = Color("666574")
+@export var text_on_ink: Color = Color("c0cceb")
+@export var text_navy: Color = Color("123a61")
+@export var text_paper_muted: Color = Color("89887b")
+@export var text_hint: Color = Color("bbd2ff")
+
 @export_group("Text")
 ## 보조 문구 (회청색).
 @export var text_muted: Color = Color(0.560784, 0.666667, 0.698039, 1)

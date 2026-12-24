@@ -35,6 +35,8 @@ var _board_shake_tween: Tween
 var _reduce_motion: bool = false
 
 @onready var _cells: Node2D = $Cells
+## 칸을 감싸는 판 틀 (BoardTheme.board_frame_padding만큼 바깥, 0이면 숨김).
+@onready var _frame: Panel = $Frame
 ## 능력의 판 위 표시 (깃발·구역). 칸 위에 그린다.
 @onready var _marks: BoardMarksView = $Marks
 
@@ -119,7 +121,11 @@ func _fit_to_area() -> void:
 		return
 	var area: Rect2 = board_area.get_global_rect()
 	global_position = area.get_center()
-	var fit: float = minf(area.size.x, area.size.y) / board_extent()
+	var outer: float = board_extent() + theme_data.board_frame_padding * 2.0
+	_frame.visible = theme_data.board_frame_padding > 0.0
+	_frame.size = Vector2.ONE * outer
+	_frame.position = -_frame.size / 2.0
+	var fit: float = minf(area.size.x, area.size.y) / outer
 	scale = Vector2.ONE * clampf(fit, 0.0, 1.0)
 
 

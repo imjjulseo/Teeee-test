@@ -186,7 +186,7 @@ func _tick_store() -> void:
 				expect(_sheet().shown_actions() == PackedStringArray(["보유", "튜토리얼 / 체험"]), "owned in the shop (%s)" % [_sheet().shown_actions()])
 				expect((_sheet().info().get_node("%PurchaseButton") as Button).disabled, "owned button is disabled")
 				expect(_screen().shop_card_for(&"gardener").shows_owned() and _screen().shop_card_for(&"gardener").price_text() == "보유", "card shows owned")
-				expect((node("%TopBar/%WalletLabel") as WalletView).text == "● 0  ◆ 20", "wallet updated")
+				expect((node("%TopBar/%WalletLabel") as WalletView).text == "0  ◆ 20", "wallet updated")
 				_sheet().close()
 				(node("%ShopPage") as ScrollContainer).ensure_control_visible(_screen().ticket_rows()[1])
 				next_step()

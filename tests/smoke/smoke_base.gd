@@ -227,6 +227,21 @@ func _paint(cells: Array[Vector2i], color: int) -> void:
 	redraw_board()
 
 
+## 칸이 color_id 블록으로 그려져 있는지: 블록 이미지가 있으면 그 이미지, 없으면(또는 능력이 색을 바꾸는 중) 칠한 색 + 문양.
+func cell_draws_block(cell: CellView, color_id: int, theme_data: BoardTheme, style: DisplayStyle = null) -> bool:
+	var art: Texture2D = theme_data.block_art(color_id, style)
+	if art != null:
+		return cell.shows_art() and (cell.get_node("Art") as TextureRect).texture == art
+	return cell.glyph_shape() == theme_data.glyph_for(color_id) \
+		and (cell.get_node("Fill") as ColorRect).color.is_equal_approx(theme_data.display_color(color_id, style))
+
+
+## 칸이 플레이어로 그려져 있는지: 플레이어 이미지, 없으면 테두리.
+func cell_draws_player(cell: CellView, theme_data: BoardTheme) -> bool:
+	return (cell.get_node("Border") as Control).visible \
+		or (theme_data.player_texture != null and (cell.get_node("Art") as TextureRect).texture == theme_data.player_texture)
+
+
 func redraw_board() -> void:
 	controller.board_channel.board_created.emit(session().board)
 

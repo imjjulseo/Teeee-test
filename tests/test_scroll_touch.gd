@@ -43,5 +43,5 @@ func test_tap_survives_small_finger_movement() -> void:
 
 func test_pause_button_lets_swipes_through() -> void:
 	var hud: Node = (load("res://scenes/hud.tscn") as PackedScene).instantiate()
-	assert_eq((hud.get_node("SafeArea/Content/TopRow/PauseButton") as Control).mouse_filter, Control.MOUSE_FILTER_PASS)
+	assert_eq((hud.get_node("%PauseButton") as Control).mouse_filter, Control.MOUSE_FILTER_PASS)
 	hud.free()

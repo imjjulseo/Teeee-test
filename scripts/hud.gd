@@ -13,6 +13,8 @@ extends CanvasLayer
 signal pause_requested
 ## 경고 구간에서 매 초 1회 (틱 사운드용).
 signal warning_tick
+## HUD가 위에서 쓰는 높이가 바뀜 (화면 높이에 따라 배치가 달라진다, main.tscn HudSpace가 받는다).
+signal space_changed(height: float)
 
 @export var config: GameConfig
 @export var theme_data: BoardTheme
@@ -46,9 +48,15 @@ var _banner_style: StyleBoxFlat
 var _banner_tween: Tween
 var _flash_tween: Tween
 
-@onready var _time_label: Label = %TimeLabel
-@onready var _score_label: Label = %ScoreLabel
-@onready var _coin_label: Label = %CoinLabel
+@onready var _layout: HudLayout = %Content
+@onready var _time_label: FitLabel = %TimeLabel
+@onready var _score_label: FitLabel = %ScoreLabel
+@onready var _coin_label: FitLabel = %CoinLabel
+## 기록 칸 (튜토리얼이 밝히는 자리)과 첫 이동 전 "밀어서 시작".
+@onready var _score_card: Control = %ScoreCard
+@onready var _coin_card: Control = %CoinCard
+@onready var _time_card: Control = %TimeCard
+@onready var _start_hint: Label = %StartHint
 ## 코인 아이콘 (UiAssets.coin_icon, 없으면 숨기고 글자 "●").
 @onready var _coin_icon: TextureRect = %CoinIcon
 @onready var _time_bar: Control = %TimeBar
@@ -107,11 +115,11 @@ func _layer_rects(target: String) -> Array[Rect2]:
 			if _ability_view.is_visible_in_tree():
 				rects.append(_ability_view.get_global_rect())
 		"score":
-			rects.append(_score_label.get_global_rect())
+			rects.append(_score_card.get_global_rect())
 		"coin":
-			rects.append(_coin_label.get_global_rect())
+			rects.append(_coin_card.get_global_rect())
 		"time":
-			rects.append(_time_label.get_global_rect().merge(_time_bar.get_global_rect()))
+			rects.append(_time_card.get_global_rect())
 		"card:0", "card:1", "card:2":  # 족보 카드 한 장
 			var slot: int = int(target.get_slice(":", 1))
 			if slot < _recipe_views.size() and _recipe_views[slot].is_visible_in_tree():
@@ -126,12 +134,12 @@ func _process(delta: float) -> void:
 	_score_shown += (_score_target - _score_shown) * minf(1.0, delta * theme_data.score_count_speed)
 	if absf(_score_target - _score_shown) < 0.5:
 		_score_shown = _score_target
-	_score_label.text = str(roundi(_score_shown))
+	_score_label.show_text(str(roundi(_score_shown)))
 
 
 ## 남은 시간·시간 막대. fraction은 막대 길이 0~1, clock_stopped는 능력(시계공 "정지")으로 시간이 멈춘 상태.
 func _on_time_updated(remaining: float, fraction: float, clock_stopped: bool) -> void:
-	_time_label.text = "%.1f" % remaining
+	_time_label.show_text("%.1f" % remaining)
 	_time_fill.anchor_right = clampf(fraction, 0.0, 1.0)
 	if clock_stopped:
 		_set_time_color(theme_data.hud_time_stop_color)
@@ -155,21 +163,20 @@ func _on_time_gained(seconds: float) -> void:
 	_bump(_time_label)
 
 
-## 매치 시간 "+2.5"가 떠오르는 자리 (캔버스 좌표, FloatingText.rise의 기준점): 남은 시간 숫자 위, 가운데에서 조금 오른쪽 (E44).
-## 코인 숫자와 겹치지 않고, 커지는 순간(1.15배)에도 화면 오른쪽·위쪽 밖으로 나가지 않게 당긴다.
+## 매치 시간 "+2.5"가 떠오르는 자리 (캔버스 좌표, FloatingText.rise의 기준점): 시간 칸의 제목 "TIME" 오른쪽 — 제목·숫자를 가리지 않는다 (E59).
+## 커지는 순간(1.15배)에도 화면 오른쪽·위쪽 밖으로 나가지 않게 당긴다.
 func time_gain_point(text: String) -> Vector2:
-	var rect: Rect2 = _time_label.get_global_rect()
-	var font: Font = _time_label.get_theme_font("font")
+	var card: Rect2 = _time_card.get_global_rect()
+	var font: Font = _message_label.get_theme_font("font")  # 떠오르는 글자와 같은 기본 폰트
 	var size_px: int = int(theme_data.float_time_size)
-	# 시간 숫자는 오른쪽 정렬이라 글자가 실제로 놓인 곳의 가운데를 잰다
-	var digits: float = minf(font.get_string_size(_time_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _time_label.get_theme_font_size("font_size")).x, rect.size.x)
 	var half: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x * 1.15 / 2.0
 	var height: float = font.get_height(size_px)
 	var margin: float = theme_data.float_time_margin
-	var x: float = minf(rect.end.x - digits / 2.0 + theme_data.float_time_shift, get_viewport().get_visible_rect().size.x - margin - half)
-	# rise는 기준점에서 글자 높이의 1.7배까지 올라간다: 숫자 위에서 시작하되 화면 위로 넘지 않게
-	var y: float = maxf(rect.position.y + height * 0.3, height * 1.7 + margin)
+	var x: float = minf(card.end.x - half + theme_data.float_time_shift, get_viewport().get_visible_rect().size.x - margin - half)
+	# rise는 기준점에서 글자 높이의 1.7배까지 올라간다: 가장 또렷할 때 제목 줄 높이에 있되 화면 위로 넘지 않게
+	var y: float = maxf(card.position.y + card.size.y * 0.2 + height * 0.2, height * 1.7 + margin)
 	return Vector2(x, y)
+
 
 ## 매치 자리 (BoardView.match_point, 캔버스 좌표).
 func _on_match_point(canvas_position: Vector2) -> void:
@@ -208,7 +215,7 @@ func _on_coins_arrived(amount: int) -> void:
 
 
 func _show_coins() -> void:
-	_coin_label.text = ("%d" if _coin_icon.visible else "● %d") % (_coins_real - _coins_flying)
+	_coin_label.show_text(("%d" if _coin_icon.visible else "● %d") % (_coins_real - _coins_flying))
 
 
 ## 캐릭터 카드 둘째 줄 (예: "3.7초", "×2 (2)", "와일드 2"). 비어 있으면 능력 이름. 문구는 능력이 정한다.
@@ -251,6 +258,15 @@ func _on_bonus_scored(points: int, label: String) -> void:
 	_fly_score(_floats.get_global_rect().get_center(), amount, _accent, theme_data.float_bonus_size, points)
 
 
+## 조작 방법 → 아래 안내 자리 (스와이프 = 안내 칸, 방향키 = 방향키 아래 한 줄).
+func _on_control_mode_ready(mode: OptionsStore.ControlMode) -> void:
+	_layout.set_control_mode(mode)
+
+
+func _on_layout_space_changed(height: float) -> void:
+	space_changed.emit(height)
+
+
 func _on_reduce_motion_ready(enabled: bool) -> void:
 	_reduce_motion = enabled
 	for view: RecipeView in _recipe_views:
@@ -275,7 +291,7 @@ func _on_score_changed(score: int) -> void:
 	_score_target = _score_real - _score_flying
 	if _score_target < _score_shown:
 		_score_shown = _score_target
-		_score_label.text = str(_score_target)
+		_score_label.show_text(str(_score_target))
 
 
 func _on_recipes_updated(recipes: RecipeSet, outcome: RecipeSet.ClearOutcome) -> void:
@@ -303,7 +319,7 @@ func _celebrate_card(view: RecipeView, recipe: RecipeSet.Recipe, points: int) ->
 		if recipe.colors[i] == recipe.colors[i - 1]:
 			difficulty += 1
 	var size: float = theme_data.float_recipe_size + theme_data.float_recipe_size_step * mini(difficulty, 4)
-	_fly_score(center, "+%d" % points, theme_data.float_time_color, size, points)
+	_fly_score(center, "+%d" % points, theme_data.float_recipe_color, size, points)
 
 
 ## 캐릭터 줄 (족보 카드 아래). 발동형은 오른쪽에 캐릭터 족보 점, 상시형은 상태 문구만. 능력이 없으면 숨긴다.
@@ -370,6 +386,7 @@ func message_text() -> String:
 func _on_state_changed(state: GameFlow.GameState) -> void:
 	_pause_button.visible = state == GameFlow.GameState.WAITING or state == GameFlow.GameState.PLAYING
 	_message_label.text = ""
+	_start_hint.visible = state == GameFlow.GameState.WAITING
 	if state == GameFlow.GameState.WAITING:  # 새 판: 족보 카드가 위에서 내려온다 (HTML newGame의 cardIn)
 		for view: RecipeView in _recipe_views:
 			if view.visible:

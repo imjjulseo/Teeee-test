@@ -57,7 +57,7 @@ func show_character(character: CharacterData) -> void:
 	_name.text = character.display_name
 	_grade.text = character.grade_letter()
 	_grade.visible = not _grade.text.is_empty()
-	var has_art: bool = _portrait.show_character(character)
+	var has_art: bool = _portrait.show_icon(character)
 	_initial.visible = not has_art
 	_initial.text = character.display_name.left(1)
 	var icon_box: StyleBox = _icon.get_theme_stylebox("panel")
@@ -67,7 +67,7 @@ func show_character(character: CharacterData) -> void:
 		_icon.add_theme_stylebox_override("panel", icon_style)
 	if _style != null:
 		_style.border_color = _accent
-		_style.bg_color = theme_data.recipe_card_bg.lerp(_accent, theme_data.character_row_tint)
+		_style.bg_color = theme_data.character_row_bg.lerp(_accent, theme_data.character_row_tint)
 	_bar_fill.color = _accent
 	_pips.set_accent(_accent)
 	var band: Color = _accent

@@ -9,3 +9,10 @@ func show_character(data: CharacterData, veiled: bool = false) -> bool:
 	texture = data.portrait if data != null and not veiled else null
 	visible = texture != null
 	return visible
+
+
+## 작은 자리(HUD 캐릭터 줄): 아이콘 이미지(CharacterData.icon), 없으면 캐릭터 이미지. 보였으면 true.
+func show_icon(data: CharacterData) -> bool:
+	texture = data.hud_icon() if data != null else null
+	visible = texture != null
+	return visible

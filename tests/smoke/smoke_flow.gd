@@ -84,7 +84,7 @@ func _tick_result() -> void:
 				expect(flow().state == S.WAITING, "retry → WAITING")
 				expect(_views_match_board(), "board view rebuilt")
 				expect((node("Hud/%ScoreLabel") as Label).text == "0", "HUD score reset")
-				expect((node("Hud/%CoinLabel") as Label).text == "● 0", "HUD coins reset")
+				expect((node("Hud/%CoinLabel") as Label).text == "0", "HUD coins reset")
 				expect((node("Hud/%TimeLabel") as Label).text.begins_with("11.0"), "HUD time reset")
 				expect(not node("Hud").call("is_time_warning"), "warning cleared")
 				flow().request_move(Vector2i.ZERO)  # 두 번째 판 시작 (판은 그대로)
@@ -150,6 +150,6 @@ func _views_match_board() -> bool:
 		if not cell.position.is_equal_approx(Vector2(pos) * (theme_data.cell_size + theme_data.cell_gap)):
 			return false
 		if board.get_cell_type(pos) == Board.CellType.COLOR_BLOCK \
-				and not (cell.get_node("Fill") as ColorRect).color.is_equal_approx(theme_data.color_for(board.get_color(pos))):
+				and not cell_draws_block(cell, board.get_color(pos), theme_data):
 			return false
 	return views.size() == board.size * board.size

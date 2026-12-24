@@ -31,49 +31,51 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -225.0
-offset_top = -525.0
-offset_right = 225.0
-offset_bottom = -75.0
+offset_left = -493.0
+offset_top = -239.0
+offset_right = 493.0
+offset_bottom = -88.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 
 [node name="Up" type="Button" parent="SafeArea/Content/Pad"]
 layout_mode = 0
-offset_left = 150.0
-offset_right = 300.0
-offset_bottom = 150.0
+offset_left = 250.0
+offset_right = 486.0
+offset_bottom = 151.0
 focus_mode = 0
+theme_type_variation = &"KeyButton"
 theme_override_font_sizes/font_size = 66
 text = "▲"
 
 [node name="Left" type="Button" parent="SafeArea/Content/Pad"]
 layout_mode = 0
-offset_top = 150.0
-offset_right = 150.0
-offset_bottom = 300.0
+offset_left = 0.0
+offset_right = 236.0
+offset_bottom = 151.0
 focus_mode = 0
+theme_type_variation = &"KeyButton"
 theme_override_font_sizes/font_size = 66
 text = "◀"
 
 [node name="Right" type="Button" parent="SafeArea/Content/Pad"]
 layout_mode = 0
-offset_left = 300.0
-offset_top = 150.0
-offset_right = 450.0
-offset_bottom = 300.0
+offset_left = 750.0
+offset_right = 986.0
+offset_bottom = 151.0
 focus_mode = 0
+theme_type_variation = &"KeyButton"
 theme_override_font_sizes/font_size = 66
 text = "▶"
 
 [node name="Down" type="Button" parent="SafeArea/Content/Pad"]
 layout_mode = 0
-offset_left = 150.0
-offset_top = 300.0
-offset_right = 300.0
-offset_bottom = 450.0
+offset_left = 500.0
+offset_right = 736.0
+offset_bottom = 151.0
 focus_mode = 0
+theme_type_variation = &"KeyButton"
 theme_override_font_sizes/font_size = 66
 text = "▼"
 

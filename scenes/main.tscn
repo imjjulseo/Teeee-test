@@ -29,6 +29,8 @@
 [ext_resource type="Resource" path="res://resources/first_view_tips.tres" id="29_tips"]
 
 [ext_resource type="Script" path="res://scripts/control_mode_space.gd" id="30_space"]
+[ext_resource type="Script" path="res://scripts/reserved_space.gd" id="31_reserved"]
+[ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="32_token_rect"]
 
 [node name="Main" type="Node2D" unique_id=1779116694]
 
@@ -56,6 +58,19 @@ script = ExtResource("14_hud_channel")
 
 [node name="FlowChannel" type="Node" parent="GameController" unique_id=988689516]
 script = ExtResource("15_flow_channel")
+
+[node name="Backdrop" type="CanvasLayer" parent="."]
+layer = -3
+
+[node name="Fill" type="ColorRect" parent="Backdrop"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("32_token_rect")
+token = &"play_background"
 
 [node name="EffectBackground" parent="." instance=ExtResource("17_effect_bg")]
 
@@ -90,6 +105,7 @@ theme_override_constants/separation = 0
 custom_minimum_size = Vector2(0, 450)
 layout_mode = 2
 mouse_filter = 2
+script = ExtResource("31_reserved")
 
 [node name="BoardArea" type="Control" parent="LayoutLayer/GameLayout/SafeArea/Column" unique_id=409722895]
 layout_mode = 2
@@ -97,10 +113,11 @@ size_flags_vertical = 3
 mouse_filter = 2
 
 [node name="DpadSpace" type="Control" parent="LayoutLayer/GameLayout/SafeArea/Column" unique_id=483619629]
-custom_minimum_size = Vector2(0, 540)
+custom_minimum_size = Vector2(0, 300)
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("30_space")
+pad_height = 300.0
 
 [node name="BoardView" parent="." unique_id=1724076225 node_paths=PackedStringArray("board_area") instance=ExtResource("3_board_view")]
 position = Vector2(540, 1050)
@@ -255,3 +272,5 @@ script = ExtResource("16_audio_options")
 [connection signal="undo_pressed" from="SpotlightOverlay/Caption/HBox/Body/Foot" to="Tutorial" method="_on_bar_undo"]
 [connection signal="reset_pressed" from="SpotlightOverlay/Caption/HBox/Body/Foot" to="Tutorial" method="_on_bar_reset"]
 [connection signal="hint_pressed" from="SpotlightOverlay/Caption/HBox/Body/Foot" to="Tutorial" method="_on_bar_hint"]
+[connection signal="control_mode_ready" from="GameController/FlowChannel" to="Hud" method="_on_control_mode_ready"]
+[connection signal="space_changed" from="Hud" to="LayoutLayer/GameLayout/SafeArea/Column/HudSpace" method="_on_space_changed"]

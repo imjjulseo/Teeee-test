@@ -59,7 +59,7 @@ func _tick_intro() -> void:
 		1:
 			if in_scene("MainMenu", 0.4):
 				expect((node("%TopBar/%LevelLabel") as Label).text == "Lv %d" % LEVEL, "level button")
-				expect((node("%TopBar/%WalletLabel") as WalletView).text == "● 340  ◆ 25", "wallet (%s)" % (node("%TopBar/%WalletLabel") as WalletView).text)
+				expect((node("%TopBar/%WalletLabel") as WalletView).text == "340  ◆ 25", "wallet (%s)" % (node("%TopBar/%WalletLabel") as WalletView).text)
 				expect((node("%BestLabel") as Label).text == "0", "best score")
 				expect(not (node("%BottomNav/%ShopButton") as Button).disabled and not (node("%BottomNav/%AchievementsButton") as Button).disabled, "shop and achievements open")
 				expect((current_scene as MainMenu).shows_swipe_hint(), "swipe hint for new players")

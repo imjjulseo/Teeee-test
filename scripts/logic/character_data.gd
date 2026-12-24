@@ -37,10 +37,17 @@ const GRADE_LETTERS: PackedStringArray = ["", "C", "B", "A", "S", "H"]
 @export_group("Appearance")
 ## 캐릭터 이미지 (한 장). 판 위 플레이어·캐릭터 카드·상세 시트·뽑기 결과·상점 줄·뽑기 목록에 쓴다. 비어 있으면 아래 색으로 그린다.
 @export var portrait: Texture2D
+## 작은 아이콘 (HUD 캐릭터 줄). 비어 있으면 portrait.
+@export var icon: Texture2D
 ## 캐릭터 색: 발동 섬광·배너, 능력 배경 효과, 캐릭터 카드 테두리.
 @export var accent_color: Color = Color("e6f0f2")
 @export var player_fill: Color = Color("1d1f26")
 @export var player_border: Color = Color("ffffff")
+
+
+## HUD 캐릭터 줄에 쓸 이미지 (없으면 null → 캐릭터 색 칸 + 첫 글자).
+func hud_icon() -> Texture2D:
+	return icon if icon != null else portrait
 
 
 ## 화면에 보일 한 줄 설명. summary가 비어 있으면 규칙 요약을 쓴다.

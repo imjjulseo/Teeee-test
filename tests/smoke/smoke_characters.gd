@@ -148,9 +148,7 @@ func _check_passive_followup() -> void:
 				expect(_card() == "거울세계", "card status (%s)" % _card())
 				var recipe: RecipeSet.Recipe = session().recipes.recipes[2]
 				var first: Panel = node("Hud/%Recipe2").get_node("%Steps").get_child(0)
-				var first_color: Color = (first.get_theme_stylebox("panel") as StyleBoxFlat).bg_color
-				var head: Color = _theme().color_for(recipe.colors[0])
-				expect(Color(first_color.r, first_color.g, first_color.b).is_equal_approx(Color(head.r, head.g, head.b)), "recipe card keeps its order (the whole HUD is flipped instead, E55)")
+				expect((first.get_node("Art") as TextureRect).texture == _theme().recipe_art(recipe.colors[0]), "recipe card keeps its order (the whole HUD is flipped instead, E55)")
 				expect((node("Hud") as Hud).is_mirrored(), "HUD flipped in the mirror world")
 				expect(_effect().is_effect_on(), "mirror background")
 				shot("mirror_world")
@@ -435,8 +433,7 @@ func _views_show_board() -> bool:
 	for pos: Vector2i in views:
 		if board.get_cell_type(pos) != Board.CellType.COLOR_BLOCK:
 			continue
-		var fill: Color = ((views[pos] as CellView).get_node("Fill") as ColorRect).color
-		if not fill.is_equal_approx(_theme().display_color(board.get_color(pos), _board_view().display_style())):
+		if not cell_draws_block(views[pos] as CellView, board.get_color(pos), _theme(), _board_view().display_style()):
 			return false
 	return true
 

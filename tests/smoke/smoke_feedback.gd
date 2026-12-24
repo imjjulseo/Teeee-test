@@ -100,10 +100,11 @@ func _glyphs_match() -> bool:
 	var board: Board = session().board
 	var theme_data: BoardTheme = (node("BoardView") as BoardView).theme_data
 	for pos: Vector2i in _views():
-		var expected: GlyphView.Shape = GlyphView.Shape.NONE
+		var cell: CellView = _views()[pos] as CellView
 		if board.get_cell_type(pos) == Board.CellType.COLOR_BLOCK:
-			expected = theme_data.glyph_for(board.get_color(pos))
-		if (_views()[pos] as CellView).glyph_shape() != expected:
+			if not cell_draws_block(cell, board.get_color(pos), theme_data):
+				return false
+		elif cell.glyph_shape() != GlyphView.Shape.NONE:
 			return false
 	return true
 
