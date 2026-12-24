@@ -22,12 +22,11 @@ var menu: PuzzleMenu
 var _store: PuzzleStore
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _label: String = ""
-var _sub: String = ""
 var _recorded_for: BlockPuzzle
 ## 결과 카드에서 "다음 퍼즐"로 이어 풀 판 (마지막 판이면 null → 목록으로).
 var _next: PuzzleDef
 
-@onready var _name_label: Label = %PuzzleName
+@onready var _name_label: FitLabel = %PuzzleName
 @onready var _sub_label: Label = %PuzzleSub
 @onready var _count_label: Label = %MoveCount
 @onready var _tip_label: Label = %TipLabel
@@ -75,8 +74,10 @@ func _start(def: PuzzleDef) -> void:
 	var puzzle_now: BlockPuzzle = BlockPuzzle.new(board, def, _rng.randi_range(0, color_count - 1),
 		Vector2i.ONE * PuzzleGenerator.MARGIN, book, color_count, _rng)
 	puzzle_now.hide_goal = level != null and level.hide_goal
-	_label = "퍼즐 %d" % number if number > 0 else "퍼즐"
-	_sub = "%d / %d" % [number, menu.boards().size()] if number > 0 else ""
+	_label = def.title if not def.title.is_empty() else "퍼즐"
+	(%PuzzleNumber as Label).text = "PUZZLE %02d" % number if number > 0 else "PUZZLE"
+	(%PuzzleIndex as Label).text = str(number) if number > 0 else ""
+	(%PuzzleTotal as Label).text = "/ %d" % menu.boards().size() if number > 0 else ""
 	_next = null
 	runner.begin(puzzle_now)
 
@@ -127,7 +128,7 @@ func _on_solved(center: Vector2i, color: int) -> void:
 
 func _on_result_ready(info: PuzzleRunner.ResultInfo) -> void:
 	var coins: int = _record(info.stars)
-	var note: String = "첫 클리어 보상 ● %d" % coins if coins > 0 else ""
+	var note: String = "첫 클리어 보상 %d 코인" % coins if coins > 0 else ""
 	_next = menu.next_after(runner.puzzle.def.id)
 	_result.show_result(info, "다음 퍼즐" if _next != null else "", note, true)
 
@@ -167,8 +168,8 @@ func _refresh_labels() -> void:
 		return
 	var puzzle_now: BlockPuzzle = runner.puzzle
 	var replaying: bool = runner.phase == PuzzleRunner.Phase.REPLAY
-	_name_label.text = "정답 다시 보기" if replaying else _label
-	_sub_label.text = _sub + (" / 되돌리기 %d번" % puzzle_now.undos if puzzle_now.undos > 0 and not replaying else "")
+	_name_label.show_text("정답 다시 보기" if replaying else _label)
+	_sub_label.text = "되돌리기 %d번" % puzzle_now.undos if puzzle_now.undos > 0 and not replaying else "이동"
 	_count_label.text = "%d수 / 최소 %d수" % [runner.shown_moves(), puzzle_now.min_moves]
 	_tip_label.text = runner.tip_text()
 	_tip_label.add_theme_color_override("font_color", theme_data.puzzle_pull_color if runner.tip_emphasized() else Color.WHITE)

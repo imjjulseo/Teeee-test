@@ -1,9 +1,9 @@
 class_name AchievementsScreen
 extends Control
 ## 업적 화면 (기획서 8.1 · 8.6 · 8.7장). 탭 두 개 (E36):
-## - 일반: 공통 업적 카드(지금 단계, 진행, 보상 미리보기, 받기) + 히든 업적(조건 숨김).
-## - 캐릭터: 등급 칩을 누르면 그 등급 구역으로 스크롤. 구역 안에 업적이 있는 캐릭터의 3단계 (미보유 포함), 일반 · 히든 구역은 "준비 중" (E38). 처음 누를 때 만든다.
-## 달성한 업적의 보상은 [받기]로 받는다 (AchievementTracker.claim, E38).
+## - 일반: 공통 업적 카드(지금 단계, 진행, 별) + 히든 업적(조건 공개).
+## - 캐릭터: 창 아래 등급 칩을 누르면 그 등급 구역으로 스크롤. 구역 안에 업적이 있는 캐릭터의 3단계 (미보유 포함), 일반 · 히든 구역은 "준비 중" (E38). 처음 누를 때 만든다.
+## 달성한 업적의 보상은 그 줄을 누르거나 [모두 받기]로 받는다 (AchievementTracker.claim · claim_all, E38 · E61).
 ## 열 때 공통 업적을 다시 본다 (뽑기·상점으로 모은 캐릭터 등 판 밖의 변화).
 ## 처음 열면 업적 → 히든 업적 순서로 스포트라이트 안내 (8.8장 처음 볼 때 안내). 업적을 본 기록은 튜토리얼 흐름(모두 열림)에도 쓴다.
 
@@ -41,7 +41,6 @@ var _progress: ProgressStore
 @onready var _character_tab: Button = %CharacterTab
 @onready var _character_scroll: ScrollContainer = %CharacterScroll
 @onready var _character_list: VBoxContainer = %CharacterList
-@onready var _character_page: Control = %CharacterPage
 @onready var _chips: HBoxContainer = %Chips
 
 
@@ -65,6 +64,7 @@ func _ready() -> void:
 	_top_bar.setup(save_path)
 	_nav.setup(save_path)
 	set_tab(Tab.COMMON)
+	_refresh_claim_all()
 	_queue_guides(TutorialStore.new(save_path))
 
 
@@ -73,7 +73,9 @@ func set_tab(p_tab: Tab) -> void:
 	if tab == Tab.CHARACTER:
 		_build_groups()
 	_scroll.visible = tab == Tab.COMMON
-	_character_page.visible = tab == Tab.CHARACTER
+	_character_scroll.visible = tab == Tab.CHARACTER
+	_chips.modulate.a = 1.0 if tab == Tab.CHARACTER else 0.0  # 자리는 그대로 (모두 받기가 오른쪽에 남게)
+	_chips.process_mode = Node.PROCESS_MODE_INHERIT if tab == Tab.CHARACTER else Node.PROCESS_MODE_DISABLED
 	_common_tab.set_pressed_no_signal(tab == Tab.COMMON)
 	_character_tab.set_pressed_no_signal(tab == Tab.CHARACTER)
 
@@ -95,12 +97,12 @@ func _build_groups() -> void:
 	for character: CharacterData in AchievementsScreen.chain_characters(sorted, achievements):
 		var group: CharacterChainGroup = group_scene.instantiate() as CharacterChainGroup
 		_section_of(character.grade).add_group(group)
-		group.show_chain(character, theme_data.grade_color(character.grade), _progress.is_unlocked(character.id), tracker.chain_status(character.id))
+		group.show_chain(character, _progress.is_unlocked(character.id), tracker.chain_status(character.id))
 		group.claim_requested.connect(_on_claim_requested)
 		_groups.append(group)
 	for node: Node in _character_list.get_children():
 		var section: AchievementGradeSection = node as AchievementGradeSection
-		section.show_title(theme_data.grade_color(section.grade))
+		section.show_title(theme_data.grade_glow(section.grade))
 		section.show_preparing_if_empty()
 	_select_chip(CharacterData.Grade.BASIC)
 
@@ -130,11 +132,29 @@ func _select_chip(grade: int) -> void:
 		chip.set_selected(chip.grade == grade)
 
 
-## 줄의 [받기].
+## [모두 받기] 버튼과 받을 수 있는 수.
+func _refresh_claim_all() -> void:
+	var count: int = tracker.claimable_count()
+	(%ClaimAllButton as Button).disabled = count == 0
+	(%ClaimAllBadge as Control).visible = count > 0
+	(%ClaimAllCount as Label).text = str(count)
+
+
+func _on_claim_all_pressed() -> void:
+	if tracker.claim_all() > 0:
+		_after_claim()
+
+
+## 줄을 눌러 받기.
 func _on_claim_requested(status: AchievementTracker.TierStatus) -> void:
 	if not tracker.claim(status):
 		return
+	_after_claim()
+
+
+func _after_claim() -> void:
 	_refresh_rows()
+	_refresh_claim_all()
 	_top_bar.refresh()
 	_nav.refresh()
 

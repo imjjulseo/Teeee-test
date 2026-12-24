@@ -20,7 +20,7 @@ extends Resource
 ## 한 프레임에 게임에 반영하는 최대 시간(초). 로딩·GC 등으로 프레임이 길게 멈춰도 그 이상은 흘려보내지 않는다 (E19).
 @export var max_frame_delta: float = 0.1
 ## 남은 시간이 이 값 미만이면 HUD 시간을 경고 표시한다 (5장).
-@export var warning_time_threshold: float = 5.0
+@export var warning_time_threshold: float = 10.0
 ## 부활하면 남은 시간이 이 값이 된다 (E10).
 @export var revive_time: float = 10.0
 ## 부활 확인을 기다리는 시간(초). 지나면 끝내기와 같이 결과로 (E36).

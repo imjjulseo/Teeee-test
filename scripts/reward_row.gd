@@ -1,6 +1,6 @@
 class_name RewardRow
-extends HBoxContainer
-## 결과 화면 보상 목록의 한 줄: 이름 (왼쪽) · 내용 (오른쪽). 예: "레벨 3" · "● 100  ◆ 10".
+extends PanelContainer
+## 결과 화면 보상 목록의 한 줄: 이름 (왼쪽) · 내용 (오른쪽). 예: "업적 이름" · "달성".
 
 @onready var _name_label: Label = %RewardNameLabel
 @onready var _value_label: Label = %RewardValueLabel

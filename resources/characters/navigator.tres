@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bgwe17jyq7rbk" path="res://scripts/logic/character_data.gd" id="1_char"]
 [ext_resource type="Script" uid="uid://yofiv53410mj" path="res://scripts/logic/abilities/navigator_ability.gd" id="2_ability"]
+[ext_resource type="Texture2D" path="res://assets/characters/navigator_icon.png" id="3_icon"]
 
 [sub_resource type="Resource" id="Ability_1"]
 script = ExtResource("2_ability")
@@ -17,6 +18,8 @@ ability_description = "판 끝과 끝이 이어짐"
 summary = "판의 끝과 끝이 이어져 있어요\n가장자리에서 매치하면 +3초"
 detail_effect = "벽 밖으로 나가면 반대편 끝으로 이동해요.\n매치 판정도 벽을 넘어 이어져요.\n가장자리 칸에서 매치하면 시간 3초를 더 얻고, 그 매치로 완성한 족보 점수가 2배예요."
 condition_colors = PackedInt32Array()
+icon = ExtResource("3_icon")
+tile_color = Color(0.219608, 0.482353, 0.905882, 1)
 accent_color = Color(0.431373, 0.784314, 1, 1)
 player_fill = Color(0.094902, 0.172549, 0.22, 1)
 player_border = Color(0.431373, 0.784314, 1, 1)

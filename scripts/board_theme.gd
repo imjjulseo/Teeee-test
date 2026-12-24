@@ -2,6 +2,7 @@ class_name BoardTheme
 extends Resource
 ## 보드 시각 테마 (임시 그래픽). 색 팔레트, 크기, 연출 값을 데이터로 분리한다.
 
+
 @export_group("Colors")
 ## 색 ID 순서의 블록 색 (E16: 0 노랑 · 1 빨강 · 2 파랑 · 3 초록, 기획서 7.3 팔레트).
 @export var block_colors: PackedColorArray = PackedColorArray([
@@ -33,6 +34,8 @@ extends Resource
 @export var cell_size: float = 96.0
 @export var cell_gap: float = 6.0
 @export var player_border_width: float = 7.5
+## 판 틀(칸을 감싸는 짙은 판)이 칸 바깥으로 나오는 폭(px). 0이면 틀이 없다.
+@export var board_frame_padding: float = 0.0
 
 @export_group("Recipe")
 ## 족보 칸 하나의 크기(px).
@@ -54,6 +57,18 @@ extends Resource
 @export var recipe_step_size_compact: float = 45.0
 ## 족보 카드 안 여백(px).
 @export var recipe_card_padding: int = 15
+## 족보 카드 한 장에서 칸 줄이 쓸 수 있는 너비(px): 칸이 많으면(건축가 5칸) 이 안에 들어가게 칸을 줄인다. 0이면 줄이지 않는다.
+@export var recipe_row_width: float = 0.0
+## 캐릭터 줄의 족보 칸: 크기 · 줄 너비(칸이 많으면 줄어든다) · 칸 바탕색 (0이면 족보 카드와 같은 칸).
+@export var slot_step_size: float = 0.0
+@export var slot_row_width: float = 0.0
+@export var slot_color: Color = Color(0, 0, 0, 0)
+## HUD 캐릭터 줄: 색 칸 안에서 흰 아이콘을 띄우는 안쪽 여백(px).
+@export var character_icon_inset: float = 14.0
+## 캐릭터 색이 이보다 밝으면 흰 아이콘이 안 보여서 메뉴 타일 색을 바탕으로 쓴다.
+@export var character_icon_max_luminance: float = 0.55
+## HUD 캐릭터 줄 바탕색 (character_row_tint로 캐릭터 색과 섞기 전).
+@export var character_row_bg: Color = Color(0.0745098, 0.176471, 0.211765, 1)
 ## HUD 캐릭터 줄 (족보 카드 아래): 바탕을 캐릭터 색으로 물들이는 비율, 지나가는 빛 띠 진하기·주기(초, HTML sheen 3.8),
 ## 튜토리얼이 가리킬 때 맥박 주기(초, HTML ctPulse 1.2)·빛 크기(px), 발동 때 커지는 배율·밝기·시간(HTML chrBurst 0.6초).
 @export_range(0.0, 1.0) var character_row_tint: float = 0.26
@@ -61,9 +76,10 @@ extends Resource
 @export var character_row_sheen_period: float = 3.8
 @export var character_row_pulse_period: float = 1.2
 @export var character_row_pulse_size: float = 30.0
-## 캐릭터 줄 칸 표시 (StatusPips): 칸 높이 · 칸 하나의 최대 너비 · 칸 줄 전체 최대 너비(칸이 많으면 칸이 좁아진다) · 간격 ·
+## 캐릭터 줄 칸 표시 (StatusPips): 칸 높이 · 칸 하나의 최소·최대 너비 · 칸 줄 전체 최대 너비(칸이 많으면 칸이 좁아진다) · 간격 ·
 ## 모서리(px), 빈 칸 투명도, 새로 찬 칸이 커지는 배율·시간(초).
 @export var pip_size: float = 33.0
+@export var pip_min_width: float = 10.0
 @export var pip_max_width: float = 120.0
 @export var pip_track_width: float = 450.0
 @export var pip_gap: float = 9.0
@@ -116,8 +132,8 @@ extends Resource
 ## 떠오르는 글자 크기(px, 1080 기준 = HTML CSS px × 2.67). 매치 시간 "+2.5"와 그 색.
 @export var float_time_size: float = 40.0
 @export var float_time_color: Color = Color("e6f0f2")
-## "+2.5"는 남은 시간 숫자 위에서 떠오른다: 숫자 가운데에서 오른쪽으로 옮기는 거리, 화면 가장자리와 띄우는 여백(px).
-@export var float_time_shift: float = 45.0
+## "+2.5"는 시간 칸 제목 오른쪽에서 떠오른다: 칸의 오른쪽 끝을 넘는 거리, 화면 가장자리와 띄우는 여백(px).
+@export var float_time_shift: float = 10.0
 @export var float_time_margin: float = 12.0
 ## 금화 "+10": 기본 크기 + 연속 1번마다 커지는 크기(최대 4번). "코인 N연속!" 크기·커지는 크기, 금화 위로 띄우는 거리.
 @export var float_coin_size: float = 64.0
@@ -127,6 +143,7 @@ extends Resource
 @export var float_chain_offset: float = 90.7
 ## 족보 완성 "+점수": 기본 크기 + 난이도(길이 + 반복) 1마다 커지는 크기(최대 4). 족보 밖 점수(피버 정산 등) 크기.
 @export var float_recipe_size: float = 53.3
+@export var float_recipe_color: Color = Color("e6f0f2")
 @export var float_recipe_size_step: float = 8.0
 @export var float_bonus_size: float = 106.7
 ## 족보 카드가 깨질 때 색마다 터지는 파편 (개수 · 속도 px/초 · 크기 px).
@@ -244,8 +261,10 @@ extends Resource
 @export var swipe_halo: Color = Color(1, 1, 1, 0.25)
 
 @export_group("Collection")
-## 등급 색 (CharacterData.Grade 순서: 기본·희귀·영웅·전설·신화·히든). 캐릭터 카드·상점·뽑기 연출.
-@export var grade_colors: Array[Color] = [Color("8faab2"), Color("5b8def"), Color("b07cd6"), Color("ffd23f"), Color("ff5c8a"), Color("3fe0c5")]
+## 등급 바탕색 (CharacterData.Grade 순서: 기본·희귀·영웅·전설·신화·히든). 등급 알약·선택권 줄·확률 칸 (흰 글자).
+@export var grade_colors: Array[Color] = [Color("454c69"), Color("2858a1"), Color("7046a6"), Color("996018"), Color("ad354f"), Color("1f7f74")]
+## 등급 빛 색 (어두운 배경 위: 뽑기 상자의 빛줄기·반짝임).
+@export var grade_glows: Array[Color] = [Color("8faab2"), Color("5b8def"), Color("b07cd6"), Color("ffd23f"), Color("ff5c8a"), Color("3fe0c5")]
 ## 뽑기 상자 흔들림 시간(초): 결과의 최고 등급별 (Grade 순서). 효과 줄이기면 0.
 @export var chest_charge_times: PackedFloat32Array = PackedFloat32Array([0.45, 0.6, 0.85, 1.15, 1.15, 1.15])
 ## 상자가 열린 뒤 카드가 나오기까지(초), 카드 뒤집기(초).
@@ -257,11 +276,28 @@ extends Resource
 @export var result_coin_time: float = 0.9
 @export var result_exp_time: float = 0.8
 
+@export_group("Transition")
+## 화면 전환 시간(초, 피그마 프로토타입 값, E61): 서서히 / 게임 시작(아래에서) / 그 밖의 밀기.
+@export var transition_dissolve_time: float = 0.23
+@export var transition_start_time: float = 0.27
+@export var transition_push_time: float = 0.24
+## 씬을 여느라 길어진 프레임에서 연출이 건너뛰지 않게 한 프레임에 나아가는 최대 시간(초).
+@export var transition_max_step: float = 0.034
+
 @export_group("Art")
 ## 디자인 이미지 자리 (한 장 이미지). 비어 있으면 지금처럼 색·문양을 코드로 그린다.
 ## 색 ID 순서(0 노랑 · 1 빨강 · 2 파랑 · 3 초록)의 블록 이미지 — 문양까지 그려진 이미지. 판 칸·족보 점에 쓴다.
 ## 능력이 블록 색을 바꾸는 동안(색약·뱀파이어·레트로 흑백)은 색·문양 그림으로 돌아간다.
 @export var block_textures: Array[Texture2D] = []
+## 족보 칸 이미지 (색 ID 순서). 비어 있으면 block_textures를 쓴다.
+@export var recipe_textures: Array[Texture2D] = []
+## 족보 카드 바탕 이미지 (흰색으로 그린 것을 카드 색으로 물들인다, 9분할)와 늘어나지 않는 가장자리 폭(왼쪽·위·오른쪽·아래),
+## 카드 안 여백(왼쪽·위·오른쪽·아래), 색별 카드 색(색 ID 순서 — 카드는 다음에 깰 색으로 물든다, D9).
+@export var recipe_card_texture: Texture2D
+@export var recipe_card_margins: Vector4 = Vector4.ZERO
+@export var recipe_card_content: Vector4 = Vector4(13, 23, 13, 9)
+@export var recipe_card_caption_gap: int = 11
+@export var recipe_card_colors: PackedColorArray = PackedColorArray()
 ## 씨앗(자라는 칸): 가운데서 자람 진행도만큼 커진다.
 @export var seed_texture: Texture2D
 ## 금화 (블록 오른쪽 위).
@@ -281,6 +317,10 @@ extends Resource
 
 func grade_color(grade: int) -> Color:
 	return grade_colors[grade] if grade >= 0 and grade < grade_colors.size() else Color.WHITE
+
+
+func grade_glow(grade: int) -> Color:
+	return grade_glows[grade] if grade >= 0 and grade < grade_glows.size() else Color.WHITE
 
 
 func color_for(color_id: int) -> Color:
@@ -308,6 +348,20 @@ func block_art(color_id: int, style: DisplayStyle = null) -> Texture2D:
 	if style != null and (style.monochrome or not style.color_alias.is_empty()):
 		return null
 	return block_textures[color_id]
+
+
+## 족보 칸에 쓸 이미지. 전용 이미지가 없으면 블록 이미지 (능력이 색을 바꾸는 중이면 둘 다 null → 그림).
+func recipe_art(color_id: int, style: DisplayStyle = null) -> Texture2D:
+	var block: Texture2D = block_art(color_id, style)
+	return recipe_textures[color_id] if block != null and color_id < recipe_textures.size() else block
+
+
+## 이미지 족보 카드의 색 (다음에 깰 색, D9). 능력의 표시 방식은 블록 색과 같게 따른다.
+func recipe_card_color(color_id: int, style: DisplayStyle = null) -> Color:
+	var shown: int = style.fill_color_id(color_id) if style != null else color_id
+	if shown < 0 or shown >= recipe_card_colors.size() or (style != null and style.monochrome):
+		return display_color(color_id, style)
+	return recipe_card_colors[shown]
 
 
 ## 판 위 표시 이미지 (없으면 null → 코드로 그림).

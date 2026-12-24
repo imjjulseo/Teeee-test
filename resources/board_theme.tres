@@ -1,10 +1,23 @@
 [gd_resource type="Resource" script_class="BoardTheme" format=3]
 
 [ext_resource type="Script" path="res://scripts/board_theme.gd" id="1_theme"]
+[ext_resource type="Texture2D" path="res://assets/blocks/block_yellow.png" id="art_block_yellow"]
+[ext_resource type="Texture2D" path="res://assets/blocks/block_red.png" id="art_block_red"]
+[ext_resource type="Texture2D" path="res://assets/blocks/block_blue.png" id="art_block_blue"]
+[ext_resource type="Texture2D" path="res://assets/blocks/block_green.png" id="art_block_green"]
+[ext_resource type="Texture2D" path="res://assets/blocks/recipe_yellow.png" id="art_recipe_yellow"]
+[ext_resource type="Texture2D" path="res://assets/blocks/recipe_red.png" id="art_recipe_red"]
+[ext_resource type="Texture2D" path="res://assets/blocks/recipe_blue.png" id="art_recipe_blue"]
+[ext_resource type="Texture2D" path="res://assets/blocks/recipe_green.png" id="art_recipe_green"]
+[ext_resource type="Texture2D" path="res://assets/blocks/player_slot.png" id="art_player_slot"]
+[ext_resource type="Texture2D" path="res://assets/ui/recipe_ticket.png" id="art_ticket"]
+[ext_resource type="Texture2D" path="res://assets/ui/coin.png" id="art_coin"]
+[ext_resource type="Texture2D" path="res://assets/ui/chest_closed.png" id="art_chest_closed"]
+[ext_resource type="Texture2D" path="res://assets/ui/chest_open.png" id="art_chest_open"]
 
 [resource]
 script = ExtResource("1_theme")
-block_colors = PackedColorArray(0.941176, 0.658824, 0.188235, 1, 0.886275, 0.333333, 0.431373, 1, 0.356863, 0.552941, 0.937255, 1, 0.435294, 0.74902, 0.356863, 1)
+block_colors = PackedColorArray(0.968627, 0.713725, 0.188235, 1, 0.917647, 0.294118, 0.360784, 1, 0.270588, 0.537255, 0.972549, 1, 0.372549, 0.768627, 0.372549, 1)
 block_glyphs = PackedInt32Array(0, 2, 3, 1)
 glyph_color = Color(0, 0, 0, 0.35)
 player_fill = Color(0.113725, 0.121569, 0.14902, 1)
@@ -13,19 +26,19 @@ seed_base_color = Color(1, 1, 1, 0.06)
 seed_fill_color = Color(1, 1, 1, 0.3)
 empty_color = Color(0, 0, 0, 0)
 coin_color = Color(1, 0.823529, 0.247059, 1)
-cell_size = 105.0
-cell_gap = 7.5
+cell_size = 100.0
+cell_gap = 8.0
 player_border_width = 7.5
-recipe_step_size = 51.0
-recipe_done_alpha = 1.0
-recipe_next_border = Color(1, 1, 1, 1)
+recipe_step_size = 60.0
+recipe_done_alpha = 0.3
+recipe_next_border = Color(0.109804, 0.113725, 0.176471, 1)
 recipe_step_size_compact = 45.0
-hud_time_stop_color = Color(0.498039, 0.839216, 1, 1)
+hud_time_stop_color = Color(0.141176, 0.423529, 0.960784, 1)
 recipe_complete_pop_scale = 1.15
-hud_time_color = Color(1, 1, 1, 1)
-hud_warning_color = Color(1, 0.352941, 0.290196, 1)
-hud_warning_pulse_scale = 1.25
-hud_warning_pulse_duration = 0.25
+hud_time_color = Color(0.133333, 0.137255, 0.160784, 1)
+hud_warning_color = Color(0.937255, 0.160784, 0.262745, 1)
+hud_warning_pulse_scale = 1.14
+hud_warning_pulse_duration = 0.8
 score_count_speed = 12.0
 float_duration = 0.8
 match_shake_distance = 5.33
@@ -57,3 +70,27 @@ trail_width = 9.0
 trail_color = Color(0.184314, 0.811765, 0.454902, 1)
 trail_start_radius = 0.32
 mark_warn_color = Color(1, 0.690196, 0.290196, 1)
+board_frame_padding = 22.0
+recipe_row_width = 280.0
+slot_step_size = 72.0
+slot_row_width = 336.0
+slot_color = Color(0.894118, 0.847059, 0.784314, 1)
+recipe_pending_alpha = 1.0
+recipe_next_ring = 5
+recipe_card_padding = 13
+character_row_bg = Color(0.976471, 0.960784, 0.929412, 1)
+character_row_tint = 0.0
+character_row_sheen_alpha = 0.22
+pip_size = 28.0
+pip_track_width = 360.0
+block_textures = Array[Texture2D]([ExtResource("art_block_yellow"), ExtResource("art_block_red"), ExtResource("art_block_blue"), ExtResource("art_block_green")])
+recipe_textures = Array[Texture2D]([ExtResource("art_recipe_yellow"), ExtResource("art_recipe_red"), ExtResource("art_recipe_blue"), ExtResource("art_recipe_green")])
+chest_closed_texture = ExtResource("art_chest_closed")
+chest_open_texture = ExtResource("art_chest_open")
+recipe_card_texture = ExtResource("art_ticket")
+recipe_card_margins = Vector4(20, 76, 20, 20)
+recipe_card_colors = PackedColorArray(0.905882, 0.635294, 0.0352941, 1, 0.937255, 0.160784, 0.262745, 1, 0.141176, 0.423529, 0.960784, 1, 0.215686, 0.603922, 0.262745, 1)
+player_texture = ExtResource("art_player_slot")
+coin_texture = ExtResource("art_coin")
+float_time_color = Color(0.215686, 0.603922, 0.262745, 1)
+float_recipe_color = Color(1, 1, 1, 1)

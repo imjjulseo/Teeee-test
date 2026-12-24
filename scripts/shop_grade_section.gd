@@ -1,6 +1,6 @@
 class_name ShopGradeSection
 extends VBoxContainer
-## 상점 선택 탭의 등급 구역 (기획서 8.5장, E37·E38): 등급 머리줄, 그 등급 선택권 줄(보유 수 · 사용 · 합성), 그 등급 캐릭터 카드(4열).
+## 상점 선택 탭의 등급 구역 (기획서 8.5장, E37·E38): 등급 색 선택권 줄(보유 수 · 합성 · 사용), 아직 안 열린 등급의 안내, 그 등급 캐릭터 카드(4열).
 ## 구역은 shop.tscn에 등급마다 놓여 있고, 카드 수만 로스터로 정해져 코드에서 인스턴스화한다. 할 일은 signal로만 알린다.
 
 signal character_chosen(character: CharacterData)
@@ -20,7 +20,6 @@ var _cards: Array[ShopCard] = []
 
 
 func setup(grade_color: Color, next_grade: int, characters: Array[CharacterData]) -> void:
-	_header.setup(grade, grade_color)
 	_ticket_row.setup(grade, grade_color, next_grade)
 	for character: CharacterData in characters:
 		var card: ShopCard = card_scene.instantiate() as ShopCard

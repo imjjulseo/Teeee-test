@@ -1,271 +1,403 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/bottom_nav.gd" id="1_nav"]
-[ext_resource type="Resource" path="res://resources/character_roster.tres" id="2_roster"]
-[ext_resource type="Resource" path="res://resources/achievements.tres" id="3_book"]
-[ext_resource type="Script" path="res://scripts/scene_navigator.gd" id="4_navigator"]
-[ext_resource type="Script" path="res://scripts/block_gesture.gd" id="5_gesture"]
-[ext_resource type="PackedScene" path="res://scenes/character_block.tscn" id="6_block"]
-[ext_resource type="Script" path="res://scripts/ui_image.gd" id="7_image"]
-[ext_resource type="Resource" path="res://resources/ui_assets.tres" id="8_assets"]
-[ext_resource type="Script" path="res://scripts/glow_ring.gd" id="9_glow"]
+[ext_resource type="Script" path="res://scripts/bottom_nav.gd" id="1_bottomnav"]
+[ext_resource type="Resource" path="res://resources/character_roster.tres" id="2_characterr"]
+[ext_resource type="Resource" path="res://resources/achievements.tres" id="3_achievemen"]
+[ext_resource type="Script" path="res://scripts/ui_image.gd" id="4_uiimage"]
+[ext_resource type="Resource" path="res://resources/ui_assets.tres" id="5_uiassets"]
+[ext_resource type="Script" path="res://scripts/block_gesture.gd" id="6_blockgestu"]
+[ext_resource type="Script" path="res://scripts/glow_ring.gd" id="7_glowring"]
+[ext_resource type="Script" path="res://scripts/scene_navigator.gd" id="8_scenenavig"]
 
 [node name="BottomNav" type="Control"]
-custom_minimum_size = Vector2(0, 234)
-layout_mode = 3
-script = ExtResource("1_nav")
-roster = ExtResource("2_roster")
-achievements = ExtResource("3_book")
+custom_minimum_size = Vector2(0,315)
+mouse_filter = 2
+script = ExtResource("1_bottomnav")
+roster = ExtResource("2_characterr")
+achievements = ExtResource("3_achievemen")
 
-[node name="Panel" type="Panel" parent="."]
+[node name="Dock" type="Control" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
 anchor_bottom = 1.0
+offset_left = -510.0
+offset_right = 510.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_type_variation = &"BottomNavPanel"
 
-[node name="Buttons" type="HBoxContainer" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 30.0
-offset_top = 30.0
-offset_right = -30.0
-offset_bottom = -24.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 15
+[node name="ShelfEdge" type="Panel" parent="Dock"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 115.0
+offset_right = 1020.0
+offset_bottom = 309.0
+mouse_filter = 2
+theme_type_variation = &"DockEdgePanel"
 
-[node name="ShopButton" type="Button" parent="Buttons"]
+[node name="Shelf" type="Panel" parent="Dock"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 109.0
+offset_right = 1020.0
+offset_bottom = 303.0
+mouse_filter = 2
+theme_type_variation = &"DockPanel"
+
+[node name="Cutout" type="Panel" parent="Dock"]
 unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-theme_type_variation = &"NavButton"
+layout_mode = 0
+offset_left = 379.0
+offset_top = -22.0
+offset_right = 641.0
+offset_bottom = 240.0
+mouse_filter = 2
+theme_type_variation = &"DockCutoutPanel"
 
-[node name="Label" type="Label" parent="Buttons/ShopButton"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_font_sizes/font_size = 42
+[node name="ShopButton" type="Button" parent="Dock"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 15.0
+offset_top = 24.0
+offset_right = 185.0
+offset_bottom = 303.0
+theme_type_variation = &"NavButton"
+focus_mode = 0
+
+[node name="Tile" type="Panel" parent="Dock/ShopButton"]
+visible = false
+layout_mode = 0
+offset_left = 0.0
+offset_top = 16.0
+offset_right = 170.0
+offset_bottom = 195.0
+mouse_filter = 2
+theme_type_variation = &"NavShopTile"
+
+[node name="Icon" type="TextureRect" parent="Dock/ShopButton" node_paths=PackedStringArray("fallback")]
+layout_mode = 0
+offset_left = 46.0
+offset_top = 139.0
+offset_right = 124.0
+offset_bottom = 217.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("4_uiimage")
+assets = ExtResource("5_uiassets")
+slot = &"shop_icon"
+fallback = NodePath("../Fallback")
+
+[node name="Fallback" type="Label" parent="Dock/ShopButton"]
+visible = false
+layout_mode = 0
+offset_left = 0.0
+offset_top = 139.0
+offset_right = 170.0
+offset_bottom = 217.0
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 34
 text = "상점"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Icon" type="TextureRect" parent="Buttons/ShopButton" node_paths=PackedStringArray("fallback")]
+[node name="Label" type="Label" parent="Dock/ShopButton"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 226.0
+offset_right = 169.0
+offset_bottom = 270.0
+theme_type_variation = &"DockLabel"
+theme_override_font_sizes/font_size = 28
+text = "상점"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CharactersButton" type="Button" parent="Dock"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 205.0
+offset_top = 24.0
+offset_right = 375.0
+offset_bottom = 303.0
+theme_type_variation = &"NavButton"
+focus_mode = 0
+
+[node name="Tile" type="Panel" parent="Dock/CharactersButton"]
 visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 12.0
-offset_top = 12.0
-offset_right = -12.0
-offset_bottom = -12.0
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 0
+offset_left = 0.0
+offset_top = 16.0
+offset_right = 170.0
+offset_bottom = 195.0
+mouse_filter = 2
+theme_type_variation = &"NavCharacterTile"
+
+[node name="Icon" type="TextureRect" parent="Dock/CharactersButton" node_paths=PackedStringArray("fallback")]
+layout_mode = 0
+offset_left = 46.0
+offset_top = 139.0
+offset_right = 124.0
+offset_bottom = 217.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-script = ExtResource("7_image")
-assets = ExtResource("8_assets")
-slot = &"shop_icon"
-fallback = NodePath("../Label")
+script = ExtResource("4_uiimage")
+assets = ExtResource("5_uiassets")
+slot = &"characters_icon"
+fallback = NodePath("../Fallback")
 
-[node name="CharactersButton" type="Button" parent="Buttons"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-theme_type_variation = &"NavButton"
-
-[node name="Label" type="Label" parent="Buttons/CharactersButton"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_font_sizes/font_size = 42
+[node name="Fallback" type="Label" parent="Dock/CharactersButton"]
+visible = false
+layout_mode = 0
+offset_left = 0.0
+offset_top = 139.0
+offset_right = 170.0
+offset_bottom = 217.0
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 34
 text = "캐릭터"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Icon" type="TextureRect" parent="Buttons/CharactersButton" node_paths=PackedStringArray("fallback")]
-visible = false
+[node name="Label" type="Label" parent="Dock/CharactersButton"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 226.0
+offset_right = 169.0
+offset_bottom = 270.0
+theme_type_variation = &"DockLabel"
+theme_override_font_sizes/font_size = 28
+text = "캐릭터"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BlockGesture" type="Control" parent="Dock"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 395.0
+offset_top = -6.0
+offset_right = 625.0
+offset_bottom = 224.0
+script = ExtResource("6_blockgestu")
+
+[node name="Block" type="Panel" parent="Dock/BlockGesture"]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 12.0
-offset_top = 12.0
-offset_right = -12.0
-offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"PlayTilePanel"
+
+[node name="PlayIcon" type="TextureRect" parent="Dock/BlockGesture/Block"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.26
+anchor_top = 0.22
+anchor_right = 0.78
+anchor_bottom = 0.78
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-script = ExtResource("7_image")
-assets = ExtResource("8_assets")
-slot = &"characters_icon"
-fallback = NodePath("../Label")
+script = ExtResource("4_uiimage")
+assets = ExtResource("5_uiassets")
+slot = &"play_icon"
 
-[node name="BlockGesture" type="Control" parent="Buttons"]
+[node name="PlayLabel" type="Label" parent="Dock"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 0)
-layout_mode = 2
-script = ExtResource("5_gesture")
+layout_mode = 0
+offset_left = 397.0
+offset_top = 250.0
+offset_right = 623.0
+offset_bottom = 294.0
+theme_type_variation = &"DockActiveLabel"
+theme_override_font_sizes/font_size = 28
+text = "위로 밀어 시작"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="Block" parent="Buttons/BlockGesture" instance=ExtResource("6_block")]
+[node name="AchievementsButton" type="Button" parent="Dock"]
 unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -78.0
-offset_top = -78.0
-offset_right = 78.0
-offset_bottom = 78.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="AchievementsButton" type="Button" parent="Buttons"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
+layout_mode = 0
+offset_left = 645.0
+offset_top = 24.0
+offset_right = 815.0
+offset_bottom = 303.0
 theme_type_variation = &"NavButton"
+focus_mode = 0
 
-[node name="Label" type="Label" parent="Buttons/AchievementsButton"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_font_sizes/font_size = 42
+[node name="Tile" type="Panel" parent="Dock/AchievementsButton"]
+visible = false
+layout_mode = 0
+offset_left = 0.0
+offset_top = 16.0
+offset_right = 170.0
+offset_bottom = 195.0
+mouse_filter = 2
+theme_type_variation = &"NavAchievementTile"
+
+[node name="Icon" type="TextureRect" parent="Dock/AchievementsButton" node_paths=PackedStringArray("fallback")]
+layout_mode = 0
+offset_left = 46.0
+offset_top = 139.0
+offset_right = 124.0
+offset_bottom = 217.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("4_uiimage")
+assets = ExtResource("5_uiassets")
+slot = &"achievements_icon"
+fallback = NodePath("../Fallback")
+
+[node name="Fallback" type="Label" parent="Dock/AchievementsButton"]
+visible = false
+layout_mode = 0
+offset_left = 0.0
+offset_top = 139.0
+offset_right = 170.0
+offset_bottom = 217.0
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 34
 text = "업적"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Icon" type="TextureRect" parent="Buttons/AchievementsButton" node_paths=PackedStringArray("fallback")]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 12.0
-offset_top = 12.0
-offset_right = -12.0
-offset_bottom = -12.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-script = ExtResource("7_image")
-assets = ExtResource("8_assets")
-slot = &"achievements_icon"
-fallback = NodePath("../Label")
+[node name="Label" type="Label" parent="Dock/AchievementsButton"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 226.0
+offset_right = 169.0
+offset_bottom = 270.0
+theme_type_variation = &"DockLabel"
+theme_override_font_sizes/font_size = 28
+text = "업적"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="AchievementsDot" type="Panel" parent="Buttons/AchievementsButton"]
+[node name="AchievementsDot" type="Panel" parent="Dock/AchievementsButton"]
 unique_name_in_owner = true
 visible = false
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -39.0
-offset_top = 9.0
-offset_right = -9.0
-offset_bottom = 39.0
-grow_horizontal = 0
+layout_mode = 0
+offset_left = 110.0
+offset_top = 125.0
+offset_right = 140.0
+offset_bottom = 155.0
 mouse_filter = 2
 theme_type_variation = &"NotifyDot"
 
-[node name="PuzzlesButton" type="Button" parent="Buttons"]
+[node name="PuzzlesButton" type="Button" parent="Dock"]
 unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
+layout_mode = 0
+offset_left = 835.0
+offset_top = 24.0
+offset_right = 1005.0
+offset_bottom = 303.0
 theme_type_variation = &"NavButton"
+focus_mode = 0
 
-[node name="Label" type="Label" parent="Buttons/PuzzlesButton"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_font_sizes/font_size = 42
+[node name="Tile" type="Panel" parent="Dock/PuzzlesButton"]
+visible = false
+layout_mode = 0
+offset_left = 0.0
+offset_top = 16.0
+offset_right = 170.0
+offset_bottom = 195.0
+mouse_filter = 2
+theme_type_variation = &"NavPuzzleTile"
+
+[node name="Icon" type="TextureRect" parent="Dock/PuzzlesButton" node_paths=PackedStringArray("fallback")]
+layout_mode = 0
+offset_left = 46.0
+offset_top = 139.0
+offset_right = 124.0
+offset_bottom = 217.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("4_uiimage")
+assets = ExtResource("5_uiassets")
+slot = &"puzzle_icon"
+fallback = NodePath("../Fallback")
+
+[node name="Fallback" type="Label" parent="Dock/PuzzlesButton"]
+visible = false
+layout_mode = 0
+offset_left = 0.0
+offset_top = 139.0
+offset_right = 170.0
+offset_bottom = 217.0
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 34
 text = "퍼즐"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Icon" type="TextureRect" parent="Buttons/PuzzlesButton" node_paths=PackedStringArray("fallback")]
-visible = false
+[node name="Label" type="Label" parent="Dock/PuzzlesButton"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 226.0
+offset_right = 169.0
+offset_bottom = 270.0
+theme_type_variation = &"DockLabel"
+theme_override_font_sizes/font_size = 28
+text = "퍼즐"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Glow" type="Control" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 12.0
-offset_top = 12.0
-offset_right = -12.0
-offset_bottom = -12.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-script = ExtResource("7_image")
-assets = ExtResource("8_assets")
-slot = &"puzzle_icon"
-fallback = NodePath("../Label")
-
-[node name="Glow" type="Control" parent="."]
-unique_name_in_owner = true
-anchors_preset = 0
-mouse_filter = 2
-script = ExtResource("9_glow")
+script = ExtResource("7_glowring")
 
 [node name="MenuNavigator" type="Node" parent="."]
 unique_name_in_owner = true
-script = ExtResource("4_navigator")
+script = ExtResource("8_scenenavig")
 target_scene = "res://scenes/main_menu.tscn"
+
+[node name="GameNavigator" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("8_scenenavig")
+target_scene = "res://scenes/main.tscn"
+transition = 2
 
 [node name="ShopNavigator" type="Node" parent="."]
 unique_name_in_owner = true
-script = ExtResource("4_navigator")
+script = ExtResource("8_scenenavig")
 target_scene = "res://scenes/shop.tscn"
 
 [node name="AchievementsNavigator" type="Node" parent="."]
 unique_name_in_owner = true
-script = ExtResource("4_navigator")
+script = ExtResource("8_scenenavig")
 target_scene = "res://scenes/achievements.tscn"
 
 [node name="CharacterNavigator" type="Node" parent="."]
 unique_name_in_owner = true
-script = ExtResource("4_navigator")
+script = ExtResource("8_scenenavig")
 target_scene = "res://scenes/character_select.tscn"
 
 [node name="PuzzlesNavigator" type="Node" parent="."]
 unique_name_in_owner = true
-script = ExtResource("4_navigator")
+script = ExtResource("8_scenenavig")
 target_scene = "res://scenes/puzzle_menu.tscn"
 
-[connection signal="pressed" from="Buttons/ShopButton" to="." method="_on_shop_button_pressed"]
-[connection signal="pressed" from="Buttons/AchievementsButton" to="." method="_on_achievements_button_pressed"]
-[connection signal="pressed" from="Buttons/PuzzlesButton" to="." method="_on_puzzles_button_pressed"]
-[connection signal="pressed" from="Buttons/CharactersButton" to="." method="_on_characters_button_pressed"]
-[connection signal="tapped" from="Buttons/BlockGesture" to="." method="_on_block_tapped"]
-[connection signal="swiped_up" from="Buttons/BlockGesture" to="." method="_on_block_swiped_up"]
+[connection signal="pressed" from="Dock/ShopButton" to="." method="_on_shop_button_pressed"]
+[connection signal="pressed" from="Dock/AchievementsButton" to="." method="_on_achievements_button_pressed"]
+[connection signal="pressed" from="Dock/PuzzlesButton" to="." method="_on_puzzles_button_pressed"]
+[connection signal="pressed" from="Dock/CharactersButton" to="." method="_on_characters_button_pressed"]
+[connection signal="tapped" from="Dock/BlockGesture" to="." method="_on_block_tapped"]
+[connection signal="swiped_up" from="Dock/BlockGesture" to="." method="_on_block_swiped_up"]

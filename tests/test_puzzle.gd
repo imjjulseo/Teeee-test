@@ -315,5 +315,35 @@ func test_menu_boards_open_in_order() -> void:
 	assert_false(menu.is_open(boards[2].id))
 
 
-func test_board_numbers_are_roman() -> void:
-	assert_eq([PuzzleMenu.roman(1), PuzzleMenu.roman(4), PuzzleMenu.roman(9), PuzzleMenu.roman(11)], ["I", "IV", "IX", "XI"])
+func test_menu_boards_have_names_and_minimum_moves() -> void:
+	var menu: PuzzleMenu = PuzzleMenu.new(_book(), PuzzleStore.new(TEST_SAVE))
+	var names: Dictionary[String, bool] = {}
+	var moves: Array[int] = []
+	for def: PuzzleDef in menu.boards():
+		assert_false(def.title.is_empty(), "%s has a name" % def.id)
+		names[def.title] = true
+		moves.append(menu.min_moves(def.id))
+	assert_eq(names.size(), menu.boards().size(), "names are all different")
+	assert_eq(moves, [6, 9, 9, 9, 10, 7, 5, 6, 8, 6, 7] as Array[int], "the card shows what the puzzle screen counts")
+	assert_eq(menu.min_moves("nope"), 0)
+
+
+func test_menu_minimum_matches_the_played_puzzle() -> void:
+	var menu: PuzzleMenu = PuzzleMenu.new(_book(), PuzzleStore.new(TEST_SAVE))
+	for id: String in ["2a", "3b", "4a"]:
+		assert_eq(menu.min_moves(id), _puzzle(id).min_moves, id)
+
+
+func test_pager_places_cards_side_by_side() -> void:
+	var pager: PuzzlePager = PuzzlePager.new()
+	pager.size = Vector2(900, 1200)
+	for _i: int in 3:
+		pager.add_child(Control.new())
+	pager.begin(3, 1)
+	var cards: Array[Node] = pager.get_children()
+	assert_eq([(cards[0] as Control).position.x, (cards[1] as Control).position.x, (cards[2] as Control).position.x], [-900.0 - pager.gap, 0.0, 900.0 + pager.gap])
+	assert_eq([(cards[0] as Control).visible, (cards[1] as Control).visible, (cards[2] as Control).visible], [false, true, false], "neighbors are off screen")
+	assert_eq((cards[1] as Control).size, pager.size)
+	pager.go_to(2, false)
+	assert_eq([(cards[1] as Control).visible, (cards[2] as Control).position.x], [false, 0.0])
+	pager.free()

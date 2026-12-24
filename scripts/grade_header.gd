@@ -1,15 +1,8 @@
 class_name GradeHeader
 extends Label
-## 상점의 등급 머리줄: "희귀" 또는 아직 열리지 않았으면 "영웅 · Lv 8에 열림" (가격은 캐릭터 설명창에).
-
-var grade: int = 0
-
-
-func setup(p_grade: int, grade_color: Color) -> void:
-	grade = p_grade
-	add_theme_color_override("font_color", grade_color)
+## 상점 등급 구역의 안내 한 줄: 다이아 구매가 아직 열리지 않은 등급이면 "다이아 구매는 Lv 8에 열려요", 열렸으면 숨긴다 (등급 이름은 선택권 줄에).
 
 
 func show_shop(open: bool, open_level: int) -> void:
-	var grade_name: String = CharacterData.GRADE_NAMES[grade]
-	text = grade_name if open else "%s / Lv %d에 열림" % [grade_name, open_level]
+	visible = not open
+	text = "다이아 구매는 Lv %d에 열려요" % open_level

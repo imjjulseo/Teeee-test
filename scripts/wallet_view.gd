@@ -1,10 +1,12 @@
 class_name WalletView
 extends HBoxContainer
-## 지갑 표시 (메뉴·상점·캐릭터·업적 화면 위): 코인과 다이아. UiAssets에 아이콘 이미지가 있으면 "●" "◆" 대신 아이콘.
+## 지갑 표시 (메뉴 화면 위 줄): 코인과 다이아 칸. UiAssets에 아이콘 이미지가 있으면 "●" "◆" 대신 아이콘.
 ## 주인이 show_amounts를 _ready보다 먼저 불러도 되게 자식은 그때그때 찾는다.
 
 @export var assets: UiAssets
-@export var font_size: int = 48
+@export var font_size: int = 39
+## 그림 한 변(px).
+@export var icon_size: int = 54
 
 ## 지금 보이는 글자 (아이콘이 없으면 "● 340  ◆ 25", 있으면 "340  25").
 var text: String:
@@ -38,4 +40,4 @@ func _apply_style() -> void:
 func _set_icon(icon: TextureRect, texture: Texture2D) -> void:
 	icon.texture = texture
 	icon.visible = texture != null
-	icon.custom_minimum_size = Vector2.ONE * font_size
+	icon.custom_minimum_size = Vector2.ONE * icon_size

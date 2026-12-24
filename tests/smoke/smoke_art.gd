@@ -29,7 +29,7 @@ func _setup() -> void:
 	assets.logo = art
 	assets.coin_icon = art
 	assets.diamond_icon = art
-	for slot: StringName in [&"shop_icon", &"achievements_icon", &"puzzle_icon", &"options_icon", &"swipe_hint", &"back_icon", &"left_arrow", &"right_arrow", &"lock_icon", &"star_on", &"star_off"]:
+	for slot: StringName in [&"shop_icon", &"achievements_icon", &"puzzle_icon", &"options_icon", &"swipe_hint", &"lock_icon", &"star_on", &"star_off"]:
 		assets.set(slot, art)
 	var progress: ProgressStore = ProgressStore.new()
 	progress.unlock(&"clock")
@@ -49,7 +49,7 @@ func _tick() -> void:
 		1:
 			if in_scene("MainMenu", 0.4):
 				expect((node("%TopBar/%WalletLabel") as WalletView).text == "1000  30", "wallet icons (%s)" % (node("%TopBar/%WalletLabel") as WalletView).text)
-				expect((node("%BottomNav/%ShopButton/Icon") as Control).visible and not (node("%BottomNav/%ShopButton/Label") as Control).visible, "nav icon replaces the text")
+				expect((node("%BottomNav/%ShopButton/Icon") as Control).visible, "nav icon")
 				shot("menu")
 				change_scene_to_file("res://scenes/main.tscn")
 				next_step()
@@ -74,7 +74,7 @@ func _tick() -> void:
 		5:
 			if in_scene("CharacterSelect", 0.5):
 				var page: CharacterInfo = (current_scene as CharacterSelect).carousel().current_page()
-				expect((page.get_node("%InfoBlock/%Portrait") as Control).visible, "page portrait")
+				expect((page.get_node("%InfoBlock") as CharacterBlockView).shows_art(), "page portrait")
 				shot("characters")
 				next_step()
 		6:
@@ -92,7 +92,7 @@ func _tick() -> void:
 				next_step()
 		9:
 			if (node("%Reveal") as Control).visible and step_time > 2.5:
-				expect((node("%Reveal").get_node("%Portrait") as Control).visible, "reveal portrait")
+				expect((node("%Reveal").get_node("%RevealBlock") as CharacterBlockView).shows_art(), "reveal portrait")
 				shot("reveal")
 				change_scene_to_file("res://scenes/puzzle_menu.tscn")
 				next_step()
@@ -101,7 +101,7 @@ func _tick() -> void:
 				finish()
 		10:
 			if in_scene("PuzzleMenu", 0.5):
-				var locked: PuzzleBoardButton = (current_scene as PuzzleMenuScreen).buttons()[1]
-				expect((locked.get_node("LockOverlay/LockIcon") as Control).visible, "lock image")
+				var locked: PuzzleBoardCard = (current_scene as PuzzleMenuScreen).cards()[1]
+				expect((locked.get_node("%LockOverlay/LockIcon") as Control).visible, "lock image")
 				shot("puzzles")
 				finish()

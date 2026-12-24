@@ -73,6 +73,9 @@ jobs:
           mkdir -p build/web
           "$GODOT_BIN" --headless --path . --export-release "Web" build/web/index.html
           test -f build/web/index.pck && test -f build/web/index.wasm
+          # 브라우저 탭 이름 (프로젝트 이름 config/name은 저장 파일 위치라 바꾸지 않는다)
+          sed -i 's|<title>[^<]*</title>|<title>Flipover</title>|' build/web/index.html
+          grep -q '<title>Flipover</title>' build/web/index.html
 
       - uses: actions/configure-pages@v5
 

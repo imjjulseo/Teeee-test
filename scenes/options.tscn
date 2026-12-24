@@ -1,13 +1,16 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/options_menu.gd" id="1_options"]
-[ext_resource type="Script" path="res://scripts/scene_navigator.gd" id="2_nav"]
-[ext_resource type="Script" path="res://scripts/safe_area.gd" id="90_safe"]
-[ext_resource type="PackedScene" path="res://scenes/debug_panel.tscn" id="3_debug"]
-[ext_resource type="PackedScene" path="res://scenes/quick_options.tscn" id="4_quick"]
-[ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="95_token_rect"]
-[ext_resource type="PackedScene" path="res://scenes/top_bar.tscn" id="20_top"]
-[ext_resource type="PackedScene" path="res://scenes/bottom_nav.tscn" id="21_bottom"]
+[ext_resource type="Script" path="res://scripts/options_menu.gd" id="1_optionsmen"]
+[ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="2_tokenrect"]
+[ext_resource type="Script" path="res://scripts/safe_area.gd" id="3_safearea"]
+[ext_resource type="Script" path="res://scripts/page_column.gd" id="4_pagecolumn"]
+[ext_resource type="PackedScene" path="res://scenes/color_tiles.tscn" id="5_colortiles"]
+[ext_resource type="Script" path="res://scripts/ui_image.gd" id="6_uiimage"]
+[ext_resource type="Resource" path="res://resources/ui_assets.tres" id="7_uiassets"]
+[ext_resource type="Script" path="res://scripts/fit_scroll.gd" id="8_fitscroll"]
+[ext_resource type="PackedScene" path="res://scenes/quick_options.tscn" id="9_quickoptio"]
+[ext_resource type="PackedScene" path="res://scenes/debug_panel.tscn" id="10_debugpanel"]
+[ext_resource type="Script" path="res://scripts/scene_navigator.gd" id="11_scenenavig"]
 
 [node name="OptionsMenu" type="Control"]
 layout_mode = 3
@@ -16,7 +19,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_options")
+script = ExtResource("1_optionsmen")
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
@@ -25,7 +28,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("95_token_rect")
+script = ExtResource("2_tokenrect")
 token = &"background_settings"
 
 [node name="SafeArea" type="MarginContainer" parent="."]
@@ -36,88 +39,192 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("90_safe")
+script = ExtResource("3_safearea")
 
 [node name="Content" type="Control" parent="SafeArea"]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Layout" type="VBoxContainer" parent="SafeArea/Content"]
+[node name="Page" type="MarginContainer" parent="SafeArea/Content"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 24
+theme_override_constants/margin_left = 41
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 41
+theme_override_constants/margin_bottom = 40
+mouse_filter = 2
+script = ExtResource("4_pagecolumn")
+max_width = 998.0
+side_margin = 41.0
 
-[node name="TopBar" parent="SafeArea/Content/Layout" instance=ExtResource("20_top")]
+[node name="Window" type="PanelContainer" parent="SafeArea/Content/Page"]
+layout_mode = 2
 unique_name_in_owner = true
-layout_mode = 2
-
-[node name="Page" type="MarginContainer" parent="SafeArea/Content/Layout"]
-layout_mode = 2
-size_flags_vertical = 3
+size_flags_vertical = 4
 mouse_filter = 2
-theme_override_constants/margin_left = 60
-theme_override_constants/margin_right = 60
+theme_type_variation = &"PopupWindowPanel"
 
-[node name="Box" type="VBoxContainer" parent="SafeArea/Content/Layout/Page"]
+[node name="Box" type="VBoxContainer" parent="SafeArea/Content/Page/Window"]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 20
 
-[node name="Scroll" type="ScrollContainer" parent="SafeArea/Content/Layout/Page/Box"]
+[node name="TitleStrip" type="PanelContainer" parent="SafeArea/Content/Page/Window/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0,168)
+mouse_filter = 2
+theme_type_variation = &"TitleStripPanel"
+
+[node name="Line" type="HBoxContainer" parent="SafeArea/Content/Page/Window/Box/TitleStrip"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 30
+
+[node name="Tiles" parent="SafeArea/Content/Page/Window/Box/TitleStrip/Line" instance=ExtResource("5_colortiles")]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="Title" type="Label" parent="SafeArea/Content/Page/Window/Box/TitleStrip/Line"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"OnInkHeadingLabel"
+theme_override_font_sizes/font_size = 78
+text = "설정"
+
+[node name="CloseButton" type="Button" parent="SafeArea/Content/Page/Window/Box/TitleStrip/Line"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(127,128)
+size_flags_vertical = 4
+focus_mode = 0
+
+[node name="CloseLabel" type="Label" parent="SafeArea/Content/Page/Window/Box/TitleStrip/Line/CloseButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"InkHeadingLabel"
+theme_override_font_sizes/font_size = 69
+text = "×"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CloseIcon" type="TextureRect" parent="SafeArea/Content/Page/Window/Box/TitleStrip/Line/CloseButton" node_paths=PackedStringArray("fallback")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 20.0
+offset_right = -24.0
+offset_bottom = -32.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("6_uiimage")
+assets = ExtResource("7_uiassets")
+slot = &"close_icon"
+fallback = NodePath("../CloseLabel")
+
+[node name="Clip" type="PanelContainer" parent="SafeArea/Content/Page/Window/Box"]
+layout_mode = 2
+mouse_filter = 2
+clip_children = 1
+theme_type_variation = &"PaperCardClipPanel"
+
+[node name="Scroll" type="ScrollContainer" parent="SafeArea/Content/Page/Window/Box/Clip" node_paths=PackedStringArray("bounds", "frame")]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+script = ExtResource("8_fitscroll")
+bounds = NodePath("../../../..")
+frame = NodePath("../../..")
 
-[node name="Inner" type="VBoxContainer" parent="SafeArea/Content/Layout/Page/Box/Scroll"]
+[node name="Inner" type="VBoxContainer" parent="SafeArea/Content/Page/Window/Box/Clip/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 36
+mouse_filter = 2
+theme_override_constants/separation = 20
 
-[node name="DebugPanel" parent="SafeArea/Content/Layout/Page/Box/Scroll/Inner" instance=ExtResource("3_debug")]
+[node name="Card" type="PanelContainer" parent="SafeArea/Content/Page/Window/Box/Clip/Scroll/Inner"]
 layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"PaperCardPanel"
 
-[node name="QuickOptions" parent="SafeArea/Content/Layout/Page/Box/Scroll/Inner" instance=ExtResource("4_quick")]
+[node name="CardBox" type="VBoxContainer" parent="SafeArea/Content/Page/Window/Box/Clip/Scroll/Inner/Card"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="QuickOptions" parent="SafeArea/Content/Page/Window/Box/Clip/Scroll/Inner/Card/CardBox" instance=ExtResource("9_quickoptio")]
+layout_mode = 2
 unique_name_in_owner = true
-layout_mode = 2
 
-[node name="TutorialButton" type="Button" parent="SafeArea/Content/Layout/Page/Box/Scroll/Inner"]
+[node name="LineC" type="ColorRect" parent="SafeArea/Content/Page/Window/Box/Clip/Scroll/Inner/Card/CardBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0,3)
+mouse_filter = 2
+script = ExtResource("2_tokenrect")
+token = &"divider"
+
+[node name="ProgressRow" type="HBoxContainer" parent="SafeArea/Content/Page/Window/Box/Clip/Scroll/Inner/Card/CardBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="TutorialButton" type="Button" parent="SafeArea/Content/Page/Window/Box/Clip/Scroll/Inner/Card/CardBox/ProgressRow"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,130)
+size_flags_horizontal = 3
 mouse_filter = 1
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 144)
-layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 37
 text = "튜토리얼 다시 보기"
-
-[node name="ResetButton" type="Button" parent="SafeArea/Content/Layout/Page/Box/Scroll/Inner"]
-mouse_filter = 1
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 144)
-layout_mode = 2
 focus_mode = 0
-theme_type_variation = &"WarnButton"
-theme_override_font_sizes/font_size = 48
-text = "진행 초기화"
 
-[node name="BottomNav" parent="SafeArea/Content/Layout" node_paths=PackedStringArray("top_bar") instance=ExtResource("21_bottom")]
-unique_name_in_owner = true
+[node name="ResetButton" type="Button" parent="SafeArea/Content/Page/Window/Box/Clip/Scroll/Inner/Card/CardBox/ProgressRow"]
 layout_mode = 2
-current = 5
-top_bar = NodePath("../TopBar")
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,130)
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_type_variation = &"WarnButton"
+theme_override_font_sizes/font_size = 37
+text = "진행 초기화"
+focus_mode = 0
+
+[node name="DebugPanel" parent="SafeArea/Content/Page/Window/Box/Clip/Scroll/Inner" instance=ExtResource("10_debugpanel")]
+layout_mode = 2
+unique_name_in_owner = true
 
 [node name="GameNavigator" type="Node" parent="."]
-script = ExtResource("2_nav")
+script = ExtResource("11_scenenavig")
 target_scene = "res://scenes/main.tscn"
+transition = 2
 
 [node name="MenuNavigator" type="Node" parent="."]
-script = ExtResource("2_nav")
+script = ExtResource("11_scenenavig")
 target_scene = "res://scenes/main_menu.tscn"
 
-[connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/Scroll/Inner/ResetButton" to="." method="_on_reset_button_pressed"]
+[node name="CloseNavigator" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("11_scenenavig")
+target_scene = "res://scenes/main_menu.tscn"
+
+[connection signal="pressed" from="SafeArea/Content/Page/Window/Box/TitleStrip/Line/CloseButton" to="CloseNavigator" method="go"]
+[connection signal="pressed" from="SafeArea/Content/Page/Window/Box/Clip/Scroll/Inner/Card/CardBox/ProgressRow/ResetButton" to="." method="_on_reset_button_pressed"]
 [connection signal="progress_reset" from="." to="MenuNavigator" method="go"]
-[connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/Scroll/Inner/TutorialButton" to="." method="_on_tutorial_button_pressed"]
+[connection signal="pressed" from="SafeArea/Content/Page/Window/Box/Clip/Scroll/Inner/Card/CardBox/ProgressRow/TutorialButton" to="." method="_on_tutorial_button_pressed"]
 [connection signal="tutorial_replay_requested" from="." to="GameNavigator" method="go"]
-[connection signal="progress_changed" from="SafeArea/Content/Layout/Page/Box/Scroll/Inner/DebugPanel" to="." method="_on_debug_progress_changed"]

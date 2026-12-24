@@ -1,21 +1,20 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/character_select.gd" id="1_select"]
-[ext_resource type="Resource" path="res://resources/character_roster.tres" id="2_roster"]
-[ext_resource type="PackedScene" path="res://scenes/character_info.tscn" id="3_info"]
-[ext_resource type="Script" path="res://scripts/scene_navigator.gd" id="4_nav"]
-[ext_resource type="Script" path="res://scripts/character_carousel.gd" id="5_carousel"]
-[ext_resource type="PackedScene" path="res://scenes/top_bar.tscn" id="6_top"]
-[ext_resource type="PackedScene" path="res://scenes/bottom_nav.tscn" id="7_bottom"]
-[ext_resource type="PackedScene" path="res://scenes/character_block.tscn" id="8_block"]
-[ext_resource type="Resource" path="res://resources/character_tutorials.tres" id="9_lessons"]
-[ext_resource type="Script" path="res://scripts/ui_image.gd" id="10_image"]
-[ext_resource type="Resource" path="res://resources/ui_assets.tres" id="11_assets"]
-[ext_resource type="Script" path="res://scripts/safe_area.gd" id="90_safe"]
-[ext_resource type="PackedScene" path="res://scenes/spotlight_overlay.tscn" id="80_spot"]
-[ext_resource type="Resource" path="res://resources/first_view_tips.tres" id="81_tips"]
-[ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="95_token_rect"]
-[ext_resource type="PackedScene" path="res://scenes/carousel_position.tscn" id="96_pos"]
+[ext_resource type="Script" path="res://scripts/character_select.gd" id="1_characters"]
+[ext_resource type="Resource" path="res://resources/character_roster.tres" id="2_characterr"]
+[ext_resource type="Resource" path="res://resources/character_tutorials.tres" id="3_charactert"]
+[ext_resource type="Resource" path="res://resources/first_view_tips.tres" id="4_firstviewt"]
+[ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="5_tokenrect"]
+[ext_resource type="Script" path="res://scripts/safe_area.gd" id="6_safearea"]
+[ext_resource type="PackedScene" path="res://scenes/top_bar.tscn" id="7_topbar"]
+[ext_resource type="Script" path="res://scripts/page_column.gd" id="8_pagecolumn"]
+[ext_resource type="Script" path="res://scripts/character_carousel.gd" id="9_characterc"]
+[ext_resource type="PackedScene" path="res://scenes/character_info.tscn" id="10_characteri"]
+[ext_resource type="PackedScene" path="res://scenes/carousel_position.tscn" id="11_carouselpo"]
+[ext_resource type="PackedScene" path="res://scenes/bottom_nav.tscn" id="12_bottomnav"]
+[ext_resource type="PackedScene" path="res://scenes/character_block.tscn" id="13_characterb"]
+[ext_resource type="Script" path="res://scripts/scene_navigator.gd" id="14_scenenavig"]
+[ext_resource type="PackedScene" path="res://scenes/spotlight_overlay.tscn" id="15_spotlighto"]
 
 [node name="CharacterSelect" type="Control" node_paths=PackedStringArray("spotlight")]
 layout_mode = 3
@@ -24,11 +23,11 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_select")
-roster = ExtResource("2_roster")
-lessons = ExtResource("9_lessons")
-tips = ExtResource("81_tips")
+script = ExtResource("1_characters")
 spotlight = NodePath("Spotlight")
+roster = ExtResource("2_characterr")
+lessons = ExtResource("3_charactert")
+tips = ExtResource("4_firstviewt")
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
@@ -38,7 +37,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("95_token_rect")
+script = ExtResource("5_tokenrect")
 token = &"background"
 
 [node name="SafeArea" type="MarginContainer" parent="."]
@@ -49,7 +48,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("90_safe")
+script = ExtResource("6_safearea")
 
 [node name="Content" type="Control" parent="SafeArea"]
 layout_mode = 2
@@ -62,150 +61,158 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 24
+mouse_filter = 2
+theme_override_constants/separation = 0
 
-[node name="TopBar" parent="SafeArea/Content/Layout" instance=ExtResource("6_top")]
-unique_name_in_owner = true
+[node name="TopBar" parent="SafeArea/Content/Layout" instance=ExtResource("7_topbar")]
 layout_mode = 2
-
-[node name="Position" parent="SafeArea/Content/Layout" instance=ExtResource("96_pos")]
 unique_name_in_owner = true
-layout_mode = 2
 
-[node name="Carousel" type="Control" parent="SafeArea/Content/Layout"]
-unique_name_in_owner = true
+[node name="Page" type="MarginContainer" parent="SafeArea/Content/Layout"]
 layout_mode = 2
 size_flags_vertical = 3
-script = ExtResource("5_carousel")
-
-[node name="Page0" parent="SafeArea/Content/Layout/Carousel" instance=ExtResource("3_info")]
-unique_name_in_owner = true
-layout_mode = 0
-
-[node name="Page1" parent="SafeArea/Content/Layout/Carousel" instance=ExtResource("3_info")]
-unique_name_in_owner = true
-layout_mode = 0
-
-[node name="Page2" parent="SafeArea/Content/Layout/Carousel" instance=ExtResource("3_info")]
-unique_name_in_owner = true
-layout_mode = 0
-
-[node name="LeftButton" type="Button" parent="SafeArea/Content/Layout/Carousel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_left = 0.0
-anchor_top = 0.5
-anchor_right = 0.0
-anchor_bottom = 0.5
-offset_left = 0.0
-offset_top = -90.0
-offset_right = 66.0
-offset_bottom = 90.0
-grow_vertical = 2
-focus_mode = 0
-flat = true
-
-[node name="Label" type="Label" parent="SafeArea/Content/Layout/Carousel/LeftButton"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_type_variation = &"MutedLabel"
-theme_override_font_sizes/font_size = 90
-text = "‹"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Icon" type="TextureRect" parent="SafeArea/Content/Layout/Carousel/LeftButton" node_paths=PackedStringArray("fallback")]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+theme_override_constants/margin_left = 47
+theme_override_constants/margin_top = 36
+theme_override_constants/margin_right = 47
+theme_override_constants/margin_bottom = 42
 mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-script = ExtResource("10_image")
-assets = ExtResource("11_assets")
-slot = &"left_arrow"
-fallback = NodePath("../Label")
+script = ExtResource("8_pagecolumn")
 
-[node name="RightButton" type="Button" parent="SafeArea/Content/Layout/Carousel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_left = 1.0
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -66.0
-offset_top = -90.0
-offset_right = 0.0
-offset_bottom = 90.0
-grow_vertical = 2
-focus_mode = 0
-flat = true
-
-[node name="Label" type="Label" parent="SafeArea/Content/Layout/Carousel/RightButton"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_type_variation = &"MutedLabel"
-theme_override_font_sizes/font_size = 90
-text = "›"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Icon" type="TextureRect" parent="SafeArea/Content/Layout/Carousel/RightButton" node_paths=PackedStringArray("fallback")]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-script = ExtResource("10_image")
-assets = ExtResource("11_assets")
-slot = &"right_arrow"
-fallback = NodePath("../Label")
-
-[node name="BottomNav" parent="SafeArea/Content/Layout" node_paths=PackedStringArray("top_bar") instance=ExtResource("7_bottom")]
-unique_name_in_owner = true
+[node name="Box" type="VBoxContainer" parent="SafeArea/Content/Layout/Page"]
 layout_mode = 2
-current = 3
-top_bar = NodePath("../TopBar")
+mouse_filter = 2
+theme_override_constants/separation = 36
 
-[node name="FlyingBlock" parent="." instance=ExtResource("8_block")]
+[node name="TitleStrip" type="PanelContainer" parent="SafeArea/Content/Layout/Page/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0,134)
+mouse_filter = 2
+theme_type_variation = &"TitleStripPanel"
+
+[node name="Title" type="Label" parent="SafeArea/Content/Layout/Page/Box/TitleStrip"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"StripTitleLabel"
+theme_override_font_sizes/font_size = 68
+text = "내 캐릭터"
+
+[node name="Window" type="PanelContainer" parent="SafeArea/Content/Layout/Page/Box"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_type_variation = &"WindowPanel"
+
+[node name="Inner" type="PanelContainer" parent="SafeArea/Content/Layout/Page/Box/Window"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"WindowInnerPanel"
+
+[node name="Carousel" type="Control" parent="SafeArea/Content/Layout/Page/Box/Window/Inner"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_vertical = 3
+script = ExtResource("9_characterc")
+
+[node name="Page0" parent="SafeArea/Content/Layout/Page/Box/Window/Inner/Carousel" instance=ExtResource("10_characteri")]
+layout_mode = 1
+unique_name_in_owner = true
+
+[node name="Page1" parent="SafeArea/Content/Layout/Page/Box/Window/Inner/Carousel" instance=ExtResource("10_characteri")]
+layout_mode = 1
+unique_name_in_owner = true
+
+[node name="Page2" parent="SafeArea/Content/Layout/Page/Box/Window/Inner/Carousel" instance=ExtResource("10_characteri")]
+layout_mode = 1
+unique_name_in_owner = true
+
+[node name="StageOverlay" type="Control" parent="SafeArea/Content/Layout/Page/Box/Window/Inner/Carousel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 926.0
+offset_bottom = 854.0
+mouse_filter = 2
+
+[node name="LeftButton" type="Button" parent="SafeArea/Content/Layout/Page/Box/Window/Inner/Carousel/StageOverlay"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.54
+anchor_bottom = 0.54
+offset_left = 20.0
+offset_top = -73.0
+offset_right = 206.0
+offset_bottom = 72.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+theme_override_font_sizes/font_size = 43
+text = "이전"
+focus_mode = 0
+
+[node name="RightButton" type="Button" parent="SafeArea/Content/Layout/Page/Box/Window/Inner/Carousel/StageOverlay"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 0.54
+anchor_right = 1.0
+anchor_bottom = 0.54
+offset_left = -206.0
+offset_top = -73.0
+offset_right = -20.0
+offset_bottom = 72.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+theme_override_font_sizes/font_size = 43
+text = "다음"
+focus_mode = 0
+
+[node name="Position" parent="SafeArea/Content/Layout/Page/Box/Window/Inner/Carousel/StageOverlay" instance=ExtResource("11_carouselpo")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -104.0
+offset_bottom = -34.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BottomNav" parent="SafeArea/Content/Layout" node_paths=PackedStringArray("top_bar") instance=ExtResource("12_bottomnav")]
+layout_mode = 2
+unique_name_in_owner = true
+top_bar = NodePath("../TopBar")
+current = 3
+
+[node name="FlyingBlock" parent="." instance=ExtResource("13_characterb")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
 offset_right = 150.0
 offset_bottom = 150.0
 
 [node name="GameNavigator" type="Node" parent="."]
-script = ExtResource("4_nav")
+script = ExtResource("14_scenenavig")
 target_scene = "res://scenes/main.tscn"
+transition = 2
 
-[node name="Spotlight" parent="." instance=ExtResource("80_spot")]
+[node name="Spotlight" parent="." instance=ExtResource("15_spotlighto")]
 
-[connection signal="scrolled" from="SafeArea/Content/Layout/Carousel" to="SafeArea/Content/Layout/Position" method="show_position"]
-[connection signal="jump_requested" from="SafeArea/Content/Layout/Position" to="SafeArea/Content/Layout/Carousel" method="jump_to"]
-[connection signal="pressed" from="SafeArea/Content/Layout/Carousel/LeftButton" to="SafeArea/Content/Layout/Carousel" method="_on_left_pressed"]
-[connection signal="pressed" from="SafeArea/Content/Layout/Carousel/RightButton" to="SafeArea/Content/Layout/Carousel" method="_on_right_pressed"]
-[connection signal="equip_requested" from="SafeArea/Content/Layout/Carousel/Page0" to="." method="_on_equip_requested"]
-[connection signal="lesson_requested" from="SafeArea/Content/Layout/Carousel/Page0" to="." method="_on_lesson_requested"]
-[connection signal="equip_requested" from="SafeArea/Content/Layout/Carousel/Page1" to="." method="_on_equip_requested"]
-[connection signal="lesson_requested" from="SafeArea/Content/Layout/Carousel/Page1" to="." method="_on_lesson_requested"]
-[connection signal="equip_requested" from="SafeArea/Content/Layout/Carousel/Page2" to="." method="_on_equip_requested"]
-[connection signal="lesson_requested" from="SafeArea/Content/Layout/Carousel/Page2" to="." method="_on_lesson_requested"]
+[connection signal="scrolled" from="SafeArea/Content/Layout/Page/Box/Window/Inner/Carousel" to="SafeArea/Content/Layout/Page/Box/Window/Inner/Carousel/StageOverlay/Position" method="show_position"]
+[connection signal="jump_requested" from="SafeArea/Content/Layout/Page/Box/Window/Inner/Carousel/StageOverlay/Position" to="SafeArea/Content/Layout/Page/Box/Window/Inner/Carousel" method="jump_to"]
+[connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/Window/Inner/Carousel/StageOverlay/LeftButton" to="SafeArea/Content/Layout/Page/Box/Window/Inner/Carousel" method="_on_left_pressed"]
+[connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/Window/Inner/Carousel/StageOverlay/RightButton" to="SafeArea/Content/Layout/Page/Box/Window/Inner/Carousel" method="_on_right_pressed"]
+[connection signal="equip_requested" from="SafeArea/Content/Layout/Page/Box/Window/Inner/Carousel/Page0" to="." method="_on_equip_requested"]
+[connection signal="lesson_requested" from="SafeArea/Content/Layout/Page/Box/Window/Inner/Carousel/Page0" to="." method="_on_lesson_requested"]
+[connection signal="equip_requested" from="SafeArea/Content/Layout/Page/Box/Window/Inner/Carousel/Page1" to="." method="_on_equip_requested"]
+[connection signal="lesson_requested" from="SafeArea/Content/Layout/Page/Box/Window/Inner/Carousel/Page1" to="." method="_on_lesson_requested"]
+[connection signal="equip_requested" from="SafeArea/Content/Layout/Page/Box/Window/Inner/Carousel/Page2" to="." method="_on_equip_requested"]
+[connection signal="lesson_requested" from="SafeArea/Content/Layout/Page/Box/Window/Inner/Carousel/Page2" to="." method="_on_lesson_requested"]
 [connection signal="trial_started" from="." to="GameNavigator" method="go"]
 [connection signal="tapped" from="Spotlight" to="." method="_on_spotlight_tapped"]

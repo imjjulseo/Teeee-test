@@ -266,12 +266,12 @@ func test_options_screen_slider_applies_immediately_and_saves_on_release() -> vo
 	_clean()
 	var menu: OptionsMenu = _open_options()
 	var slider: HSlider = _slider(menu)
-	var label: Label = menu.get_node("%QuickOptions/%MasterVolumeLabel")
+	var label: Button = menu.get_node("%QuickOptions/%MuteButton")
 	assert_eq(slider.min_value, 0.0)
 	assert_eq(slider.max_value, 100.0)
 	assert_eq(slider.value, 100.0, "shows the default")
 	_drag_to(menu, 40)  # 끄는 중
-	assert_eq(label.text, "40")
+	assert_eq(label.text, "40%")
 	assert_eq(menu.master_volume(), 40)
 	assert_near(_master_db(), OptionsStore.volume_to_db(40), 1e-4, "sound follows while dragging")
 	assert_eq(OptionsStore.new(TEST_SAVE).master_volume, 100, "not saved while dragging")
@@ -290,7 +290,7 @@ func test_options_screen_mutes_at_zero_and_shows_saved_value_next_time() -> void
 	OptionsStore.apply_master_volume(100)
 	var reopened: OptionsMenu = _open_options()
 	assert_eq(_slider(reopened).value, 0.0, "slider shows the saved value")
-	assert_eq((reopened.get_node("%QuickOptions/%MasterVolumeLabel") as Label).text, "0")
+	assert_eq((reopened.get_node("%QuickOptions/%MuteButton") as Button).text, "0%")
 	reopened.free()
 
 
@@ -324,14 +324,14 @@ func test_reduce_motion_defaults_off_and_persists() -> void:
 func test_options_screen_toggle_saves_reduce_motion() -> void:
 	_clean()
 	var menu: OptionsMenu = _open_options()
-	var toggle: CheckButton = menu.get_node("%QuickOptions/%ReduceMotionToggle")
+	var toggle: Button = menu.get_node("%QuickOptions/%ReduceMotionToggle")
 	assert_false(toggle.button_pressed)
 	toggle.toggled.emit(true)
 	assert_true(OptionsStore.new(TEST_SAVE).reduce_motion)
 	assert_true(menu.reduce_motion())
 	menu.free()
 	var reopened: OptionsMenu = _open_options()
-	assert_true((reopened.get_node("%QuickOptions/%ReduceMotionToggle") as CheckButton).button_pressed, "shows the saved value")
+	assert_true((reopened.get_node("%QuickOptions/%ReduceMotionToggle") as Button).button_pressed, "shows the saved value")
 	reopened.free()
 
 # 설정 화면의 실제 클릭(조작 방법·볼륨)은 실제 창 스모크 테스트(smoke_input)로 확인한다.
@@ -398,7 +398,7 @@ func test_quick_options_save_and_announce_changes() -> void:
 	quick.reduce_motion_changed.connect(func(enabled: bool) -> void: motions.append(enabled))
 	(quick.get_node("%DpadButton") as Button).pressed.emit()
 	(quick.get_node("%DpadButton") as Button).pressed.emit()
-	(quick.get_node("%ReduceMotionToggle") as CheckButton).toggled.emit(true)
+	(quick.get_node("%ReduceMotionToggle") as Button).toggled.emit(true)
 	assert_eq(modes, [Mode.DPAD] as Array[int], "announced once (the second press changes nothing)")
 	assert_eq(motions, [true] as Array[bool])
 	assert_true((quick.get_node("%DpadButton") as Button).button_pressed)
@@ -409,13 +409,28 @@ func test_quick_options_save_and_announce_changes() -> void:
 	_clean()
 
 
+func test_mute_button_turns_the_sound_off_and_back() -> void:
+	_clean()
+	var quick: QuickOptions = _open_quick()
+	var slider: HSlider = quick.get_node("%MasterVolumeSlider")
+	slider.value_changed.emit(40.0)
+	(quick.get_node("%MuteButton") as Button).pressed.emit()
+	assert_eq([OptionsStore.new(TEST_SAVE).master_volume, _master_muted()], [0, true], "muted and saved right away")
+	(quick.get_node("%MuteButton") as Button).pressed.emit()
+	assert_eq([OptionsStore.new(TEST_SAVE).master_volume, _master_muted()], [40, false], "back to the volume before muting")
+	quick.free()
+	OptionsStore.new(TEST_SAVE).set_master_volume(100)
+	OptionsStore.new(TEST_SAVE).apply_audio()
+	_clean()
+
+
 func test_quick_options_volume_saves_when_closed() -> void:
 	_clean()
 	var quick: QuickOptions = _open_quick()
 	var slider: HSlider = quick.get_node("%MasterVolumeSlider")
 	slider.set_value_no_signal(40)
 	slider.value_changed.emit(40.0)
-	assert_eq((quick.get_node("%MasterVolumeLabel") as Label).text, "40")
+	assert_eq((quick.get_node("%MuteButton") as Button).text, "40%")
 	assert_eq(OptionsStore.new(TEST_SAVE).master_volume, 100, "not saved while dragging")
 	quick.save_pending()
 	assert_eq(OptionsStore.new(TEST_SAVE).master_volume, 40)

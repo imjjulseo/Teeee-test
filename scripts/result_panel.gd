@@ -1,6 +1,6 @@
 class_name ResultPanel
 extends CanvasLayer
-## 결과 화면 (RESULT 상태, 기획서 5장, E38): 최종 점수(0부터 차오름), 최고 기록 표시, 전체 · 캐릭터 최고점, 경험치 바(Lv · 다음 보드 단계), 보유 코인, 다시 하기, 메뉴.
+## 결과 화면 (RESULT 상태, 기획서 5장, E38): 최종 점수(0부터 차오름), 최고 기록 표시, 전체 · 캐릭터 최고점, 경험치 바(Lv · 다음 보드 단계), 보유 코인, 다시 시작, 홈으로 (E61).
 ## 얻은 코인·경험치는 숫자로 따로 보이지 않고, 보유 코인과 레벨 바에 더해지는 연출로 보여 준다. 레벨이 오르면 "레벨 업" 표시만 (보상은 레벨 보상 화면, E36).
 ## 목록에는 보드 업그레이드와 이번 판에 달성한 업적이 나온다. 효과 줄이기면 연출 없이 바로 최종값. 버튼은 retry_requested / main_menu_requested로만 알린다.
 ## 처음 결과를 보면 경험치 바를 스포트라이트로 한 번 설명한다 (8.8장 처음 볼 때 안내, 체험 판 제외).
@@ -19,7 +19,6 @@ signal exp_boost_requested
 @export var save_path: String = ""
 
 var _guides: GuideQueue
-var _pending_character_best: String = ""
 var _rewards: RunRewards.Result
 var _coins_before: int = 0
 var _coins_after: int = 0
@@ -31,17 +30,18 @@ var _tally_waiting: bool = false
 ## 경험치 2배 전에 이미 레벨이 올랐다 ("레벨 업!"을 계속 보인다).
 var _leveled_before_boost: bool = false
 
-@onready var _score_label: Label = %FinalScoreLabel
+@onready var _score_label: FitLabel = %FinalScoreLabel
 @onready var _best_label: Label = %BestScoreLabel
 @onready var _character_best_label: Label = %CharacterBestLabel
 @onready var _new_best_label: Label = %NewBestLabel
 @onready var _coin_label: Label = %CoinLabel
 @onready var _boost_button: Button = %BoostButton
 @onready var _level_label: Label = %LevelLabel
+@onready var _next_label: Label = %NextLabel
 @onready var _level_up_label: Label = %LevelUpLabel
-@onready var _exp_fill: ColorRect = %ExpFill
+@onready var _exp_fill: Panel = %ExpFill
 @onready var _rewards_list: VBoxContainer = %RewardsList
-@onready var _exp_bar: ColorRect = %ExpBar
+@onready var _exp_bar: Panel = %ExpBar
 @onready var _spotlight: SpotlightOverlay = %Spotlight
 
 
@@ -55,29 +55,28 @@ func _on_result_guided(menu_only: bool) -> void:
 
 
 func _on_result_ready(score: int, best: int, is_new_best: bool, _picked_coins: int) -> void:
-	_best_label.text = "전체 최고점\n%d" % best
+	_best_label.text = NumberText.with_commas(best)
 	_new_best_label.visible = is_new_best
-	_character_best_label.visible = false
 	_play_score(score)
 
 
-## 이 판 캐릭터의 최고점 (result_ready 바로 앞에 온다).
-func _on_character_best_ready(character_name: String, best: int) -> void:
-	_pending_character_best = "%s 최고점\n%d" % [character_name, best]
+## 이 판 캐릭터와 그 캐릭터 최고점 (result_ready 바로 앞에 온다).
+func _on_character_best_ready(character: CharacterData, best: int) -> void:
+	(%Tile as CharacterBlockView).show_character(character)
+	(%CharacterName as Label).text = character.display_name
+	_character_best_label.text = NumberText.with_commas(best)
 
 
 ## 점수가 0부터 차오른다 (효과 줄이기면 바로).
 func _play_score(score: int) -> void:
 	if _score_tween != null:
 		_score_tween.kill()
-	_character_best_label.text = _pending_character_best
-	_character_best_label.visible = not _pending_character_best.is_empty()
 	if not is_inside_tree() or theme_data == null or OptionsStore.new(save_path).reduce_motion:
-		_score_label.text = str(score)
+		_score_label.show_text(NumberText.with_commas(score))
 		return
-	_score_label.text = "0"
+	_score_label.show_text("0")
 	_score_tween = create_tween()
-	_score_tween.tween_method(func(value: float) -> void: _score_label.text = str(roundi(value)),
+	_score_tween.tween_method(func(value: float) -> void: _score_label.show_text(NumberText.with_commas(roundi(value))),
 		0.0, float(score), theme_data.result_score_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
@@ -89,6 +88,7 @@ func _on_rewards_ready(rewards: RunRewards.Result, coins_before: int, coins_afte
 	_coins_after = coins_after
 	_show_coins(coins_before)
 	_level_label.text = "Lv %d" % rewards.level_before
+	_next_label.text = ""
 	_level_up_label.visible = false
 	_leveled_before_boost = false
 	_set_exp_fill(rewards.bar_steps[0].from)
@@ -99,7 +99,7 @@ func _on_rewards_ready(rewards: RunRewards.Result, coins_before: int, coins_afte
 
 
 func _show_coins(coins: int) -> void:
-	_coin_label.text = "보유 코인 ● %d" % coins
+	_coin_label.text = NumberText.with_commas(coins)
 
 
 func _set_exp_fill(ratio: float) -> void:
@@ -144,8 +144,8 @@ func _on_bar_filled(level: int) -> void:
 
 
 func _finish_exp() -> void:
-	var next: String = " / 다음 %s" % _rewards.next_stage_description if not _rewards.next_stage_description.is_empty() else ""
-	_level_label.text = "Lv %d%s" % [_rewards.level_after, next]
+	_level_label.text = "Lv %d" % _rewards.level_after
+	_next_label.text = "다음 %s" % _rewards.next_stage_description if not _rewards.next_stage_description.is_empty() else ""
 	_level_up_label.visible = _leveled_before_boost or not _rewards.level_ups.is_empty()
 	_set_exp_fill(_rewards.bar_steps.back().to)
 
@@ -161,7 +161,6 @@ func _finish_tally() -> void:
 func _on_exp_boost_ready(charges: int) -> void:
 	_boost_button.visible = true
 	_boost_button.disabled = charges <= 0
-	_boost_button.theme_type_variation = &"HotButton" if charges > 0 else &""
 	_boost_button.text = ResultPanel.boost_text(charges)
 
 
@@ -171,7 +170,6 @@ func _on_exp_boost_applied(bonus: RunRewards.Result, _charges_left: int) -> void
 	_leveled_before_boost = _level_up_label.visible
 	_rewards = bonus
 	_boost_button.disabled = true
-	_boost_button.theme_type_variation = &""
 	_boost_button.text = "경험치 2배 적용"
 	_set_exp_fill(bonus.bar_steps[0].from)
 	if not is_inside_tree() or theme_data == null or OptionsStore.new(save_path).reduce_motion:
@@ -274,7 +272,7 @@ func _on_state_changed(state: GameFlow.GameState) -> void:
 	var was_visible: bool = visible
 	visible = state == GameFlow.GameState.RESULT
 	if visible and not was_visible:
-		OverlayIn.play(get_node_or_null("Center") as Control)  # 카드가 커지며 나타남 (HTML ovgIn)
+		OverlayIn.play(%Card as Control)  # 카드가 커지며 나타남 (HTML ovgIn)
 
 
 func _on_retry_button_pressed() -> void:

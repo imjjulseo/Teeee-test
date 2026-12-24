@@ -15,7 +15,9 @@ signal opened
 @export var bob_period: float = 2.6
 @export var bob_height: float = 13.0
 @export var lock_glint: float = 1.35
-@export var open_scale: float = 1.15
+@export var open_scale: float = 1.04
+## 열릴 때 뒤에 번지는 등급 색 빛의 진하기.
+@export_range(0.0, 1.0) var glow_alpha: float = 0.45
 ## 상자 이미지 자리 (Art 그룹).
 @export var theme_data: BoardTheme
 
@@ -60,13 +62,13 @@ func play_open(color: Color, charge: float, open_time: float) -> void:
 		_tween.kill()
 	_glow.self_modulate = color
 	if charge <= 0.0 and open_time <= 0.0:
-		_glow.modulate.a = 1.0
+		_glow.modulate.a = glow_alpha
 		_rays.show_rays(color, false)
 		_show_art(true)
 		opened.emit()
 		return
 	_tween = create_tween()
-	_tween.tween_property(_glow, "modulate:a", 1.0, maxf(charge, 0.01))
+	_tween.tween_property(_glow, "modulate:a", glow_alpha, maxf(charge, 0.01))
 	var wiggles: int = int(charge / wiggle_step)
 	var shake: Tween = create_tween()
 	for i: int in wiggles:

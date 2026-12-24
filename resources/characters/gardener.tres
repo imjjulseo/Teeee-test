@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bgwe17jyq7rbk" path="res://scripts/logic/character_data.gd" id="1_char"]
 [ext_resource type="Script" uid="uid://b1jr3d5n06hvy" path="res://scripts/logic/abilities/grow_all_ability.gd" id="2_ability"]
+[ext_resource type="Texture2D" path="res://assets/characters/gardener_icon.png" id="3_icon"]
 
 [sub_resource type="Resource" id="Ability_1"]
 script = ExtResource("2_ability")
@@ -17,6 +18,8 @@ ability_description = "촉진: 자라는 중인 씨앗 전부 즉시 성장"
 summary = "씨앗들이 한번에 다 자라요"
 detail_effect = "자라고 있는 씨앗이 바로 전부 다 자라요."
 condition_colors = PackedInt32Array(1)
-accent_color = Color(0.776471, 0.952941, 0.419608, 1)
+icon = ExtResource("3_icon")
+tile_color = Color(0.176471, 0.662745, 0.32549, 1)
+accent_color = Color(0.215686, 0.603922, 0.262745, 1)
 player_fill = Color(0.12, 0.23, 0.16, 1)
-player_border = Color(0.776471, 0.952941, 0.419608, 1)
+player_border = Color(0.215686, 0.603922, 0.262745, 1)

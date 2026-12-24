@@ -130,7 +130,7 @@ func _tick_lesson() -> void:
 				finish()
 		3:
 			if step_time > 0.3:
-				click_control(node("PauseOverlay/Center/MainMenuButton"))
+				click_control(node("PauseOverlay/%MainMenuButton"))
 				controller = null
 				next_step()
 		4:

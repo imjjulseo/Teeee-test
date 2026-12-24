@@ -6,6 +6,8 @@ extends Resource
 ## 별점 기록의 키 (자동 생성 문제는 비어 있음).
 @export var id: String = ""
 @export var rows: PackedStringArray = PackedStringArray()
+## 퍼즐 선택과 퍼즐 화면에 보이는 이름 (튜토리얼 판은 비워 둔다).
+@export var title: String = ""
 ## 판 아래 안내 문구 (힌트를 쓰면 강조).
 @export var tip: String = ""
 

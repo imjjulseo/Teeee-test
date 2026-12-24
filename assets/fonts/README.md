@@ -3,6 +3,19 @@
 게임 전체 UI 폰트를 이 폴더에 넣는다. 현재 폰트는 **Pretendard SemiBold**(`Pretendard-SemiBold.otf`, SIL OFL 1.1 — `Pretendard-LICENSE.txt`)다.
 웹 빌드에는 운영체제 폰트 폴백이 없어서, 폰트가 없으면 한글이 네모로 보인다 (11/06 웹 배포 때 넣음).
 
+피그마 디자인의 글꼴은 테마의 라벨 변형과 씬에서 따로 지정한다 (E59 ~ E61):
+
+| 파일 | 쓰는 곳 | 리소스 |
+|---|---|---|
+| `ArchivoBlack-Regular.woff2` | 게임 제목 · 기록 숫자 · 퍼즐 번호 | `resources/number_font.tres` |
+| `Archivo-Bold.woff2` | 족보 점수 · 등급 문자 | `resources/points_font.tres` |
+| `NotoSansKR-Black.woff2` | 제목 · 버튼 · "밀어서 시작" | `resources/heading_font.tres` |
+| `NotoSansKR-Bold.woff2` | 캐릭터 이름 · 작은 제목 · 알약 | `resources/name_font.tres` |
+| `NotoSansKR-Medium.woff2` | 설명 글 | `resources/body_font.tres` |
+| `Inter-BoldItalic.woff2` | 업적 진행 숫자 | `resources/amount_font.tres` |
+
+Noto Sans KR 세 파일은 용량을 줄이려고 완성형 2,350자 + 영문 · 기호만 남긴 것이다 (없는 글자는 Pretendard로 보인다). 모두 SIL OFL 1.1, 라이선스 파일은 이 폴더에 있다.
+
 ## 폰트 적용 방법
 
 1. 폰트 파일(`.ttf` / `.otf` / `.woff2`)을 이 폴더에 넣는다. Godot 에디터가 `.import` 파일을 자동으로 만든다 (직접 만들지 않는다).

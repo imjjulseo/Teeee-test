@@ -1,8 +1,8 @@
 class_name PauseOverlay
 extends CanvasLayer
 ## 일시정지 화면. 공정성을 위해 보드를 완전히 가린다 (기획서 9장).
-## 버튼: 계속 / 다시 시작 / 설정 / 메뉴 (E20, E40). signal로만 알린다 (다시 시작·메뉴는 판 포기, 점수 미반영).
-## 설정을 누르면 같은 자리에서 QuickOptions(조작·소리·효과 줄이기)로 바뀌고, 바꾼 값은 signal로 알려 지금 판에 바로 반영된다.
+## 버튼: 계속하기 / 다시 시작 / 홈으로 (E20), 위쪽 띠에 소리 켬·끔과 설정 (E40, E61). signal로만 알린다 (다시 시작·홈으로는 판 포기, 점수 미반영).
+## 설정을 누르면 설정 창(QuickOptions: 조작·소리·효과 줄이기)으로 바뀌고 ×를 누르면 돌아온다. 바꾼 값은 signal로 알려 지금 판에 바로 반영된다.
 
 signal resume_requested
 signal restart_requested
@@ -14,6 +14,7 @@ signal reduce_motion_changed(enabled: bool)
 @onready var _menu: Control = $Center
 @onready var _options: Control = %Options
 @onready var _quick: QuickOptions = %QuickOptions
+@onready var _sound_button: Button = %SoundButton
 
 
 func _ready() -> void:
@@ -57,6 +58,21 @@ func _on_back_button_pressed() -> void:
 	_show_options(false)
 
 
+## 소리 끄기 / 켜기 (바로 저장, 설정 창의 볼륨과 같은 값).
+func _on_sound_button_pressed() -> void:
+	var store: OptionsStore = OptionsStore.new()
+	store.toggle_mute()
+	store.save_master_volume()
+	store.apply_audio()
+	_show_sound()
+
+
+func _show_sound() -> void:
+	var on: bool = OptionsStore.new().master_volume > 0
+	_sound_button.set_pressed_no_signal(on)
+	_sound_button.text = "소리 켬" if on else "소리 끔"
+
+
 func _on_control_mode_changed(mode: OptionsStore.ControlMode) -> void:
 	control_mode_changed.emit(mode)
 
@@ -68,3 +84,7 @@ func _on_reduce_motion_changed(enabled: bool) -> void:
 func _show_options(on: bool) -> void:
 	_options.visible = on
 	_menu.visible = not on
+	if on:
+		OverlayIn.play(_options)
+	else:
+		_show_sound()

@@ -1,111 +1,238 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/pause_overlay.gd" id="1_pause"]
-[ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="95_token_rect"]
-[ext_resource type="PackedScene" path="res://scenes/quick_options.tscn" id="2_quick"]
+[ext_resource type="Script" path="res://scripts/pause_overlay.gd" id="1_pauseoverl"]
+[ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="2_tokenrect"]
+[ext_resource type="PackedScene" path="res://scenes/color_tiles.tscn" id="3_colortiles"]
+[ext_resource type="Script" path="res://scripts/ui_image.gd" id="4_uiimage"]
+[ext_resource type="Resource" path="res://resources/ui_assets.tres" id="5_uiassets"]
+[ext_resource type="PackedScene" path="res://scenes/quick_options.tscn" id="6_quickoptio"]
 
 [node name="PauseOverlay" type="CanvasLayer"]
 layer = 10
-script = ExtResource("1_pause")
+script = ExtResource("1_pauseoverl")
 
 [node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("95_token_rect")
+script = ExtResource("2_tokenrect")
 token = &"overlay"
 
-[node name="Center" type="VBoxContainer" parent="."]
-anchors_preset = 8
+[node name="Center" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -300.0
-offset_top = -430.0
-offset_right = 300.0
-offset_bottom = 430.0
+offset_left = -460.0
+offset_top = -650.0
+offset_right = 460.0
+offset_bottom = 650.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 48
+theme_type_variation = &"PopupWindowPanel"
+
+[node name="Box" type="VBoxContainer" parent="Center"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+
+[node name="Tools" type="PanelContainer" parent="Center/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0,182)
+mouse_filter = 2
+theme_type_variation = &"TitleStripPanel"
+
+[node name="Line" type="HBoxContainer" parent="Center/Box/Tools"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 15
+
+[node name="Tiles" parent="Center/Box/Tools/Line" instance=ExtResource("3_colortiles")]
+layout_mode = 2
+custom_minimum_size = Vector2(195,42)
+size_flags_vertical = 4
+
+[node name="Space" type="Control" parent="Center/Box/Tools/Line"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="SoundButton" type="Button" parent="Center/Box/Tools/Line"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(222,140)
+size_flags_vertical = 4
+toggle_mode = true
+theme_type_variation = &"ChoiceButton"
+theme_override_font_sizes/font_size = 38
+text = "소리 켬"
+focus_mode = 0
+
+[node name="OptionsButton" type="Button" parent="Center/Box/Tools/Line"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(209,140)
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 42
+text = "설정"
+focus_mode = 0
+
+[node name="Menu" type="PanelContainer" parent="Center/Box"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_type_variation = &"PaperCardPanel"
+
+[node name="List" type="VBoxContainer" parent="Center/Box/Menu"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 37
 alignment = 1
 
-[node name="Title" type="Label" parent="Center"]
+[node name="Title" type="Label" parent="Center/Box/Menu/List"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 108
+custom_minimum_size = Vector2(0,250)
+theme_type_variation = &"InkHeadingLabel"
+theme_override_font_sizes/font_size = 93
 text = "일시정지"
 horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="ResumeButton" type="Button" parent="Center"]
-custom_minimum_size = Vector2(0, 144)
+[node name="ResumeButton" type="Button" parent="Center/Box/Menu/List"]
 layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 60
-text = "계속"
-
-[node name="RestartButton" type="Button" parent="Center"]
-custom_minimum_size = Vector2(0, 144)
-layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 60
-text = "다시 시작"
-
-[node name="OptionsButton" type="Button" parent="Center"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 144)
-layout_mode = 2
+custom_minimum_size = Vector2(768,202)
+size_flags_horizontal = 4
+theme_type_variation = &"HotButton"
+theme_override_font_sizes/font_size = 65
+text = "계속하기"
 focus_mode = 0
-theme_override_font_sizes/font_size = 60
-text = "설정"
 
-[node name="MainMenuButton" type="Button" parent="Center"]
-custom_minimum_size = Vector2(0, 144)
+[node name="RestartButton" type="Button" parent="Center/Box/Menu/List"]
 layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(768,202)
+size_flags_horizontal = 4
+theme_type_variation = &"WarnButton"
+theme_override_font_sizes/font_size = 65
+text = "다시 시작"
 focus_mode = 0
-theme_override_font_sizes/font_size = 60
-text = "메뉴"
 
-[node name="Options" type="VBoxContainer" parent="."]
+[node name="MainMenuButton" type="Button" parent="Center/Box/Menu/List"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(768,202)
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 65
+text = "홈으로"
+focus_mode = 0
+
+[node name="Options" type="PanelContainer" parent="."]
 unique_name_in_owner = true
 visible = false
-anchors_preset = 8
+layout_mode = 1
+anchors_preset = -1
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -390.0
-offset_top = -560.0
-offset_right = 390.0
-offset_bottom = 560.0
+offset_left = -499.0
+offset_top = -440.0
+offset_right = 499.0
+offset_bottom = 440.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 48
-alignment = 1
+theme_type_variation = &"PopupWindowPanel"
 
-[node name="OptionsTitle" type="Label" parent="Options"]
+[node name="Box" type="VBoxContainer" parent="Options"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 90
+mouse_filter = 2
+theme_override_constants/separation = 20
+
+[node name="TitleStrip" type="PanelContainer" parent="Options/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0,168)
+mouse_filter = 2
+theme_type_variation = &"TitleStripPanel"
+
+[node name="Line" type="HBoxContainer" parent="Options/Box/TitleStrip"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 30
+
+[node name="Tiles" parent="Options/Box/TitleStrip/Line" instance=ExtResource("3_colortiles")]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="OptionsTitle" type="Label" parent="Options/Box/TitleStrip/Line"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"OnInkHeadingLabel"
+theme_override_font_sizes/font_size = 78
 text = "설정"
-horizontal_alignment = 1
 
-[node name="QuickOptions" parent="Options" instance=ExtResource("2_quick")]
-unique_name_in_owner = true
+[node name="BackButton" type="Button" parent="Options/Box/TitleStrip/Line"]
 layout_mode = 2
-
-[node name="BackButton" type="Button" parent="Options"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 144)
-layout_mode = 2
+custom_minimum_size = Vector2(127,128)
+size_flags_vertical = 4
 focus_mode = 0
-theme_override_font_sizes/font_size = 60
-text = "돌아가기"
 
-[connection signal="pressed" from="Center/ResumeButton" to="." method="_on_resume_button_pressed"]
-[connection signal="pressed" from="Center/RestartButton" to="." method="_on_restart_button_pressed"]
-[connection signal="pressed" from="Center/MainMenuButton" to="." method="_on_main_menu_button_pressed"]
-[connection signal="pressed" from="Center/OptionsButton" to="." method="_on_options_button_pressed"]
-[connection signal="pressed" from="Options/BackButton" to="." method="_on_back_button_pressed"]
-[connection signal="control_mode_changed" from="Options/QuickOptions" to="." method="_on_control_mode_changed"]
-[connection signal="reduce_motion_changed" from="Options/QuickOptions" to="." method="_on_reduce_motion_changed"]
+[node name="CloseLabel" type="Label" parent="Options/Box/TitleStrip/Line/BackButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"InkHeadingLabel"
+theme_override_font_sizes/font_size = 69
+text = "×"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CloseIcon" type="TextureRect" parent="Options/Box/TitleStrip/Line/BackButton" node_paths=PackedStringArray("fallback")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 20.0
+offset_right = -24.0
+offset_bottom = -32.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("4_uiimage")
+assets = ExtResource("5_uiassets")
+slot = &"close_icon"
+fallback = NodePath("../CloseLabel")
+
+[node name="Card" type="PanelContainer" parent="Options/Box"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_type_variation = &"PaperCardPanel"
+
+[node name="QuickOptions" parent="Options/Box/Card" instance=ExtResource("6_quickoptio")]
+layout_mode = 2
+unique_name_in_owner = true
+
+[connection signal="pressed" from="Center/Box/Tools/Line/SoundButton" to="." method="_on_sound_button_pressed"]
+[connection signal="pressed" from="Center/Box/Tools/Line/OptionsButton" to="." method="_on_options_button_pressed"]
+[connection signal="pressed" from="Center/Box/Menu/List/ResumeButton" to="." method="_on_resume_button_pressed"]
+[connection signal="pressed" from="Center/Box/Menu/List/RestartButton" to="." method="_on_restart_button_pressed"]
+[connection signal="pressed" from="Center/Box/Menu/List/MainMenuButton" to="." method="_on_main_menu_button_pressed"]
+[connection signal="pressed" from="Options/Box/TitleStrip/Line/BackButton" to="." method="_on_back_button_pressed"]
+[connection signal="control_mode_changed" from="Options/Box/Card/QuickOptions" to="." method="_on_control_mode_changed"]
+[connection signal="reduce_motion_changed" from="Options/Box/Card/QuickOptions" to="." method="_on_reduce_motion_changed"]

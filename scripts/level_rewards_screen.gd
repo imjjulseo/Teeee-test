@@ -1,8 +1,8 @@
 class_name LevelRewardsScreen
 extends Control
-## 레벨 화면 (기획서 8.1장, E38): 아래가 Lv1인 세로 탑. 왼쪽 위 뒤로가기(레벨 버튼을 누른 화면으로), 아래 레벨 · 다음 레벨까지 · 경험치 막대.
-## 선택권이 있는 레벨은 큰 칸, 레벨 사이 기둥이 경험치만큼 찬다. 처음 열면 지금 레벨이 보이도록 스크롤한다. 보상 문구는 ProgressionConfig.rewards_for_level.
-## 오른 레벨의 보상 칸을 눌러서 받는다 (E36, ProgressStore.claim_level_reward).
+## 레벨 보상 화면 (기획서 8.1장, E38 · E61): 아래가 Lv1인 줄 목록, 줄 사이 기둥이 경험치만큼 찬다. "닫기"는 레벨 버튼을 누른 화면으로,
+## 아래에 레벨 · 다음 레벨까지 · 경험치 막대. 처음 열면 지금 레벨이 보이도록 스크롤한다.
+## 오른 레벨의 "받기"를 눌러서 받는다 (E36, ProgressStore.claim_level_reward).
 
 ## 뒤로가기가 돌아갈 화면 (위 줄이 적는다, 비면 메인).
 static var return_scene: String = ""
@@ -32,6 +32,7 @@ func _ready() -> void:
 	progression = ProgressionConfig.ensure_valid(progression)
 	_progress = ProgressStore.new(save_path)
 	var needed: int = progression.exp_to_next(_progress.level)
+	(%TopBar as TopBar).setup(save_path)
 	_summary_label.text = "레벨 %d" % _progress.level
 	_next_label.text = "다음 레벨까지 %d" % maxi(needed - _progress.experience, 0)
 	var ratio: float = float(_progress.experience) / maxi(needed, 1)
@@ -41,10 +42,11 @@ func _ready() -> void:
 	for level: int in range(progression.levels_to_show(_progress.level), 0, -1):
 		var row: LevelRewardRow = row_scene.instantiate() as LevelRewardRow
 		_rows_box.add_child(row)
-		row.show_level(level, progression.rewards_for_level(level), LevelRewardRow.state_for(level, _progress.level),
-			LevelRewardsScreen.stem_ratio(level, _progress.level, ratio), _progress.is_reward_claimable(level), progression.ticket_levels.has(level))
+		row.show_level(level, progression, LevelRewardRow.state_for(level, _progress.level),
+			LevelRewardsScreen.stem_ratio(level, _progress.level, ratio), _progress.is_reward_claimable(level))
 		row.claim_requested.connect(_on_claim_requested)
 		_rows.append(row)
+	_show_caption()
 	var tutorial: TutorialStore = TutorialStore.new(save_path)
 	_guiding = TutorialFlow.new(tutorial, AchievementStore.new(save_path).stat("games")).level_step()
 	if _guiding:
@@ -64,6 +66,14 @@ func _on_claim_requested(level: int) -> void:
 	for row: LevelRewardRow in _rows:
 		if row.level == level:
 			row.show_claim(false)
+	(%TopBar as TopBar).refresh()
+	_show_caption()
+
+
+## 제목 아래 한 줄: 받을 보상 수.
+func _show_caption() -> void:
+	var count: int = _progress.claimable_levels().size()
+	(%CaptionLabel as Label).text = "받을 보상 %d개" % count if count > 0 else "보상을 모두 받았어요"
 
 
 ## level 아래로 이어지는 기둥이 찬 비율: 지금 레벨 이하 = 가득, 다음 레벨 = 지금 경험치 비율, 그 위 = 0.

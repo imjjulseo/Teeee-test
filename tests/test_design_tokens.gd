@@ -44,7 +44,8 @@ func test_saved_theme_is_built_from_the_tokens() -> void:
 	for token: StringName in _tokens().names():
 		assert_eq(saved.get_color(token, DesignTokens.THEME_TYPE), built.get_color(token, DesignTokens.THEME_TYPE), "token %s%s" % [token, hint])
 	for variation: StringName in _spec().label_variations:
-		assert_eq(saved.get_type_variation_base(variation), &"Label", "%s is a Label variation%s" % [variation, hint])
+		if variation != &"Label":  # Label 자체는 기본 글자색
+			assert_eq(saved.get_type_variation_base(variation), &"Label", "%s is a Label variation%s" % [variation, hint])
 		assert_eq(saved.get_color(&"font_color", variation), built.get_color(&"font_color", variation), "%s font color%s" % [variation, hint])
 	for style: UiStyle in _spec().styles:
 		for slot: String in style.slots:

@@ -23,6 +23,8 @@ const CHEER_WORDS: PackedStringArray = ["Good", "Great!", "Awesome!"]
 ## 결과 카드에 보일 것.
 class ResultInfo:
 	var stars: int = 0
+	## 내가 둔 수.
+	var moves: int = 0
 	var head: String = ""
 	var detail: String = ""
 	var show_replay: bool = false
@@ -228,9 +230,10 @@ func _decide_result(first: bool) -> void:
 		return
 	var info: ResultInfo = ResultInfo.new()
 	info.stars = _result_stars
+	info.moves = puzzle.moves.size()
 	info.head = CHEER_WORDS[_result_stars - 1] if cheer_heads \
 		else PuzzleRunner.result_head(_result_stars, puzzle.moves.size() - puzzle.min_moves, puzzle.replayed)
-	var detail: String = "%d / %d수" % [puzzle.moves.size(), puzzle.min_moves]
+	var detail: String = "최소 %d수" % puzzle.min_moves
 	if _result_stars < 3:
 		detail += "\n" + puzzle.def.tip
 	info.detail = detail

@@ -337,6 +337,16 @@ func _take_targets() -> void:
 		targets.append(board.get_cell(window.position + cell))
 
 
+## 판을 만들지 않고 모양만으로 푼다 (퍼즐 선택의 최소 이동 횟수). margin = 창 둘레에 두는 칸 수.
+static func solve_def(p_def: PuzzleDef, p_book: PuzzleBook, margin: int) -> PuzzleSolver.Solution:
+	var origin: Vector2i = Vector2i.ONE * margin
+	var targets: Array[Vector2i] = []
+	for cell: Vector2i in p_def.target_cells():
+		targets.append(cell + origin)
+	var search: Rect2i = Rect2i(origin, Vector2i.ONE * p_def.size()).grow(1)
+	return PuzzleSolver.solve(search, p_def.size() + margin * 2, p_def.player_cell() + origin, targets, p_book.solve_depth, p_book.solve_nodes)
+
+
 func _solve() -> PuzzleSolver.Solution:
 	var depth: int = mini(book.solve_depth_cap, maxi(book.solve_depth, distance + book.solve_slack))
 	var prefer: Vector2i = solution.center if solution != null else Vector2i(-1, -1)

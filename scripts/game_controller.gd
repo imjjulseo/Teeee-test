@@ -361,7 +361,7 @@ func _on_flow_state_changed(state: GameFlow.GameState) -> void:
 			var is_new_best: bool = _best_store.submit(score)
 			if _character != null:
 				_best_store.submit_character(_character.id, score)
-				flow_channel.character_best_ready.emit(_character.display_name, _best_store.best_of(_character.id))
+				flow_channel.character_best_ready.emit(_character, _best_store.best_of(_character.id))
 			var rewards: RunRewards.Result = RunRewards.compute(score, _flow.session.stats.play_time, _flow.session.get_config().game_duration, _flow.session.collected_coins(),
 				_progress.level, _progress.experience, progression)
 			var coins_before: int = _progress.coins

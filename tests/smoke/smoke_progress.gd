@@ -78,7 +78,7 @@ func _tick_stage() -> void:
 			if flow().state == S.RESULT and step_time > 0.3:
 				var result: ResultPanel = _result()
 				expect(result.visible, "result shown")
-				expect((result.get_node("%CoinLabel") as Label).text.begins_with("보유 코인 ● "), "held coins, no \"+N\" (%s)" % (result.get_node("%CoinLabel") as Label).text)
+				expect((result.get_node("%CoinLabel") as Label).text.is_valid_int(), "held coins, no \"+N\" (%s)" % (result.get_node("%CoinLabel") as Label).text)
 				var lines: Array[PackedStringArray] = result.shown_rewards()
 				expect(lines.size() == 1 and lines[0][0] == "보드 업그레이드", "no level rewards in the list (%s)" % [lines])
 				expect(ProgressStore.new().level == 2, "level saved")
@@ -88,11 +88,11 @@ func _tick_stage() -> void:
 		2:
 			if step_time > 1.5:  # 연출이 끝난 뒤
 				var result: ResultPanel = _result()
-				expect((result.get_node("%CoinLabel") as Label).text == "보유 코인 ● %d" % ProgressStore.new().coins, "coins counted up to the held amount (%s)" % (result.get_node("%CoinLabel") as Label).text)
-				expect((result.get_node("%LevelLabel") as Label).text == "Lv 2 / 다음 4색, 4칸 족보", "level and next stage (%s)" % (result.get_node("%LevelLabel") as Label).text)
+				expect((result.get_node("%CoinLabel") as Label).text == NumberText.with_commas(ProgressStore.new().coins), "coins counted up to the held amount (%s)" % (result.get_node("%CoinLabel") as Label).text)
+				expect((result.get_node("%LevelLabel") as Label).text == "Lv 2" and (result.get_node("%NextLabel") as Label).text == "다음 4색, 4칸 족보", "level and next stage (%s)" % (result.get_node("%NextLabel") as Label).text)
 				expect((result.get_node("%LevelUpLabel") as Control).visible, "level up shown")
 				shot("result_levelup")
-				click_control(result.get_node("Center/RetryButton"))
+				click_control(result.get_node("%RetryButton"))
 				next_step()
 		3:
 			if playing(0.2):
@@ -110,10 +110,10 @@ func _tick_revive(accept: bool) -> void:
 		1:
 			if flow().state == S.REVIVE and step_time > 0.3:
 				expect(panel.visible, "revive window")
-				expect((panel.get_node("%ReviveWalletLabel") as Label).text == "보유 ◆ 30", "shows diamonds")
+				expect((panel.get_node("%ReviveWalletLabel") as Label).text == "보유 다이아 30", "shows diamonds")
 				expect((panel.get_node("%ReviveButton") as Button).text == "◆ 20  부활 +10초", "cost and time")
 				shot("revive")
-				click_control(panel.get_node("%ReviveButton") if accept else panel.get_node("Center/EndButton"))
+				click_control(panel.get_node("%ReviveButton") if accept else panel.get_node("%EndButton"))
 				next_step()
 		2:
 			if step_time > 0.3:
@@ -148,7 +148,7 @@ func _tick_claim() -> void:
 				var row: LevelRewardRow = (current_scene as LevelRewardsScreen).current_row()
 				expect(row.level == 10 and row.is_claimable(), "reached level has a claim button")
 				shot("claim")
-				click_control(row.node_button())
+				click_control(row.claim_button())
 				next_step()
 		2:
 			if step_time > 0.3:
@@ -200,7 +200,7 @@ func _tick_boost() -> void:
 				expect((current_scene as MainMenu).boost_timer_text().begins_with("다음 충전 4:5"), "time to the next charge under the cells (%s)" % (current_scene as MainMenu).boost_timer_text())
 				var cells: Rect2 = (node("%BoostCells") as Control).get_global_rect()
 				var timer: Rect2 = (node("%BoostTimer") as Control).get_global_rect()
-				expect(timer.position.y >= cells.end.y and absf(timer.get_center().x - cells.get_center().x) < 2.0, "right below the gauge")
+				expect(timer.position.x >= cells.end.x and absf(timer.get_center().y - cells.get_center().y) < 2.0, "right of the gauge, on the same line")
 				shot("boost_menu")
 				finish()
 
@@ -242,19 +242,19 @@ func _tick_debug() -> void:
 	match step:
 		0:
 			if in_scene("OptionsMenu"):
-				var panel: DebugPanel = node("SafeArea/Content/Layout/Page/Box/Scroll/Inner/DebugPanel") as DebugPanel
+				var panel: DebugPanel = node("%DebugPanel") as DebugPanel
 				expect(panel.visible, "debug panel in a dev build")
-				(node("SafeArea/Content/Layout/Page/Box/Scroll") as ScrollContainer).ensure_control_visible(panel.get_node("%GrantButton"))  # 스크롤 아래쪽
+				(node("SafeArea/Content/Page/Window/Box/Clip/Scroll") as ScrollContainer).ensure_control_visible(panel.get_node("%GrantButton"))  # 스크롤 아래쪽
 				next_step()
 		1:
 			if step_time > 0.3:
-				click_control(node("SafeArea/Content/Layout/Page/Box/Scroll/Inner/DebugPanel").get_node("%GrantButton"))
+				click_control(node("%DebugPanel").get_node("%GrantButton"))
 				next_step()
 		2:
 			if step_time > 0.3:
 				var store: ProgressStore = ProgressStore.new()
 				expect(store.coins == 1000 and store.diamonds == 100, "grant saved (%d, %d)" % [store.coins, store.diamonds])
-				var panel: DebugPanel = node("SafeArea/Content/Layout/Page/Box/Scroll/Inner/DebugPanel") as DebugPanel
+				var panel: DebugPanel = node("%DebugPanel") as DebugPanel
 				expect(panel.status_text().contains("● 1000"), "status updated (%s)" % panel.status_text())
 				shot("debug_panel")
 				finish()

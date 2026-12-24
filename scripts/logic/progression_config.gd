@@ -130,19 +130,30 @@ func next_stage_description(level: int) -> String:
 
 ## 레벨 보상 화면의 한 레벨 보상 문구 (8.1장): 보드 단계, 레벨업 코인 또는 선택권, 뽑기 단계, 다이아 상점 등급 개방.
 func rewards_for_level(level: int) -> PackedStringArray:
-	var lines: PackedStringArray = PackedStringArray()
-	if level == 1 and not stages.is_empty():
-		lines.append("시작 보드 / %s" % stages[0].description)
-	elif level > 1 and level <= stages.size():
-		lines.append("보드 업그레이드 / %s" % stages[level - 1].description)
+	var lines: PackedStringArray = stage_note(level)
 	if coins_for_level(level) > 0:
 		lines.append("● %d" % coins_for_level(level))
 	if ticket_levels.has(level):
 		lines.append("%s 선택권" % CharacterData.GRADE_NAMES[ticket_levels[level]])
+	lines.append_array(unlock_notes(level))
+	return lines
+
+
+## level에서 바뀌는 보드 규칙 (없으면 빈 배열).
+func stage_note(level: int) -> PackedStringArray:
+	if level == 1 and not stages.is_empty():
+		return PackedStringArray(["시작 보드 / %s" % stages[0].description])
+	if level > 1 and level <= stages.size():
+		return PackedStringArray(["보드 업그레이드 / %s" % stages[level - 1].description])
+	return PackedStringArray()
+
+
+## level에서 열리는 것: 뽑기 머신 단계, 다이아 상점 등급 (없으면 빈 배열).
+func unlock_notes(level: int) -> PackedStringArray:
+	var lines: PackedStringArray = PackedStringArray()
 	if gacha == null:
 		return lines
-	var tier: GachaTier = gacha.tier_starting_at(level)
-	if tier != null:
+	if gacha.tier_starting_at(level) != null:
 		lines.append("뽑기 머신 업그레이드, 확률 상승")
 	for grade: int in gacha.shop_levels:
 		if level > 1 and gacha.shop_level(grade) == level:

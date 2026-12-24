@@ -6,7 +6,7 @@ extends Control
 @export var period: float = 3.0
 @export var ray_degrees: float = 8.0
 @export var gap_degrees: float = 14.0
-@export_range(0.0, 1.0) var ray_alpha: float = 0.55
+@export_range(0.0, 1.0) var ray_alpha: float = 0.28
 
 var _color: Color = Color.WHITE
 var _spin: bool = true

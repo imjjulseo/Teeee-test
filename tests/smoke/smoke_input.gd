@@ -8,6 +8,8 @@ extends "res://tests/smoke/smoke_base.gd"
 
 const Mode = OptionsStore.ControlMode
 
+## 누르고 있던 패드를 뗀 입력이 처리된 뒤의 이동 수를 기준으로 잡았는지.
+var _release_counted: bool = false
 var _player_before: Vector2i = Vector2i.ZERO
 var _moves_before: int = 0
 
@@ -37,7 +39,7 @@ func _tick_options() -> void:
 	match step:
 		0:
 			if in_scene("MainMenu"):
-				click_control(node("%OptionsButton"))  # 메인의 톱니바퀴
+				click_control(node("%TopBar/%OptionsButton"))  # 위 줄의 톱니바퀴
 				next_step()
 		1:
 			if in_scene("OptionsMenu") and not _debug_folded:
@@ -46,7 +48,7 @@ func _tick_options() -> void:
 				step_time = 0.0
 			elif in_scene("OptionsMenu"):
 				expect((node("%QuickOptions/%SwipeButton") as Button).button_pressed, "swipe selected by default")
-				expect(not (node("%QuickOptions/%ReduceMotionToggle") as CheckButton).button_pressed, "reduce motion off by default")
+				expect(not (node("%QuickOptions/%ReduceMotionToggle") as Button).button_pressed, "reduce motion off by default")
 				click_control(node("%QuickOptions/%DpadButton") if mode == "dpad" else node("%QuickOptions/%ReduceMotionToggle"))
 				next_step()
 		2:
@@ -63,10 +65,10 @@ func _tick_options() -> void:
 			if step_time > 0.3:
 				var saved: int = OptionsStore.new().master_volume
 				expect(saved > 35 and saved < 65, "click on the slider middle saved about 50 (%d)" % saved)
-				expect((node("%QuickOptions/%MasterVolumeLabel") as Label).text == str(saved), "label shows the value")
+				expect((node("%QuickOptions/%MuteButton") as Button).text == "%d%%" % saved, "label shows the value")
 				expect(is_equal_approx(_master_db(), OptionsStore.volume_to_db(saved)), "Master bus follows the slider")
 				(node("%QuickOptions/%MasterVolumeSlider") as HSlider).value = 30  # 손을 떼는 신호 없이 바뀜 (마우스 휠 등)
-				click_control(node("%BottomNav/%BlockGesture"))  # 홈 → 메인
+				click_control(node("%CloseButton"))  # × → 연 화면(메인)
 				next_step()
 		4:
 			if in_scene("MainMenu", 0.2):
@@ -106,10 +108,14 @@ func _tick_dpad() -> void:
 				release_mouse()
 				var moved: int = session().stats.moves + session().stats.blocked_moves - _moves_before
 				expect(moved >= 4, "holding the pad repeats (0.17 s, then every 0.06 s): %d moves in 0.4 s" % moved)
-				_remember()
+				_release_counted = false
 				next_step()
 		9:
-			if step_time > 0.3:
+			if not _release_counted:
+				if step_time > 0.05:  # 뗀 입력은 다음 프레임에 처리된다: 그 사이 마지막 반복 한 번은 세지 않는다
+					_remember()
+					_release_counted = true
+			elif step_time > 0.35:
 				expect(session().stats.moves + session().stats.blocked_moves == _moves_before, "released → repeat stops (+%d, held %s)" % [session().stats.moves + session().stats.blocked_moves - _moves_before, (node("VirtualDpad") as VirtualDpad).held_direction()])
 				_remember()
 				touch(Vector2(540, 900), true)  # 패드 모드에서 스와이프 시도

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bgwe17jyq7rbk" path="res://scripts/logic/character_data.gd" id="1_char"]
 [ext_resource type="Script" uid="uid://dwufekgh6dfdt" path="res://scripts/logic/abilities/all_in_ability.gd" id="2_ability"]
+[ext_resource type="Texture2D" path="res://assets/characters/gambler_icon.png" id="3_icon"]
 
 [sub_resource type="Resource" id="Ability_1"]
 script = ExtResource("2_ability")
@@ -17,6 +18,8 @@ ability_description = "올인: 다음에 완성하는 족보 ×2"
 summary = "다음에 완성하는 족보 점수가 ×2예요\n2번까지 쌓여요"
 detail_effect = "다음 족보를 완성할 때 주는 점수가 2배예요.\n한 번에 두 족보까지 가능해요."
 condition_colors = PackedInt32Array(1, 1, 1)
+icon = ExtResource("3_icon")
+tile_color = Color(0.141176, 0.647059, 0.470588, 1)
 accent_color = Color(0.337255, 0.901961, 0.901961, 1)
 player_fill = Color(0.07, 0.2, 0.22, 1)
 player_border = Color(0.337255, 0.901961, 0.901961, 1)

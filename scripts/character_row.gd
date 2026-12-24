@@ -1,8 +1,8 @@
 class_name CharacterRow
 extends PanelContainer
-## HUD 캐릭터 줄 (족보 카드 아래 한 줄): 왼쪽 아이콘(캐릭터 이미지, 없으면 캐릭터 색 칸에 이름 첫 글자),
-## 가운데 윗줄 = 이름 · 등급 문자 · 상태 글(남은 초 등, 없으면 능력 이름), 아랫줄 = 큰 칸 표시(남은 와일드·탄 등) +
-## 지속 효과 남은 시간 막대(줄 끝까지), 오른쪽에 능력 발동 족보 점(발동형).
+## HUD 캐릭터 줄 (족보 카드 아래 한 줄): 왼쪽 아이콘(캐릭터 색 칸에 흰 아이콘, 없으면 이름 첫 글자),
+## 가운데 윗줄 = 이름 · 상태 글(남은 초 등, 없으면 능력 이름), 아랫줄 = 등급 문자 · 큰 칸 표시(남은 와일드·탄 등) ·
+## 지속 효과 남은 시간 막대(줄 끝까지, 효과가 없으면 캐릭터 색의 짧은 선), 오른쪽에 능력 발동 족보 점(발동형).
 ## 찬 칸이 있으면 같은 수를 글로 다시 쓰지 않는다 (능력 이름도 채우지 않음).
 ## 캐릭터 색 테두리·은은한 바탕, 빛 띠가 계속 지나가고(HTML sheen), 발동하면 커졌다 돌아오며 빛이 퍼진다(HTML chrBurst).
 ## 판넬 모양은 테마 변형 CharacterRowPanel (이미지 판넬로 바꿀 수 있음, 그때는 테두리 색을 바꾸지 않는다).
@@ -30,10 +30,8 @@ var _fallback: String = ""
 @onready var _status: Label = %CharStatus
 ## 칸 표시 (남은 와일드·물방울·탄·스택, Ability.status_pips).
 @onready var _pips: StatusPips = %CharPips
-@onready var _bar: Control = %CharBar
-## 아랫줄 (칸 표시 + 효과 막대). 둘 다 없으면 숨겨 윗줄이 가운데에 온다.
-@onready var _line2: Control = %Line2
-@onready var _bar_fill: ColorRect = %CharBarFill
+## 지속 효과 막대. 효과가 없으면 짧은 장식 선, 칸 표시가 있으면 그때는 숨긴다.
+@onready var _bar: AccentBar = %CharBar
 @onready var _sheen: ColorRect = %Sheen
 ## 능력 발동 족보 점 (RecipeView, 점만).
 @onready var recipe_view: RecipeView = %AbilityView
@@ -44,8 +42,8 @@ func _ready() -> void:
 	if box is StyleBoxFlat:
 		_style = box.duplicate() as StyleBoxFlat
 		add_theme_stylebox_override("panel", _style)
-	_bar.visible = false
-	_refresh_line2()
+	_bar.rest()
+	_refresh_bar()
 
 
 ## 캐릭터를 보인다. 능력이 없으면 줄을 숨긴다 (HUD 높이는 그대로라 판 크기는 변하지 않는다).
@@ -57,22 +55,30 @@ func show_character(character: CharacterData) -> void:
 	_name.text = character.display_name
 	_grade.text = character.grade_letter()
 	_grade.visible = not _grade.text.is_empty()
-	var has_art: bool = _portrait.show_character(character)
+	var has_art: bool = _portrait.show_icon(character)
+	var inset: float = theme_data.character_icon_inset if character.icon != null else 0.0  # 한 장 이미지는 칸 가득
+	_portrait.set_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, roundi(inset))
 	_initial.visible = not has_art
 	_initial.text = character.display_name.left(1)
 	var icon_box: StyleBox = _icon.get_theme_stylebox("panel")
 	if icon_box is StyleBoxFlat:
 		var icon_style: StyleBoxFlat = icon_box.duplicate() as StyleBoxFlat
-		icon_style.bg_color = Color.TRANSPARENT if has_art else _accent
+		icon_style.bg_color = Color.TRANSPARENT if has_art and character.icon == null else _icon_color(character)
 		_icon.add_theme_stylebox_override("panel", icon_style)
 	if _style != null:
 		_style.border_color = _accent
-		_style.bg_color = theme_data.recipe_card_bg.lerp(_accent, theme_data.character_row_tint)
-	_bar_fill.color = _accent
+		_style.bg_color = theme_data.character_row_bg.lerp(_accent, theme_data.character_row_tint)
+	_bar.color = _accent
 	_pips.set_accent(_accent)
 	var band: Color = _accent
 	band.a = theme_data.character_row_sheen_alpha
 	(_sheen.material as ShaderMaterial).set_shader_parameter("band_color", band)
+
+
+## 아이콘 칸 바탕: 캐릭터 색. 흰 아이콘이 묻힐 만큼 밝으면 메뉴 타일 색 (메뉴에서 보던 얼굴과 같게).
+func _icon_color(character: CharacterData) -> Color:
+	var hides_icon: bool = character.icon != null and _accent.get_luminance() > theme_data.character_icon_max_luminance
+	return character.menu_color() if hides_icon else _accent
 
 
 ## 지속 효과 중이라 캐릭터 족보가 채워지지 않는 동안 족보 점을 흐리게 한다 (1128j).
@@ -105,15 +111,15 @@ func shown_status() -> String:
 	return _status.text
 
 
-func _refresh_line2() -> void:
-	_line2.visible = _pips.visible or _bar.visible
+func _refresh_bar() -> void:
+	_bar.visible = not (_bar.is_resting() and _pips.visible)
 
 
 ## 칸 표시 (total 0이면 숨김). 채운 칸이 늘면 그 칸이 통통 튄다.
 func show_pips(filled: int, total: int) -> void:
 	_pips.show_pips(filled, total)
 	_refresh_status()
-	_refresh_line2()
+	_refresh_bar()
 
 
 ## 지금 보이는 칸 표시 (채운 칸, 전체 칸) (테스트/디버그용).
@@ -124,15 +130,14 @@ func shown_pips() -> Vector2i:
 ## 지속 효과 남은 시간 (음수 = 꺼짐, INF = 끝없음). 켜져 있으면 막대로 보인다.
 func show_effect(remaining: float) -> void:
 	if remaining < 0.0 or is_inf(remaining):
-		_bar.visible = false
+		_bar.rest()
 		_effect_total = 0.0
-		_refresh_line2()
+		_refresh_bar()
 		return
 	if remaining > _effect_total:
 		_effect_total = remaining
-	_bar.visible = true
-	_refresh_line2()
-	_bar_fill.anchor_right = clampf(remaining / maxf(_effect_total, 0.001), 0.0, 1.0)
+	_bar.show_fraction(remaining / maxf(_effect_total, 0.001))
+	_refresh_bar()
 
 
 func set_reduce_motion(enabled: bool) -> void:

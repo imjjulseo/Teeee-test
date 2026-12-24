@@ -11,6 +11,8 @@ extends CanvasLayer
 signal tapped
 signal skip_requested
 signal alt_pressed
+## 설명 칸이 화면 아래를 덮는지 (열리면 true, 닫히거나 위쪽에 뜨면 false). HUD가 아래 안내를 숨긴다.
+signal bottom_covered(covered: bool)
 
 enum Mode { TAP, ACT }
 
@@ -92,6 +94,7 @@ func open(p_mode: Mode, head: String, text: String, holes: Array[Rect2], button_
 	_blocker.visible = mode == Mode.TAP
 	_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE if mode == Mode.ACT else Control.MOUSE_FILTER_STOP
 	_place_caption(top)
+	bottom_covered.emit(not top)
 	update_holes(holes)
 	_caption_in.call_deferred()
 
@@ -147,6 +150,7 @@ func set_text(text: String, head: String = "") -> void:
 
 func close() -> void:
 	visible = false
+	bottom_covered.emit(false)
 	_tap_locked_until = 0
 	_holes.clear()
 	if _dim != null:

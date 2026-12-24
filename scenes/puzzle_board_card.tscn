@@ -1,0 +1,209 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzle_board_card.gd" id="1_puzzleboar"]
+[ext_resource type="Script" path="res://scripts/stage_backdrop.gd" id="2_stagebackd"]
+[ext_resource type="FontVariation" path="res://resources/number_font.tres" id="3_numberfont"]
+[ext_resource type="Script" path="res://scripts/fit_label.gd" id="4_fitlabel"]
+[ext_resource type="Script" path="res://scripts/puzzle_mini_view.gd" id="5_puzzlemini"]
+[ext_resource type="Texture2D" path="res://assets/blocks/block_yellow.png" id="6_blockyello"]
+[ext_resource type="Script" path="res://scripts/ui_image.gd" id="7_uiimage"]
+[ext_resource type="Resource" path="res://resources/ui_assets.tres" id="8_uiassets"]
+[ext_resource type="PackedScene" path="res://scenes/star_row.tscn" id="9_starrow"]
+
+[node name="PuzzleBoardCard" type="VBoxContainer"]
+mouse_filter = 2
+theme_override_constants/separation = 24
+script = ExtResource("1_puzzleboar")
+
+[node name="Stage" type="Control" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(0,360)
+size_flags_vertical = 3
+mouse_filter = 2
+script = ExtResource("2_stagebackd")
+confetti = false
+
+[node name="Number" type="Label" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -182.0
+offset_top = 34.0
+offset_right = 182.0
+offset_bottom = 130.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"PillInkLabel"
+theme_override_fonts/font = ExtResource("3_numberfont")
+theme_override_font_sizes/font_size = 44
+text = "PUZZLE 01"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BoardTitle" type="Label" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+offset_left = 20.0
+offset_top = 140.0
+offset_right = -20.0
+offset_bottom = 240.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 63
+text = "이름"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("4_fitlabel")
+full_size = 63
+
+[node name="Mini" type="Control" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = 250.0
+offset_right = -40.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_puzzlemini")
+target_texture = ExtResource("6_blockyello")
+
+[node name="LockOverlay" type="Panel" parent="Stage"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"StageShadePanel"
+
+[node name="LockLabel" type="Label" parent="Stage/LockOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 60
+text = "잠김"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LockIcon" type="TextureRect" parent="Stage/LockOverlay" node_paths=PackedStringArray("fallback")]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -80.0
+offset_top = -80.0
+offset_right = 80.0
+offset_bottom = 80.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("7_uiimage")
+assets = ExtResource("8_uiassets")
+slot = &"lock_icon"
+fallback = NodePath("../LockLabel")
+
+[node name="MinMoves" type="Label" parent="."]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,72)
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 52
+text = "최소 이동 횟수 9수"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Status" type="Control" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(0,104)
+mouse_filter = 2
+
+[node name="RewardRow" type="PanelContainer" parent="Status"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 50.0
+offset_right = -50.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"RewardStripPanel"
+
+[node name="RewardLine" type="HBoxContainer" parent="Status/RewardRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 26
+alignment = 1
+
+[node name="RewardIcon" type="TextureRect" parent="Status/RewardRow/RewardLine"]
+layout_mode = 2
+custom_minimum_size = Vector2(56,56)
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("7_uiimage")
+assets = ExtResource("8_uiassets")
+slot = &"coin_icon"
+
+[node name="RewardLabel" type="Label" parent="Status/RewardRow/RewardLine"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_vertical = 4
+theme_type_variation = &"AccentHeadingLabel"
+theme_override_font_sizes/font_size = 43
+text = "첫 클리어 보상 20 코인"
+
+[node name="Stars" parent="Status" instance=ExtResource("9_starrow")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="StartBox" type="MarginContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 22
+
+[node name="StartButton" type="Button" parent="StartBox"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,170)
+mouse_filter = 1
+theme_type_variation = &"HotButton"
+theme_override_font_sizes/font_size = 62
+text = "퍼즐 시작"
+focus_mode = 0
+
+[connection signal="pressed" from="StartBox/StartButton" to="." method="_on_start_button_pressed"]

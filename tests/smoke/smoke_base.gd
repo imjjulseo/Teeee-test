@@ -178,13 +178,18 @@ func session() -> GameSession:
 
 
 func in_scene(scene_name: String, min_time: float = 0.3) -> bool:
-	return current_scene != null and current_scene.name == scene_name and step_time > min_time
+	return current_scene != null and current_scene.name == scene_name and step_time > min_time and not changing_scene()
+
+
+## 화면 전환 연출이 도는 중 (화면이 밀리는 동안은 누를 자리도 움직인다).
+func changing_scene() -> bool:
+	return get_node_count_in_group(SceneTransition.GROUP) > 0
 
 
 ## 판이 깔려 이동을 받을 수 있는 상태 (첫 이동 전 WAITING 포함).
 func playing(min_time: float = 0.3) -> bool:
 	var f: GameFlow = flow()
-	return f != null and (f.state == S.WAITING or f.state == S.PLAYING) and step_time > min_time
+	return f != null and (f.state == S.WAITING or f.state == S.PLAYING) and step_time > min_time and not changing_scene()
 
 
 func shot(shot_name: String) -> void:
@@ -225,6 +230,21 @@ func _paint(cells: Array[Vector2i], color: int) -> void:
 	for pos: Vector2i in cells:
 		board.set_color_block(pos, color)
 	redraw_board()
+
+
+## 칸이 color_id 블록으로 그려져 있는지: 블록 이미지가 있으면 그 이미지, 없으면(또는 능력이 색을 바꾸는 중) 칠한 색 + 문양.
+func cell_draws_block(cell: CellView, color_id: int, theme_data: BoardTheme, style: DisplayStyle = null) -> bool:
+	var art: Texture2D = theme_data.block_art(color_id, style)
+	if art != null:
+		return cell.shows_art() and (cell.get_node("Art") as TextureRect).texture == art
+	return cell.glyph_shape() == theme_data.glyph_for(color_id) \
+		and (cell.get_node("Fill") as ColorRect).color.is_equal_approx(theme_data.display_color(color_id, style))
+
+
+## 칸이 플레이어로 그려져 있는지: 플레이어 이미지, 없으면 테두리.
+func cell_draws_player(cell: CellView, theme_data: BoardTheme) -> bool:
+	return (cell.get_node("Border") as Control).visible \
+		or (theme_data.player_texture != null and (cell.get_node("Art") as TextureRect).texture == theme_data.player_texture)
 
 
 func redraw_board() -> void:

@@ -160,6 +160,18 @@ func test_character_tiers_complete_in_order_and_are_claimed_by_hand() -> void:
 	assert_false(_tracker().has_claimable(), "claims are saved")
 
 
+func test_claim_all_takes_every_reward_once() -> void:
+	var session: GameSession = _session(&"gardener")
+	session.metrics.record_max(GrowAllAbility.METRIC_GROWN_ONCE, 16)
+	session.metrics.add(GrowAllAbility.METRIC_USES, 15)
+	_tracker().record_game(session, 0)
+	var tracker: AchievementTracker = _tracker()
+	assert_eq(tracker.claimable_count(), 2)
+	assert_eq(tracker.claim_all(), 2)
+	assert_eq(ProgressStore.new(TEST_SAVE).coins, 200, "입문 ● 50 + 숙련 ● 150")
+	assert_eq([tracker.claim_all(), _tracker().claimable_count(), _tracker().has_claimable()], [0, 0, false], "nothing left, saved")
+
+
 func test_locked_tier_does_not_progress() -> void:
 	var session: GameSession = _session(&"gardener")
 	session.metrics.add(GrowAllAbility.METRIC_USES, 20)  # 숙련 조건만

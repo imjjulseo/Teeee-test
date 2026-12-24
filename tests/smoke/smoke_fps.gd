@@ -39,7 +39,7 @@ func _tick() -> void:
 					var cell: CellView = views[pos]
 					if not cell.position.is_equal_approx(Vector2(pos) * (view.theme_data.cell_size + view.theme_data.cell_gap)):
 						mismatch += 1
-					if cell.get_node("Border").visible != (board.get_cell_type(pos) == Board.CellType.PLAYER):
+					if cell_draws_player(cell, view.theme_data) != (board.get_cell_type(pos) == Board.CellType.PLAYER):
 						mismatch += 1
 				print("  fps~%.0f input frames %d" % [_frames / 4.0, _frames])
 				expect(mismatch == 0, "all %d views match the grid (%d mismatches)" % [views.size(), mismatch])

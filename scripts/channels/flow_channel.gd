@@ -8,8 +8,8 @@ signal state_changed(state: GameFlow.GameState)
 signal time_up
 ## RESULT 진입 시 최종 점수, (갱신 후) 최고 점수, 판에서 주운 코인.
 signal result_ready(score: int, best: int, is_new_best: bool, coins: int)
-## RESULT 진입 시 이 판 캐릭터의 이름과 (갱신 후) 그 캐릭터 최고 점수 (E38).
-signal character_best_ready(character_name: String, best: int)
+## RESULT 진입 시 이 판 캐릭터와 (갱신 후) 그 캐릭터 최고 점수 (E38).
+signal character_best_ready(character: CharacterData, best: int)
 ## RESULT 진입 시 판 끝 정산(레벨·경험치)과 정산 전·후 보유 코인 (결과 화면이 차오르게 보여 준다).
 signal rewards_ready(rewards: RunRewards.Result, coins_before: int, coins_after: int)
 ## RESULT 진입 시 쓸 수 있는 경험치 2배 충전 수 (E44).

@@ -8,6 +8,8 @@ extends RefCounted
 var book: PuzzleBook
 var store: PuzzleStore
 var _boards: Array[PuzzleDef] = []
+## 판 id → 최소 수 (처음 물을 때 한 번 푼다).
+var _min_moves: Dictionary[String, int] = {}
 
 
 func _init(p_book: PuzzleBook, p_store: PuzzleStore) -> void:
@@ -34,17 +36,15 @@ func is_open(id: String) -> bool:
 	return index == 0 or store.stars_of(_boards[index - 1].id) > 0
 
 
-## 목록 번호를 로마 숫자로 (1 → I, 11 → XI).
-static func roman(number: int) -> String:
-	var values: PackedInt32Array = [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1]
-	var symbols: PackedStringArray = ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"]
-	var left: int = number
-	var out: String = ""
-	for i: int in values.size():
-		while left >= values[i]:
-			out += symbols[i]
-			left -= values[i]
-	return out
+## 그 판의 최소 수 (퍼즐 화면과 같은 판 크기·풀이기, 없는 판이면 0).
+func min_moves(id: String) -> int:
+	var index: int = _index_of(id)
+	if index < 0:
+		return 0
+	if not _min_moves.has(id):
+		var solution: PuzzleSolver.Solution = BlockPuzzle.solve_def(_boards[index], book, PuzzleGenerator.MARGIN)
+		_min_moves[id] = solution.path.size() if solution != null else 0
+	return _min_moves[id]
 
 
 ## 다음 판 (마지막이거나 목록에 없으면 null).

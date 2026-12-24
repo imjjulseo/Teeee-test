@@ -1,87 +1,159 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/revive_panel.gd" id="1_revive"]
-[ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="95_token_rect"]
+[ext_resource type="Script" path="res://scripts/revive_panel.gd" id="1_revivepane"]
+[ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="2_tokenrect"]
+[ext_resource type="PackedScene" path="res://scenes/color_tiles.tscn" id="3_colortiles"]
+[ext_resource type="FontVariation" path="res://resources/number_font.tres" id="4_numberfont"]
+[ext_resource type="Script" path="res://scripts/fit_label.gd" id="5_fitlabel"]
+[ext_resource type="Script" path="res://scripts/ui_image.gd" id="6_uiimage"]
+[ext_resource type="Resource" path="res://resources/ui_assets.tres" id="7_uiassets"]
 
 [node name="RevivePanel" type="CanvasLayer"]
 layer = 10
-script = ExtResource("1_revive")
+script = ExtResource("1_revivepane")
 
 [node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("95_token_rect")
-token = &"overlay_glass"
+script = ExtResource("2_tokenrect")
+token = &"overlay"
 
-[node name="Center" type="VBoxContainer" parent="."]
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -330.0
-offset_top = -360.0
-offset_right = 330.0
-offset_bottom = 360.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 30
-alignment = 1
-
-[node name="Title" type="Label" parent="Center"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 84
-text = "시간 종료"
-horizontal_alignment = 1
-
-[node name="ReviveScoreLabel" type="Label" parent="Center"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 144
-text = "0"
-horizontal_alignment = 1
-
-[node name="ReviveGauge" type="ColorRect" parent="Center"]
-custom_minimum_size = Vector2(0, 21)
-layout_mode = 2
-script = ExtResource("95_token_rect")
-token = &"track"
-
-[node name="ReviveGaugeFill" type="ColorRect" parent="Center/ReviveGauge"]
-unique_name_in_owner = true
+[node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
-anchors_preset = 9
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("95_token_rect")
-token = &"info"
+mouse_filter = 2
 
-[node name="ReviveButton" type="Button" parent="Center"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 144)
+[node name="Card" type="PanelContainer" parent="Center"]
 layout_mode = 2
-focus_mode = 0
+unique_name_in_owner = true
+custom_minimum_size = Vector2(920,0)
+mouse_filter = 2
+theme_type_variation = &"PopupWindowPanel"
+
+[node name="Inner" type="PanelContainer" parent="Center/Card"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"WindowInnerPanel"
+
+[node name="Box" type="VBoxContainer" parent="Center/Card/Inner"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 26
+
+[node name="TitleStrip" type="PanelContainer" parent="Center/Card/Inner/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0,168)
+mouse_filter = 2
+theme_type_variation = &"TitleStripPanel"
+
+[node name="Line" type="HBoxContainer" parent="Center/Card/Inner/Box/TitleStrip"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 30
+
+[node name="Tiles" parent="Center/Card/Inner/Box/TitleStrip/Line" instance=ExtResource("3_colortiles")]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="Title" type="Label" parent="Center/Card/Inner/Box/TitleStrip/Line"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"OnInkHeadingLabel"
+theme_override_font_sizes/font_size = 70
+text = "시간 종료"
+
+[node name="Paper" type="PanelContainer" parent="Center/Card/Inner/Box"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"PaperCardPanel"
+
+[node name="PaperBox" type="VBoxContainer" parent="Center/Card/Inner/Box/Paper"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 30
+
+[node name="ReviveScoreLabel" type="Label" parent="Center/Card/Inner/Box/Paper/PaperBox"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,230)
+theme_type_variation = &"InkHeadingLabel"
+theme_override_fonts/font = ExtResource("4_numberfont")
+theme_override_font_sizes/font_size = 170
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("5_fitlabel")
+full_size = 170
+
+[node name="ReviveGauge" type="Panel" parent="Center/Card/Inner/Box/Paper/PaperBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0,49)
+mouse_filter = 2
+clip_children = 2
+theme_type_variation = &"AchievementTrackPanel"
+
+[node name="ReviveGaugeFill" type="Panel" parent="Center/Card/Inner/Box/Paper/PaperBox/ReviveGauge"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"ReviveFillPanel"
+
+[node name="Wallet" type="HBoxContainer" parent="Center/Card/Inner/Box/Paper/PaperBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="WalletIcon" type="TextureRect" parent="Center/Card/Inner/Box/Paper/PaperBox/Wallet"]
+layout_mode = 2
+custom_minimum_size = Vector2(56,56)
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("6_uiimage")
+assets = ExtResource("7_uiassets")
+slot = &"diamond_icon"
+
+[node name="ReviveWalletLabel" type="Label" parent="Center/Card/Inner/Box/Paper/PaperBox/Wallet"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_vertical = 4
+theme_type_variation = &"RecordCaptionLabel"
+theme_override_font_sizes/font_size = 43
+text = "보유 다이아 0"
+
+[node name="ReviveButton" type="Button" parent="Center/Card/Inner/Box"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,202)
+theme_type_variation = &"HotButton"
 theme_override_font_sizes/font_size = 60
 text = "◆ 20  부활 +10초"
-
-[node name="EndButton" type="Button" parent="Center"]
-custom_minimum_size = Vector2(0, 144)
-layout_mode = 2
 focus_mode = 0
-theme_override_font_sizes/font_size = 60
-text = "끝내기"
 
-[node name="ReviveWalletLabel" type="Label" parent="Center"]
-unique_name_in_owner = true
+[node name="EndButton" type="Button" parent="Center/Card/Inner/Box"]
 layout_mode = 2
-theme_type_variation = &"InfoLabel"
-theme_override_font_sizes/font_size = 45
-text = "보유 ◆ 0"
-horizontal_alignment = 1
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,170)
+theme_type_variation = &"SlateButton"
+theme_override_font_sizes/font_size = 54
+text = "끝내기"
+focus_mode = 0
 
-[connection signal="pressed" from="Center/ReviveButton" to="." method="_on_revive_button_pressed"]
-[connection signal="pressed" from="Center/EndButton" to="." method="_on_end_button_pressed"]
+[connection signal="pressed" from="Center/Card/Inner/Box/ReviveButton" to="." method="_on_revive_button_pressed"]
+[connection signal="pressed" from="Center/Card/Inner/Box/EndButton" to="." method="_on_end_button_pressed"]

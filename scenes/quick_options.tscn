@@ -1,84 +1,120 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/quick_options.gd" id="1_quick"]
+[ext_resource type="Script" path="res://scripts/quick_options.gd" id="1_quickoptio"]
+[ext_resource type="Texture2D" path="res://assets/ui/slider_knob.png" id="2_sliderknob"]
+[ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="3_tokenrect"]
 
 [node name="QuickOptions" type="VBoxContainer"]
-theme_override_constants/separation = 30
-script = ExtResource("1_quick")
-
-[node name="ControlHeading" type="Label" parent="."]
-layout_mode = 2
-theme_override_font_sizes/font_size = 45
-text = "조작"
+mouse_filter = 2
+theme_override_constants/separation = 22
+script = ExtResource("1_quickoptio")
+grabber = ExtResource("2_sliderknob")
 
 [node name="ControlRow" type="HBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/separation = 24
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="ControlHeading" type="Label" parent="ControlRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InkHeadingLabel"
+theme_override_font_sizes/font_size = 50
+text = "조작"
 
 [node name="SwipeButton" type="Button" parent="ControlRow"]
-mouse_filter = 1
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 150)
 layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-theme_override_font_sizes/font_size = 45
-theme_type_variation = &"ChoiceButton"
+unique_name_in_owner = true
+custom_minimum_size = Vector2(274,122)
+mouse_filter = 1
 toggle_mode = true
+theme_type_variation = &"ChoiceButton"
+theme_override_font_sizes/font_size = 43
 text = "스와이프"
+focus_mode = 0
 
 [node name="DpadButton" type="Button" parent="ControlRow"]
-mouse_filter = 1
+layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 150)
+custom_minimum_size = Vector2(286,122)
+mouse_filter = 1
+toggle_mode = true
+theme_type_variation = &"ChoiceButton"
+theme_override_font_sizes/font_size = 43
+text = "방향키"
+focus_mode = 0
+
+[node name="LineA" type="ColorRect" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(0,3)
+mouse_filter = 2
+script = ExtResource("3_tokenrect")
+token = &"divider"
+
+[node name="VolumeRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="VolumeHeading" type="Label" parent="VolumeRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-focus_mode = 0
-theme_override_font_sizes/font_size = 45
-theme_type_variation = &"ChoiceButton"
-toggle_mode = true
-text = "방향키"
-
-[node name="VolumeHeading" type="Label" parent="."]
-layout_mode = 2
-theme_override_font_sizes/font_size = 45
+theme_type_variation = &"InkHeadingLabel"
+theme_override_font_sizes/font_size = 50
 text = "소리"
 
-[node name="MasterRow" type="HBoxContainer" parent="."]
+[node name="MuteButton" type="Button" parent="VolumeRow"]
 layout_mode = 2
-theme_override_constants/separation = 36
-
-[node name="MasterVolumeSlider" type="HSlider" parent="MasterRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 132)
+custom_minimum_size = Vector2(237,100)
+mouse_filter = 1
+toggle_mode = true
+theme_type_variation = &"ChoiceButton"
+theme_override_font_sizes/font_size = 39
+text = "100%"
+focus_mode = 0
+
+[node name="MasterVolumeSlider" type="HSlider" parent="."]
 layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,72)
 focus_mode = 0
 theme_type_variation = &"VolumeSlider"
 max_value = 100.0
 rounded = true
 value = 100.0
 
-[node name="MasterVolumeLabel" type="Label" parent="MasterRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(135, 0)
+[node name="LineB" type="ColorRect" parent="."]
 layout_mode = 2
-theme_override_font_sizes/font_size = 54
-text = "100"
-horizontal_alignment = 2
+custom_minimum_size = Vector2(0,3)
+mouse_filter = 2
+script = ExtResource("3_tokenrect")
+token = &"divider"
 
-[node name="ReduceMotionToggle" type="CheckButton" parent="."]
-mouse_filter = 1
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 144)
+[node name="EffectRow" type="HBoxContainer" parent="."]
 layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 48
+mouse_filter = 2
+
+[node name="EffectHeading" type="Label" parent="EffectRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InkHeadingLabel"
+theme_override_font_sizes/font_size = 49
 text = "효과 줄이기"
+
+[node name="ReduceMotionToggle" type="Button" parent="EffectRow"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(237,118)
+mouse_filter = 1
+toggle_mode = true
+theme_type_variation = &"ChoiceButton"
+theme_override_font_sizes/font_size = 41
+text = "꺼짐"
+focus_mode = 0
 
 [connection signal="pressed" from="ControlRow/SwipeButton" to="." method="_on_swipe_button_pressed"]
 [connection signal="pressed" from="ControlRow/DpadButton" to="." method="_on_dpad_button_pressed"]
-[connection signal="value_changed" from="MasterRow/MasterVolumeSlider" to="." method="_on_master_volume_changed"]
-[connection signal="drag_ended" from="MasterRow/MasterVolumeSlider" to="." method="_on_master_volume_drag_ended"]
-[connection signal="toggled" from="ReduceMotionToggle" to="." method="_on_reduce_motion_toggled"]
+[connection signal="pressed" from="VolumeRow/MuteButton" to="." method="_on_mute_button_pressed"]
+[connection signal="value_changed" from="MasterVolumeSlider" to="." method="_on_master_volume_changed"]
+[connection signal="drag_ended" from="MasterVolumeSlider" to="." method="_on_master_volume_drag_ended"]
+[connection signal="toggled" from="EffectRow/ReduceMotionToggle" to="." method="_on_reduce_motion_toggled"]

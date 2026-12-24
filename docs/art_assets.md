@@ -16,7 +16,9 @@
 
 | 칸 | 넣을 이미지 | 크기 권장 | 쓰이는 곳 |
 |---|---|---|---|
-| `block_textures` | 블록 4장 (**문양까지 그린 완성 이미지**). 배열 순서 = 색 ID: **0 노랑 · 1 빨강 · 2 파랑 · 3 초록** | 정사각형 105px (판 칸 크기) | 판 칸, 족보 카드의 색 점 (캐릭터 카드 포함) |
+| `block_textures` | 블록 4장 (**문양까지 그린 완성 이미지**). 배열 순서 = 색 ID: **0 노랑 · 1 빨강 · 2 파랑 · 3 초록** | 정사각형 100px (판 칸 크기, 지금 200px로 넣음) | 판 칸 (`recipe_textures`가 비면 족보 카드의 색 점도) |
+| `recipe_textures` | 족보 칸 4장 (바탕까지 그린 완성 이미지, 배열 순서 = 색 ID) | 정사각형 60px (지금 128px) | 족보 카드 · 캐릭터 줄의 족보 칸 |
+| `recipe_card_texture` | 족보 카드 바탕 **흰색 한 장** — 다음에 깰 색(`recipe_card_colors`, 배열 순서 = 색 ID)으로 물들인다 | 306×142 | 족보 카드. `recipe_card_margins`(왼쪽·위·오른쪽·아래)는 늘어나지 않는 가장자리 |
 | `seed_texture` | 씨앗(깨진 자리에서 자라는 칸) | 정사각형 | 가운데서 자람 진행도만큼 커진다 |
 | `coin_texture` | 금화 | 정사각형 (칸 오른쪽 위 약 1/3 크기로 보임) | 금화가 붙은 블록 |
 | `player_texture` | 기본 플레이어 | 정사각형 | 캐릭터 이미지가 없는 캐릭터의 판 위 모습 |
@@ -34,7 +36,9 @@
 레트로 "흑백")에는 **모든 블록이 원래 그림(색 + 문양)으로** 그려지고 효과가 끝나면 이미지로 돌아온다.
 (능력별 이미지가 필요하면 따로 자리를 만든다.)
 
-## 2. 캐릭터 — `resources/characters/<id>.tres` 의 `portrait`
+## 2. 캐릭터 — `resources/characters/<id>.tres` 의 `portrait` · `icon`
+
+`icon`은 캐릭터 얼굴 그림(투명 배경 정사각형 160px, 지금 11명). 게임 화면 캐릭터 줄과, `portrait`가 없는 캐릭터의 블록(캐릭터 색 칸 위에 얹힘)에 쓰인다. 비어 있으면 이름 첫 글자. 얼굴이 없는 캐릭터 목록은 `docs/figma_missing_screens.md`.
 
 캐릭터마다 한 장 (정사각형 권장). 판 위 플레이어, 게임 화면 캐릭터 줄 아이콘, 아래 줄 블록, 메인 시작 칸, 캐릭터 정보, 뽑기 결과 카드, 상점 카드에 쓰인다 (블록 그림은 `CharacterBlockView` 하나).
 이미지가 있으면 채움색 대신 이미지, 테두리(등급 색 등)는 그대로. 얻기 전 히든 캐릭터는 계속 가려진다.
@@ -44,35 +48,35 @@ id는 기획서 5.2장 표 (`clock` = 시계공 등).
 
 | 칸 | 쓰이는 곳 |
 |---|---|
-| `logo` | 인트로 로고 (900×390 영역, 비율 유지) |
+| `logo` | 인트로 로고 (900×390 영역, 비율 유지). 비면 색 칸 + "Flipover" 글자 |
 | `coin_icon` / `diamond_icon` | 위 줄 지갑, 게임 HUD의 코인 — "●" "◆" 글자 대신 (글자 크기 정사각형) |
-| `shop_icon` · `characters_icon` · `achievements_icon` · `puzzle_icon` | 아래 줄 버튼 그림, "상점" 등 글자 대신 (약 170×170) |
-| `options_icon` | 메인의 설정 톱니바퀴 (66×66, 비면 코드로 그린 톱니바퀴) |
+| `shop_icon` · `characters_icon` · `achievements_icon` · `puzzle_icon` | 아래 줄 버튼 그림 (글자는 아래에 그대로) |
+| `play_icon` | 아래 줄 가운데 빨간 버튼의 그림 |
+| `options_icon` | 위 줄의 설정 톱니바퀴 (66×66, 비면 코드로 그린 톱니바퀴) |
 | `swipe_hint` | 메인의 밀어서 시작 안내 (가로로 넓게, 96 높이) |
-| `back_icon` | 레벨 화면 뒤로가기 (180×132) |
-| `left_arrow` · `right_arrow` | 캐릭터 화면 좌우 화살표 (66×180) |
-| `lock_icon` | 잠긴 퍼즐 카드 자물쇠, "잠김" 글자 대신 (180×180) |
-| `star_on` · `star_off` | 퍼즐 카드 별점, ★ ☆ 대신 (66×66, 둘 다 넣어야 바뀐다) |
+| `close_icon` | 창 닫기 × |
+| `download_icon` | 업적 "모두 받기" 버튼의 화살표 |
+| `lock_icon` | 잠긴 퍼즐 카드 자물쇠 |
+| `star_on` · `star_off` | 퍼즐 별점, 기록만 하는 업적의 별 (둘 다 넣어야 바뀐다) |
 
 씬에서는 `UiImage` 노드가 `slot` 이름으로 이 칸을 읽고, 이미지가 있으면 글자(`fallback`)를 숨긴다. 새 자리는 `UiAssets`에 칸 하나 + 씬에 `UiImage` 하나로 늘린다.
 
-버튼·설명 문장 안의 ● ◆ (예: "열기 · ● 500", 결과의 "● +12")는 글자 그대로다.
+버튼·설명 문장 안의 ◆ (예: 상점 카드 "◆ 80")는 글자 그대로다.
 
 ## 4. 판넬 · 버튼 모양 — `resources/ui_theme_spec.tres` 의 styles
 
-1. `styles` 목록에서 바꿀 모양을 연다 (이름: `CaptionPanel` 설명 상자, `CardPanel` 결과 카드, `SheetPanel` 캐릭터 시트,
-   `BannerPanel` 능력 배너, `RevealCardPanel` 뽑기 결과 카드, `AchievementRowPanel` 목록 줄,
-   `BarPanel` 퍼즐 막대, `CharacterRowPanel` · `CharacterIconPanel` 게임 화면 캐릭터 줄·아이콘,
-   `TopBarPanel` · `BottomNavPanel` 위·아래 줄, `NavButton` · `NavButtonActive` 아래 줄 버튼(평소·지금 화면), `NotifyDot` 빨간 점, `BoostCellPanel` 경험치 2배 칸, `StartSlotPanel` 메인 시작 칸,
-   `ShopCardPanel` 상점 카드, `RewardPreviewPanel` 업적 보상 미리보기, `LevelNodeButton` · `LevelBigNodeButton` 레벨 칸(보통·선택권), `LevelHudPanel` 레벨 아래 막대, `PuzzleCardButton` 퍼즐 카드,
-   `Button` 기본 버튼, `HotButton` 주 행동, `AccentButton` 설명 칸, `PillButton` 알약, `SoftButton` · `GhostButton` · `WarnButton`,
-   `ChipButton` · `ChoiceButton` · `TabButton` 선택된 버튼, `VolumeSlider` 볼륨 막대 …).
+1. `styles` 목록에서 바꿀 모양을 연다. 단추: `Button` 기본(흰색), `HotButton` 주 행동(빨강), `SlateButton` 취소 · 닫기, `SkyButton` 받기, `DoneButton` 다 됨(초록),
+   `AccentButton` 노랑, `ChoiceButton` · `TabLeftButton` · `TabRightButton` · `ChipButton` 고르는 버튼, `KeyButton` 일시정지 · 방향키, `PillButton` 알약 (이미지는 `assets/ui/button_*.png`).
+   창과 판넬: `WindowPanel` · `PopupWindowPanel` 창, `TitleStripPanel` 노란 제목 띠, `PaperCardPanel` 종이 카드, `CaptionPanel` · `TaskPanel` 설명 칸,
+   `HeaderPanel` · `DockPanel` 위 · 아래 줄, `NavShopTile` … `NavPuzzleTile` 솟은 버튼의 색 타일, `ShopCardPanel` 상점 카드, `TicketRowPanel` 선택권 줄,
+   `AchievementRowPanel` · `AchievementClaimPanel` 업적 줄(보통 · 받을 수 있음), `LevelRowPanel` · `LevelClaimRowPanel` · `LevelDoneRowPanel` 레벨 줄, `BannerPanel` 능력 배너,
+   `PlayInfoPanel` · `PaperPanel` · `InkPanel` · `CharacterRowPanel` · `HintPanel` 게임 화면.
 2. `texture`에 판넬 이미지, `texture_margins`에 **늘어나지 않는 가장자리 폭**(왼쪽·위·오른쪽·아래 px, 9분할)을 넣는다.
 3. 테마를 다시 만든다:
    `godot --headless --path . -s tools/build_ui_theme.gd`
    (`resources/ui_theme.tres`는 이 도구가 만드는 파일이라 직접 고치지 않는다.)
 
-이미지 판넬이 되면 그 모양의 토큰 색은 쓰지 않는다. 배너·뽑기 결과 카드·레벨 줄의 테두리 색(캐릭터·등급·상태 색)도 단색 모양일 때만 바뀐다.
+이미지 판넬이 되면 그 모양의 토큰 색은 쓰지 않는다. 배너의 테두리 색(캐릭터 색)도 단색 모양일 때만 바뀐다.
 
 ## 5. 이미 있던 자리 (코드 수정 없음)
 

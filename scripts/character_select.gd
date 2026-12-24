@@ -2,7 +2,7 @@ class_name CharacterSelect
 extends Control
 ## 캐릭터 화면 (기획서 8.1장, E38): 위 줄, 좌우로 넘기는 캐릭터 정보(CharacterCarousel), 아래 줄. 카드 목록 없이 바로 정보가 보인다.
 ## 장착은 CharacterCollection으로 처리한다. 해금은 상점에서 한다 (E36). 튜토리얼 · 체험은 TrialRequest에 캐릭터를 적고 trial_started
-## (character_select.tscn에서 게임 씬 전환에 연결). 열릴 때 아래 줄 블록이 올라와 정보의 블록이 된다.
+## (character_select.tscn에서 게임 씬 전환에 연결). 열릴 때 아래 줄의 캐릭터 버튼에서 타일이 올라와 정보의 타일이 된다.
 
 signal trial_started
 
@@ -107,13 +107,13 @@ func _on_spotlight_tapped() -> void:
 	_nav.refresh()
 
 
-## 아래 줄 블록이 올라와 정보의 블록이 된다.
+## 아래 줄의 캐릭터 버튼에서 타일이 올라와 정보의 타일이 된다.
 func _play_block_rise() -> void:
 	await get_tree().process_frame  # 자리가 정해진 뒤
 	if not is_inside_tree():
 		return
 	var page: CharacterInfo = _carousel.current_page()
-	var from: Control = _nav.block()
+	var from: Control = _nav.current_icon()
 	var to: Control = page.block()
 	_flying.show_character(page.character, collection.is_veiled(page.character))
 	_flying.global_position = from.global_position

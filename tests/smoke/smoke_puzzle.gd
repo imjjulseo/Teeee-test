@@ -1,7 +1,7 @@
 extends "res://tests/smoke/smoke_base.gd"
 ## 블록 모으기 퍼즐 (기획서 8.8장, 메뉴 > 퍼즐 — 팀 결정 11/06). 모드:
 ## - menu  : 메인 메뉴 → 퍼즐 실제 클릭 → 목록(11판, 1~11번, 모두 열림 "● 20") → 1번 실제 클릭 → "퍼즐 1" →
-##           실제 방향키로 최소 수 풀이 → ★★★ · "첫 클리어 보상 ● 20" → "다음 퍼즐" → "퍼즐 2" → 나가기 →
+##           실제 방향키로 최소 수 풀이 → ★★★ · "첫 클리어 보상 20 코인" → "다음 퍼즐" → "퍼즐 2" → 나가기 →
 ##           목록: 1번 별, 코인 +20 → 1번 다시 풀어도 보상 없음
 ## - board : 마지막 판(11번) → 가만히 6초(당길 블록 힌트) → 힌트 버튼(화살표) → 최소 수 풀이 → ★★★(힌트와 상관없이, HTML 11/04)·정답 보기 자동 없음 → "목록으로" → 목록 "★★★"
 
@@ -57,7 +57,7 @@ func _press_next() -> bool:
 
 
 func _result_detail() -> String:
-	return (node("UI/ResultPanel").get_node("%ResultDetail") as Label).text
+	return (node("UI/ResultPanel") as PuzzleResultPanel).note_text()
 
 
 func _tick_menu() -> void:
@@ -71,19 +71,19 @@ func _tick_menu() -> void:
 			if in_scene("PuzzleMenu", 0.4):
 				var numbers: PackedStringArray = PackedStringArray()
 				var texts: PackedStringArray = PackedStringArray()
-				for button: PuzzleBoardButton in _list().buttons():
+				for button: PuzzleBoardCard in _list().cards():
 					numbers.append(button.number_text())
 					texts.append(button.reward_text())
-				expect(numbers == PackedStringArray(["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"]), "numbered I-XI (%s)" % ", ".join(numbers))
-				expect(texts.count("첫 클리어 보상 ● 20") == 11, "first-clear coins on every board (%s)" % ", ".join(texts))
-				expect(not _list().buttons()[0].is_locked() and _list().buttons()[1].is_locked(), "only the first board is open")
-				expect(_list().buttons()[0].board_id == "2a", "starts at Lv.2")
+				expect(numbers == PackedStringArray(range(1, 12).map(func(n: int) -> String: return "PUZZLE %02d" % n)), "numbered 01-11 (%s)" % ", ".join(numbers))
+				expect(texts.count("첫 클리어 보상 20 코인") == 11, "first-clear coins on every board (%s)" % ", ".join(texts))
+				expect(not _list().cards()[0].is_locked() and _list().cards()[1].is_locked(), "only the first board is open")
+				expect(_list().cards()[0].board_id == "2a", "starts at Lv.2")
 				shot("menu_list")
-				click_control(_list().buttons()[0])
+				click_control(_list().cards()[0].start_button())
 				next_step()
 		2, 7:
 			if in_scene("PuzzlePlay", 0.3) and _play().puzzle() != null and _play().runner.is_playing():
-				expect((node("%PuzzleName") as Label).text == "퍼즐 1", "label (%s)" % (node("%PuzzleName") as Label).text)
+				expect((node("%PuzzleName") as Label).text == "화살촉에서 T자로" and (node("%PuzzleNumber") as Label).text == "PUZZLE 01", "label (%s)" % (node("%PuzzleName") as Label).text)
 				if step == 2:
 					shot("menu_play")
 				_path = _play().puzzle().solution.path.duplicate()
@@ -93,13 +93,13 @@ func _tick_menu() -> void:
 				next_step()
 		4:
 			if _play().runner.phase == PuzzleRunner.Phase.RESULT and step_time > 0.2:
-				expect((node("UI/ResultPanel").get_node("%ResultStars") as Label).text == "★★★", "three stars")
+				expect((node("UI/ResultPanel") as PuzzleResultPanel).stars_text() == "★★★", "three stars")
 				var board: Board = _play().puzzle().board
 				var empty: int = 0
 				for pos: Vector2i in board.neighbors(board.player_pos):
 					empty += 1 if board.get_cell_type(pos) == Board.CellType.EMPTY else 0
 				expect(empty == 4, "matched cells stay empty, nothing grows back (%d)" % empty)
-				expect(_result_detail().ends_with("첫 클리어 보상 ● 20"), "reward on the result (%s)" % _result_detail())
+				expect(_result_detail().ends_with("첫 클리어 보상 20 코인"), "reward on the result (%s)" % _result_detail())
 				expect(ProgressStore.new().coins == _coins_before + 20 and PuzzleStore.new().is_rewarded("2a"), "coins and reward saved")
 				expect((node("UI/ResultPanel").get_node("%NextButton") as Button).text == "다음 퍼즐", "next puzzle button")
 				shot("menu_result")
@@ -110,15 +110,15 @@ func _tick_menu() -> void:
 				finish()
 		5:
 			if _play().puzzle() != null and _play().runner.is_playing() and step_time > 0.3:
-				expect((node("%PuzzleName") as Label).text == "퍼즐 2" and _play().puzzle().def.id == "l1", "continues to puzzle 2")
-				click_control(node("UI/SafeArea/Content/Bottom/Row2/ExitButton"))
+				expect((node("%PuzzleName") as Label).text == "L자에서 T자로" and _play().puzzle().def.id == "l1", "continues to puzzle 2")
+				click_control(node("UI/SafeArea/Content/Bottom/BottomBox/ExitButton"))
 				next_step()
 		6:
 			if in_scene("PuzzleMenu", 0.3):
-				expect(_list().buttons()[0].stars_text() == "★★★", "list shows the stars (%s)" % _list().buttons()[0].stars_text())
-				expect(_list().buttons()[0].reward_text() == "", "reward received")
-				expect(_list().buttons()[1].reward_text() == "첫 클리어 보상 ● 20" and not _list().buttons()[1].is_locked(), "puzzle 2 is now open, still has its reward")
-				expect(_list().buttons()[2].is_locked(), "puzzle 3 still locked")
+				expect(_list().cards()[0].stars_text() == "★★★", "list shows the stars (%s)" % _list().cards()[0].stars_text())
+				expect(_list().cards()[0].reward_text() == "", "reward received")
+				expect(_list().cards()[1].reward_text() == "첫 클리어 보상 20 코인" and not _list().cards()[1].is_locked(), "puzzle 2 is now open, still has its reward")
+				expect(_list().cards()[2].is_locked(), "puzzle 3 still locked")
 				PuzzleRequest.board("2a")
 				change_scene_to_file("res://scenes/puzzle_play.tscn")
 				next_step()
@@ -136,7 +136,7 @@ func _tick_board() -> void:
 	match step:
 		0:
 			if in_scene("PuzzlePlay", 0.3):
-				expect((node("%PuzzleName") as Label).text == "퍼즐 11", "board label (%s)" % (node("%PuzzleName") as Label).text)
+				expect((node("%PuzzleName") as Label).text == "한가운데 블록 빼내기", "board label (%s)" % (node("%PuzzleName") as Label).text)
 				expect(_marks_of(BoardMark.Kind.PULL) == 0, "no hint yet")
 				next_step()
 		1:
@@ -156,7 +156,7 @@ func _tick_board() -> void:
 				next_step()
 		4:
 			if _play().runner.phase == PuzzleRunner.Phase.RESULT:
-				expect((node("UI/ResultPanel").get_node("%ResultStars") as Label).text == "★★★", "minimum moves → three stars even with hints (HTML 11/04)")
+				expect((node("UI/ResultPanel") as PuzzleResultPanel).stars_text() == "★★★", "minimum moves → three stars even with hints (HTML 11/04)")
 				expect((node("UI/ResultPanel").get_node("%ResultHead") as Label).text == "최소 수로 성공!", "head")
 				expect(PuzzleStore.new().stars_of(LAST_BOARD) == 3, "board stars saved")
 				var panel: Node = node("UI/ResultPanel")
@@ -174,5 +174,5 @@ func _tick_board() -> void:
 				finish()
 		6:
 			if in_scene("PuzzleMenu", 0.3):
-				expect(_list().buttons()[10].stars_text() == "★★★", "list shows the stars (%s)" % _list().buttons()[10].stars_text())
+				expect(_list().cards()[10].stars_text() == "★★★", "list shows the stars (%s)" % _list().cards()[10].stars_text())
 				finish()

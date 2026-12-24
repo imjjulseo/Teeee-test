@@ -1,25 +1,35 @@
 class_name BottomNav
 extends Control
-## 메뉴 화면 공통 아래 줄 (기획서 8.1장, E38·E43): 상점 · 캐릭터 · [홈 = 캐릭터 블록] · 업적 · 퍼즐. 설정은 메인의 톱니바퀴.
-## 지금 화면의 버튼은 튀어나와 있고, 다시 누르면 메인으로 간다. 버튼은 튜토리얼 흐름(TutorialFlow)에 따라 잠기고, 지금 누를 버튼이 빛난다.
-## 가운데 블록은 홈 버튼: 누르면 메인으로, 메인에서는 위로 밀었다 놓으면 start_swiped (메인이 게임을 시작한다).
-## 받을 수 있는 업적 보상이 있으면 업적 버튼에 빨간 점. 주인 화면이 _ready에서 setup을 부르고, 상태가 바뀌면 refresh를 부른다.
-## 튀어나온 버튼은 옆 버튼 위에 그리려고 z_index 1 — 팝업(설명창·뽑기 결과·확인창)은 z_index 2라 그 위를 덮는다.
+## 메뉴 화면 공통 아래 줄 (기획서 8.1장, E38·E43·E61): 상점 · 캐릭터 · [플레이] · 업적 · 퍼즐. 설정은 위 줄의 톱니바퀴.
+## 지금 화면의 버튼은 자기 색 타일로 솟아 있고, 다시 누르면 메인으로 간다. 버튼은 튜토리얼 흐름(TutorialFlow)에 따라 잠기고, 지금 누를 버튼이 빛난다.
+## 가운데 빨간 버튼은 게임 시작: 메인에서는 크고(위로 밀거나 누르면 start_swiped — 메인이 연출과 함께 시작), 다른 화면에서는 작고 누르면 바로 시작한다.
+## 첫 뽑기 유도 단계에서는 게임 대신 상점으로 간다.
+## 받을 수 있는 업적 보상이 있으면 업적 버튼에 점. 주인 화면이 _ready에서 setup을 부르고, 상태가 바뀌면 refresh를 부른다.
+## 솟은 타일은 화면 내용 위에 그려진다 — 팝업(설명창·뽑기 결과·확인창)은 z_index 2라 그 위를 덮는다.
 
 signal start_swiped
+
+## 메인이 아닐 때의 가운데 버튼 자리 (1020 너비 줄 기준)와 이름 바탕 자리.
+const PLAY_SMALL: Rect2 = Rect2(436, 94, 148, 148)
+const PLAY_SMALL_LABEL: Rect2 = Rect2(426, 250, 168, 44)
 
 ## 이 화면 (START = 메인, OPTIONS = 설정은 아래 줄에 버튼이 없다).
 @export var current: MenuUnlocks.Entry = MenuUnlocks.Entry.START
 @export var roster: CharacterRoster
 @export var achievements: AchievementBook
-## 튀어나온 버튼의 배율과 튀어나오는 시간.
-@export var active_scale: float = 1.2
-@export var pop_time: float = 0.14
+## 지금 화면 버튼이 솟아오르는 시간, 솟는 높이(px), 솟기 전 타일 배율, 솟은 버튼의 그림 배율.
+@export var pop_time: float = 0.23
+@export var pop_rise: float = 80.0
+@export var pop_from_scale: float = 0.66
+@export var active_icon_scale: float = 1.08
+## 잠긴 버튼의 투명도.
+@export var locked_alpha: float = 0.35
 ## 레벨 버튼을 빛낼 때 쓰는 위 줄 (없으면 빛내지 않는다).
 @export var top_bar: TopBar
 
 var _save_path: String = ""
 var _popped: bool = false
+var _icon_rest: float = 0.0
 
 
 func setup(save_path: String = "") -> void:
@@ -27,26 +37,38 @@ func setup(save_path: String = "") -> void:
 	refresh()
 
 
-## 저장 파일의 지금 값으로 잠금 · 빨간 점 · 블록 · 빛남을 다시 보인다.
+## 저장 파일의 지금 값으로 잠금 · 알림 점 · 빛남을 다시 보인다.
 func refresh() -> void:
 	var flow: TutorialFlow = TutorialFlow.current(_save_path)
 	var unlocks: MenuUnlocks = flow.unlocks()
 	for entry: MenuUnlocks.Entry in _buttons():
 		var button: Button = _buttons()[entry]
 		button.disabled = not unlocks.is_open(entry)
-		button.theme_type_variation = &"NavButtonActive" if entry == current else &"NavButton"
-	_show_block(unlocks)
+		button.modulate.a = locked_alpha if button.disabled else 1.0
+		(button.get_node("Label") as Label).theme_type_variation = &"DockActiveLabel" if entry == current else &"DockLabel"
+	_show_play_button(unlocks)
 	(%AchievementsDot as Control).visible = unlocks.is_open(MenuUnlocks.Entry.ACHIEVEMENTS) and _has_claimable_achievement()
 	_glow(flow.highlighted_entry())
 	_pop_current()
 
 
-## 가운데 블록 (올라오는 연출·메인의 시작 연출이 위치를 본다).
-func block() -> CharacterBlockView:
-	return %Block as CharacterBlockView
+## 가운데 시작 버튼 (메인의 시작 연출이 위치를 본다).
+func block() -> Control:
+	return %Block as Control
 
 
-## 홈 블록을 위로 끌어 올릴 수 있는 거리 (메인: 시작 칸까지).
+## 이 화면 버튼의 그림 (캐릭터 화면의 올라오는 연출이 위치를 본다). 버튼이 없는 화면이면 null.
+func current_icon() -> Control:
+	var button: Button = _buttons().get(current, null)
+	return button.get_node("Tile") as Control if button != null else null
+
+
+## 지금 화면 버튼이 솟아 있는지 (테스트/디버그용).
+func is_popped(entry: MenuUnlocks.Entry) -> bool:
+	return _buttons().has(entry) and (_buttons()[entry].get_node("Tile") as Control).visible
+
+
+## 시작 버튼을 위로 끌어 올릴 수 있는 거리 (메인: 시작 칸까지).
 func set_block_reach(distance: float) -> void:
 	(%BlockGesture as BlockGesture).max_lift = distance
 
@@ -65,13 +87,21 @@ func _buttons() -> Dictionary[MenuUnlocks.Entry, Button]:
 	}
 
 
-func _show_block(unlocks: MenuUnlocks) -> void:
+## 가운데 버튼: 메인이면 크게("위로 밀어 시작"), 다른 화면이면 작게("플레이").
+func _show_play_button(unlocks: MenuUnlocks) -> void:
 	var gesture: BlockGesture = %BlockGesture as BlockGesture
-	gesture.tap_enabled = current != MenuUnlocks.Entry.START  # 홈: 메인에서는 누를 일이 없다
-	gesture.swipe_enabled = current == MenuUnlocks.Entry.START and unlocks.is_open(MenuUnlocks.Entry.START)
-	if roster != null:
-		var collection: CharacterCollection = CharacterCollection.new(roster, ProgressStore.new(_save_path), CharacterStore.new(_save_path))
-		block().show_character(collection.equipped_character())
+	var open: bool = unlocks.is_open(MenuUnlocks.Entry.START)
+	gesture.tap_enabled = open
+	gesture.swipe_enabled = open
+	if current == MenuUnlocks.Entry.START:
+		return
+	gesture.position = PLAY_SMALL.position
+	gesture.size = PLAY_SMALL.size
+	var label: Label = %PlayLabel as Label
+	label.theme_type_variation = &"DockLabel"
+	label.text = "플레이"
+	label.position = PLAY_SMALL_LABEL.position
+	label.size = PLAY_SMALL_LABEL.size
 
 
 func _has_claimable_achievement() -> bool:
@@ -82,7 +112,7 @@ func _has_claimable_achievement() -> bool:
 	return tracker.has_claimable()
 
 
-## 지금 누를 버튼 (이 화면 버튼은 빼고). 시작은 홈 블록(메인이 아니면 눌러서 메인으로), 레벨은 위 줄.
+## 지금 누를 버튼 (이 화면 버튼은 빼고). 시작은 가운데 버튼, 레벨은 위 줄.
 func _glow(entry: int) -> void:
 	var glow: GlowRing = %Glow as GlowRing
 	if entry == MenuUnlocks.Entry.START:
@@ -92,28 +122,40 @@ func _glow(entry: int) -> void:
 	elif entry == MenuUnlocks.Entry.LEVEL:
 		glow.follow(top_bar.level_button() if top_bar != null else null)
 	elif _buttons().has(entry as MenuUnlocks.Entry):
-		glow.follow(_buttons()[entry as MenuUnlocks.Entry])
+		glow.follow(_buttons()[entry as MenuUnlocks.Entry].get_node("Icon") as Control)
 	else:
 		glow.follow(null)
 
 
-## 지금 화면 버튼이 튀어나온다 (처음 한 번, 효과 줄이기면 바로).
+## 지금 화면 버튼이 솟아오른다 (처음 한 번, 효과 줄이기면 바로).
 func _pop_current() -> void:
 	var button: Button = _buttons().get(current, null)
 	if button == null or _popped:
 		return
 	_popped = true
-	button.z_index = 1  # 커진 버튼이 옆 버튼 위에 그려지게 (팝업은 2)
-	button.pivot_offset = Vector2(button.size.x / 2.0, button.size.y)
-	var target: Vector2 = Vector2.ONE * active_scale
+	var tile: Control = button.get_node("Tile") as Control
+	var icon: Control = button.get_node("Icon") as Control
+	var cutout: Control = %Cutout as Control
+	tile.visible = true
+	tile.pivot_offset = Vector2(tile.size.x / 2.0, tile.size.y)
+	icon.pivot_offset = icon.size / 2.0
+	_icon_rest = icon.position.y
+	cutout.size = Vector2.ONE * 202.0
+	cutout.position = button.position + Vector2((button.size.x - cutout.size.x) / 2.0, 0.0)
+	cutout.pivot_offset = Vector2(cutout.size.x / 2.0, cutout.size.y)
 	if not is_inside_tree() or OptionsStore.new(_save_path).reduce_motion:
-		button.scale = target
+		_set_pop(1.0, tile, icon, cutout)
 		return
-	await get_tree().process_frame  # 크기가 정해진 뒤
-	if not is_instance_valid(button):
-		return
-	button.pivot_offset = Vector2(button.size.x / 2.0, button.size.y)
-	create_tween().tween_property(button, "scale", target, pop_time).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_set_pop(0.0, tile, icon, cutout)
+	create_tween().tween_method(_set_pop.bind(tile, icon, cutout), 0.0, 1.0, pop_time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+func _set_pop(amount: float, tile: Control, icon: Control, cutout: Control) -> void:
+	tile.modulate.a = amount
+	tile.scale = Vector2.ONE * lerpf(pop_from_scale, 1.0, amount)
+	cutout.scale = tile.scale
+	icon.position.y = _icon_rest - pop_rise * amount
+	icon.scale = Vector2.ONE * lerpf(1.0, active_icon_scale, amount)
 
 
 ## 버튼: 이 화면이면 메인으로, 아니면 그 화면으로.
@@ -140,11 +182,19 @@ func _on_puzzles_button_pressed() -> void:
 	_open(MenuUnlocks.Entry.PUZZLES, %PuzzlesNavigator as SceneNavigator)
 
 
-## 홈: 메인으로 (게임 시작 전 화면).
+## 가운데 버튼을 눌렀거나 위로 밀었다: 메인이면 메인이 시작 연출을 하고, 다른 화면이면 바로 시작한다.
+func _start() -> void:
+	if current == MenuUnlocks.Entry.START:
+		start_swiped.emit()
+	elif not TutorialFlow.current(_save_path).start_goes_to_shop():
+		(%GameNavigator as SceneNavigator).go()
+	elif current != MenuUnlocks.Entry.SHOP:
+		(%ShopNavigator as SceneNavigator).go()
+
+
 func _on_block_tapped() -> void:
-	if current != MenuUnlocks.Entry.START:
-		(%MenuNavigator as SceneNavigator).go()
+	_start()
 
 
 func _on_block_swiped_up() -> void:
-	start_swiped.emit()
+	_start()

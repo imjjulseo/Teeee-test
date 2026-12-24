@@ -8,7 +8,7 @@
 | 빌드할 수 있는 PC | Windows · macOS · Linux | **macOS + Xcode만** (Apple 정책) |
 | 빌드 스크립트 | `tools/build_android.ps1` (Windows PowerShell) | `tools/build_ios.sh` (Mac 터미널) |
 | 결과 | `build/android/swap_match.apk` | `build/ios/swap_match.xcodeproj` (+ 서명되면 `.ipa`) |
-| 앱 이름 / 식별자 | Swap match / `com.swapmatch.game` | Swap match / `com.swapmatch.game` |
+| 앱 이름 / 식별자 | Flipover / `com.swapmatch.game` | Flipover / `com.swapmatch.game` |
 | 버전 | 1.0 (코드 1) | 1.0 (빌드 1) |
 | 아키텍처 | arm64-v8a | arm64 |
 | 서명 | 디버그 키 | Apple 개발 인증서 (Team ID 필요) |
@@ -139,7 +139,7 @@ Godot 템플릿에 시뮬레이터 라이브러리가 없어 빌드가 실패하
 ### 2-5. 로그·기록 꺼내기
 
 - 실시간 로그: Xcode 콘솔 (A 방법) 또는 Mac의 콘솔 앱에서 기기 선택
-- 플레이 기록: Xcode → Window → Devices and Simulators → 내 iPhone → 설치된 앱의 Swap match → ⋯ → **Download Container**
+- 플레이 기록: Xcode → Window → Devices and Simulators → 내 iPhone → 설치된 앱의 Flipover → ⋯ → **Download Container**
   → 받은 컨테이너의 `AppData/Documents/` 아래 `playtest_log.csv` → `tools/playtest_summary.gd`로 요약
 
 ---

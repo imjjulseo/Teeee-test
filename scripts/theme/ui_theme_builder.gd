@@ -8,6 +8,11 @@ extends RefCounted
 const TOKENS_PATH: String = "res://resources/design_tokens.tres"
 const SPEC_PATH: String = "res://resources/ui_theme_spec.tres"
 const THEME_PATH: String = "res://resources/ui_theme.tres"
+## 버튼 상태(스타일 슬롯) → 그 상태의 글자색 이름.
+const FONT_COLOR_KEYS: Dictionary[String, StringName] = {
+	"normal": &"font_color", "hover": &"font_hover_color", "pressed": &"font_pressed_color",
+	"hover_pressed": &"font_hover_pressed_color", "disabled": &"font_disabled_color", "focus": &"font_focus_color",
+}
 
 
 ## theme을 비우고 다시 채운다 (저장된 테마의 uid를 지키려고 새로 만들지 않는다).
@@ -17,8 +22,11 @@ static func build_into(theme: Theme, spec: UiThemeSpec, tokens: DesignTokens) ->
 	for token: StringName in tokens.names():
 		theme.set_color(token, DesignTokens.THEME_TYPE, tokens.color_of(token))
 	for variation: StringName in spec.label_variations:
-		theme.set_type_variation(variation, &"Label")
+		if variation != &"Label":
+			theme.set_type_variation(variation, &"Label")
 		theme.set_color(&"font_color", variation, tokens.color_of(spec.label_variations[variation]))
+	for variation: StringName in spec.label_fonts:
+		theme.set_font(&"font", variation, spec.label_fonts[variation])
 	for style: UiStyle in spec.styles:
 		if style.name != style.base_type:  # 이름이 바탕 타입과 같으면 그 타입 전체의 기본 모양 (모든 Button 등)
 			theme.set_type_variation(style.name, style.base_type)
@@ -26,8 +34,11 @@ static func build_into(theme: Theme, spec: UiThemeSpec, tokens: DesignTokens) ->
 		for slot: String in style.slots:
 			theme.set_stylebox(slot, style.name, box)
 		if style.font_token != &"":
-			for key: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_focus_color", &"font_hover_pressed_color"]:
-				theme.set_color(key, style.name, tokens.color_of(style.font_token))
+			for slot: String in style.slots:
+				if FONT_COLOR_KEYS.has(slot):
+					theme.set_color(FONT_COLOR_KEYS[slot], style.name, tokens.color_of(style.font_token))
+		if style.font != null:
+			theme.set_font(&"font", style.name, style.font)
 
 
 ## 모양 하나: 이미지가 있으면 9분할 이미지 판넬, 없으면 template 복사 + 토큰 색.
@@ -46,6 +57,8 @@ static func style_box(style: UiStyle, tokens: DesignTokens) -> StyleBox:
 	box.bg_color = tokens.color_of(style.bg_token)
 	if style.border_token != &"":
 		box.border_color = tokens.color_of(style.border_token)
+	if style.shadow_token != &"":
+		box.shadow_color = tokens.color_of(style.shadow_token)
 	return box
 
 

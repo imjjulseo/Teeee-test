@@ -1,6 +1,6 @@
 class_name DebugPanel
-extends VBoxContainer
-## 설정 화면 맨 위의 디버그 (기획서 8.1장): "디버그" 버튼을 누르면 펼쳐진다 (개발 빌드는 펼친 채로 시작).
+extends PanelContainer
+## 설정 화면 아래의 디버그 (기획서 8.1장): "디버그" 버튼을 누르면 펼쳐진다 (개발 빌드는 펼친 채로 시작).
 ## 버튼에는 배포 빌드 이름(application/config/version, 배포 워크플로가 날짜와 커밋으로 적는다)이 함께 보인다.
 ## 재화 지급, 레벨 올리기, 캐릭터 전부 해금, 튜토리얼 단계 이동, 튜토리얼 건너뛰고 메뉴 모두 열기,
 ## 메뉴에서 바로 갈 수 없는 화면 열기(인트로, 규칙 튜토리얼, 짧은 판 = 결과·부활 화면, 레벨 보상).
@@ -68,7 +68,7 @@ func _on_level_screen_pressed() -> void:
 
 
 func _show_body(on: bool) -> void:
-	for child: Node in get_children():
+	for child: Node in $Body.get_children():
 		if child is Control and child != _toggle:
 			(child as Control).visible = on
 
@@ -145,7 +145,7 @@ func status_text() -> String:
 func _refresh() -> void:
 	var store: ProgressStore = ProgressStore.new()
 	var tutorial: TutorialStore = TutorialStore.new()
-	_status_label.text = "Lv %d · ● %d · ◆ %d · 해금 %d\n튜토리얼 %s · 흐름 %d" % [store.level, store.coins, store.diamonds,
+	_status_label.text = "Lv %d, ● %d, ◆ %d, 해금 %d / 튜토리얼 %s, 흐름 %d" % [store.level, store.coins, store.diamonds,
 		store.unlocked.size(), "끝" if tutorial.done else "전", tutorial.flow]
 
 

@@ -1,15 +1,18 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/puzzle_menu_screen.gd" id="1_screen"]
-[ext_resource type="Resource" path="res://resources/puzzles.tres" id="2_book"]
-[ext_resource type="PackedScene" path="res://scenes/puzzle_board_button.tscn" id="3_button"]
-[ext_resource type="Script" path="res://scripts/scene_navigator.gd" id="5_nav"]
-[ext_resource type="PackedScene" path="res://scenes/spotlight_overlay.tscn" id="80_spot"]
-[ext_resource type="Resource" path="res://resources/first_view_tips.tres" id="81_tips"]
-[ext_resource type="Script" path="res://scripts/safe_area.gd" id="90_safe"]
-[ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="95_token_rect"]
-[ext_resource type="PackedScene" path="res://scenes/top_bar.tscn" id="20_top"]
-[ext_resource type="PackedScene" path="res://scenes/bottom_nav.tscn" id="21_bottom"]
+[ext_resource type="Script" path="res://scripts/puzzle_menu_screen.gd" id="1_puzzlemenu"]
+[ext_resource type="Resource" path="res://resources/puzzles.tres" id="2_puzzles"]
+[ext_resource type="PackedScene" path="res://scenes/puzzle_board_card.tscn" id="3_puzzleboar"]
+[ext_resource type="Resource" path="res://resources/first_view_tips.tres" id="4_firstviewt"]
+[ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="5_tokenrect"]
+[ext_resource type="Script" path="res://scripts/safe_area.gd" id="6_safearea"]
+[ext_resource type="PackedScene" path="res://scenes/top_bar.tscn" id="7_topbar"]
+[ext_resource type="Script" path="res://scripts/page_column.gd" id="8_pagecolumn"]
+[ext_resource type="FontVariation" path="res://resources/heading_font.tres" id="9_headingfon"]
+[ext_resource type="Script" path="res://scripts/puzzle_pager.gd" id="10_puzzlepage"]
+[ext_resource type="PackedScene" path="res://scenes/bottom_nav.tscn" id="11_bottomnav"]
+[ext_resource type="Script" path="res://scripts/scene_navigator.gd" id="12_scenenavig"]
+[ext_resource type="PackedScene" path="res://scenes/spotlight_overlay.tscn" id="13_spotlighto"]
 
 [node name="PuzzleMenu" type="Control" node_paths=PackedStringArray("spotlight")]
 layout_mode = 3
@@ -18,11 +21,11 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_screen")
-book = ExtResource("2_book")
-board_button_scene = ExtResource("3_button")
-tips = ExtResource("81_tips")
+script = ExtResource("1_puzzlemenu")
 spotlight = NodePath("Spotlight")
+book = ExtResource("2_puzzles")
+board_card_scene = ExtResource("3_puzzleboar")
+tips = ExtResource("4_firstviewt")
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
@@ -32,7 +35,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("95_token_rect")
+script = ExtResource("5_tokenrect")
 token = &"background"
 
 [node name="SafeArea" type="MarginContainer" parent="."]
@@ -43,7 +46,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("90_safe")
+script = ExtResource("6_safearea")
 
 [node name="Content" type="Control" parent="SafeArea"]
 layout_mode = 2
@@ -56,44 +59,138 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 21
+mouse_filter = 2
+theme_override_constants/separation = 0
 
-[node name="TopBar" parent="SafeArea/Content/Layout" instance=ExtResource("20_top")]
-unique_name_in_owner = true
+[node name="TopBar" parent="SafeArea/Content/Layout" instance=ExtResource("7_topbar")]
 layout_mode = 2
-
-[node name="Scroll" type="ScrollContainer" parent="SafeArea/Content/Layout"]
 unique_name_in_owner = true
+
+[node name="Page" type="MarginContainer" parent="SafeArea/Content/Layout"]
 layout_mode = 2
 size_flags_vertical = 3
-vertical_scroll_mode = 0
+theme_override_constants/margin_left = 47
+theme_override_constants/margin_top = 36
+theme_override_constants/margin_right = 47
+theme_override_constants/margin_bottom = 42
+mouse_filter = 2
+script = ExtResource("8_pagecolumn")
 
-[node name="Margin" type="MarginContainer" parent="SafeArea/Content/Layout/Scroll"]
+[node name="Box" type="VBoxContainer" parent="SafeArea/Content/Layout/Page"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 36
+
+[node name="TitleStrip" type="PanelContainer" parent="SafeArea/Content/Layout/Page/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0,134)
+mouse_filter = 2
+theme_type_variation = &"TitleStripPanel"
+
+[node name="Title" type="Label" parent="SafeArea/Content/Layout/Page/Box/TitleStrip"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"StripTitleLabel"
+theme_override_font_sizes/font_size = 58
+text = "퍼즐 선택"
+
+[node name="NavBox" type="MarginContainer" parent="SafeArea/Content/Layout/Page/Box"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 0
+
+[node name="NavRow" type="HBoxContainer" parent="SafeArea/Content/Layout/Page/Box/NavBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0,132)
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="PrevButton" type="Button" parent="SafeArea/Content/Layout/Page/Box/NavBox/NavRow"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(229,132)
+theme_override_font_sizes/font_size = 45
+text = "이전"
+focus_mode = 0
+
+[node name="Count" type="HBoxContainer" parent="SafeArea/Content/Layout/Page/Box/NavBox/NavRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 3
 mouse_filter = 2
-theme_override_constants/margin_left = 262
-theme_override_constants/margin_right = 262
-
-[node name="Boards" type="HBoxContainer" parent="SafeArea/Content/Layout/Scroll/Margin"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 48
+theme_override_constants/separation = 14
 alignment = 1
 
-[node name="BottomNav" parent="SafeArea/Content/Layout" node_paths=PackedStringArray("top_bar") instance=ExtResource("21_bottom")]
-unique_name_in_owner = true
+[node name="CurrentLabel" type="Label" parent="SafeArea/Content/Layout/Page/Box/NavBox/NavRow/Count"]
 layout_mode = 2
-current = 6
+unique_name_in_owner = true
+size_flags_vertical = 4
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 63
+text = "1"
+
+[node name="TotalLabel" type="Label" parent="SafeArea/Content/Layout/Page/Box/NavBox/NavRow/Count"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_vertical = 4
+theme_type_variation = &"MutedLabel"
+theme_override_fonts/font = ExtResource("9_headingfon")
+theme_override_font_sizes/font_size = 63
+text = "/ 11"
+
+[node name="NextButton" type="Button" parent="SafeArea/Content/Layout/Page/Box/NavBox/NavRow"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(229,132)
+theme_override_font_sizes/font_size = 45
+text = "다음"
+focus_mode = 0
+
+[node name="Window" type="PanelContainer" parent="SafeArea/Content/Layout/Page/Box"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_vertical = 3
+mouse_filter = 2
+theme_type_variation = &"WindowPanel"
+
+[node name="Inner" type="PanelContainer" parent="SafeArea/Content/Layout/Page/Box/Window"]
+layout_mode = 2
+mouse_filter = 2
+clip_children = 2
+theme_type_variation = &"WindowInnerPanel"
+
+[node name="Pager" type="Control" parent="SafeArea/Content/Layout/Page/Box/Window/Inner"]
+layout_mode = 2
+unique_name_in_owner = true
+mouse_filter = 2
+script = ExtResource("10_puzzlepage")
+
+[node name="SwipeNote" type="Label" parent="SafeArea/Content/Layout/Page/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0,46)
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 35
+text = "좌우로 밀어 퍼즐 선택"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BottomNav" parent="SafeArea/Content/Layout" node_paths=PackedStringArray("top_bar") instance=ExtResource("11_bottomnav")]
+layout_mode = 2
+unique_name_in_owner = true
 top_bar = NodePath("../TopBar")
+current = 6
 
 [node name="PlayNavigator" type="Node" parent="."]
-script = ExtResource("5_nav")
+script = ExtResource("12_scenenavig")
 target_scene = "res://scenes/puzzle_play.tscn"
+transition = 5
 
-[node name="Spotlight" parent="." instance=ExtResource("80_spot")]
+[node name="Spotlight" parent="." instance=ExtResource("13_spotlighto")]
 
+[connection signal="scrolled" from="SafeArea/Content/Layout/Page/Box/Window/Inner/Pager" to="." method="_on_pager_scrolled"]
+[connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/NavBox/NavRow/PrevButton" to="SafeArea/Content/Layout/Page/Box/Window/Inner/Pager" method="_on_left_pressed"]
+[connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/NavBox/NavRow/NextButton" to="SafeArea/Content/Layout/Page/Box/Window/Inner/Pager" method="_on_right_pressed"]
 [connection signal="play_requested" from="." to="PlayNavigator" method="go"]
 [connection signal="tapped" from="Spotlight" to="." method="_on_spotlight_tapped"]

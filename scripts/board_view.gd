@@ -2,7 +2,7 @@ class_name BoardView
 extends Node2D
 ## 논리 Board를 따라 그리기만 하는 View (기획서 7.2). Board를 읽기만 하고 절대 변경하지 않는다.
 ## 보드는 이 노드의 원점을 중심으로 그려진다. 위치·크기는 board_area(레이아웃 Control)의 가운데에 맞추고,
-## 영역보다 크면 영역 안에 들어가도록 축소한다 (화면 비율·안전 영역 대응).
+## 영역보다 크면 영역 안에 들어가도록 축소하고, 넓은 화면(태블릿)에서는 max_scale까지 커진다 (화면 비율·안전 영역 대응).
 ## 연출은 HTML 판 연출과 같다 (E32, 수치는 BoardTheme Feedback 그룹): 이동 미끄러짐, 벽 튕김, 매치 = 깨진 블록이 커지며
 ## 밝아지고 사라짐 + 칸마다 색 파편 + 판 흔들림, 블록이 생기거나 색이 바뀌면 번쩍임(pop), 퍼즐을 깔면 내 칸에서 가까운 칸부터
 ## 튀어나옴. 효과 줄이기 옵션이면 흔들림·튕김·파편·번쩍임·튀어나옴을 모두 끄고 바로 그린다.
@@ -19,6 +19,9 @@ signal match_point(canvas_position: Vector2)
 @export var burst_scene: PackedScene
 ## 보드를 배치할 영역 (main.tscn의 GameLayout/.../BoardArea). 비어 있으면 현재 위치/크기를 유지.
 @export var board_area: Control
+## 영역이 넓을 때 디자인 크기보다 얼마나 커질 수 있는지 (1이면 커지지 않는다), 화면 양옆에 비워 두는 여백(px).
+@export var max_scale: float = 1.0
+@export var side_margin: float = 36.0
 
 ## 셀 좌표 → 그 칸을 표시하는 CellView. Board 이동 결과를 받을 때 함께 갱신한다.
 var _views: Dictionary[Vector2i, CellView] = {}
@@ -35,6 +38,8 @@ var _board_shake_tween: Tween
 var _reduce_motion: bool = false
 
 @onready var _cells: Node2D = $Cells
+## 칸을 감싸는 판 틀 (BoardTheme.board_frame_padding만큼 바깥, 0이면 숨김).
+@onready var _frame: Panel = $Frame
 ## 능력의 판 위 표시 (깃발·구역). 칸 위에 그린다.
 @onready var _marks: BoardMarksView = $Marks
 
@@ -119,8 +124,12 @@ func _fit_to_area() -> void:
 		return
 	var area: Rect2 = board_area.get_global_rect()
 	global_position = area.get_center()
-	var fit: float = minf(area.size.x, area.size.y) / board_extent()
-	scale = Vector2.ONE * clampf(fit, 0.0, 1.0)
+	var outer: float = board_extent() + theme_data.board_frame_padding * 2.0
+	_frame.visible = theme_data.board_frame_padding > 0.0
+	_frame.size = Vector2.ONE * outer
+	_frame.position = -_frame.size / 2.0
+	var fit: float = minf(area.size.x - side_margin * 2.0, area.size.y) / outer
+	scale = Vector2.ONE * clampf(fit, 0.0, max_scale)
 
 
 func _on_move_started(result: Board.MoveResult) -> void:

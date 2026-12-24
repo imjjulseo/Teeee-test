@@ -70,7 +70,7 @@ func test_roster_ids_in_order_1128j() -> void:
 func test_characters_as_specified() -> void:
 	# id: [이름, 능력 클래스, 캐릭터 족보, 캐릭터 색(HTML)]
 	var expected: Dictionary = {
-		&"gardener": ["정원사", "GrowAllAbility", [1], Color("C6F36B")],
+		&"gardener": ["정원사", "GrowAllAbility", [1], Color("379A43")],
 		&"alchemist": ["연금술사", "AlchemistAbility", [2, 0, 2], Color("E4DCFF")],
 		&"clock": ["시계공", "TimeStopAbility", [2, 3, 2], Color("F7E27A")],
 		&"gambler": ["도박사", "AllInAbility", [1, 1, 1], Color("56E6E6")],

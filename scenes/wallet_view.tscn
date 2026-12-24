@@ -1,46 +1,71 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/wallet_view.gd" id="1_wallet"]
-[ext_resource type="Resource" path="res://resources/ui_assets.tres" id="2_assets"]
+[ext_resource type="Script" path="res://scripts/wallet_view.gd" id="1_walletview"]
+[ext_resource type="Resource" path="res://resources/ui_assets.tres" id="2_uiassets"]
 
 [node name="WalletView" type="HBoxContainer"]
-size_flags_vertical = 4
-theme_override_constants/separation = 12
+mouse_filter = 2
+theme_override_constants/separation = 24
 alignment = 2
-script = ExtResource("1_wallet")
-assets = ExtResource("2_assets")
+script = ExtResource("1_walletview")
+assets = ExtResource("2_uiassets")
 
-[node name="CoinIcon" type="TextureRect" parent="."]
+[node name="Coins" type="PanelContainer" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(203,58)
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"WalletPanel"
+
+[node name="Box" type="HBoxContainer" parent="Coins"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="CoinIcon" type="TextureRect" parent="Coins/Box"]
+layout_mode = 2
 unique_name_in_owner = true
 visible = false
-layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="CoinAmount" type="Label" parent="."]
-unique_name_in_owner = true
+[node name="CoinAmount" type="Label" parent="Coins/Box"]
 layout_mode = 2
-theme_type_variation = &"AccentLabel"
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"WalletLabel"
 text = "● 0"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="Gap" type="Control" parent="."]
-custom_minimum_size = Vector2(12, 0)
+[node name="Diamonds" type="PanelContainer" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(203,58)
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"WalletPanel"
+
+[node name="Box" type="HBoxContainer" parent="Diamonds"]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 4
 
-[node name="DiamondIcon" type="TextureRect" parent="."]
+[node name="DiamondIcon" type="TextureRect" parent="Diamonds/Box"]
+layout_mode = 2
 unique_name_in_owner = true
 visible = false
-layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="DiamondAmount" type="Label" parent="."]
-unique_name_in_owner = true
+[node name="DiamondAmount" type="Label" parent="Diamonds/Box"]
 layout_mode = 2
-theme_type_variation = &"DiamondLabel"
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"WalletLabel"
 text = "◆ 0"
+horizontal_alignment = 1
+vertical_alignment = 1

@@ -19,6 +19,9 @@ const CONTROL_MODE_NAMES: Dictionary[ControlMode, String] = {
 const MAX_VOLUME: int = 100
 const MASTER_BUS: StringName = &"Master"
 
+## 소리를 끄기 전 볼륨 (다시 켤 때 돌아갈 값, 게임을 켜 둔 동안만 기억).
+static var _volume_before_mute: int = MAX_VOLUME
+
 var path: String
 var control_mode: ControlMode = ControlMode.SWIPE
 ## 마스터 볼륨 0~100. 모든 버스(SFX, BGM)가 Master로 모이므로 게임의 모든 소리에 적용된다.
@@ -55,6 +58,15 @@ func set_reduce_motion(enabled: bool) -> void:
 ## 값만 바꾼다 (0~100으로 자름). 저장은 save_master_volume(), 소리 반영은 apply_audio().
 func set_master_volume(volume: int) -> void:
 	master_volume = clampi(volume, 0, MAX_VOLUME)
+
+
+## 소리 끄기 ↔ 켜기: 끄면 0, 켜면 끄기 전 볼륨. 값만 바꾼다.
+func toggle_mute() -> void:
+	if master_volume > 0:
+		_volume_before_mute = master_volume
+		master_volume = 0
+	else:
+		master_volume = _volume_before_mute
 
 
 func save_master_volume() -> void:

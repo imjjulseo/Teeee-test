@@ -1,7 +1,7 @@
 class_name StatusPips
 extends Control
 ## 캐릭터 줄의 칸 표시 (남은 와일드·물방울·탄·스택 등, Ability.status_pips): 전체 칸 중 채운 칸을 캐릭터 색으로.
-## 칸은 가로로 긴 마디: 칸이 적으면 넓게(최대 pip_max_width), 많으면 pip_track_width 안에 들어가게 좁아진다.
+## 칸은 가로로 긴 마디: 칸이 적으면 넓게(최대 pip_max_width), 많거나 줄이 좁으면 자기 너비(최대 pip_track_width) 안에 들어가게 좁아진다.
 ## 채운 칸이 늘면 새로 찬 칸이 커졌다 돌아온다 (효과 줄이기면 바로). 로직을 읽기만 한다.
 
 @export var theme_data: BoardTheme
@@ -32,8 +32,8 @@ func show_pips(p_filled: int, p_total: int) -> void:
 	filled = p_filled
 	total = p_total
 	visible = total > 0
-	# 높이는 칸 높이만 (새로 찬 칸이 커질 때는 줄 밖으로 살짝 넘쳐 그린다)
-	custom_minimum_size = Vector2(maxf((pip_width() + theme_data.pip_gap) * total - theme_data.pip_gap, 0.0), theme_data.pip_size)
+	# 가장 좁을 때의 크기. 높이는 칸 높이만 (새로 찬 칸이 커질 때는 줄 밖으로 살짝 넘쳐 그린다)
+	custom_minimum_size = Vector2(maxf((theme_data.pip_min_width + theme_data.pip_gap) * total - theme_data.pip_gap, 0.0), theme_data.pip_size)
 	if grew and not _reduce_motion and is_inside_tree():
 		_pop_index = filled - 1
 		if _pop_tween != null and _pop_tween.is_valid():
@@ -45,12 +45,13 @@ func show_pips(p_filled: int, p_total: int) -> void:
 	queue_redraw()
 
 
-## 칸 하나의 너비 (칸 수에 따라).
+## 칸 하나의 너비 (칸 수와 줄 너비에 따라).
 func pip_width() -> float:
 	if total <= 0:
 		return theme_data.pip_max_width
-	var fit: float = (theme_data.pip_track_width + theme_data.pip_gap) / total - theme_data.pip_gap
-	return clampf(fit, theme_data.pip_size * 0.5, theme_data.pip_max_width)
+	var track: float = minf(theme_data.pip_track_width, maxf(size.x, custom_minimum_size.x))
+	var fit: float = (track + theme_data.pip_gap) / total - theme_data.pip_gap
+	return clampf(fit, theme_data.pip_min_width, theme_data.pip_max_width)
 
 
 func _set_pop(value: float) -> void:

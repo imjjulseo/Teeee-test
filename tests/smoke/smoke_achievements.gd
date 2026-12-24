@@ -64,7 +64,7 @@ func _tick_result() -> void:
 		2:
 			if step_time > 1.5:  # 보유 코인이 차오른 뒤
 				var result: ResultPanel = node("ResultPanel")
-				expect((result.get_node("%CoinLabel") as Label).text == "보유 코인 ● %d" % _result_ready_coins, "coins without achievement rewards until claimed (%s)" % (result.get_node("%CoinLabel") as Label).text)
+				expect((result.get_node("%CoinLabel") as Label).text == NumberText.with_commas(_result_ready_coins), "coins without achievement rewards until claimed (%s)" % (result.get_node("%CoinLabel") as Label).text)
 				shot("result")
 				click_control(result.get_node("%MainMenuButton"))
 				controller = null
@@ -79,7 +79,7 @@ func _tick_result() -> void:
 				var screen: AchievementsScreen = current_scene as AchievementsScreen
 				expect(screen.common_rows().size() == 14 and screen.hidden_rows().size() == 3, "14 common (12/06) + 3 hidden")
 				var games: AchievementRow = screen.common_rows()[3]
-				expect(games.shown_name() == "단골 II" and games.shown_value() == "10 / 100" and not games.claim_button().visible, "record only: next tier at once, no reward chip (E50) (%s %s)" % [games.shown_name(), games.shown_value()])
+				expect(games.shown_name() == "단골 II" and games.shown_value() == "10 / 100" and games.claim_button().disabled, "record only: next tier at once, no reward chip (E50) (%s %s)" % [games.shown_name(), games.shown_value()])
 				expect(screen.hidden_rows()[0].shown_name() == "양손 쓰기" and not screen.hidden_rows()[0].can_claim(), "hidden conditions are shown (E42)")
 				shot("achievements")
 				click_control(node("%CharacterTab"))
@@ -130,7 +130,7 @@ func _tick_character_tab() -> void:
 				var rows: Array[AchievementRow] = groups[0].rows()
 				expect(rows.size() == 3, "three tiers")
 				if rows.size() == 3:
-					expect(rows[0].shown_value() == "달성", "입문 done")
+					expect(rows[0].can_claim(), "입문 done")
 					expect(rows[1].shown_value() == "6 / 15", "숙련 progress (%s)" % rows[1].shown_value())
 					expect(rows[2].shown_value() == "" and rows[2].modulate.a < 1.0, "극한 locked (dimmed, no text)")
 					expect(rows[1].shown_reward() == "● 150" and not rows[1].can_claim(), "reward chip waits dimmed")
@@ -174,7 +174,7 @@ func _tick_trial() -> void:
 				next_step()
 		1:
 			if step_time > 0.3:
-				click_control(node("PauseOverlay/Center/MainMenuButton"))
+				click_control(node("PauseOverlay/%MainMenuButton"))
 				controller = null
 				next_step()
 		2:
