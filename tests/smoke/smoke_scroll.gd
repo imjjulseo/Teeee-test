@@ -31,6 +31,7 @@ func _setup() -> void:
 		"puzzle":
 			change_scene_to_file("res://scenes/puzzle_menu.tscn")
 		"options":
+			SafeArea.debug_insets = Vector4(0, 200, 0, 100)  # 방향키 줄이 빠져(E63) 9:16에서도 창에 다 들어간다 → 노치만큼 줄여 스크롤이 생기게
 			change_scene_to_file("res://scenes/options.tscn")
 		"achievements":
 			change_scene_to_file("res://scenes/achievements.tscn")
@@ -62,7 +63,7 @@ func _pick() -> void:
 			_axis = Vector2.LEFT
 		"options":
 			_scroll = node("SafeArea/Content/Page/Window/Box/Clip/Scroll")
-			_target = node("%QuickOptions/%DpadButton")  # 끌어도 패드로 바뀌면 안 된다
+			_target = node("%QuickOptions/%ReduceMotionToggle")  # 끌어도 옵션이 바뀌면 안 된다
 		"achievements":  # 공통 업적이 없어(1128j) 일반 탭은 짧다 → 긴 캐릭터 탭에서 본다
 			_scroll = node("%CharacterScroll")
 			_target = (current_scene as AchievementsScreen).character_groups()[0].rows()[1]
@@ -163,7 +164,7 @@ func _expect_no_press() -> void:
 		"shop":
 			expect(not (node("%CharacterSheet") as Control).visible, "the card did not open")
 		"options":
-			expect(OptionsStore.new().control_mode == OptionsStore.ControlMode.SWIPE, "the button did not change the option")
+			expect(not OptionsStore.new().reduce_motion, "the button did not change the option")
 
 
 func _tick_tap() -> void:

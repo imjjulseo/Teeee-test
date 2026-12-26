@@ -218,6 +218,7 @@ func test_main_menu_locks_follow_the_flow() -> void:
 	for entry: MenuUnlocks.Entry in [MenuUnlocks.Entry.LEVEL, MenuUnlocks.Entry.SHOP, MenuUnlocks.Entry.CHARACTERS, MenuUnlocks.Entry.ACHIEVEMENTS]:
 		assert_false(menu.is_entry_enabled(entry), "entry %d locked before the tutorial" % entry)
 	assert_eq(menu.highlighted_entry(), MenuUnlocks.Entry.START)
+	assert_true(menu.is_entry_enabled(MenuUnlocks.Entry.START), "the glowing button works")
 	menu.free()
 	var store: TutorialStore = TutorialStore.new(TEST_SAVE)
 	store.complete_rule_tutorial()

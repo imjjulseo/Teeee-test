@@ -2,7 +2,7 @@ class_name GameController
 extends Node
 ## 순수 로직 GameFlow(상태 머신)를 소유하고 단조 시계(Time.get_ticks_usec) 기준 누적 시간으로 진행시킨다.
 ## 입력/버튼은 main.tscn의 연결로 받고, 결과는 View 종류별 채널로 알린다 (View는 상태를 바꾸지 않는다):
-##   BoardChannel → 보드 화면 / HudChannel → HUD / FlowChannel → 흐름(오버레이·입력·방향키·씬 전환)
+##   BoardChannel → 보드 화면 / HudChannel → HUD / FlowChannel → 흐름(오버레이·입력·씬 전환)
 ## 채널은 main.tscn에서 이 노드의 자식이며, 각 View는 자기 채널만 구독한다.
 
 @export var config: GameConfig
@@ -291,6 +291,9 @@ func _stage_config() -> GameConfig:
 		return tutorial_director.tutorial.apply_to(config)
 	var stage: BoardStage = progression.stage_for_level(_progress.level)
 	var staged: GameConfig = stage.apply_to(config) if stage != null else config
+	if _character != null and _character.colors_needed() > staged.color_count:
+		staged = staged.duplicate() as GameConfig  # 3색 단계에 없는 색이 캐릭터 족보에 있으면 그 색까지 넣는다 (E62)
+		staged.color_count = _character.colors_needed()
 	if _lesson_pending:  # 캐릭터 튜토리얼은 캐릭터마다 정한 시작 판 (E55)
 		staged = staged.duplicate() as GameConfig
 		staged.initial_seed = tutorial_director.lesson_seed(_character.id)
@@ -304,11 +307,6 @@ func _stage_config() -> GameConfig:
 func _on_pause_requested() -> void:
 	if is_running():
 		_flow.toggle_pause()
-
-
-## 일시정지 화면에서 조작 방법을 바꿨다 (E40): 지금 판에 바로 반영. 규칙 튜토리얼은 스와이프 그대로 (저장은 됨).
-func _on_control_mode_changed(mode: OptionsStore.ControlMode) -> void:
-	flow_channel.control_mode_ready.emit(OptionsStore.ControlMode.SWIPE if _tutorial else mode)
 
 
 ## 일시정지 화면에서 효과 줄이기를 바꿨다 (E40).
@@ -339,8 +337,6 @@ func _on_quit_to_menu_requested() -> void:
 ## 모든 노드의 _ready 이후 첫 판을 시작해, 연결된 View/HUD가 초기 signal을 받게 한다.
 func _start() -> void:
 	var options: OptionsStore = OptionsStore.new(save_path)
-	# 규칙 튜토리얼은 스와이프로 가르친다 (키보드는 그대로)
-	flow_channel.control_mode_ready.emit(OptionsStore.ControlMode.SWIPE if _tutorial else options.control_mode)
 	flow_channel.reduce_motion_ready.emit(options.reduce_motion)
 	_last_ticks_usec = Time.get_ticks_usec()
 	_flow.start_new_game()
@@ -401,11 +397,10 @@ func _log_playtest(end: String) -> void:
 	var context: PlaytestLog.Context = PlaytestLog.Context.new()
 	context.account_level = _run_level
 	context.board_stage = progression.stage_number(_run_level)
-	context.control = OptionsStore.ControlMode.find_key(OptionsStore.new(save_path).control_mode).to_lower()
 	PlaytestLog.append(PlaytestLog.row_for(_flow.session, character_id, end, "", context))
 
 
-## 결과 화면 보상 목록 줄 [이름, 보상]: ["업적 블록 부수기 I", "업적에서 받기"], 히든 업적은 ["업적 돌머리", "히든 캐릭터"].
+## 결과 화면 보상 목록 줄 [이름, 보상]: ["업적 돌머리", "업적에서 받기"], 보상 없는 업적은 ["업적 블록 부수기 I", "달성"].
 static func achievement_lines(completions: Array[AchievementTracker.Completion]) -> Array[PackedStringArray]:
 	var lines: Array[PackedStringArray] = []
 	for completion: AchievementTracker.Completion in completions:

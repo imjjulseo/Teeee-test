@@ -83,5 +83,13 @@ func highlighted_entry() -> int:
 	return HIGHLIGHT[stage()]
 
 
+## 지금 누를 수 있는 메뉴 버튼인지: 열려 있고, 안내 중(빛나는 버튼이 있다)이면 그 버튼만 (E62). 설정은 늘 누를 수 있다.
+func allows(entry: MenuUnlocks.Entry) -> bool:
+	if entry == MenuUnlocks.Entry.OPTIONS:
+		return true
+	var target: int = highlighted_entry()
+	return unlocks().is_open(entry) and (target < 0 or target == entry)
+
+
 func _first_games_done() -> bool:
 	return store.done and store.flow == TutorialStore.Flow.FIRST_GAMES and games_played >= games_before_gacha

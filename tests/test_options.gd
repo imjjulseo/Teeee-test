@@ -1,14 +1,7 @@
 extends "res://tests/framework/test_case.gd"
-## 옵션: 조작 방법(스와이프 / 가상 방향키) 저장, 입력 라우팅, 가상 방향키.
-## 입력 라우팅은 main.tscn의 실제 연결(FlowChannel → InputRouter·VirtualDpad, VirtualDpad → InputRouter)을
-## 그대로 이어 붙여, 원래 signal(조작 방법 알림, 방향키 버튼 누름)을 보내서 확인한다.
+## 옵션(마스터 볼륨, 효과 줄이기) 저장과 설정 화면, 입력 라우팅(스와이프 + 키보드).
 
 const TEST_SAVE: String = "user://test_options_save.cfg"
-const Mode = OptionsStore.ControlMode
-const SceneWiring = preload("res://tests/framework/scene_wiring.gd")
-const DPAD_BUTTONS: Dictionary = {
-	"Up": Vector2i.UP, "Down": Vector2i.DOWN, "Left": Vector2i.LEFT, "Right": Vector2i.RIGHT,
-}
 
 
 func _clean() -> void:
@@ -16,27 +9,10 @@ func _clean() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 
 
-## main.tscn처럼 연결된 입력 부분: { router, pad, flow }. 게임 시작 시처럼 조작 방법을 알린다.
-func _rig(mode: OptionsStore.ControlMode) -> Dictionary:
+func _router() -> InputRouter:
 	var router: InputRouter = InputRouter.new()
 	router.config = make_config()
-	var pad: VirtualDpad = (load("res://scenes/virtual_dpad.tscn") as PackedScene).instantiate() as VirtualDpad
-	var flow: FlowChannel = FlowChannel.new()
-	var wired: int = SceneWiring.connect_like("res://scenes/main.tscn", {
-		"InputRouter": router, "VirtualDpad": pad, "GameController/FlowChannel": flow,
-	})
-	assert_eq(wired, 5, "control_mode → router, control_mode → pad, pad → router (press, hold, release)")
-	flow.control_mode_ready.emit(mode)
-	return {"router": router, "pad": pad, "flow": flow}
-
-
-func _free(rig: Dictionary) -> void:
-	for key: String in rig:
-		(rig[key] as Node).free()
-
-
-func _press_dpad(rig: Dictionary, button: String) -> void:
-	((rig["pad"] as Node).get_node("SafeArea/Content/Pad/" + button) as Button).button_down.emit()
+	return router
 
 
 func _touch(pos: Vector2, pressed: bool) -> InputEventScreenTouch:
@@ -77,108 +53,26 @@ func _swipe_right(router: InputRouter) -> void:
 
 # --- 저장 -------------------------------------------------------------------
 
-func test_default_is_swipe_and_selection_persists() -> void:
-	_clean()
-	assert_eq(OptionsStore.new(TEST_SAVE).control_mode, Mode.SWIPE)
-	OptionsStore.new(TEST_SAVE).set_control_mode(Mode.DPAD)
-	assert_eq(OptionsStore.new(TEST_SAVE).control_mode, Mode.DPAD, "reloaded from disk")
-	OptionsStore.new(TEST_SAVE).set_control_mode(Mode.SWIPE)
-	assert_eq(OptionsStore.new(TEST_SAVE).control_mode, Mode.SWIPE)
-	_clean()
-
-
 func test_options_keep_other_save_keys() -> void:
 	_clean()
 	BestScoreStore.new(TEST_SAVE).submit(700)
 	CharacterStore.new(TEST_SAVE).select(&"joker")
-	OptionsStore.new(TEST_SAVE).set_control_mode(Mode.DPAD)
+	OptionsStore.new(TEST_SAVE).set_reduce_motion(true)
 	assert_eq(BestScoreStore.new(TEST_SAVE).best, 700)
 	assert_eq(CharacterStore.new(TEST_SAVE).selected_id, &"joker")
 	BestScoreStore.new(TEST_SAVE).submit(900)
-	assert_eq(OptionsStore.new(TEST_SAVE).control_mode, Mode.DPAD, "kept after other saves")
+	assert_true(OptionsStore.new(TEST_SAVE).reduce_motion, "kept after other saves")
 	_clean()
 
 
-func test_invalid_saved_value_falls_back_to_swipe() -> void:
-	_clean()
-	var file: ConfigFile = ConfigFile.new()
-	file.set_value("options", "control_mode", "telepathy")
-	file.save(TEST_SAVE)
-	assert_eq(OptionsStore.new(TEST_SAVE).control_mode, Mode.SWIPE)
-	_clean()
+# --- 입력 라우팅 -----------------------------------------------------------------
 
-
-# --- 입력 라우팅 (main.tscn 연결 그대로) ------------------------------------------
-
-func test_swipe_mode_accepts_swipe_and_ignores_dpad() -> void:
-	var rig: Dictionary = _rig(Mode.SWIPE)
-	var router: InputRouter = rig["router"]
-	assert_eq(_frame(router, _swipe_right.bind(router)), [Vector2i.RIGHT] as Array[Vector2i], "swipe works")
-	assert_eq(_frame(router, _press_dpad.bind(rig, "Up")).size(), 0, "virtual pad ignored in swipe mode")
-	assert_false((rig["pad"] as CanvasLayer).visible, "pad hidden")
-	_free(rig)
-
-
-func test_dpad_mode_accepts_dpad_and_ignores_swipe() -> void:
-	var rig: Dictionary = _rig(Mode.DPAD)
-	var router: InputRouter = rig["router"]
-	assert_true((rig["pad"] as CanvasLayer).visible, "pad shown")
-	assert_eq(_frame(router, _swipe_right.bind(router)).size(), 0, "swipe ignored in dpad mode")
-	for button: String in DPAD_BUTTONS:
-		assert_eq(_frame(router, _press_dpad.bind(rig, button)), [DPAD_BUTTONS[button]] as Array[Vector2i], "pad %s" % button)
-	_free(rig)
-
-
-func test_keyboard_works_in_both_modes() -> void:
-	for mode: OptionsStore.ControlMode in [Mode.SWIPE, Mode.DPAD]:
-		var rig: Dictionary = _rig(mode)
-		var router: InputRouter = rig["router"]
-		var got: Array[Vector2i] = _frame(router, func() -> void: router.handle_input(_key(KEY_W)))
-		assert_eq(got, [Vector2i.UP] as Array[Vector2i], "mode %d" % mode)
-		_free(rig)
-
-
-func test_dpad_sends_every_press_in_order() -> void:
-	var rig: Dictionary = _rig(Mode.DPAD)
-	var got: Array[Vector2i] = _frame(rig["router"], func() -> void:
-		_press_dpad(rig, "Up")
-		_press_dpad(rig, "Left"))
-	assert_eq(got, [Vector2i.UP, Vector2i.LEFT] as Array[Vector2i], "nothing is merged (E4)")
-	_free(rig)
-
-
-func test_dpad_tracks_the_held_button_until_release() -> void:
-	var rig: Dictionary = _rig(Mode.DPAD)
-	var pad: VirtualDpad = rig["pad"]
-	_press_dpad(rig, "Right")
-	assert_eq(pad.held_direction(), Vector2i.RIGHT, "held → repeats (timing checked in the smoke test)")
-	(pad.get_node("SafeArea/Content/Pad/Right") as Button).button_up.emit()
-	assert_eq(pad.held_direction(), Vector2i.ZERO, "released → stops")
-	_free(rig)
-
-
-func test_switching_mode_resets_swipe_tracking() -> void:
-	var rig: Dictionary = _rig(Mode.SWIPE)
-	var router: InputRouter = rig["router"]
-	router.handle_input(_touch(Vector2(100, 600), true))  # 손가락을 댄 채로
-	(rig["flow"] as FlowChannel).control_mode_ready.emit(Mode.SWIPE)  # 새 판 시작 알림
-	var got: Array[Vector2i] = _frame(router, func() -> void: router.handle_input(_drag(Vector2(300, 600))))
-	assert_eq(got.size(), 0, "stale touch from before the mode notice is not a swipe")
-	_free(rig)
-
-
-# --- 가상 방향키 --------------------------------------------------------------
-
-func test_virtual_dpad_buttons_emit_on_press_and_do_not_take_focus() -> void:
-	var pad: VirtualDpad = (load("res://scenes/virtual_dpad.tscn") as PackedScene).instantiate() as VirtualDpad
-	var got: Array[Vector2i] = []
-	pad.direction_pressed.connect(func(dir: Vector2i) -> void: got.append(dir))
-	for button: String in DPAD_BUTTONS:
-		(pad.get_node("SafeArea/Content/Pad/" + button) as Button).button_down.emit()
-	assert_eq(got, [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT] as Array[Vector2i])
-	for button: String in DPAD_BUTTONS:
-		assert_eq((pad.get_node("SafeArea/Content/Pad/" + button) as Button).focus_mode, Control.FOCUS_NONE, "%s must not steal arrow keys" % button)
-	pad.free()
+func test_swipe_and_keyboard_both_move() -> void:
+	var router: InputRouter = _router()
+	assert_eq(_frame(router, _swipe_right.bind(router)), [Vector2i.RIGHT] as Array[Vector2i], "swipe")
+	for key: Key in [KEY_W, KEY_UP]:
+		assert_eq(_frame(router, func() -> void: router.handle_input(_key(key))), [Vector2i.UP] as Array[Vector2i], "keyboard stays (E63)")
+	router.free()
 
 
 # --- 마스터 볼륨 ----------------------------------------------------------------
@@ -224,7 +118,7 @@ func test_master_volume_defaults_to_100_and_persists() -> void:
 	store.set_master_volume(35)
 	store.save_master_volume()
 	assert_eq(OptionsStore.new(TEST_SAVE).master_volume, 35, "reloaded from disk")
-	assert_eq(OptionsStore.new(TEST_SAVE).control_mode, Mode.SWIPE, "other option untouched")
+	assert_false(OptionsStore.new(TEST_SAVE).reduce_motion, "other option untouched")
 
 
 func test_master_volume_is_clamped_and_bad_saved_values_are_ignored() -> void:
@@ -392,19 +286,11 @@ func _open_quick() -> QuickOptions:
 func test_quick_options_save_and_announce_changes() -> void:
 	_clean()
 	var quick: QuickOptions = _open_quick()
-	var modes: Array[int] = []
 	var motions: Array[bool] = []
-	quick.control_mode_changed.connect(func(mode: OptionsStore.ControlMode) -> void: modes.append(mode))
 	quick.reduce_motion_changed.connect(func(enabled: bool) -> void: motions.append(enabled))
-	(quick.get_node("%DpadButton") as Button).pressed.emit()
-	(quick.get_node("%DpadButton") as Button).pressed.emit()
 	(quick.get_node("%ReduceMotionToggle") as Button).toggled.emit(true)
-	assert_eq(modes, [Mode.DPAD] as Array[int], "announced once (the second press changes nothing)")
 	assert_eq(motions, [true] as Array[bool])
-	assert_true((quick.get_node("%DpadButton") as Button).button_pressed)
-	assert_false((quick.get_node("%SwipeButton") as Button).button_pressed)
-	var saved: OptionsStore = OptionsStore.new(TEST_SAVE)
-	assert_eq([saved.control_mode, saved.reduce_motion], [Mode.DPAD, true], "saved right away")
+	assert_true(OptionsStore.new(TEST_SAVE).reduce_motion, "saved right away")
 	quick.free()
 	_clean()
 
@@ -445,13 +331,13 @@ func test_pause_overlay_opens_settings_and_forwards_changes() -> void:
 	SaveData.path_override = TEST_SAVE
 	var overlay: PauseOverlay = (load("res://scenes/pause_overlay.tscn") as PackedScene).instantiate() as PauseOverlay
 	overlay.propagate_notification(Node.NOTIFICATION_READY)
-	var modes: Array[int] = []
-	overlay.control_mode_changed.connect(func(mode: OptionsStore.ControlMode) -> void: modes.append(mode))
+	var motions: Array[bool] = []
+	overlay.reduce_motion_changed.connect(func(enabled: bool) -> void: motions.append(enabled))
 	assert_false(overlay.is_options_open())
 	(overlay.get_node("%OptionsButton") as Button).pressed.emit()
 	assert_true(overlay.is_options_open(), "settings replace the pause buttons")
-	(overlay.get_node("%QuickOptions/%DpadButton") as Button).pressed.emit()
-	assert_eq(modes, [Mode.DPAD] as Array[int], "the change leaves the overlay as a signal")
+	(overlay.get_node("%QuickOptions/%ReduceMotionToggle") as Button).toggled.emit(true)
+	assert_eq(motions, [true] as Array[bool], "the change leaves the overlay as a signal")
 	(overlay.get_node("%BackButton") as Button).pressed.emit()
 	assert_false(overlay.is_options_open())
 	overlay.free()

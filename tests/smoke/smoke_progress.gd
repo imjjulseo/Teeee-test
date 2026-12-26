@@ -7,13 +7,13 @@ extends "res://tests/smoke/smoke_base.gd"
 ## - timeout : 부활 창에서 아무것도 안 누르면 게이지가 줄고 시간이 다 되면 결과, 다이아 그대로
 ## - boost   : 경험치 2배 충전 2개 → 결과의 버튼 실제 클릭 → 경험치를 한 번 더, 충전 1개, 버튼 꺼짐 → 메인에 채워진 칸 1개
 ## - claim   : 메뉴의 받기 표시 → 레벨 보상 화면에서 눌러서 받기
+## - green   : Lv1(3색 단계)에서 시계공 체험 → 캐릭터 족보의 초록이 판에 있다 (E62)
 ## - debug   : 설정의 디버그(개발 빌드) 실제 클릭 → 재화 지급이 저장됨
 
 var _score_before: int = 0
 
 
 func _setup() -> void:
-	OptionsStore.new().set_control_mode(OptionsStore.ControlMode.SWIPE)
 	match mode:
 		"stage":
 			keep_stages = true
@@ -36,6 +36,10 @@ func _setup() -> void:
 		"claim":
 			ProgressStore.new().set_level(10)
 			change_scene_to_file("res://scenes/main_menu.tscn")
+		"green":
+			keep_stages = true
+			TrialRequest.character_id = &"clock"
+			change_scene_to_file("res://scenes/main.tscn")
 		"debug":
 			change_scene_to_file("res://scenes/options.tscn")
 
@@ -54,12 +58,24 @@ func _tick() -> void:
 			_tick_boost()
 		"claim":
 			_tick_claim()
+		"green":
+			_tick_green()
 		"debug":
 			_tick_debug()
 
 
 func _result() -> ResultPanel:
 	return node("ResultPanel") as ResultPanel
+
+
+func _tick_green() -> void:
+	if step == 0 and session() != null and step_time > 0.6:
+		expect(ProgressStore.new().level == 1 and controller.is_lesson(), "Lv1 trial of the clock")
+		expect(session().get_config().color_count == 4, "the board has every color of the character recipe")
+		expect(session().board.color_counts(4)[3] > 0, "green blocks on the board")
+		expect(session().recipes.slot_count() == 2, "the rest of the Lv1 stage stays")
+		shot("green")
+		finish()
 
 
 func _tick_stage() -> void:

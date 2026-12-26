@@ -1,6 +1,6 @@
 extends "res://tests/smoke/smoke_base.gd"
 ## 화면 비율·안전 영역별 배치. 창 크기는 --resolution으로 준다. 모드: plain | notch (가상 노치 위 90 / 아래 40)
-## 조작은 가상 방향키(가장 빡빡한 배치)로 확인한다. wide = 태블릿 + 스와이프의 넓은 배치 (판이 커지고 캐릭터 줄·안내 칸이 판 아래, E60).
+## wide = 태블릿의 넓은 배치 (판이 커지고 캐릭터 줄·안내 칸이 판 아래, E60).
 ## 예: godot --path . --resolution 360x780 -s tests/smoke/smoke_layout.gd -- notch
 
 const NOTCH: Vector4 = Vector4(0, 135, 0, 60)
@@ -12,7 +12,6 @@ func _setup() -> void:
 	if mode == "wide":
 		ProgressStore.new().unlock(&"joker")  # 족보 다섯 칸 + 와일드 칸: 줄이 가장 길다
 		CharacterStore.new().select(&"joker")
-	OptionsStore.new().set_control_mode(OptionsStore.ControlMode.SWIPE if mode == "wide" else OptionsStore.ControlMode.DPAD)
 	change_scene_to_file("res://scenes/main.tscn")
 
 
@@ -132,19 +131,16 @@ func _check_game() -> void:
 	var half: float = board.board_extent() * board.scale.x / 2.0
 	var board_rect: Rect2 = Rect2(board.global_position - Vector2.ONE * half, Vector2.ONE * half * 2.0)
 	var recipes: Rect2 = (node("Hud/%Recipes") as Control).get_global_rect()
-	var pad: Rect2 = (node("VirtualDpad/SafeArea/Content/Pad") as Control).get_global_rect()
+	var hint: Rect2 = (node("Hud/%HintPanel") as Control).get_global_rect()
 	var area: Rect2 = (node("LayoutLayer/GameLayout/SafeArea/Column/BoardArea") as Control).get_global_rect()
 	print("  viewport %s board %s scale %.2f" % [vp, board_rect, board.scale.x])
 	expect(board.scale.x > 0.5, "board visible (scale %.2f)" % board.scale.x)
 	expect(absf(board.global_position.x - vp.x / 2.0) < 1.0, "board centered")
 	expect(area.grow(0.5).encloses(board_rect), "board inside BoardArea")
 	expect(board_rect.position.y >= recipes.end.y, "board below recipes")
-	expect(board_rect.end.y <= pad.position.y, "board above d-pad")
-	expect(absf(pad.get_center().x - vp.x / 2.0) < 1.0, "d-pad centered")
+	expect(board_rect.end.y <= hint.position.y, "board above the hint panel")
 	_inside_safe("Hud/%PauseButton", "pause button")
 	_inside_safe("Hud/%Records", "score/coins/time")
 	_inside_safe("Hud/SafeArea/Content/MessageLabel", "message line")
-	var message: Rect2 = (node("Hud/SafeArea/Content/MessageLabel") as Control).get_global_rect()
-	expect(message.position.y >= pad.end.y, "message line below the d-pad")
 	_inside_safe("Hud/%Recipes", "recipes")
-	_inside_safe("VirtualDpad/SafeArea/Content/Pad", "d-pad")
+	_inside_safe("Hud/%HintPanel", "hint panel")

@@ -78,6 +78,7 @@ func open(p_mode: Mode, head: String, text: String, holes: Array[Rect2], button_
 	_segments.show_progress(0, 0)
 	if not was_open:
 		_fade_in()
+	_caption.visible = true
 	_caption.theme_type_variation = &"TaskPanel" if mode == Mode.ACT else &"CaptionPanel"
 	if mode == Mode.ACT and head.is_empty():
 		head = act_head
@@ -113,6 +114,18 @@ func _caption_in() -> void:
 		_caption.offset_top = home + rise * (1.0 - e)
 		_caption.offset_bottom = home + rise * (1.0 - e)
 		_caption.modulate.a = e, KeyframeAnim.EASE)
+
+
+## 설명 칸 없이 화면을 어둡게 하고 holes만 밝힌다 (메인의 튜토리얼 안내: 지금 누를 버튼, E62). 손은 막지 않는다 — 버튼은 주인이 잠근다.
+func light(holes: Array[Rect2]) -> void:
+	mode = Mode.ACT
+	if not visible:
+		_fade_in()
+	visible = true
+	_blocker.visible = false
+	_caption.visible = false
+	_skip.visible = false
+	update_holes(holes)
 
 
 ## 눌러야 할 버튼 밖을 눌렀다: 버튼이 살짝 커졌다 돌아온다 (HTML tnudge 0.3초, 30%에 1.06배).

@@ -13,8 +13,8 @@ extends RefCounted
 class Context:
 	var account_level: int = 0
 	var board_stage: int = 0
-	## 조작 방법 (OptionsStore.ControlMode 이름 소문자: "swipe" / "dpad").
-	var control: String = ""
+	## 조작 방법. 방향키 조작을 없앤 뒤로는 늘 "swipe" (E63, 옛 기록과 열을 맞추려고 남김).
+	var control: String = "swipe"
 
 const DEFAULT_PATH: String = "user://playtest_log.csv"
 ## end 값: 결과 화면까지 간 판 / 일시정지에서 메뉴로 나간 판.

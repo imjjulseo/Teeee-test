@@ -8,7 +8,6 @@ signal resume_requested
 signal restart_requested
 signal main_menu_requested
 ## 일시정지 중에 설정을 바꿨다 (GameController가 지금 판에 반영).
-signal control_mode_changed(mode: OptionsStore.ControlMode)
 signal reduce_motion_changed(enabled: bool)
 
 @onready var _menu: Control = $Center
@@ -71,10 +70,6 @@ func _show_sound() -> void:
 	var on: bool = OptionsStore.new().master_volume > 0
 	_sound_button.set_pressed_no_signal(on)
 	_sound_button.text = "소리 켬" if on else "소리 끔"
-
-
-func _on_control_mode_changed(mode: OptionsStore.ControlMode) -> void:
-	control_mode_changed.emit(mode)
 
 
 func _on_reduce_motion_changed(enabled: bool) -> void:

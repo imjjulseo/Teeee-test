@@ -26,7 +26,6 @@ $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $runs = @(
     @{ Script = "smoke_flow.gd"; Args = @("result") },
     @{ Script = "smoke_flow.gd"; Args = @("abandon") },
-    @{ Script = "smoke_input.gd"; Args = @("dpad") },
     @{ Script = "smoke_input.gd"; Args = @("swipe") },
     @{ Script = "smoke_swipe_soak.gd"; Args = @("run") },
     @{ Script = "smoke_debug.gd"; Args = @("replay") },
@@ -82,6 +81,7 @@ $runs = @(
     @{ Script = "smoke_deal.gd"; Args = @("reduce") },
     @{ Script = "smoke_progress.gd"; Args = @("claim") },
     @{ Script = "smoke_progress.gd"; Args = @("boost") },
+    @{ Script = "smoke_progress.gd"; Args = @("green") },
     @{ Script = "smoke_shop.gd"; Args = @("trial_back") },
     @{ Script = "smoke_scroll.gd"; Args = @("level") },
     @{ Script = "smoke_scroll.gd"; Args = @("characters") },
@@ -104,6 +104,7 @@ $runs = @(
     @{ Script = "smoke_shop.gd"; Args = @("reduce") },
     @{ Script = "smoke_achievements.gd"; Args = @("result") },
     @{ Script = "smoke_achievements.gd"; Args = @("sheet") },
+    @{ Script = "smoke_achievements.gd"; Args = @("hidden") },
     @{ Script = "smoke_achievements.gd"; Args = @("trial") },
     @{ Script = "smoke_puzzle.gd"; Args = @("menu") },
     @{ Script = "smoke_puzzle.gd"; Args = @("board") },

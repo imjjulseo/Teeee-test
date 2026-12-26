@@ -4,7 +4,7 @@ extends Control
 ## - 뽑기: 머신 단계, 상자(누르거나 "뽑기"), 등급 확률. 광고 보상은 자리가 정해질 때까지 숨긴다 (%AdButton).
 ## - 선택: 등급 구역(ShopGradeSection, 씬에 등급마다): 머리줄, 선택권 수·[사용]·[합성], 그 등급 캐릭터 카드 (E37·E38).
 ##   카드 아래에 가격(◆ 80) · 선택([사용]이 켜졌을 때) · 보유. 누르면 캐릭터 설명창(CharacterSheet.open_for_shop)이 열리고 장착 자리에 구매 자리.
-##   합성·구매·선택권 사용은 ConfirmDialog로 묻는다.
+##   합성·구매·선택권 사용은 ConfirmDialog로 묻고, 캐릭터를 얻으면 뽑기와 같은 획득 카드(GachaReveal)를 보인다 (E62).
 ## 규칙은 CharacterShop(뽑기·합성·광고)과 CharacterCollection(선택권·다이아 해금)이 정하고, 이 화면은 보여 주기만 한다.
 ## 캐릭터 카드 수는 로스터로 정해지므로 코드에서 인스턴스화한다.
 
@@ -146,6 +146,7 @@ func _build_shop_list() -> void:
 func _refresh() -> void:
 	var progress: ProgressStore = collection.progress
 	_top_bar.refresh()
+	_shop_tab.mouse_filter = Control.MOUSE_FILTER_IGNORE if _flow.is_first_pull() else Control.MOUSE_FILTER_STOP  # 첫 뽑기 안내 중에는 뽑기만 (E62)
 	_refresh_gacha(progress)
 	_refresh_shop(progress)
 
@@ -222,11 +223,15 @@ func _on_pull_requested() -> void:
 	_chest.play_open(theme_data.grade_glow(_last.grade), charge, 0.0 if _reduce_motion else theme_data.chest_open_time)
 
 
-## 획득 화면: 위 줄만 남기고 상점 내용 자리에 결과를 보인다.
 func _on_chest_opened() -> void:
+	_show_reveal(_last)
+
+
+## 획득 화면: 위 줄만 남기고 상점 내용 자리에 결과를 보인다 (뽑기 · 선택권 · 다이아 구매).
+func _show_reveal(result: CharacterShop.PullResult) -> void:
 	_page.visible = false
 	_nav.visible = false
-	_reveal.show_result(_last, 0.0 if _reduce_motion else theme_data.card_flip_time)
+	_reveal.show_result(result, 0.0 if _reduce_motion else theme_data.card_flip_time)
 
 
 func _on_reveal_closed() -> void:
@@ -305,10 +310,11 @@ func _use_ticket(character: CharacterData) -> void:
 		_after_purchase(character)
 
 
+## 선택권이나 다이아로 얻었다: 설명창을 닫고 획득 카드를 보인다.
 func _after_purchase(character: CharacterData) -> void:
 	_refresh()
-	_nav.refresh()
-	_open_sheet(character)
+	_sheet.close()
+	_show_reveal(CharacterShop.PullResult.unlocked(character))
 
 
 func _ask(message: String, accept_text: String, on_accept: Callable) -> void:

@@ -156,13 +156,12 @@ func test_row_appends_7b_columns_with_context() -> void:
 	var context: PlaytestLog.Context = PlaytestLog.Context.new()
 	context.account_level = 4
 	context.board_stage = 3
-	context.control = "dpad"
 	var row: PackedStringArray = PlaytestLog.row_for(session, &"basic", PlaytestLog.END_RESULT, "t", context)
 	var at: Callable = func(column: String) -> String: return row[PlaytestLog.COLUMNS.find(column)]
 	assert_eq(row.size(), PlaytestLog.COLUMNS.size())
 	assert_eq(PlaytestLog.COLUMNS.find("score_60_plus"), 15, "old columns keep their positions")
 	assert_eq([at.call("match_moves_1_4"), at.call("match_moves_avg"), at.call("account_level"), at.call("board_stage"), at.call("control")],
-		["1", "1.00", "4", "3", "dpad"])
+		["1", "1.00", "4", "3", "swipe"])
 
 
 func test_old_header_file_is_moved_aside() -> void:

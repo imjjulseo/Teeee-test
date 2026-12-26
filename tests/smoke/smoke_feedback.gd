@@ -12,7 +12,6 @@ var _start: Vector2i = Vector2i.ZERO
 func _setup() -> void:
 	config.game_duration = 1000.0
 	CharacterStore.new().select(&"basic")
-	OptionsStore.new().set_control_mode(OptionsStore.ControlMode.SWIPE)
 	change_scene_to_file("res://scenes/main.tscn")
 
 
@@ -60,13 +59,13 @@ func _tick() -> void:
 		5:
 			if step_time > 0.3:
 				expect((node("PauseOverlay") as PauseOverlay).is_options_open(), "settings open inside the pause screen")
-				expect((node("PauseOverlay/%QuickOptions/%SwipeButton") as Button).button_pressed, "shows the saved control mode")
+				expect(not (node("PauseOverlay/%QuickOptions/%ReduceMotionToggle") as Button).button_pressed, "shows the saved option")
 				shot("pause_options")
-				click_control(node("PauseOverlay/%QuickOptions/%DpadButton"))
+				click_control(node("PauseOverlay/%QuickOptions/%ReduceMotionToggle"))
 				next_step()
 		6:
 			if step_time > 0.3:
-				expect(OptionsStore.new().control_mode == OptionsStore.ControlMode.DPAD, "pad saved")
+				expect(OptionsStore.new().reduce_motion, "option saved")
 				expect(flow().state == S.PAUSED, "still paused while changing settings")
 				click_control(node("PauseOverlay/%BackButton"))
 				next_step()
@@ -78,9 +77,8 @@ func _tick() -> void:
 		8:
 			if step_time > 0.4:
 				expect(flow().state == S.PLAYING, "resumed")
-				expect((node("VirtualDpad") as VirtualDpad).visible, "pad shows in the same game")
-				expect((node("InputRouter") as InputRouter).control_mode == OptionsStore.ControlMode.DPAD, "input follows the new mode")
-				shot("pad_after_pause")
+				expect((node("BoardView") as BoardView).is_reduce_motion(), "the same game follows the new option")
+				shot("after_pause_options")
 				finish()
 
 

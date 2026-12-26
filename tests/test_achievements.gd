@@ -167,9 +167,9 @@ func test_claim_all_takes_every_reward_once() -> void:
 	_tracker().record_game(session, 0)
 	var tracker: AchievementTracker = _tracker()
 	assert_eq(tracker.claimable_count(), 2)
-	assert_eq(tracker.claim_all(), 2)
+	assert_eq(tracker.claim_all().size(), 2)
 	assert_eq(ProgressStore.new(TEST_SAVE).coins, 200, "입문 ● 50 + 숙련 ● 150")
-	assert_eq([tracker.claim_all(), _tracker().claimable_count(), _tracker().has_claimable()], [0, 0, false], "nothing left, saved")
+	assert_eq([tracker.claim_all().size(), _tracker().claimable_count(), _tracker().has_claimable()], [0, 0, false], "nothing left, saved")
 
 
 func test_locked_tier_does_not_progress() -> void:
@@ -235,19 +235,33 @@ func test_hidden_achievement_below_goal_only_records_progress() -> void:
 	assert_false(ProgressStore.new(TEST_SAVE).is_unlocked(&"pachy"))
 
 
-func test_hidden_achievement_unlocks_its_character_once() -> void:
+## 히든 업적: 달성 → 업적 화면에서 받기 → 캐릭터 해금 (E63).
+func test_hidden_achievement_unlocks_its_character_when_claimed() -> void:
 	var session: GameSession = _session(&"basic")
 	session.metrics.add(RunMetrics.STRAIGHT_MATCHES, 5)
 	var completions: Array[AchievementTracker.Completion] = _tracker().record_game(session, 0)
 	assert_eq(_names(completions), PackedStringArray(["돌머리"]))
-	assert_false(completions[0].needs_claim, "the character is unlocked right away")
-	assert_eq(GameController.achievement_lines(completions), [PackedStringArray(["업적 돌머리", "히든 캐릭터"])] as Array[PackedStringArray])
-	assert_true(AchievementStore.new(TEST_SAVE).is_done("h_pachy"))
+	assert_eq(GameController.achievement_lines(completions), [PackedStringArray(["업적 돌머리", "업적에서 받기"])] as Array[PackedStringArray])
+	assert_false(ProgressStore.new(TEST_SAVE).is_unlocked(&"pachy"), "not yet: claimed on the achievement screen")
+	var tracker: AchievementTracker = _tracker()
+	assert_eq([tracker.claimable_count(), tracker.has_claimable()], [1, true], "red dot on the achievement button")
+	var claimed: Array[AchievementTracker.TierStatus] = tracker.claim_all()
+	assert_eq([claimed.size(), claimed[0].character_id], [1, &"pachy"])
 	assert_true(ProgressStore.new(TEST_SAVE).is_unlocked(&"pachy"))
 	assert_false(ProgressStore.new(TEST_SAVE).is_unlocked(&"racer"), "only the achieved one")
+	assert_false(_tracker().has_claimable(), "claimed once")
 	var again: GameSession = _session(&"basic")
 	again.metrics.add(RunMetrics.STRAIGHT_MATCHES, 9)
 	assert_eq(_tracker().record_game(again, 0).size(), 0, "already done")
+
+
+## 바로 해금되던 때(E39)에 이미 얻은 캐릭터는 받은 것으로 친다.
+func test_hidden_character_from_an_old_save_needs_no_claim() -> void:
+	var store: AchievementStore = AchievementStore.new(TEST_SAVE)
+	store.mark_done("h_pachy")
+	store.save()
+	ProgressStore.new(TEST_SAVE).unlock(&"pachy")
+	assert_false(_tracker().has_claimable())
 
 
 func test_result_lines() -> void:
@@ -268,12 +282,26 @@ func test_run_metrics_movement_habits() -> void:
 	metrics.on_move(Vector2i.RIGHT)
 	metrics.on_move_match()
 	assert_eq(metrics.value(RunMetrics.STRAIGHT_MATCHES), 1, "5 in a row")
-	metrics.on_move(Vector2i.LEFT)
-	metrics.on_move(Vector2i.LEFT)
-	assert_eq(metrics.value(RunMetrics.BOTH_SIDES_MOVES), 2, "min(left 2, right 5)")
 	metrics.record_max(&"x", 3)
 	metrics.record_max(&"x", 2)
 	assert_eq(metrics.value(&"x"), 3)
+
+
+## 양손 쓰기 (E62): 미는 방향이 아니라 스와이프를 시작한 화면 절반(손)을 센다. 옆 칸 탭과 막힌 입력은 세지 않는다.
+func test_both_hands_counts_the_screen_half() -> void:
+	var flow: GameFlow = GameFlow.new(make_config())
+	flow.start_new_game()
+	var metrics: RunMetrics = flow.session.metrics
+	for dir: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		flow.request_move(dir, 0)
+	assert_eq(metrics.value(RunMetrics.BOTH_SIDES_SWIPES), 0, "every direction, but all on the left half")
+	for _i: int in 3:
+		flow.request_move(Vector2i.UP, 1)
+	assert_eq(metrics.value(RunMetrics.BOTH_SIDES_SWIPES), 3, "min(left 4, right 3)")
+	flow.request_move_toward(flow.session.board.player_position(0) + Vector2i.LEFT)
+	flow.pause()
+	flow.request_move(Vector2i.LEFT, 1)
+	assert_eq(metrics.value(RunMetrics.BOTH_SIDES_SWIPES), 3, "taps and paused input do not count")
 
 
 func test_session_fills_common_metrics() -> void:

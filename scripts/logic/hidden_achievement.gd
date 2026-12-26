@@ -1,7 +1,7 @@
 class_name HiddenAchievement
 extends Resource
-## 히든 업적 (기획서 8.7장, E12): 조건은 달성 전까지 숨기고, 달성하면 히든 캐릭터를 얻는다.
-## 한 판의 지표가 goal 이상이면 달성하고 character_id 캐릭터를 바로 해금한다 (E39).
+## 히든 업적 (기획서 8.7장, E12): 조건은 업적 화면에 보이고(E42), 달성하면 히든 캐릭터를 받을 수 있다.
+## 한 판의 지표가 goal 이상이면 달성. 업적 화면에서 받으면 character_id 캐릭터를 해금한다 (E63).
 
 @export var character_id: StringName = &""
 @export var name: String = ""

@@ -24,7 +24,6 @@ var _checked: Dictionary = {}
 
 func _setup() -> void:
 	CharacterStore.new().select(&"basic")
-	OptionsStore.new().set_control_mode(OptionsStore.ControlMode.SWIPE)
 	OptionsStore.new().set_reduce_motion(mode == "reduce")
 	TutorialStore.new().finish_all()
 	change_scene_to_file("res://scenes/main.tscn")

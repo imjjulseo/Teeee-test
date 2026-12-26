@@ -49,7 +49,7 @@ func test_recipe_art_and_card_color() -> void:
 	assert_eq(theme.recipe_card_color(1), theme.block_colors[1])
 
 
-## 화면 높이에 따라 HUD 배치가 바뀌어도 판이 디자인 크기(틀 포함 1008)로 들어간다. 넓은 화면(태블릿, 스와이프)에서는 더 커진다.
+## 화면 높이에 따라 HUD 배치가 바뀌어도 판이 디자인 크기(틀 포함 1008)로 들어간다. 넓은 화면(태블릿)에서는 더 커진다.
 func test_hud_layout_leaves_room_for_the_board() -> void:
 	var hud: Hud = (load("res://scenes/hud.tscn") as PackedScene).instantiate() as Hud
 	var layout: HudLayout = hud.get_node("%Content") as HudLayout
@@ -58,22 +58,20 @@ func test_hud_layout_leaves_room_for_the_board() -> void:
 	layout.bottom_space_changed.connect(func(height: float) -> void: space["bottom"] = height)
 	layout.size = Vector2(1080, 1920)
 	layout.notification(Node.NOTIFICATION_READY)
-	# [화면 크기, 조작, 배치, 들어가야 하는 판 크기]
-	var swipe: OptionsStore.ControlMode = OptionsStore.ControlMode.SWIPE
+	# [화면 크기, 배치, 들어가야 하는 판 크기]
 	for case: Array in [
-		[Vector2(1080, 1920), swipe, HudLayout.Shape.COMPACT, 1008.0],
-		[Vector2(1080, 2145), swipe, HudLayout.Shape.NORMAL, 1008.0],
-		[Vector2(1080, 2340), swipe, HudLayout.Shape.NORMAL, 1008.0],
-		[Vector2(1440, 1920), OptionsStore.ControlMode.DPAD, HudLayout.Shape.COMPACT, 1008.0],
-		[Vector2(1440, 1920), swipe, HudLayout.Shape.WIDE, 1300.0],
-		[Vector2(1260, 1920), swipe, HudLayout.Shape.WIDE, 1188.0],
+		[Vector2(1080, 1920), HudLayout.Shape.COMPACT, 1008.0],
+		[Vector2(1080, 2145), HudLayout.Shape.NORMAL, 1008.0],
+		[Vector2(1080, 2340), HudLayout.Shape.NORMAL, 1008.0],
+		[Vector2(1440, 1920), HudLayout.Shape.WIDE, 1300.0],
+		[Vector2(1260, 1920), HudLayout.Shape.WIDE, 1188.0],
 	]:
 		layout.size = case[0]
-		layout.set_control_mode(case[1])
-		assert_eq(layout.shape(), case[2], "shape at %s" % case[0])
-		assert_eq((layout.get_node("%TitleLabel") as Control).visible, case[2] == HudLayout.Shape.NORMAL, "title only on tall screens")
+		layout.notification(Control.NOTIFICATION_RESIZED)
+		assert_eq(layout.shape(), case[1], "shape at %s" % case[0])
+		assert_eq((layout.get_node("%TitleLabel") as Control).visible, case[1] == HudLayout.Shape.NORMAL, "title only on tall screens")
 		var room: float = case[0].y - space["top"] - space["bottom"]
-		assert_true(room >= case[3], "board fits at %s (%d)" % [case[0], room])
+		assert_true(room >= case[2], "board fits at %s (%d)" % [case[0], room])
 	hud.free()
 
 

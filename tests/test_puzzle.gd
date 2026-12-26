@@ -278,7 +278,7 @@ func test_store_keeps_best_stars_and_practice_stats() -> void:
 		[2, 0, 2, 4, 1, &"hard"])
 
 
-# --- 메뉴 > 퍼즐: 번호 · 다음 판 · 첫 클리어 보상 (11/06, E28) ------------------------
+# --- 메뉴 > 퍼즐: 번호 · 다음 판 · 별점 보상 (11/06, E28 · E63) ------------------------
 
 func test_menu_numbers_boards_without_levels() -> void:
 	var menu: PuzzleMenu = PuzzleMenu.new(_book(), PuzzleStore.new(TEST_SAVE))
@@ -289,18 +289,36 @@ func test_menu_numbers_boards_without_levels() -> void:
 	assert_true(menu.next_after("4b") == null and menu.next_after("1a") == null, "no next after the last (or outside the menu)")
 
 
-func test_first_clear_reward_once() -> void:
+## 별 1 · 2 · 3개 = 5 · 10 · 20 코인, 나중에 더 잘 풀면 차액만 (E63).
+func test_star_rewards_pay_the_difference() -> void:
 	var store: PuzzleStore = PuzzleStore.new(TEST_SAVE)
 	var menu: PuzzleMenu = PuzzleMenu.new(_book(), store)
-	assert_eq([menu.reward_of("1a"), menu.reward_of("2a"), menu.reward_of("3b"), menu.reward_of("4b")], [0, 20, 20, 20], "● 20 per menu board")
+	assert_eq([menu.reward_of("2a", 0), menu.reward_of("2a", 1), menu.reward_of("2a", 2), menu.reward_of("2a", 3)], [0, 5, 10, 20], "coins by stars")
+	assert_eq(menu.reward_of("1a", 3), 0, "tutorial boards have no reward")
+	assert_eq(menu.reward_text("2a"), "★ 5   ★★ 10   ★★★ 20 코인", "before solving: every step")
 	var progress: ProgressStore = ProgressStore.new(TEST_SAVE)
 	assert_eq(menu.claim("2a", progress), 0, "not solved yet")
 	store.record_board("2a", 1)
-	assert_eq(menu.claim("2a", progress), 20)
-	assert_eq(menu.claim("2a", progress), 0, "only once")
-	assert_eq(menu.pending_reward("2a"), 0)
+	assert_eq([menu.claim("2a", progress), menu.claim("2a", progress)], [5, 0], "once per star")
+	assert_eq([menu.pending_reward("2a"), menu.reward_text("2a")], [15, "별 3개면 15 코인 더"])
+	store.record_board("2a", 3)
+	assert_eq(menu.claim("2a", progress), 15, "only the difference")
+	store.record_board("2a", 1)
+	assert_eq([menu.claim("2a", progress), menu.pending_reward("2a"), menu.reward_text("2a")], [0, 0, ""], "a worse run changes nothing")
 	var saved: PuzzleStore = PuzzleStore.new(TEST_SAVE)
-	assert_eq([ProgressStore.new(TEST_SAVE).coins, saved.is_rewarded("2a"), saved.stars_of("2a")], [20, true, 1], "saved")
+	assert_eq([ProgressStore.new(TEST_SAVE).coins, saved.paid_stars_of("2a"), saved.stars_of("2a")], [20, 3, 3], "saved")
+
+
+## 예전에 첫 클리어 ● 20을 받은 판은 별이 모자라도 더 받지 않는다.
+func test_old_first_clear_rewards_count_as_fully_paid() -> void:
+	var data: SaveData = SaveData.new(TEST_SAVE)
+	data.set_value("puzzle", "stars", {"2a": 1})
+	data.set_value("puzzle", "rewarded", PackedStringArray(["2a"]))
+	data.save()
+	var store: PuzzleStore = PuzzleStore.new(TEST_SAVE)
+	var menu: PuzzleMenu = PuzzleMenu.new(_book(), store)
+	store.record_board("2a", 3)
+	assert_eq([menu.claim("2a", ProgressStore.new(TEST_SAVE)), menu.reward_text("2a")], [0, ""])
 
 
 func test_menu_boards_open_in_order() -> void:

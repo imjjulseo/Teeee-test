@@ -246,6 +246,9 @@ func _tick_flow() -> void:
 		3:
 			if in_scene("MainMenu", 0.4):
 				expect(_menu().is_entry_enabled(E.LEVEL) and not _menu().is_entry_enabled(E.SHOP), "level button opens")
+				expect(not _menu().is_entry_enabled(E.START) and _menu().is_guiding(), "only the level button works, the rest is dimmed (E62)")
+				shot("flow_menu_level")
+				click_control(node("%BottomNav").get_node("%BlockGesture"))  # 막힌 버튼: 아무 일도 없어야 한다
 				expect(_menu().highlighted_entry() == E.LEVEL, "level button glows")
 				click_control(node("%TopBar/%LevelButton"))
 				next_step()
@@ -265,12 +268,16 @@ func _tick_flow() -> void:
 		6:
 			if in_scene("MainMenu", 0.4):
 				expect(_menu().is_entry_enabled(E.SHOP) and _menu().highlighted_entry() == E.SHOP, "shop opens and glows")
-				(node("%BottomNav") as BottomNav).start_swiped.emit()
+				expect((node("%TopBar/%LevelButton") as Button).disabled and not _menu().is_entry_enabled(E.START), "nothing else works (E62)")
+				shot("flow_menu_shop")
+				click_control(node("%BottomNav/%ShopButton"))
 				next_step()
 		7:
 			if in_scene("Shop", 0.6):
 				var shop: ShopScreen = current_scene as ShopScreen
 				expect(shop.is_guiding(), "gacha guide")
+				click_control(node("%ShopTab"))
+				expect(shop.tab == ShopScreen.Tab.GACHA, "only the pull works during the first pull (E62)")
 				expect(ProgressStore.new().coins >= 500, "one pull of coins gifted (%d)" % ProgressStore.new().coins)
 				shot("flow_gacha_guide")
 				click_control(node("%Chest"))
@@ -366,6 +373,7 @@ func _tick_flow() -> void:
 		20:
 			if in_scene("MainMenu", 0.4):
 				expect(_menu().highlighted_entry() == -1, "all open, nothing glows")
+				expect(not _menu().is_guiding() and _menu().is_entry_enabled(E.START) and _menu().is_entry_enabled(E.SHOP), "no dim, every button works")
 				shot("flow_all")
 				finish()
 

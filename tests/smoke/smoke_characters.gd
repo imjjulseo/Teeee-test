@@ -10,7 +10,6 @@ var _points: int = 0
 
 func _setup() -> void:
 	config.game_duration = 1000.0
-	OptionsStore.new().set_control_mode(OptionsStore.ControlMode.SWIPE)
 	if mode == "select":
 		CharacterStore.new().select(&"basic")
 		change_scene_to_file("res://scenes/main_menu.tscn")
@@ -201,7 +200,7 @@ func _tick_select() -> void:
 	match step:
 		0:
 			if in_scene("MainMenu"):
-				expect((node("%GhostBlock") as CharacterBlockView).shown_letter() == "기", "the start slot shows the equipped character")
+				expect((node("%BottomNav") as BottomNav).block().shown_letter() == "기", "the home button shows the equipped character")
 				click_control(node("%BottomNav/%CharactersButton"))
 				next_step()
 		1:

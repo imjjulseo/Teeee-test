@@ -6,7 +6,7 @@ extends RefCounted
 ## - 공통 업적: 진행도형은 누적 통계·최고 점수·모은 캐릭터 수·능력을 발동한 캐릭터 수, 실력형(12/06)은 그 판의 지표가
 ##   단계 목표를 넘을 때마다 달성. 보상이 없으면(E50) 달성과 함께 받은 것으로.
 ## - 캐릭터 업적: 그 캐릭터로 한 판의 지표(RunMetrics)가 목표 이상이면 달성. 앞 단계를 깨야 다음 단계가 열린다.
-## - 히든 업적: 한 판의 지표가 목표 이상이면 달성하고 그 자리에서 히든 캐릭터를 해금한다 (E39, 받기 없음).
+## - 히든 업적: 한 판의 지표가 목표 이상이면 달성. 업적 화면에서 받으면 히든 캐릭터를 해금한다 (E63, E39의 "바로 해금"을 대체).
 
 ## 화면에 보일 업적 한 단계.
 class TierStatus:
@@ -23,6 +23,8 @@ class TierStatus:
 	## 받기로 얻는 재화.
 	var coins: int = 0
 	var diamonds: int = 0
+	## 받기로 해금하는 캐릭터 (히든 업적, 없으면 빈 이름).
+	var character_id: StringName = &""
 	## 단계 번호.
 	var tier: int = 0
 	## 보상을 받았다.
@@ -37,7 +39,7 @@ class TierStatus:
 class Completion:
 	var name: String = ""
 	var reward: String = ""
-	## 업적 화면에서 눌러 받는 보상이다 (히든 업적은 달성하면 바로 해금되어 false).
+	## 업적 화면에서 눌러 받는 보상이다 (보상 없이 기록만 하는 업적은 false).
 	var needs_claim: bool = true
 
 	func _init(p_name: String, p_reward: String, p_needs_claim: bool = true) -> void:
@@ -103,8 +105,7 @@ func check_common(best: int) -> Array[Completion]:
 func claim(status: TierStatus) -> bool:
 	if not store.is_done(status.id) or store.is_claimed(status.id):
 		return false
-	store.mark_claimed(status.id)
-	progress.add_currency(status.coins, status.diamonds)
+	_pay(status)
 	store.save()
 	return true
 
@@ -119,18 +120,25 @@ func claimable_count() -> int:
 	return _claimable().size()
 
 
-## 받을 수 있는 보상을 모두 받는다. 받은 수를 돌려준다.
-func claim_all() -> int:
+## 받을 수 있는 보상을 모두 받는다. 받은 단계들을 돌려준다.
+func claim_all() -> Array[TierStatus]:
 	var list: Array[TierStatus] = _claimable()
 	for status: TierStatus in list:
-		store.mark_claimed(status.id)
-		progress.add_currency(status.coins, status.diamonds)
+		_pay(status)
 	if not list.is_empty():
 		store.save()
-	return list.size()
+	return list
 
 
-## 달성했고 아직 받지 않은 단계 (받는 데 필요한 id와 재화만 채운다).
+## 보상 지급: 재화, 히든 업적이면 캐릭터 해금.
+func _pay(status: TierStatus) -> void:
+	store.mark_claimed(status.id)
+	progress.add_currency(status.coins, status.diamonds)
+	if not status.character_id.is_empty():
+		progress.unlock(status.character_id)
+
+
+## 달성했고 아직 받지 않은 단계 (받는 데 필요한 id와 보상만 채운다).
 func _claimable() -> Array[TierStatus]:
 	var list: Array[TierStatus] = []
 	for item: CommonAchievement in book.common:
@@ -139,6 +147,10 @@ func _claimable() -> Array[TierStatus]:
 	for chain: CharacterAchievementChain in book.chains:
 		for tier: int in chain.tier_count():
 			_add_claimable(list, chain.id_for(tier), book.tier_coin(tier), book.tier_diamond(tier))
+	for item: HiddenAchievement in book.hidden:
+		var status: TierStatus = hidden_status(item)
+		if status.can_claim():
+			list.append(status)
 	return list
 
 
@@ -201,7 +213,7 @@ func chain_status(character_id: StringName) -> Array[TierStatus]:
 	return list
 
 
-## 히든 업적 한 줄 (조건을 보여 준다, E42). 달성하면 캐릭터가 바로 해금되므로 받을 것은 없다 (claimed = done).
+## 히든 업적 한 줄 (조건을 보여 준다, E42). 받으면 캐릭터가 해금된다. 이미 가진 캐릭터(E63 전에 달성해 바로 해금된 저장)는 받은 것으로 친다.
 func hidden_status(item: HiddenAchievement) -> TierStatus:
 	var status: TierStatus = TierStatus.new()
 	status.id = item.id()
@@ -209,7 +221,8 @@ func hidden_status(item: HiddenAchievement) -> TierStatus:
 	status.text = item.text
 	status.goal = item.goal
 	status.done = store.is_done(status.id)
-	status.claimed = status.done
+	status.character_id = item.character_id
+	status.claimed = status.done and (store.is_claimed(status.id) or progress.is_unlocked(item.character_id))
 	status.value = status.goal if status.done else mini(store.progress_of(status.id), status.goal)
 	status.reward = book.hidden_reward
 	return status
@@ -259,9 +272,7 @@ func _advance_hidden(item: HiddenAchievement, metrics: RunMetrics, out: Array[Co
 	store.record_progress(id, value)
 	if value < item.goal:
 		return
-	store.mark_done(id)
-	progress.unlock(item.character_id)
-	out.append(Completion.new(item.name, book.hidden_reward, false))
+	_complete(id, item.name, book.hidden_reward, out)
 
 
 ## 공통 업적 평가. metrics = 결과로 끝난 판의 지표 (판 밖이면 null → 실력형은 건너뛴다).

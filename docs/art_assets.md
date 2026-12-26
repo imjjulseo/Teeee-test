@@ -51,7 +51,6 @@ id는 기획서 5.2장 표 (`clock` = 시계공 등).
 | `logo` | 인트로 로고 (900×390 영역, 비율 유지). 비면 색 칸 + "Flipover" 글자 |
 | `coin_icon` / `diamond_icon` | 위 줄 지갑, 게임 HUD의 코인 — "●" "◆" 글자 대신 (글자 크기 정사각형) |
 | `shop_icon` · `characters_icon` · `achievements_icon` · `puzzle_icon` | 아래 줄 버튼 그림 (글자는 아래에 그대로) |
-| `play_icon` | 아래 줄 가운데 빨간 버튼의 그림 |
 | `options_icon` | 위 줄의 설정 톱니바퀴 (66×66, 비면 코드로 그린 톱니바퀴) |
 | `swipe_hint` | 메인의 밀어서 시작 안내 (가로로 넓게, 96 높이) |
 | `close_icon` | 창 닫기 × |
@@ -66,7 +65,7 @@ id는 기획서 5.2장 표 (`clock` = 시계공 등).
 ## 4. 판넬 · 버튼 모양 — `resources/ui_theme_spec.tres` 의 styles
 
 1. `styles` 목록에서 바꿀 모양을 연다. 단추: `Button` 기본(흰색), `HotButton` 주 행동(빨강), `SlateButton` 취소 · 닫기, `SkyButton` 받기, `DoneButton` 다 됨(초록),
-   `AccentButton` 노랑, `ChoiceButton` · `TabLeftButton` · `TabRightButton` · `ChipButton` 고르는 버튼, `KeyButton` 일시정지 · 방향키, `PillButton` 알약 (이미지는 `assets/ui/button_*.png`).
+   `AccentButton` 노랑, `ChoiceButton` · `TabLeftButton` · `TabRightButton` · `ChipButton` 고르는 버튼, `KeyButton` 일시정지, `PillButton` 알약 (이미지는 `assets/ui/button_*.png`).
    창과 판넬: `WindowPanel` · `PopupWindowPanel` 창, `TitleStripPanel` 노란 제목 띠, `PaperCardPanel` 종이 카드, `CaptionPanel` · `TaskPanel` 설명 칸,
    `HeaderPanel` · `DockPanel` 위 · 아래 줄, `NavShopTile` … `NavPuzzleTile` 솟은 버튼의 색 타일, `ShopCardPanel` 상점 카드, `TicketRowPanel` 선택권 줄,
    `AchievementRowPanel` · `AchievementClaimPanel` 업적 줄(보통 · 받을 수 있음), `LevelRowPanel` · `LevelClaimRowPanel` · `LevelDoneRowPanel` 레벨 줄, `BannerPanel` 능력 배너,

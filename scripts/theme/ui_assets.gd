@@ -16,8 +16,6 @@ extends Resource
 @export var characters_icon: Texture2D
 @export var achievements_icon: Texture2D
 @export var puzzle_icon: Texture2D
-## 가운데 시작 버튼의 화살표.
-@export var play_icon: Texture2D
 ## 위 줄의 설정 톱니바퀴 (비면 코드로 그린 톱니바퀴).
 @export var options_icon: Texture2D
 

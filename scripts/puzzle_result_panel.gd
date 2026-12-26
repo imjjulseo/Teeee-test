@@ -25,7 +25,7 @@ func _ready() -> void:
 	visible = false
 
 
-## note가 있으면 설명 아래 알약으로 (첫 클리어 보상).
+## note가 있으면 설명 아래 알약으로 (별점 보상).
 func show_result(info: PuzzleRunner.ResultInfo, next_text: String, note: String = "", with_exit: bool = false) -> void:
 	_stars.show_stars(info.stars)
 	_count.text = "내 기록 %d수" % info.moves
