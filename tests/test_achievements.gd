@@ -167,9 +167,9 @@ func test_claim_all_takes_every_reward_once() -> void:
 	_tracker().record_game(session, 0)
 	var tracker: AchievementTracker = _tracker()
 	assert_eq(tracker.claimable_count(), 2)
-	assert_eq(tracker.claim_all(), 2)
+	assert_eq(tracker.claim_all().size(), 2)
 	assert_eq(ProgressStore.new(TEST_SAVE).coins, 200, "입문 ● 50 + 숙련 ● 150")
-	assert_eq([tracker.claim_all(), _tracker().claimable_count(), _tracker().has_claimable()], [0, 0, false], "nothing left, saved")
+	assert_eq([tracker.claim_all().size(), _tracker().claimable_count(), _tracker().has_claimable()], [0, 0, false], "nothing left, saved")
 
 
 func test_locked_tier_does_not_progress() -> void:
@@ -235,19 +235,33 @@ func test_hidden_achievement_below_goal_only_records_progress() -> void:
 	assert_false(ProgressStore.new(TEST_SAVE).is_unlocked(&"pachy"))
 
 
-func test_hidden_achievement_unlocks_its_character_once() -> void:
+## 히든 업적: 달성 → 업적 화면에서 받기 → 캐릭터 해금 (E63).
+func test_hidden_achievement_unlocks_its_character_when_claimed() -> void:
 	var session: GameSession = _session(&"basic")
 	session.metrics.add(RunMetrics.STRAIGHT_MATCHES, 5)
 	var completions: Array[AchievementTracker.Completion] = _tracker().record_game(session, 0)
 	assert_eq(_names(completions), PackedStringArray(["돌머리"]))
-	assert_false(completions[0].needs_claim, "the character is unlocked right away")
-	assert_eq(GameController.achievement_lines(completions), [PackedStringArray(["업적 돌머리", "히든 캐릭터"])] as Array[PackedStringArray])
-	assert_true(AchievementStore.new(TEST_SAVE).is_done("h_pachy"))
+	assert_eq(GameController.achievement_lines(completions), [PackedStringArray(["업적 돌머리", "업적에서 받기"])] as Array[PackedStringArray])
+	assert_false(ProgressStore.new(TEST_SAVE).is_unlocked(&"pachy"), "not yet: claimed on the achievement screen")
+	var tracker: AchievementTracker = _tracker()
+	assert_eq([tracker.claimable_count(), tracker.has_claimable()], [1, true], "red dot on the achievement button")
+	var claimed: Array[AchievementTracker.TierStatus] = tracker.claim_all()
+	assert_eq([claimed.size(), claimed[0].character_id], [1, &"pachy"])
 	assert_true(ProgressStore.new(TEST_SAVE).is_unlocked(&"pachy"))
 	assert_false(ProgressStore.new(TEST_SAVE).is_unlocked(&"racer"), "only the achieved one")
+	assert_false(_tracker().has_claimable(), "claimed once")
 	var again: GameSession = _session(&"basic")
 	again.metrics.add(RunMetrics.STRAIGHT_MATCHES, 9)
 	assert_eq(_tracker().record_game(again, 0).size(), 0, "already done")
+
+
+## 바로 해금되던 때(E39)에 이미 얻은 캐릭터는 받은 것으로 친다.
+func test_hidden_character_from_an_old_save_needs_no_claim() -> void:
+	var store: AchievementStore = AchievementStore.new(TEST_SAVE)
+	store.mark_done("h_pachy")
+	store.save()
+	ProgressStore.new(TEST_SAVE).unlock(&"pachy")
+	assert_false(_tracker().has_claimable())
 
 
 func test_result_lines() -> void:

@@ -10,8 +10,8 @@ extends Resource
 @export var hollow_shapes: Array[PackedVector2Array] = []
 
 @export_group("Menu")
-## 메뉴 > 퍼즐 판을 처음 풀면 판마다 한 번 받는 코인 (HTML PZ_COIN, 임시).
-@export var menu_clear_coins: int = 20
+## 메뉴 > 퍼즐 판마다 별 1 · 2 · 3개로 풀었을 때까지 받는 코인 합계. 나중에 별을 더 얻으면 차액을 받는다 (E63).
+@export var menu_star_coins: PackedInt32Array = PackedInt32Array([5, 10, 20])
 
 @export_group("Rules")
 ## 퍼즐 창 크기 (칸).
@@ -73,8 +73,8 @@ func validate() -> PackedStringArray:
 		for board: PuzzleDef in level.boards:
 			if board.size() != window_size or board.target_cells().size() != 4:
 				errors.append("board %s must be %d rows with 4 targets" % [board.id, window_size])
-	if menu_clear_coins < 0:
-		errors.append("menu_clear_coins must be >= 0")
+	if menu_star_coins.size() != 3 or menu_star_coins[0] < 0 or menu_star_coins[1] < menu_star_coins[0] or menu_star_coins[2] < menu_star_coins[1]:
+		errors.append("menu_star_coins must be 3 non-decreasing values >= 0")
 	if idle_hint <= 0.0 or waste_hint <= 0:
 		errors.append("hint timing must be > 0")
 	return errors

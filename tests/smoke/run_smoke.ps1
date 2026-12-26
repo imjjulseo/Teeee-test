@@ -26,7 +26,6 @@ $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $runs = @(
     @{ Script = "smoke_flow.gd"; Args = @("result") },
     @{ Script = "smoke_flow.gd"; Args = @("abandon") },
-    @{ Script = "smoke_input.gd"; Args = @("dpad") },
     @{ Script = "smoke_input.gd"; Args = @("swipe") },
     @{ Script = "smoke_swipe_soak.gd"; Args = @("run") },
     @{ Script = "smoke_debug.gd"; Args = @("replay") },
@@ -105,6 +104,7 @@ $runs = @(
     @{ Script = "smoke_shop.gd"; Args = @("reduce") },
     @{ Script = "smoke_achievements.gd"; Args = @("result") },
     @{ Script = "smoke_achievements.gd"; Args = @("sheet") },
+    @{ Script = "smoke_achievements.gd"; Args = @("hidden") },
     @{ Script = "smoke_achievements.gd"; Args = @("trial") },
     @{ Script = "smoke_puzzle.gd"; Args = @("menu") },
     @{ Script = "smoke_puzzle.gd"; Args = @("board") },

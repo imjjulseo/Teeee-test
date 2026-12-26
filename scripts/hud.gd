@@ -16,7 +16,7 @@ signal pause_requested
 signal warning_tick
 ## HUD가 위에서 쓰는 높이가 바뀜 (화면 높이에 따라 배치가 달라진다, main.tscn HudSpace가 받는다).
 signal space_changed(height: float)
-## 판 아래에 비워 둘 높이가 바뀜 (main.tscn DpadSpace가 받는다).
+## 판 아래에 비워 둘 높이가 바뀜 (main.tscn BottomSpace가 받는다).
 signal bottom_space_changed(height: float)
 
 @export var config: GameConfig
@@ -262,11 +262,6 @@ func _on_bonus_scored(points: int, label: String) -> void:
 	var amount: String = ("+%d" if points >= 0 else "%d") % points  # 음수(마탄 저주)는 부호 그대로
 	_show_banner(label, amount)
 	_fly_score(_floats.get_global_rect().get_center(), amount, _accent, theme_data.float_bonus_size, points)
-
-
-## 조작 방법 → 아래 안내 자리 (스와이프 = 안내 칸, 방향키 = 방향키 아래 한 줄).
-func _on_control_mode_ready(mode: OptionsStore.ControlMode) -> void:
-	_layout.set_control_mode(mode)
 
 
 ## 튜토리얼 설명 칸이 화면 아래를 덮는 동안 안내 칸을 숨긴다.

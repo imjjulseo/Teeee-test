@@ -8,7 +8,6 @@
 [ext_resource type="Texture2D" path="res://assets/ui/nav_achievement.png" id="6_achievement"]
 [ext_resource type="Texture2D" path="res://assets/ui/nav_puzzle.png" id="7_puzzle"]
 [ext_resource type="Texture2D" path="res://assets/ui/gear.png" id="8_gear"]
-[ext_resource type="Texture2D" path="res://assets/ui/play_icon.png" id="9_play"]
 [ext_resource type="Texture2D" path="res://assets/ui/lock_icon.png" id="10_lock"]
 [ext_resource type="Texture2D" path="res://assets/ui/star_on.png" id="11_star"]
 [ext_resource type="Texture2D" path="res://assets/ui/star_off.png" id="12_star"]
@@ -23,7 +22,6 @@ shop_icon = ExtResource("4_shop")
 characters_icon = ExtResource("5_character")
 achievements_icon = ExtResource("6_achievement")
 puzzle_icon = ExtResource("7_puzzle")
-play_icon = ExtResource("9_play")
 options_icon = ExtResource("8_gear")
 close_icon = ExtResource("14_close")
 lock_icon = ExtResource("10_lock")

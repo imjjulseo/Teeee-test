@@ -1,8 +1,7 @@
 extends "res://tests/framework/test_case.gd"
-## 누르고 있기·꾹 누르기·손 구분 (4d 캐릭터용 입력): InputRouter가 키보드·스와이프·패드에서
+## 누르고 있기·꾹 누르기·손 구분 (4d 캐릭터용 입력): InputRouter가 키보드·스와이프에서
 ## hold_started / hold_released / long_pressed와 손(hand: 0 왼손, 1 오른손)을 보낸다.
 
-const SceneWiring = preload("res://tests/framework/scene_wiring.gd")
 
 
 func _router() -> InputRouter:
@@ -108,20 +107,6 @@ func test_moving_the_finger_cancels_the_long_press() -> void:
 	router.tick(1.0)
 	assert_eq(log.size(), 0)
 	router.free()
-
-
-func test_pad_hold_and_release_reach_the_router() -> void:
-	var router: InputRouter = _router()
-	var pad: VirtualDpad = (load("res://scenes/virtual_dpad.tscn") as PackedScene).instantiate() as VirtualDpad
-	var flow: FlowChannel = FlowChannel.new()
-	SceneWiring.connect_like("res://scenes/main.tscn", {"InputRouter": router, "VirtualDpad": pad, "GameController/FlowChannel": flow})
-	flow.control_mode_ready.emit(OptionsStore.ControlMode.DPAD)
-	var log: Array = _record(router)
-	(pad.get_node("SafeArea/Content/Pad/Left") as Button).button_down.emit()
-	(pad.get_node("SafeArea/Content/Pad/Left") as Button).button_up.emit()
-	assert_eq(log, [["hold", Vector2i.LEFT, 0], ["move", Vector2i.LEFT, 0], ["release"]])
-	for node: Node in [router, pad, flow]:
-		node.free()
 
 
 func test_flow_passes_hold_and_long_press_to_the_ability() -> void:

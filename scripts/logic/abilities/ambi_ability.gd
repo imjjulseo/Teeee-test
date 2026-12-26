@@ -1,7 +1,7 @@
 class_name AmbiAbility
 extends Ability
 ## 양손잡이 (상시, 히든): 플레이어가 둘이다 — 가운데 줄의 좌우 벽 한 칸 안쪽에서 시작한다.
-## 화면 왼쪽 절반·WASD·패드 = 왼손(0번), 화면 오른쪽 절반·방향키 = 오른손(1번). 서로의 칸으로는 들어갈 수 없다.
+## 화면 왼쪽 절반·WASD = 왼손(0번), 화면 오른쪽 절반·방향키 = 오른손(1번). 서로의 칸으로는 들어갈 수 없다.
 
 const LEFT_HAND: int = 0
 const RIGHT_HAND: int = 1

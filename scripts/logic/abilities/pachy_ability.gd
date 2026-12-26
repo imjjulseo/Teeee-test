@@ -1,9 +1,9 @@
 class_name PachyAbility
 extends Ability
-## 파키케팔로사우르스 (상시, 히든): 손가락·패드 버튼·방향키를 hold_time초 누르고 있으면 그 방향으로 돌진한다.
+## 파키케팔로사우르스 (상시, 히든): 손가락·방향키를 hold_time초 누르고 있으면 그 방향으로 돌진한다.
 ## 첫 칸은 first_gap초 뒤, 그다음 칸마다 × gap_scale, 최소 min_gap초. 손을 떼거나 벽에 부딪히면 멈춘다.
 ## 돌진 중 매치하면 박치기: points × min(칸 수, cap)²점을 얻고 멈춘다.
-## 누르고 있는 동안 같은 방향의 반복 입력(키 반복, 패드 반복)은 한 칸씩 움직이지 않는다 (처음 누른 한 칸만).
+## 누르고 있는 동안 같은 방향의 반복 입력(키 반복)은 한 칸씩 움직이지 않는다 (처음 누른 한 칸만).
 
 @export var hold_time: float = 0.18
 @export var first_gap: float = 0.25

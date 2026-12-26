@@ -1,24 +1,16 @@
 extends "res://tests/smoke/smoke_base.gd"
-## 설정과 조작 방법 (기획서 3.2, 8.1장). 모드: dpad | swipe
-## 메뉴 → OPTIONS 실제 클릭 → 한 페이지 설정(스와이프 기본) → (dpad) 패드 실제 클릭 저장 / (swipe) 효과 줄이기 실제 클릭 저장
+## 설정과 스와이프 (기획서 3.2, 8.1장). 모드: swipe
+## 메뉴 → OPTIONS 실제 클릭 → 한 페이지 설정 → 효과 줄이기 실제 클릭 저장
 ## → 마스터 볼륨 슬라이더 실제 클릭(저장·Master 버스 반영), 손 떼는 신호 없는 변경은 뒤로 갈 때 저장
-## → 게임: 저장된 볼륨 유지
-##   dpad  = 패드 판 아래 가운데, 실제 클릭 1칸, 누르고 있으면 반복, 스와이프 무시
-##   swipe = 패드 숨김, 손을 떼기 전에 1칸(22px), 옆 칸 탭 1칸, 효과 줄이기가 게임에 전달됨
+## → 게임: 저장된 볼륨 유지, 손을 떼기 전에 1칸(33px), 옆 칸 탭 1칸, 효과 줄이기가 게임에 전달됨
 
-const Mode = OptionsStore.ControlMode
-
-## 누르고 있던 패드를 뗀 입력이 처리된 뒤의 이동 수를 기준으로 잡았는지.
-var _release_counted: bool = false
 var _player_before: Vector2i = Vector2i.ZERO
-var _moves_before: int = 0
 
 
 var _debug_folded: bool = false
 
 func _setup() -> void:
 	config.game_duration = 1000.0
-	OptionsStore.new().set_control_mode(Mode.SWIPE)
 	change_scene_to_file("res://scenes/main_menu.tscn")
 
 
@@ -29,8 +21,6 @@ func _master_db() -> float:
 func _tick() -> void:
 	if step <= 5:
 		_tick_options()
-	elif mode == "dpad":
-		_tick_dpad()
 	else:
 		_tick_swipe()
 
@@ -47,15 +37,12 @@ func _tick_options() -> void:
 				click_control(current_scene.find_child("DebugToggle", true, false) as Control)
 				step_time = 0.0
 			elif in_scene("OptionsMenu"):
-				expect((node("%QuickOptions/%SwipeButton") as Button).button_pressed, "swipe selected by default")
 				expect(not (node("%QuickOptions/%ReduceMotionToggle") as Button).button_pressed, "reduce motion off by default")
-				click_control(node("%QuickOptions/%DpadButton") if mode == "dpad" else node("%QuickOptions/%ReduceMotionToggle"))
+				click_control(node("%QuickOptions/%ReduceMotionToggle"))
 				next_step()
 		2:
 			if step_time > 0.3:
-				var expected: OptionsStore.ControlMode = Mode.DPAD if mode == "dpad" else Mode.SWIPE
-				expect(OptionsStore.new().control_mode == expected, "saved control mode = " + mode)
-				expect(OptionsStore.new().reduce_motion == (mode == "swipe"), "reduce motion click saved")
+				expect(OptionsStore.new().reduce_motion, "reduce motion click saved")
 				shot("options_" + mode)
 				var slider: HSlider = node("%QuickOptions/%MasterVolumeSlider")
 				expect(slider.is_visible_in_tree() and slider.value == 100.0, "master volume 100 by default")
@@ -79,60 +66,14 @@ func _tick_options() -> void:
 			if playing():
 				expect(is_equal_approx(_master_db(), OptionsStore.volume_to_db(30)), "game scene keeps the saved volume")
 				var board_view: BoardView = node("BoardView")
-				expect(board_view.is_reduce_motion() == (mode == "swipe"), "reduce motion reaches the board")
+				expect(board_view.is_reduce_motion(), "reduce motion reaches the board")
 				_remember()
 				next_step()
-
-
-func _tick_dpad() -> void:
-	var pad: CanvasLayer = node("VirtualDpad")
-	match step:
-		6:
-			expect(pad.visible, "pad shown")
-			var rect: Rect2 = (pad.get_node("SafeArea/Content/Pad") as Control).get_global_rect()
-			var board_view: BoardView = node("BoardView")
-			var board_bottom: float = board_view.global_position.y + board_view.board_extent() * board_view.scale.y / 2.0
-			expect(rect.position.y >= board_bottom, "pad under the board")
-			expect(absf(rect.get_center().x - root.get_visible_rect().size.x / 2.0) < 1.0, "pad centered")
-			click_control(pad.get_node("SafeArea/Content/Pad/Up"))
-			next_step()
-		7:
-			if step_time > 0.4:
-				expect(session().board.player_pos - _player_before == Vector2i.UP, "pad click moved up by 1")
-				shot("game_dpad")
-				_remember()
-				press_control(pad.get_node("SafeArea/Content/Pad/Left"))  # 누르고 있기
-				next_step()
-		8:
-			if step_time > 0.4:
-				release_mouse()
-				var moved: int = session().stats.moves + session().stats.blocked_moves - _moves_before
-				expect(moved >= 4, "holding the pad repeats (0.17 s, then every 0.06 s): %d moves in 0.4 s" % moved)
-				_release_counted = false
-				next_step()
-		9:
-			if not _release_counted:
-				if step_time > 0.05:  # 뗀 입력은 다음 프레임에 처리된다: 그 사이 마지막 반복 한 번은 세지 않는다
-					_remember()
-					_release_counted = true
-			elif step_time > 0.35:
-				expect(session().stats.moves + session().stats.blocked_moves == _moves_before, "released → repeat stops (+%d, held %s)" % [session().stats.moves + session().stats.blocked_moves - _moves_before, (node("VirtualDpad") as VirtualDpad).held_direction()])
-				_remember()
-				touch(Vector2(540, 900), true)  # 패드 모드에서 스와이프 시도
-				next_step()
-		10:
-			if step_time > 0.05 and step_time < 0.1:
-				drag(Vector2(540, 600))
-				touch(Vector2(540, 600), false)
-			if step_time > 0.4:
-				expect(session().board.player_pos == _player_before, "swipe ignored in pad mode")
-				finish()
 
 
 func _tick_swipe() -> void:
 	match step:
 		6:
-			expect(not (node("VirtualDpad") as CanvasLayer).visible, "pad hidden in swipe mode")
 			touch(Vector2(540, 1650), true)
 			next_step()
 		7:
@@ -170,4 +111,3 @@ func _right_cell_center() -> Vector2:
 
 func _remember() -> void:
 	_player_before = session().board.player_pos
-	_moves_before = session().stats.moves + session().stats.blocked_moves

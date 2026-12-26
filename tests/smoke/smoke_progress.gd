@@ -14,7 +14,6 @@ var _score_before: int = 0
 
 
 func _setup() -> void:
-	OptionsStore.new().set_control_mode(OptionsStore.ControlMode.SWIPE)
 	match mode:
 		"stage":
 			keep_stages = true

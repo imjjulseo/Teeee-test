@@ -10,47 +10,6 @@ theme_override_constants/separation = 22
 script = ExtResource("1_quickoptio")
 grabber = ExtResource("2_sliderknob")
 
-[node name="ControlRow" type="HBoxContainer" parent="."]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 10
-
-[node name="ControlHeading" type="Label" parent="ControlRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"InkHeadingLabel"
-theme_override_font_sizes/font_size = 50
-text = "조작"
-
-[node name="SwipeButton" type="Button" parent="ControlRow"]
-layout_mode = 2
-unique_name_in_owner = true
-custom_minimum_size = Vector2(274,122)
-mouse_filter = 1
-toggle_mode = true
-theme_type_variation = &"ChoiceButton"
-theme_override_font_sizes/font_size = 43
-text = "스와이프"
-focus_mode = 0
-
-[node name="DpadButton" type="Button" parent="ControlRow"]
-layout_mode = 2
-unique_name_in_owner = true
-custom_minimum_size = Vector2(286,122)
-mouse_filter = 1
-toggle_mode = true
-theme_type_variation = &"ChoiceButton"
-theme_override_font_sizes/font_size = 43
-text = "방향키"
-focus_mode = 0
-
-[node name="LineA" type="ColorRect" parent="."]
-layout_mode = 2
-custom_minimum_size = Vector2(0,3)
-mouse_filter = 2
-script = ExtResource("3_tokenrect")
-token = &"divider"
-
 [node name="VolumeRow" type="HBoxContainer" parent="."]
 layout_mode = 2
 mouse_filter = 2
@@ -112,8 +71,6 @@ theme_override_font_sizes/font_size = 41
 text = "꺼짐"
 focus_mode = 0
 
-[connection signal="pressed" from="ControlRow/SwipeButton" to="." method="_on_swipe_button_pressed"]
-[connection signal="pressed" from="ControlRow/DpadButton" to="." method="_on_dpad_button_pressed"]
 [connection signal="pressed" from="VolumeRow/MuteButton" to="." method="_on_mute_button_pressed"]
 [connection signal="value_changed" from="MasterVolumeSlider" to="." method="_on_master_volume_changed"]
 [connection signal="drag_ended" from="MasterVolumeSlider" to="." method="_on_master_volume_drag_ended"]

@@ -1,7 +1,7 @@
 class_name PuzzleMenuScreen
 extends Control
 ## 메뉴 > 퍼즐 (기획서 8.1 · 8.8장, E28·E38): 블록 모으기 판 카드를 한 장씩 좌우로 넘긴다(PuzzlePager, 이전 · 다음 버튼, 단계 구분 없이 1번부터, PuzzleMenu).
-## 판마다 미리보기 + 최소 수 + 첫 클리어 코인 또는 별. 앞 판을 풀어야 다음 판이 열린다. 풀기는 PuzzleRequest를 적고 play_requested
+## 판마다 미리보기 + 최소 수 + 별점 보상 또는 별. 앞 판을 풀어야 다음 판이 열린다. 풀기는 PuzzleRequest를 적고 play_requested
 ## (puzzle_menu.tscn에서 씬 전환). 처음 열면 스포트라이트로 한 번 안내한다 (HTML spotOnce _pz, 튜토리얼 흐름의 마지막 단계).
 
 signal play_requested
@@ -32,7 +32,7 @@ func _ready() -> void:
 		var id: String = boards[i].id
 		var card: PuzzleBoardCard = board_card_scene.instantiate() as PuzzleBoardCard
 		_pager.add_child(card)
-		card.setup(boards[i], i + 1, menu.min_moves(id), store.stars_of(id), menu.pending_reward(id), menu.is_open(id))
+		card.setup(boards[i], i + 1, menu.min_moves(id), store.stars_of(id), menu.reward_text(id), menu.is_open(id))
 		card.chosen.connect(_on_board_chosen)
 		_cards.append(card)
 	_pager.begin(boards.size(), _next_to_solve())

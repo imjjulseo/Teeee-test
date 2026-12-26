@@ -2,15 +2,14 @@ class_name InputRouter
 extends Node
 ## 입력을 게임 의도 signal로 모은다 (기획서 3.2장, E8). 입력은 들어오는 즉시 보낸다 (이동·판정이 즉시라 모으지 않음, E4).
 ## - 키보드: 방향키·WASD. 누르고 있으면 OS 키 반복으로 연속 이동.
-## - 스와이프(조작 방법 = 스와이프): 화면 어디서든. 손가락을 떼지 않아도 swipe_threshold를 넘는 순간 1칸 (SwipeGesture).
+## - 스와이프: 화면 어디서든. 손가락을 떼지 않아도 swipe_threshold를 넘는 순간 1칸 (SwipeGesture).
 ##   움직이지 않고 뗀 탭은 tap_requested(화면 위치) → 보드가 칸으로 바꿔 옆 칸이면 이동.
 ##   움직이지 않고 long_press_time초 누르고 있으면 long_pressed (방화광 소화), 그 터치는 탭이 아니다.
 ##   버튼이 먹은 터치는 _unhandled_input까지 오지 않는다. 일시정지 버튼은 터치를 흘려보내므로 그 위에서 시작해도 스와이프가 되고,
 ##   스와이프가 되는 순간 swiped로 알려 버튼 누름을 취소한다 (Hud, E36).
-## - 패드(조작 방법 = 패드): VirtualDpad.direction_pressed / direction_released를 연결받는다 (반복은 패드가 맡는다).
-## - 방향을 누르고 있음: 키를 누른 채, 스와이프한 손가락을 뗀 채, 패드 버튼을 누른 채면 hold_started → 떼면 hold_released
+## - 방향을 누르고 있음: 키를 누른 채거나 스와이프한 손가락을 떼지 않은 채면 hold_started → 떼면 hold_released
 ##   (파키케팔로사우르스 돌진).
-## - 손(hand): 0 = 왼손(WASD, 화면 왼쪽 절반, 패드), 1 = 오른손(방향키, 화면 오른쪽 절반). 양손잡이만 구분해서 쓴다.
+## - 손(hand): 0 = 왼손(WASD, 화면 왼쪽 절반), 1 = 오른손(방향키, 화면 오른쪽 절반). 양손잡이만 구분해서 쓴다.
 ## - 일시정지: pause 액션(ESC).
 
 signal move_requested(dir: Vector2i, hand: int)
@@ -20,10 +19,10 @@ signal swiped
 signal hold_started(dir: Vector2i, hand: int)
 ## 누르고 있던 방향 입력을 뗐다.
 signal hold_released
-## 화면을 움직이지 않고 오래 누르고 있다 (스와이프 모드).
+## 화면을 움직이지 않고 오래 누르고 있다.
 signal long_pressed
 signal pause_requested
-## 스와이프 모드에서 움직이지 않고 뗀 탭의 화면(뷰포트) 위치.
+## 움직이지 않고 뗀 탭의 화면(뷰포트) 위치.
 signal tap_requested(position: Vector2)
 
 const ACTION_DIRECTIONS: Dictionary[StringName, Vector2i] = {
@@ -41,8 +40,6 @@ const RIGHT_HAND_KEYS: Array[Key] = [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]
 const LONG_PRESS_KEY: Key = KEY_SPACE
 
 @export var config: GameConfig
-## 옵션의 조작 방법. FlowChannel.control_mode_ready로 설정된다.
-var control_mode: OptionsStore.ControlMode = OptionsStore.ControlMode.SWIPE
 
 ## 스와이프 판정. 처음 쓸 때 만든다 (_ensure_gesture).
 var _gesture: SwipeGesture
@@ -66,7 +63,7 @@ func _process(delta: float) -> void:
 ## 엔진은 _unhandled_input으로, 테스트는 직접 부른다.
 func handle_input(event: InputEvent) -> bool:
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
-		return control_mode == OptionsStore.ControlMode.SWIPE and _handle_touch(event)
+		return _handle_touch(event)
 	if event.is_action_pressed(PAUSE_ACTION, false):
 		pause_requested.emit()
 		return true
@@ -94,29 +91,6 @@ func tick(delta: float) -> void:
 	if _long_press_left <= 0.0:
 		_long_press_fired = true
 		long_pressed.emit()
-
-
-func _on_control_mode_ready(mode: OptionsStore.ControlMode) -> void:
-	control_mode = mode
-	_ensure_gesture().reset()
-	_long_press_left = -1.0
-
-
-## 패드 입력. 패드 모드에서만 받는다. 패드는 왼손.
-func _on_virtual_direction_pressed(dir: Vector2i) -> void:
-	if control_mode == OptionsStore.ControlMode.DPAD:
-		move_requested.emit(dir, LEFT_HAND)
-
-
-## 패드 버튼을 누르기 시작했다 / 뗐다 (누르고 있기).
-func _on_virtual_direction_held(dir: Vector2i) -> void:
-	if control_mode == OptionsStore.ControlMode.DPAD:
-		hold_started.emit(dir, LEFT_HAND)
-
-
-func _on_virtual_direction_released() -> void:
-	if control_mode == OptionsStore.ControlMode.DPAD:
-		hold_released.emit()
 
 
 func _handle_touch(event: InputEvent) -> bool:

@@ -1,7 +1,7 @@
 class_name FlowChannel
 extends Node
 ## 게임 흐름용 이벤트 채널: 상태 전환, 0초 도달, 결과, 판 시작 시 옵션, 메뉴로 나가기.
-## 오버레이(일시정지·결과), 입력, 패드, 보드·HUD 연출, 씬 전환이 구독한다 (연결은 main.tscn에 명시).
+## 오버레이(일시정지·결과), 입력, 보드·HUD 연출, 씬 전환이 구독한다 (연결은 main.tscn에 명시).
 
 signal state_changed(state: GameFlow.GameState)
 ## 남은 시간이 0이 됐다 (부활 확인·결과 전에 한 번).
@@ -22,8 +22,6 @@ signal achievements_ready(lines: Array[PackedStringArray])
 signal revive_offered(score: int, cost: int, diamonds: int, seconds: float)
 ## REVIVE 동안 매 프레임: 남은 결정 시간 비율 (1 → 0).
 signal revive_countdown(ratio: float)
-## 게임 화면 시작 시 옵션의 조작 방법 (스와이프 / 패드).
-signal control_mode_ready(mode: OptionsStore.ControlMode)
 ## 게임 화면 시작 시 옵션의 효과 줄이기 (흔들림·파편·떠오르는 숫자 끔).
 signal reduce_motion_ready(enabled: bool)
 ## 일시정지에서 메뉴로 나가기로 판을 포기함 (점수 미반영).

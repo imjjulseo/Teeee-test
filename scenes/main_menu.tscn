@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_mainmenu"]
-[ext_resource type="Resource" path="res://resources/character_roster.tres" id="2_characterr"]
 [ext_resource type="Resource" path="res://resources/progression.tres" id="3_progressio"]
 [ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="4_tokenrect"]
 [ext_resource type="Script" path="res://scripts/safe_area.gd" id="5_safearea"]
@@ -13,11 +12,11 @@
 [ext_resource type="Script" path="res://scripts/ui_image.gd" id="11_uiimage"]
 [ext_resource type="Resource" path="res://resources/ui_assets.tres" id="12_uiassets"]
 [ext_resource type="FontVariation" path="res://resources/points_font.tres" id="13_pointsfont"]
-[ext_resource type="PackedScene" path="res://scenes/character_block.tscn" id="14_characterb"]
 [ext_resource type="PackedScene" path="res://scenes/bottom_nav.tscn" id="15_bottomnav"]
 [ext_resource type="Script" path="res://scripts/scene_navigator.gd" id="16_scenenavig"]
 [ext_resource type="Script" path="res://scripts/audio_options_loader.gd" id="17_audiooptio"]
 [ext_resource type="PackedScene" path="res://scenes/spotlight_overlay.tscn" id="18_spotlight"]
+[ext_resource type="Script" path="res://scripts/fit_label.gd" id="19_fitlabel"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -27,7 +26,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_mainmenu")
-roster = ExtResource("2_characterr")
 progression = ExtResource("3_progressio")
 
 [node name="Background" type="ColorRect" parent="."]
@@ -159,7 +157,7 @@ text = "다음 충전 5:00:00"
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 36
 alignment = 1
 
 [node name="LogoBox" type="Control" parent="SafeArea/Content/Layout/Page/Column/Center"]
@@ -208,48 +206,46 @@ assets = ExtResource("12_uiassets")
 slot = &"logo"
 fallback = NodePath("../Title")
 
-[node name="Best" type="VBoxContainer" parent="SafeArea/Content/Layout/Page/Column/Center"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 0
-
-[node name="BestCaption" type="Label" parent="SafeArea/Content/Layout/Page/Column/Center/Best"]
-layout_mode = 2
-theme_type_variation = &"MutedLabel"
-theme_override_fonts/font = ExtResource("13_pointsfont")
-theme_override_font_sizes/font_size = 42
-text = "BEST"
-horizontal_alignment = 1
-
-[node name="BestLabel" type="Label" parent="SafeArea/Content/Layout/Page/Column/Center/Best"]
-layout_mode = 2
-unique_name_in_owner = true
-theme_type_variation = &"AccentLabel"
-theme_override_fonts/font = ExtResource("10_numberfont")
-theme_override_font_sizes/font_size = 96
-text = "0"
-horizontal_alignment = 1
-
 [node name="StartSlot" type="Panel" parent="SafeArea/Content/Layout/Page/Column/Center"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(360,360)
+custom_minimum_size = Vector2(420,420)
 size_flags_horizontal = 4
 mouse_filter = 2
 theme_type_variation = &"StartSlotPanel"
 
-[node name="GhostBlock" parent="SafeArea/Content/Layout/Page/Column/Center/StartSlot" instance=ExtResource("14_characterb")]
+[node name="BestCaption" type="Label" parent="SafeArea/Content/Layout/Page/Column/Center/StartSlot"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+offset_top = 104.0
+offset_bottom = 164.0
+grow_horizontal = 2
+theme_type_variation = &"MutedLabel"
+theme_override_fonts/font = ExtResource("13_pointsfont")
+theme_override_font_sizes/font_size = 48
+text = "BEST"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BestLabel" type="Label" parent="SafeArea/Content/Layout/Page/Column/Center/StartSlot"]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 15
+anchors_preset = -1
 anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 40.0
-offset_top = 40.0
-offset_right = -40.0
-offset_bottom = -40.0
+offset_left = 30.0
+offset_top = 168.0
+offset_right = -30.0
+offset_bottom = 308.0
 grow_horizontal = 2
-grow_vertical = 2
+theme_type_variation = &"AccentLabel"
+theme_override_fonts/font = ExtResource("10_numberfont")
+theme_override_font_sizes/font_size = 112
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("19_fitlabel")
+full_size = 112
 
 [node name="SwipeHint" type="Control" parent="SafeArea/Content/Layout/Page/Column/Center"]
 layout_mode = 2
@@ -266,7 +262,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"AccentHeadingLabel"
 theme_override_font_sizes/font_size = 42
-text = "▲ 빨간 버튼을 위로 밀어 시작해 보세요"
+text = "▲ 캐릭터를 위로 밀어 시작해 보세요"
 horizontal_alignment = 1
 vertical_alignment = 1
 

@@ -1,19 +1,18 @@
 class_name MainMenu
 extends Control
-## 메인 화면 (기획서 8.1장, E38 · E61). 위 줄(TopBar), 경험치 2배 칸(충전 수, E44), 로고, BEST 최고점, 장착한 캐릭터, 아래 줄(BottomNav).
-## 아래 줄 가운데 빨간 버튼을 위로 밀거나 누르면 버튼이 캐릭터 자리로 올라가며 게임이 시작된다 (BottomNav.start_swiped).
+## 메인 화면 (기획서 8.1장, E38 · E61). 위 줄(TopBar), 경험치 2배 칸(충전 수, E44), 로고, 최고 기록 블록(%StartSlot), 아래 줄(BottomNav).
+## 아래 줄 가운데 캐릭터 블록을 위로 밀었다 놓으면 블록이 최고 기록 블록 자리로 올라가며 게임이 시작된다 (BottomNav.start_swiped, E63).
 ## 메뉴 버튼은 튜토리얼 흐름(TutorialFlow)에 따라 열리고, 안내 중에는 지금 누를 버튼만 밝히고 나머지는 어둡게 한다 (%GuideSpotlight, E62). 첫 뽑기 유도 단계에서는 밀어도 상점으로 간다 (shop_requested).
 ## 씬 전환은 main_menu.tscn에서 signal → SceneNavigator로 연결한다.
 
 signal start_game_requested
 signal shop_requested
 
-@export var roster: CharacterRoster
 ## 경험치 2배 충전 수치 (최대 개수 · 충전 시간).
 @export var progression: ProgressionConfig
 ## 판을 이만큼 하기 전까지 스와이프 안내를 보인다.
 @export var hint_games: int = 3
-## 버튼이 캐릭터 자리로 올라가는 시간, 안내가 깜빡이는 주기.
+## 블록이 최고 기록 블록 자리로 올라가는 시간, 안내가 깜빡이는 주기.
 @export var start_fly_time: float = 0.2
 @export var hint_period: float = 1.2
 ## 저장 파일. 비어 있으면 SaveData 기본 경로 (테스트·스모크는 SaveData.path_override).
@@ -30,8 +29,8 @@ var _boost_shown_at: int = 0
 
 @onready var _top_bar: TopBar = %TopBar
 @onready var _nav: BottomNav = %BottomNav
-@onready var _best_label: Label = %BestLabel
-@onready var _ghost: CharacterBlockView = %GhostBlock
+@onready var _best_label: FitLabel = %BestLabel
+@onready var _start_slot: Control = %StartSlot
 @onready var _hint: Control = %SwipeHint
 @onready var _guide: SpotlightOverlay = %GuideSpotlight
 
@@ -42,9 +41,8 @@ func _ready() -> void:
 	_reduce_motion = OptionsStore.new(save_path).reduce_motion
 	_top_bar.setup(save_path)
 	_nav.setup(save_path)
-	_best_label.text = NumberText.with_commas(BestScoreStore.new(save_path).best)
+	_best_label.show_text(NumberText.with_commas(BestScoreStore.new(save_path).best))
 	_show_boosts()
-	_show_ghost()
 	_show_hint()
 	if is_inside_tree():
 		_set_block_reach.call_deferred()
@@ -117,7 +115,7 @@ func _show_boost_timer(now: int) -> void:
 
 func _process(_delta: float) -> void:
 	if _guide.is_open():
-		_guide.update_holes(_guide_rects())  # 끌어 올리는 버튼을 따라간다
+		_guide.update_holes(_guide_rects())  # 끌어 올리는 블록을 따라간다
 	if _boost_full:
 		return
 	var now: int = ExpBoost.now()
@@ -144,21 +142,16 @@ func shown_boosts() -> int:
 	return filled
 
 
-## 시작 버튼을 캐릭터 자리까지 끌어 올릴 수 있게 한다. 자리가 정해진 뒤에 잰다.
+## 캐릭터 블록을 최고 기록 블록까지 끌어 올릴 수 있게 한다. 자리가 정해진 뒤에 잰다.
 func _set_block_reach() -> void:
 	await get_tree().process_frame
 	if is_inside_tree():
 		_nav.set_block_reach(_nav.block().global_position.y - _start_spot().y)
 
 
-## 시작 버튼이 올라가 앉는 자리: 캐릭터 블록과 가운데가 맞게 (크기가 서로 달라 왼쪽 위를 맞추면 옆으로 샌다, E62).
+## 캐릭터 블록이 올라가 앉는 자리: 최고 기록 블록과 가운데가 맞게 (크기가 서로 달라 왼쪽 위를 맞추면 옆으로 샌다, E62).
 func _start_spot() -> Vector2:
-	return _ghost.get_global_rect().get_center() - _nav.block().get_global_rect().size / 2.0
-
-
-func _show_ghost() -> void:
-	var collection: CharacterCollection = CharacterCollection.new(roster, ProgressStore.new(save_path), CharacterStore.new(save_path))
-	_ghost.show_character(collection.equipped_character())
+	return _start_slot.get_global_rect().get_center() - _nav.block().get_global_rect().size / 2.0
 
 
 func _show_hint() -> void:
@@ -170,7 +163,7 @@ func _show_hint() -> void:
 		tween.tween_property(_hint, "modulate:a", 1.0, hint_period / 2.0).set_trans(Tween.TRANS_SINE)
 
 
-## 시작 버튼을 위로 밀었거나 눌렀다 (main_menu.tscn에서 BottomNav.start_swiped에 연결).
+## 캐릭터 블록을 위로 밀었다 놓았다 (main_menu.tscn에서 BottomNav.start_swiped에 연결).
 func _on_start_swiped() -> void:
 	if _starting:
 		return

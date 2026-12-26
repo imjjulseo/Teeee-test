@@ -10,7 +10,6 @@
 [ext_resource type="Script" uid="uid://7ycbuxiean4g" path="res://scripts/scene_navigator.gd" id="8_nav"]
 [ext_resource type="PackedScene" path="res://scenes/sfx_player.tscn" id="9_sfx"]
 [ext_resource type="Resource" uid="uid://cxb4olyvvcbn3" path="res://resources/character_roster.tres" id="10_roster"]
-[ext_resource type="PackedScene" path="res://scenes/virtual_dpad.tscn" id="11_dpad"]
 [ext_resource type="Script" uid="uid://b58oudr1knen0" path="res://scripts/safe_area.gd" id="12_safe"]
 [ext_resource type="Script" uid="uid://curc25nsdmykc" path="res://scripts/channels/board_channel.gd" id="13_board_channel"]
 [ext_resource type="Script" uid="uid://cwd4royijl04d" path="res://scripts/channels/hud_channel.gd" id="14_hud_channel"]
@@ -111,7 +110,7 @@ layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="DpadSpace" type="Control" parent="LayoutLayer/GameLayout/SafeArea/Column" unique_id=483619629]
+[node name="BottomSpace" type="Control" parent="LayoutLayer/GameLayout/SafeArea/Column" unique_id=483619629]
 custom_minimum_size = Vector2(0, 300)
 layout_mode = 2
 mouse_filter = 2
@@ -124,8 +123,6 @@ board_area = NodePath("../LayoutLayer/GameLayout/SafeArea/Column/BoardArea")
 max_scale = 1.4
 
 [node name="Hud" parent="." unique_id=1013623480 instance=ExtResource("5_hud")]
-
-[node name="VirtualDpad" parent="." unique_id=1937573948 instance=ExtResource("11_dpad")]
 
 [node name="PauseOverlay" parent="." unique_id=502882162 instance=ExtResource("6_pause")]
 
@@ -180,8 +177,6 @@ script = ExtResource("16_audio_options")
 [connection signal="hold_started" from="InputRouter" to="GameController" method="_on_hold_started"]
 [connection signal="hold_released" from="InputRouter" to="GameController" method="_on_hold_released"]
 [connection signal="long_pressed" from="InputRouter" to="GameController" method="_on_long_pressed"]
-[connection signal="direction_held" from="VirtualDpad" to="InputRouter" method="_on_virtual_direction_held"]
-[connection signal="direction_released" from="VirtualDpad" to="InputRouter" method="_on_virtual_direction_released"]
 [connection signal="pause_requested" from="InputRouter" to="GameController" method="_on_pause_requested"]
 [connection signal="tap_requested" from="InputRouter" to="BoardView" method="_on_tap_requested"]
 [connection signal="cell_tapped" from="BoardView" to="GameController" method="_on_cell_tapped"]
@@ -227,8 +222,6 @@ script = ExtResource("16_audio_options")
 [connection signal="recipes_updated" from="GameController/HudChannel" to="SfxPlayer" method="_on_recipes_updated"]
 [connection signal="score_changed" from="GameController/HudChannel" to="Hud" method="_on_score_changed"]
 [connection signal="time_updated" from="GameController/HudChannel" to="Hud" method="_on_time_updated"]
-[connection signal="control_mode_ready" from="GameController/FlowChannel" to="InputRouter" method="_on_control_mode_ready"]
-[connection signal="control_mode_ready" from="GameController/FlowChannel" to="VirtualDpad" method="_on_control_mode_ready"]
 [connection signal="quit_to_menu" from="GameController/FlowChannel" to="MenuNavigator" method="go"]
 [connection signal="result_ready" from="GameController/FlowChannel" to="ResultPanel" method="_on_result_ready"]
 [connection signal="character_best_ready" from="GameController/FlowChannel" to="ResultPanel" method="_on_character_best_ready"]
@@ -249,10 +242,8 @@ script = ExtResource("16_audio_options")
 [connection signal="resized" from="LayoutLayer/GameLayout/SafeArea/Column/BoardArea" to="BoardView" method="_on_board_area_resized"]
 [connection signal="pause_requested" from="Hud" to="GameController" method="_on_pause_requested"]
 [connection signal="warning_tick" from="Hud" to="SfxPlayer" method="_on_warning_tick"]
-[connection signal="direction_pressed" from="VirtualDpad" to="InputRouter" method="_on_virtual_direction_pressed"]
 [connection signal="main_menu_requested" from="PauseOverlay" to="GameController" method="_on_quit_to_menu_requested"]
 [connection signal="resume_requested" from="PauseOverlay" to="GameController" method="_on_resume_requested"]
-[connection signal="control_mode_changed" from="PauseOverlay" to="GameController" method="_on_control_mode_changed"]
 [connection signal="reduce_motion_changed" from="PauseOverlay" to="GameController" method="_on_reduce_motion_changed"]
 [connection signal="main_menu_requested" from="ResultPanel" to="GameController" method="_on_result_menu_requested"]
 [connection signal="back_to_characters" from="GameController/FlowChannel" to="CharacterNavigator" method="go"]
@@ -274,6 +265,5 @@ script = ExtResource("16_audio_options")
 [connection signal="undo_pressed" from="SpotlightOverlay/Caption/HBox/Body/Foot" to="Tutorial" method="_on_bar_undo"]
 [connection signal="reset_pressed" from="SpotlightOverlay/Caption/HBox/Body/Foot" to="Tutorial" method="_on_bar_reset"]
 [connection signal="hint_pressed" from="SpotlightOverlay/Caption/HBox/Body/Foot" to="Tutorial" method="_on_bar_hint"]
-[connection signal="control_mode_ready" from="GameController/FlowChannel" to="Hud" method="_on_control_mode_ready"]
 [connection signal="space_changed" from="Hud" to="LayoutLayer/GameLayout/SafeArea/Column/HudSpace" method="_on_space_changed"]
-[connection signal="bottom_space_changed" from="Hud" to="LayoutLayer/GameLayout/SafeArea/Column/DpadSpace" method="_on_space_changed"]
+[connection signal="bottom_space_changed" from="Hud" to="LayoutLayer/GameLayout/SafeArea/Column/BottomSpace" method="_on_space_changed"]

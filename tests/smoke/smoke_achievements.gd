@@ -2,6 +2,7 @@ extends "res://tests/smoke/smoke_base.gd"
 ## 5d 업적 (기획서 8.6 · 8.7장). 모드:
 ## - result : 9판 해 둔 저장으로 정원사 한 판 → 결과 보상 목록에 "업적 단골 I"(달성)·"업적 정원사 입문"(받기 대기)
 ##            → 메뉴(업적 버튼 빨간 점) → 업적 실제 클릭 → 공통 업적 6장(보상 없이 기록, 단골 II 10 / 100), 히든 3장 → 캐릭터 탭 → [받기] 실제 클릭 → ● 50 → 메인
+## - hidden : 달성한 히든 업적 줄 실제 클릭 → 획득 카드(내용·아래 줄을 가림) → 확인 → 목록, 캐릭터 해금 (E63)
 ## - sheet  : 캐릭터 탭 — 정원사(입문 달성 · 숙련 진행 · 극한 잠김), 업적 없는 캐릭터·히든 등급은 없음, 미보유 표시
 ## - trial  : 체험 판은 업적·통계가 남지 않는다
 
@@ -24,6 +25,10 @@ func _setup() -> void:
 			store.record_progress("gardener_2", 6)
 			store.save()
 			change_scene_to_file("res://scenes/achievements.tscn")
+		"hidden":
+			store.mark_done("h_pachy")
+			store.save()
+			change_scene_to_file("res://scenes/achievements.tscn")
 		"trial":
 			TrialRequest.character_id = &"gardener"
 			change_scene_to_file("res://scenes/main.tscn")
@@ -38,6 +43,8 @@ func _tick() -> void:
 			_tick_result()
 		"sheet":
 			_tick_character_tab()
+		"hidden":
+			_tick_hidden()
 		"trial":
 			_tick_trial()
 
@@ -161,6 +168,44 @@ func _tick_character_tab() -> void:
 			if step_time > 0.2:
 				expect((node("%Scroll") as Control).visible, "back to the common tab")
 				finish()
+
+
+func _tick_hidden() -> void:
+	var screen: AchievementsScreen = current_scene as AchievementsScreen
+	match step:
+		0:
+			if in_scene("Achievements", 0.5):
+				expect((node("%BottomNav") as BottomNav).shows_achievement_dot(), "red dot for the hidden character")
+				(node("%Scroll") as ScrollContainer).ensure_control_visible(_hidden_row(&"pachy"))
+				next_step()
+		1:
+			if step_time > 0.2:
+				expect(_hidden_row(&"pachy").can_claim(), "the reached hidden achievement can be claimed")
+				expect(not ProgressStore.new().is_unlocked(&"pachy"), "locked until claimed")
+				shot("hidden_row")
+				click_control(_hidden_row(&"pachy").claim_button())
+				next_step()
+		2:
+			if step_time > 1.0:
+				expect(ProgressStore.new().is_unlocked(&"pachy"), "claiming unlocks the character")
+				expect((node("%Reveal") as Control).is_visible_in_tree() and not (node("%BottomNav") as Control).visible, "the character card opens")
+				shot("hidden_reveal")
+				click_control(node("%Reveal").get_node("%OkButton"))
+				next_step()
+		3:
+			if step_time > 0.4:
+				expect(not (node("%Reveal") as Control).visible and (node("%Page") as Control).visible, "back to the list")
+				expect(not _hidden_row(&"pachy").can_claim() and not (node("%BottomNav") as BottomNav).shows_achievement_dot(), "claimed")
+				expect(screen.tab == AchievementsScreen.Tab.COMMON, "same tab")
+				finish()
+
+
+func _hidden_row(id: StringName) -> AchievementRow:
+	var screen: AchievementsScreen = current_scene as AchievementsScreen
+	for i: int in screen.achievements.hidden.size():
+		if screen.achievements.hidden[i].character_id == id:
+			return screen.hidden_rows()[i]
+	return null
 
 
 func _tick_trial() -> void:

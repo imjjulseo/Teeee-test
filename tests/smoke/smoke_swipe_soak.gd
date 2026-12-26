@@ -25,7 +25,6 @@ func _setup() -> void:
 	config.initial_seed = 13  # 판도 고정: 무작위 판이면 매치가 한 번도 안 나는 실행이 있었다
 	config.game_duration = 100000.0
 	CharacterStore.new().select(&"basic")
-	OptionsStore.new().set_control_mode(OptionsStore.ControlMode.SWIPE)
 	change_scene_to_file("res://scenes/main.tscn")
 
 

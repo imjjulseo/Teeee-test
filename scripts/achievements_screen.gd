@@ -4,6 +4,7 @@ extends Control
 ## - 일반: 공통 업적 카드(지금 단계, 진행, 별) + 히든 업적(조건 공개).
 ## - 캐릭터: 창 아래 등급 칩을 누르면 그 등급 구역으로 스크롤. 구역 안에 업적이 있는 캐릭터의 3단계 (미보유 포함), 일반 · 히든 구역은 "준비 중" (E38). 처음 누를 때 만든다.
 ## 달성한 업적의 보상은 그 줄을 누르거나 [모두 받기]로 받는다 (AchievementTracker.claim · claim_all, E38 · E61).
+## 히든 업적을 받으면 뽑기와 같은 획득 카드(%Reveal)로 캐릭터를 보여 준다. 여럿이면 하나씩 (E63).
 ## 열 때 공통 업적을 다시 본다 (뽑기·상점으로 모은 캐릭터 등 판 밖의 변화).
 ## 처음 열면 업적 → 히든 업적 순서로 스포트라이트 안내 (8.8장 처음 볼 때 안내). 업적을 본 기록은 튜토리얼 흐름(모두 열림)에도 쓴다.
 
@@ -30,11 +31,15 @@ var _groups: Array[CharacterChainGroup] = []
 var _groups_built: bool = false
 var _guides: GuideQueue
 var _progress: ProgressStore
+## 획득 카드로 보여 줄 캐릭터들 (차례대로).
+var _reveals: Array[StringName] = []
 
 @onready var _common_box: VBoxContainer = %CommonList
 @onready var _hidden_box: VBoxContainer = %HiddenList
 @onready var _top_bar: TopBar = %TopBar
 @onready var _nav: BottomNav = %BottomNav
+@onready var _page: Control = %Page
+@onready var _reveal: GachaReveal = %Reveal
 @onready var _scroll: ScrollContainer = %Scroll
 @onready var _hidden_title: Control = %HiddenTitle
 @onready var _common_tab: Button = %CommonTab
@@ -60,6 +65,7 @@ func _ready() -> void:
 		var row: AchievementRow = row_scene.instantiate() as AchievementRow
 		_hidden_box.add_child(row)
 		row.show_status(tracker.hidden_status(item))
+		row.claim_requested.connect(_on_claim_requested)
 		_hidden_rows.append(row)
 	_top_bar.setup(save_path)
 	_nav.setup(save_path)
@@ -141,28 +147,48 @@ func _refresh_claim_all() -> void:
 
 
 func _on_claim_all_pressed() -> void:
-	if tracker.claim_all() > 0:
-		_after_claim()
+	_after_claim(tracker.claim_all())
 
 
 ## 줄을 눌러 받기.
 func _on_claim_requested(status: AchievementTracker.TierStatus) -> void:
-	if not tracker.claim(status):
-		return
-	_after_claim()
+	if tracker.claim(status):
+		_after_claim([status])
 
 
-func _after_claim() -> void:
+func _after_claim(claimed: Array[AchievementTracker.TierStatus]) -> void:
+	for status: AchievementTracker.TierStatus in claimed:
+		if not status.character_id.is_empty():
+			_reveals.append(status.character_id)
+	if not _reveals.is_empty():
+		tracker.check_common(BestScoreStore.new(save_path).best)  # 모은 캐릭터 수가 늘었다
 	_refresh_rows()
 	_refresh_claim_all()
 	_top_bar.refresh()
 	_nav.refresh()
+	_show_next_reveal()
+
+
+## 얻은 히든 캐릭터를 획득 카드로 하나씩 (위 줄만 남기고 내용 자리에, 상점과 같게). 다 보면 업적 목록으로.
+func _show_next_reveal() -> void:
+	var character: CharacterData = null if _reveals.is_empty() else roster.find(_reveals.pop_front())
+	_page.visible = character == null
+	_nav.visible = character == null
+	if character != null:
+		var flip_time: float = 0.0 if OptionsStore.new(save_path).reduce_motion else theme_data.card_flip_time
+		_reveal.show_result(CharacterShop.PullResult.unlocked(character), flip_time)
+
+
+func _on_reveal_closed() -> void:
+	_show_next_reveal()
 
 
 func _refresh_rows() -> void:
 	var best: int = BestScoreStore.new(save_path).best
 	for i: int in _common_rows.size():
 		_common_rows[i].show_status(tracker.common_status(achievements.common[i], best))
+	for i: int in _hidden_rows.size():
+		_hidden_rows[i].show_status(tracker.hidden_status(achievements.hidden[i]))
 	for group: CharacterChainGroup in _groups:
 		group.refresh(_progress.is_unlocked(group.character.id), tracker.chain_status(group.character.id))
 

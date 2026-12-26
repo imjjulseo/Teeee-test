@@ -17,6 +17,7 @@
 [ext_resource type="Resource" path="res://resources/ui_assets.tres" id="15_uiassets"]
 [ext_resource type="PackedScene" path="res://scenes/bottom_nav.tscn" id="16_bottomnav"]
 [ext_resource type="PackedScene" path="res://scenes/spotlight_overlay.tscn" id="17_spotlighto"]
+[ext_resource type="PackedScene" path="res://scenes/gacha_reveal.tscn" id="18_reveal"]
 
 [node name="Achievements" type="Control" node_paths=PackedStringArray("spotlight")]
 layout_mode = 3
@@ -74,6 +75,7 @@ layout_mode = 2
 unique_name_in_owner = true
 
 [node name="Page" type="MarginContainer" parent="SafeArea/Content/Layout"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/margin_left = 47
@@ -98,7 +100,7 @@ theme_type_variation = &"TitleStripPanel"
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"StripTitleLabel"
-theme_override_font_sizes/font_size = 92
+theme_override_font_sizes/font_size = 58
 text = "업적"
 
 [node name="Tabs" type="HBoxContainer" parent="SafeArea/Content/Layout/Page/Box"]
@@ -165,7 +167,7 @@ theme_override_constants/separation = 22
 [node name="CommonTitle" type="Label" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Inner/Scroll/VBox"]
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 38
 text = "공통 업적"
 
 [node name="CommonList" type="VBoxContainer" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Inner/Scroll/VBox"]
@@ -178,7 +180,7 @@ theme_override_constants/separation = 22
 layout_mode = 2
 unique_name_in_owner = true
 theme_type_variation = &"HeadingLabel"
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 38
 text = "히든 업적"
 
 [node name="HiddenList" type="VBoxContainer" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Inner/Scroll/VBox"]
@@ -347,6 +349,10 @@ text = "2"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="Reveal" parent="SafeArea/Content/Layout" instance=ExtResource("18_reveal")]
+unique_name_in_owner = true
+layout_mode = 2
+
 [node name="BottomNav" parent="SafeArea/Content/Layout" node_paths=PackedStringArray("top_bar") instance=ExtResource("16_bottomnav")]
 layout_mode = 2
 unique_name_in_owner = true
@@ -364,4 +370,5 @@ current = 4
 [connection signal="chosen" from="SafeArea/Content/Layout/Page/Box/Window/Body/Bottom/Line/Chips/LegendChip" to="." method="jump_to_grade"]
 [connection signal="chosen" from="SafeArea/Content/Layout/Page/Box/Window/Body/Bottom/Line/Chips/MythChip" to="." method="jump_to_grade"]
 [connection signal="chosen" from="SafeArea/Content/Layout/Page/Box/Window/Body/Bottom/Line/Chips/HiddenChip" to="." method="jump_to_grade"]
+[connection signal="closed" from="SafeArea/Content/Layout/Reveal" to="." method="_on_reveal_closed"]
 [connection signal="tapped" from="Spotlight" to="." method="_on_spotlight_tapped"]

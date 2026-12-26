@@ -124,13 +124,13 @@ func _tick_swipe() -> void:
 				if _pos.y < gesture.get_global_rect().get_center().y - 200.0:
 					next_step()
 		4:
-			if step_time > 0.2 and _pos.y > (node("%GhostBlock") as Control).get_global_rect().get_center().y - 300.0:
+			if step_time > 0.2 and _pos.y > (node("%StartSlot") as Control).get_global_rect().get_center().y - 300.0:
 				_pos += Vector2.UP * 80.0  # 시작 칸보다 위까지 계속 끈다
 				drag(_pos)
 				step_time = 0.1
 			elif step_time > 0.6:
 				var block_y: float = (node("%BottomNav") as BottomNav).block().get_global_rect().get_center().y
-				expect(absf(block_y - (node("%GhostBlock") as Control).get_global_rect().get_center().y) < 2.0, "the block follows the finger up to the start slot and stops there (%.0f)" % block_y)
+				expect(absf(block_y - (node("%StartSlot") as Control).get_global_rect().get_center().y) < 2.0, "the block follows the finger up to the start slot and stops there (%.0f)" % block_y)
 				shot("swipe_held")
 				expect(current_scene.name == "MainMenu", "still holding → no start yet")
 				touch(_pos, false)
@@ -138,7 +138,7 @@ func _tick_swipe() -> void:
 		5:
 			if current_scene != null and current_scene.name == "MainMenu":
 				var block: Rect2 = (node("%BottomNav") as BottomNav).block().get_global_rect()
-				_sideways = maxf(_sideways, absf(block.get_center().x - (node("%GhostBlock") as Control).get_global_rect().get_center().x))
+				_sideways = maxf(_sideways, absf(block.get_center().x - (node("%StartSlot") as Control).get_global_rect().get_center().x))
 			if current_scene != null and current_scene.name == "Main":
 				expect(_sideways < 1.0, "the start button flies straight up (%.1f px sideways)" % _sideways)
 				finish()
@@ -187,10 +187,15 @@ func _tick_tap() -> void:
 				next_step()
 		8:
 			if in_scene("Shop", 0.3):
-				click_control(node("%BottomNav/%BlockGesture"))  # 다른 화면의 가운데 버튼은 바로 게임 시작 (E61)
+				click_control(node("%BottomNav/%BlockGesture"))  # 다른 화면의 가운데 버튼은 홈 (E63)
 				next_step()
 		9:
-			if in_scene("Main", 0.3):
+			if in_scene("MainMenu", 0.4):
+				click_control(node("%BottomNav/%BlockGesture"))  # 메인에서는 눌러도 시작하지 않는다 (밀어야 시작)
+				next_step()
+		10:
+			if step_time > 0.8:
+				expect(current_scene.name == "MainMenu", "tapping the home button does not start the game")
 				finish()
 
 

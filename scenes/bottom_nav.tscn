@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/block_gesture.gd" id="6_blockgestu"]
 [ext_resource type="Script" path="res://scripts/glow_ring.gd" id="7_glowring"]
 [ext_resource type="Script" path="res://scripts/scene_navigator.gd" id="8_scenenavig"]
+[ext_resource type="PackedScene" path="res://scenes/character_block.tscn" id="9_block"]
 
 [node name="BottomNav" type="Control"]
 custom_minimum_size = Vector2(0,315)
@@ -184,7 +185,7 @@ offset_right = 625.0
 offset_bottom = 224.0
 script = ExtResource("6_blockgestu")
 
-[node name="Block" type="Panel" parent="Dock/BlockGesture"]
+[node name="Block" parent="Dock/BlockGesture" instance=ExtResource("9_block")]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -192,26 +193,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
-theme_type_variation = &"PlayTilePanel"
+custom_minimum_size = Vector2(0, 0)
 
-[node name="PlayIcon" type="TextureRect" parent="Dock/BlockGesture/Block"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.26
-anchor_top = 0.22
-anchor_right = 0.78
-anchor_bottom = 0.78
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-script = ExtResource("4_uiimage")
-assets = ExtResource("5_uiassets")
-slot = &"play_icon"
-
-[node name="PlayLabel" type="Label" parent="Dock"]
+[node name="HomeLabel" type="Label" parent="Dock"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 397.0
@@ -368,12 +352,6 @@ script = ExtResource("7_glowring")
 unique_name_in_owner = true
 script = ExtResource("8_scenenavig")
 target_scene = "res://scenes/main_menu.tscn"
-
-[node name="GameNavigator" type="Node" parent="."]
-unique_name_in_owner = true
-script = ExtResource("8_scenenavig")
-target_scene = "res://scenes/main.tscn"
-transition = 2
 
 [node name="ShopNavigator" type="Node" parent="."]
 unique_name_in_owner = true

@@ -42,7 +42,7 @@ func test_old_saves_are_reset_except_options() -> void:
 		assert_eq(ProgressStore.new(TEST_PATH).level, 1, "v%d: progress reset" % version)
 		assert_false(TutorialStore.new(TEST_PATH).done, "v%d: tutorial again" % version)
 		var options: OptionsStore = OptionsStore.new(TEST_PATH)
-		assert_eq([options.control_mode, options.master_volume], [OptionsStore.ControlMode.DPAD, 40], "v%d: options kept" % version)
+		assert_eq(options.master_volume, 40, "v%d: options kept" % version)
 		BestScoreStore.new(TEST_PATH).submit(300)  # 다음 저장에 초기화가 기록된다
 		var raw: ConfigFile = ConfigFile.new()
 		raw.load(TEST_PATH)
@@ -74,11 +74,11 @@ func test_stores_without_path_follow_override() -> void:
 	SaveData.path_override = OVERRIDE_PATH
 	BestScoreStore.new().submit(900)
 	CharacterStore.new().select(&"fever")
-	OptionsStore.new().set_control_mode(OptionsStore.ControlMode.DPAD)
+	OptionsStore.new().set_reduce_motion(true)
 	SaveData.path_override = ""
 	assert_eq(BestScoreStore.new(OVERRIDE_PATH).best, 900)
 	assert_eq(CharacterStore.new(OVERRIDE_PATH).selected_id, &"fever")
-	assert_eq(OptionsStore.new(OVERRIDE_PATH).control_mode, OptionsStore.ControlMode.DPAD)
+	assert_true(OptionsStore.new(OVERRIDE_PATH).reduce_motion)
 	_clean()
 
 

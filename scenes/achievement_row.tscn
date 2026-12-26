@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://scripts/fit_label.gd" id="4_fitlabel"]
 
 [node name="AchievementRow" type="PanelContainer"]
-custom_minimum_size = Vector2(0,210)
+custom_minimum_size = Vector2(0,172)
 mouse_filter = 2
 theme_type_variation = &"AchievementRowPanel"
 script = ExtResource("1_achievemen")
@@ -14,10 +14,10 @@ script = ExtResource("1_achievemen")
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 25
-theme_override_constants/margin_top = 24
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 26
-theme_override_constants/margin_bottom = 24
+theme_override_constants/margin_bottom = 20
 
 [node name="HBox" type="HBoxContainer" parent="Margin"]
 layout_mode = 2
@@ -26,7 +26,7 @@ theme_override_constants/separation = 26
 
 [node name="RewardTile" type="PanelContainer" parent="Margin/HBox"]
 layout_mode = 2
-custom_minimum_size = Vector2(159,160)
+custom_minimum_size = Vector2(132,132)
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"RewardPreviewPanel"
@@ -40,7 +40,7 @@ alignment = 1
 [node name="RewardIcon" type="TextureRect" parent="Margin/HBox/RewardTile/RewardBox"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0,88)
+custom_minimum_size = Vector2(0,68)
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
@@ -51,14 +51,14 @@ slot = &"coin_icon"
 [node name="RewardLabel" type="Label" parent="Margin/HBox/RewardTile/RewardBox"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(147,48)
+custom_minimum_size = Vector2(120,42)
 theme_type_variation = &"AmountLabel"
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 34
 text = "100"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("4_fitlabel")
-full_size = 40
+full_size = 34
 
 [node name="VBox" type="VBoxContainer" parent="Margin/HBox"]
 layout_mode = 2
@@ -77,7 +77,7 @@ layout_mode = 2
 unique_name_in_owner = true
 size_flags_horizontal = 3
 theme_type_variation = &"InkHeadingLabel"
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 35
 text = "업적"
 clip_text = true
 
@@ -85,28 +85,28 @@ clip_text = true
 layout_mode = 2
 unique_name_in_owner = true
 theme_type_variation = &"GainLabel"
-theme_override_font_sizes/font_size = 37
+theme_override_font_sizes/font_size = 32
 text = "0"
 
 [node name="AchGoal" type="Label" parent="Margin/HBox/VBox/Head"]
 layout_mode = 2
 unique_name_in_owner = true
 theme_type_variation = &"GoalLabel"
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 31
 text = "/ 1"
 
 [node name="AchText" type="Label" parent="Margin/HBox/VBox"]
 layout_mode = 2
 unique_name_in_owner = true
 theme_type_variation = &"InkBodyLabel"
-theme_override_font_sizes/font_size = 31
+theme_override_font_sizes/font_size = 30
 text = "조건"
 autowrap_mode = 3
 
 [node name="AchBar" type="Panel" parent="Margin/HBox/VBox"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0,29)
+custom_minimum_size = Vector2(0,20)
 mouse_filter = 2
 theme_type_variation = &"AchievementTrackPanel"
 
@@ -132,8 +132,8 @@ layout_mode = 1
 anchors_preset = -1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -190.0
-offset_bottom = 56.0
+offset_left = -160.0
+offset_bottom = 50.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -142,7 +142,7 @@ theme_type_variation = &"CompleteTabPanel"
 [node name="DoneLabel" type="Label" parent="Cover/DoneTab"]
 layout_mode = 2
 theme_type_variation = &"ClaimMarkLabelPlain"
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 30
 text = "달성"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -167,7 +167,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"ShadeLabel"
-theme_override_font_sizes/font_size = 96
+theme_override_font_sizes/font_size = 64
 text = "완 료"
 horizontal_alignment = 1
 vertical_alignment = 1

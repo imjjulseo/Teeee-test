@@ -39,7 +39,6 @@ func test_balance_table_matches_game_config() -> void:
 		"/ %s초 |" % _num(config.revive_time): "revive time",
 		"| ReviveDecisionTime | %s초 |" % _num(config.revive_decision_time): "revive decision time",
 		"| SwipeThreshold | %dpx |" % roundi(config.swipe_threshold): "swipe threshold",
-		"| PadRepeatDelay / Interval | %s초 / %s초 |" % [_num(config.pad_repeat_delay), _num(config.pad_repeat_interval)]: "pad repeat",
 		"| MaxFrameDelta | %s초 |" % _num(config.max_frame_delta): "max frame delta",
 		"| InitialSeed | %d(랜덤) |" % config.initial_seed: "initial seed",
 	}

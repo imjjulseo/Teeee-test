@@ -10,7 +10,6 @@ extends RefCounted
 ##   [meta]    version = 6
 ##   [score]   best = int, characters = Dictionary (캐릭터 id → 그 캐릭터 최고 점수)
 ##   [player]  character = String (캐릭터 id, HTML 프로토타입 id)
-##   [options] control_mode = "swipe" | "dpad"
 ##             master_volume = int 0~100 (없으면 100)
 ##             reduce_motion = bool (없으면 false)
 ##   [progress] level = int (1~), exp = int, coins = int, diamonds = int,

@@ -1,6 +1,6 @@
 class_name OptionsMenu
 extends Control
-## 설정 창 (기획서 8.1장, E61): 위 줄의 톱니바퀴로 열고 ×를 누르면 연 화면으로 돌아간다. 한 페이지에 조작 방법·마스터 볼륨·효과 줄이기(QuickOptions, 일시정지 화면과 같은 부품),
+## 설정 창 (기획서 8.1장, E61): 위 줄의 톱니바퀴로 열고 ×를 누르면 연 화면으로 돌아간다. 한 페이지에 마스터 볼륨·효과 줄이기(QuickOptions, 일시정지 화면과 같은 부품),
 ## 튜토리얼 다시 보기, 진행 초기화, 디버그.
 ## - 진행 초기화 (HTML resetMeta): 한 번 누르면 "한 번 더 누르면 초기화"로 바뀌고, reset_confirm_time초 안에 다시 누르면
 ##   설정만 남기고 진행을 지운 뒤 progress_reset (메뉴로). 그 시간이 지나면 처음 문구로 돌아간다.
@@ -63,10 +63,6 @@ func _on_reset_button_pressed() -> void:
 	_quick.save_pending()
 	SaveData.reset_progress(save_path)
 	progress_reset.emit()
-
-
-func control_mode() -> OptionsStore.ControlMode:
-	return _quick.control_mode()
 
 
 func master_volume() -> int:
