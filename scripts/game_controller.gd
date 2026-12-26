@@ -291,6 +291,9 @@ func _stage_config() -> GameConfig:
 		return tutorial_director.tutorial.apply_to(config)
 	var stage: BoardStage = progression.stage_for_level(_progress.level)
 	var staged: GameConfig = stage.apply_to(config) if stage != null else config
+	if _character != null and _character.colors_needed() > staged.color_count:
+		staged = staged.duplicate() as GameConfig  # 3색 단계에 없는 색이 캐릭터 족보에 있으면 그 색까지 넣는다 (E62)
+		staged.color_count = _character.colors_needed()
 	if _lesson_pending:  # 캐릭터 튜토리얼은 캐릭터마다 정한 시작 판 (E55)
 		staged = staged.duplicate() as GameConfig
 		staged.initial_seed = tutorial_director.lesson_seed(_character.id)

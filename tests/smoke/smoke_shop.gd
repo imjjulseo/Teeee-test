@@ -2,7 +2,7 @@ extends "res://tests/smoke/smoke_base.gd"
 ## 뽑기·상점 (기획서 8.5장, E38). 모드:
 ## - gacha  : 메인 → 상점 실제 클릭 → 뽑기 탭(머신 단계·가격·확률) → 상자 실제 클릭 → 흔들림·열림 → 결과 카드(NEW)
 ##            → 확인 → 뽑기 버튼으로 한 번 더 → 코인 부족 안내, 광고는 숨김
-## - store  : 선택 탭(등급 구역, 4열 카드) → 합성 확인창(취소·합성) → 카드 → 설명창 가격 → 구매 확인 → 보유(비활성) → [사용] 켜고 끄기(카드 문구) → 선택권 사용 → 해금
+## - store  : 선택 탭(등급 구역, 4열 카드) → 합성 확인창(취소·합성) → 카드 → 설명창 가격 → 구매 확인 → 획득 카드 → 보유(비활성) → [사용] 켜고 끄기(카드 문구) → 선택권 사용 → 획득 카드
 ## - trial_back : 상점 설명창의 튜토리얼 / 체험을 건너뛰면 선택 탭으로
 ## - reduce : 효과 줄이기면 상자를 누르자마자 결과 카드
 const Grade = CharacterData.Grade
@@ -189,9 +189,20 @@ func _tick_store() -> void:
 				click_control(node("%ConfirmDialog/%AcceptButton"))
 				next_step()
 		8:
-			if step_time > 0.3:
+			if step_time > 0.3 and _ok_ready():
 				var progress: ProgressStore = ProgressStore.new()
 				expect(progress.is_unlocked(&"gardener") and progress.diamonds == 20, "bought with ◆ 80")
+				expect(_reveal().visible and _reveal().result.character.id == &"gardener" and _reveal().tag() == "NEW", "the get card opens (E62)")
+				expect(not _sheet().visible and not (node("%BottomNav") as Control).visible, "sheet closed, only the card")
+				click_control(node("%Reveal/%OkButton"))
+				next_step()
+		9:
+			if step_time > 0.3:
+				expect(not _reveal().visible and (node("%ShopPage") as Control).visible, "back to the store tab")
+				click_control(_screen().shop_card_for(&"gardener"))
+				next_step()
+		10:
+			if step_time > 0.3:
 				expect(_sheet().shown_actions() == PackedStringArray(["보유", "튜토리얼 / 체험"]), "owned in the shop (%s)" % [_sheet().shown_actions()])
 				expect((_sheet().info().get_node("%PurchaseButton") as Button).disabled, "owned button is disabled")
 				expect(_screen().shop_card_for(&"gardener").shows_owned() and _screen().shop_card_for(&"gardener").price_text() == "보유", "card shows owned")
@@ -199,23 +210,23 @@ func _tick_store() -> void:
 				_sheet().close()
 				(node("%Scroll") as ScrollContainer).ensure_control_visible(_screen().ticket_rows()[1])
 				next_step()
-		9:
+		11:
 			if step_time > 0.3:
 				click_control(_screen().ticket_rows()[1].get_node("%UseButton"))
 				next_step()
-		10:
+		12:
 			if step_time > 0.2:
 				expect((_screen().ticket_rows()[1].get_node("%UseButton") as Button).button_pressed, "use is on")
 				expect(_screen().shop_card_for(&"twins").price_text() == "선택", "card price becomes select (%s)" % _screen().shop_card_for(&"twins").price_text())
 				click_control(_screen().ticket_rows()[1].get_node("%UseButton"))
 				next_step()
-		11:
+		13:
 			if step_time > 0.2:
 				expect(not (_screen().ticket_rows()[1].get_node("%UseButton") as Button).button_pressed, "pressing again cancels")
 				expect(_screen().shop_card_for(&"twins").price_text() == "Lv 8", "card back to closed (%s)" % _screen().shop_card_for(&"twins").price_text())
 				click_control(_screen().ticket_rows()[1].get_node("%UseButton"))
 				next_step()
-		12:
+		14:
 			if step_time > 0.2 and not _scrolled:
 				_scrolled = true
 				(node("%Scroll") as ScrollContainer).ensure_control_visible(_screen().shop_card_for(&"twins"))
@@ -223,7 +234,7 @@ func _tick_store() -> void:
 			elif step_time > 0.3:
 				click_control(_screen().shop_card_for(&"twins"))
 				next_step()
-		13:
+		15:
 			if step_time > 0.3:
 				expect(_sheet().character.id == &"twins", "twins sheet")
 				expect(_sheet().shown_actions() == PackedStringArray(["선택권 사용", "튜토리얼 / 체험"]), "ticket instead of the price, before the shop opens (%s)" % [_sheet().shown_actions()])
@@ -231,18 +242,23 @@ func _tick_store() -> void:
 				shot("sheet_ticket")
 				click_control(_sheet().info().get_node("%PurchaseButton"))
 				next_step()
-		14:
+		16:
 			if step_time > 0.3:
 				expect(_confirm().visible, "ticket use asks first")
 				click_control(node("%ConfirmDialog/%AcceptButton"))
 				next_step()
-		15:
-			if step_time > 0.3:
+		17:
+			if step_time > 0.3 and _ok_ready():
 				var progress: ProgressStore = ProgressStore.new()
 				expect(progress.is_unlocked(&"twins") and progress.ticket_count(Grade.HERO) == 0, "unlocked with the hero ticket")
 				expect(not (_screen().ticket_rows()[1].get_node("%UseButton") as Button).button_pressed, "use turns off after use")
-				expect(_sheet().shown_actions()[0] == "보유", "sheet shows owned")
+				expect(_reveal().visible and _reveal().result.character.id == &"twins" and not _sheet().visible, "the get card opens for a ticket too (E62)")
 				shot("store_bought")
+				click_control(node("%Reveal/%OkButton"))
+				next_step()
+		18:
+			if step_time > 0.3:
+				expect(not _reveal().visible and _screen().shop_card_for(&"twins").shows_owned(), "back to the store tab, owned")
 				finish()
 
 

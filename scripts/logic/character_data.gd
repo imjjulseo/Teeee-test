@@ -77,3 +77,12 @@ func has_ability() -> bool:
 ## 발동형: 캐릭터 족보를 완성하면 능력이 발동한다. 상시형은 족보가 없다.
 func has_recipe() -> bool:
 	return ability != null and not condition_colors.is_empty()
+
+
+## 캐릭터 족보를 채우려면 판에 있어야 하는 색 수 (가장 큰 색 ID + 1, 족보가 없으면 0).
+func colors_needed() -> int:
+	var needed: int = 0
+	if has_recipe():
+		for color: int in condition_colors:
+			needed = maxi(needed, color + 1)
+	return needed

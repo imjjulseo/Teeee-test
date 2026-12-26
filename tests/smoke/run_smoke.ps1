@@ -82,6 +82,7 @@ $runs = @(
     @{ Script = "smoke_deal.gd"; Args = @("reduce") },
     @{ Script = "smoke_progress.gd"; Args = @("claim") },
     @{ Script = "smoke_progress.gd"; Args = @("boost") },
+    @{ Script = "smoke_progress.gd"; Args = @("green") },
     @{ Script = "smoke_shop.gd"; Args = @("trial_back") },
     @{ Script = "smoke_scroll.gd"; Args = @("level") },
     @{ Script = "smoke_scroll.gd"; Args = @("characters") },

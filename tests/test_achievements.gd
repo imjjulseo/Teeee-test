@@ -268,12 +268,26 @@ func test_run_metrics_movement_habits() -> void:
 	metrics.on_move(Vector2i.RIGHT)
 	metrics.on_move_match()
 	assert_eq(metrics.value(RunMetrics.STRAIGHT_MATCHES), 1, "5 in a row")
-	metrics.on_move(Vector2i.LEFT)
-	metrics.on_move(Vector2i.LEFT)
-	assert_eq(metrics.value(RunMetrics.BOTH_SIDES_MOVES), 2, "min(left 2, right 5)")
 	metrics.record_max(&"x", 3)
 	metrics.record_max(&"x", 2)
 	assert_eq(metrics.value(&"x"), 3)
+
+
+## 양손 쓰기 (E62): 미는 방향이 아니라 스와이프를 시작한 화면 절반(손)을 센다. 옆 칸 탭과 막힌 입력은 세지 않는다.
+func test_both_hands_counts_the_screen_half() -> void:
+	var flow: GameFlow = GameFlow.new(make_config())
+	flow.start_new_game()
+	var metrics: RunMetrics = flow.session.metrics
+	for dir: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		flow.request_move(dir, 0)
+	assert_eq(metrics.value(RunMetrics.BOTH_SIDES_SWIPES), 0, "every direction, but all on the left half")
+	for _i: int in 3:
+		flow.request_move(Vector2i.UP, 1)
+	assert_eq(metrics.value(RunMetrics.BOTH_SIDES_SWIPES), 3, "min(left 4, right 3)")
+	flow.request_move_toward(flow.session.board.player_position(0) + Vector2i.LEFT)
+	flow.pause()
+	flow.request_move(Vector2i.LEFT, 1)
+	assert_eq(metrics.value(RunMetrics.BOTH_SIDES_SWIPES), 3, "taps and paused input do not count")
 
 
 func test_session_fills_common_metrics() -> void:

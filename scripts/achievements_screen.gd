@@ -210,6 +210,8 @@ func guide_key() -> String:
 func _on_spotlight_tapped() -> void:
 	if _guides != null:
 		_guides.next()
+	(%TopBar as TopBar).refresh()  # 안내를 봤으니 다음 버튼이 열린다
+	(%BottomNav as BottomNav).refresh()
 
 
 static func _rects_of(rows: Array[AchievementRow]) -> Array[Rect2]:

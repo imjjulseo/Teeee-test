@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" path="res://scenes/bottom_nav.tscn" id="15_bottomnav"]
 [ext_resource type="Script" path="res://scripts/scene_navigator.gd" id="16_scenenavig"]
 [ext_resource type="Script" path="res://scripts/audio_options_loader.gd" id="17_audiooptio"]
+[ext_resource type="PackedScene" path="res://scenes/spotlight_overlay.tscn" id="18_spotlight"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -289,6 +290,9 @@ fallback = NodePath("../HintLabel")
 layout_mode = 2
 unique_name_in_owner = true
 top_bar = NodePath("../TopBar")
+
+[node name="GuideSpotlight" parent="." instance=ExtResource("18_spotlight")]
+unique_name_in_owner = true
 
 [node name="GameNavigator" type="Node" parent="."]
 script = ExtResource("16_scenenavig")

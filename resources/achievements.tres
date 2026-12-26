@@ -309,8 +309,8 @@ goals = PackedInt32Array(5, 15, 28)
 script = ExtResource("4_hidden")
 character_id = &"ambi"
 name = "양손 쓰기"
-text = "한 판에 왼쪽 스와이프 30회, 오른쪽 스와이프 30회"
-metric = &"hidden_both_sides_moves"
+text = "한 판에 화면 왼쪽에서 스와이프 30회, 오른쪽에서 스와이프 30회"
+metric = &"hidden_both_sides_swipes"
 goal = 30
 
 [sub_resource type="Resource" id="Hidden_racer"]

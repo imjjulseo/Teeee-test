@@ -10,6 +10,8 @@ const Grade = CharacterData.Grade
 const LEVEL: int = 12
 
 var _pos: Vector2 = Vector2.ZERO
+## 시작 버튼이 올라가는 동안 옆으로 벗어난 가장 큰 거리 (E62).
+var _sideways: float = 0.0
 
 
 func _setup() -> void:
@@ -127,14 +129,18 @@ func _tick_swipe() -> void:
 				drag(_pos)
 				step_time = 0.1
 			elif step_time > 0.6:
-				var block_y: float = (node("%BottomNav") as BottomNav).block().global_position.y
-				expect(absf(block_y - (node("%GhostBlock") as Control).global_position.y) < 2.0, "the block follows the finger up to the start slot and stops there (%.0f)" % block_y)
+				var block_y: float = (node("%BottomNav") as BottomNav).block().get_global_rect().get_center().y
+				expect(absf(block_y - (node("%GhostBlock") as Control).get_global_rect().get_center().y) < 2.0, "the block follows the finger up to the start slot and stops there (%.0f)" % block_y)
 				shot("swipe_held")
 				expect(current_scene.name == "MainMenu", "still holding → no start yet")
 				touch(_pos, false)
 				next_step()
 		5:
+			if current_scene != null and current_scene.name == "MainMenu":
+				var block: Rect2 = (node("%BottomNav") as BottomNav).block().get_global_rect()
+				_sideways = maxf(_sideways, absf(block.get_center().x - (node("%GhostBlock") as Control).get_global_rect().get_center().x))
 			if current_scene != null and current_scene.name == "Main":
+				expect(_sideways < 1.0, "the start button flies straight up (%.1f px sideways)" % _sideways)
 				finish()
 			elif step_time > 2.0:
 				fail("releasing did not start the game")

@@ -2,7 +2,7 @@ class_name MainMenu
 extends Control
 ## 메인 화면 (기획서 8.1장, E38 · E61). 위 줄(TopBar), 경험치 2배 칸(충전 수, E44), 로고, BEST 최고점, 장착한 캐릭터, 아래 줄(BottomNav).
 ## 아래 줄 가운데 빨간 버튼을 위로 밀거나 누르면 버튼이 캐릭터 자리로 올라가며 게임이 시작된다 (BottomNav.start_swiped).
-## 메뉴 버튼은 튜토리얼 흐름(TutorialFlow)에 따라 열린다. 첫 뽑기 유도 단계에서는 밀어도 상점으로 간다 (shop_requested).
+## 메뉴 버튼은 튜토리얼 흐름(TutorialFlow)에 따라 열리고, 안내 중에는 지금 누를 버튼만 밝히고 나머지는 어둡게 한다 (%GuideSpotlight, E62). 첫 뽑기 유도 단계에서는 밀어도 상점으로 간다 (shop_requested).
 ## 씬 전환은 main_menu.tscn에서 signal → SceneNavigator로 연결한다.
 
 signal start_game_requested
@@ -33,6 +33,7 @@ var _boost_shown_at: int = 0
 @onready var _best_label: Label = %BestLabel
 @onready var _ghost: CharacterBlockView = %GhostBlock
 @onready var _hint: Control = %SwipeHint
+@onready var _guide: SpotlightOverlay = %GuideSpotlight
 
 
 func _ready() -> void:
@@ -47,11 +48,33 @@ func _ready() -> void:
 	_show_hint()
 	if is_inside_tree():
 		_set_block_reach.call_deferred()
+		_start_guide.call_deferred()
+
+
+## 튜토리얼 안내: 지금 누를 버튼만 밝힌다. 자리가 정해진 뒤에 잰다.
+func _start_guide() -> void:
+	if flow.highlighted_entry() < 0:
+		return
+	await get_tree().process_frame
+	if is_inside_tree() and not _starting:
+		_guide.light(_guide_rects())
+
+
+func _guide_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = _nav.guide_rects()
+	if _hint.visible:
+		rects.append(_hint.get_global_rect())
+	return rects
+
+
+## 안내로 화면을 어둡게 했는지 (테스트/디버그용).
+func is_guiding() -> bool:
+	return _guide.is_open()
 
 
 ## 지금 메뉴 버튼이 눌릴 수 있는지 (테스트/디버그용).
 func is_entry_enabled(entry: MenuUnlocks.Entry) -> bool:
-	return unlocks.is_open(entry)
+	return flow.allows(entry)
 
 
 ## 빛나는 버튼 (없으면 -1).
@@ -93,6 +116,8 @@ func _show_boost_timer(now: int) -> void:
 
 
 func _process(_delta: float) -> void:
+	if _guide.is_open():
+		_guide.update_holes(_guide_rects())  # 끌어 올리는 버튼을 따라간다
 	if _boost_full:
 		return
 	var now: int = ExpBoost.now()
@@ -123,7 +148,12 @@ func shown_boosts() -> int:
 func _set_block_reach() -> void:
 	await get_tree().process_frame
 	if is_inside_tree():
-		_nav.set_block_reach(_nav.block().global_position.y - _ghost.global_position.y)
+		_nav.set_block_reach(_nav.block().global_position.y - _start_spot().y)
+
+
+## 시작 버튼이 올라가 앉는 자리: 캐릭터 블록과 가운데가 맞게 (크기가 서로 달라 왼쪽 위를 맞추면 옆으로 샌다, E62).
+func _start_spot() -> Vector2:
+	return _ghost.get_global_rect().get_center() - _nav.block().get_global_rect().size / 2.0
 
 
 func _show_ghost() -> void:
@@ -133,7 +163,7 @@ func _show_ghost() -> void:
 
 func _show_hint() -> void:
 	var games: int = AchievementStore.new(save_path).stat("games")
-	_hint.visible = games < hint_games and not flow.start_goes_to_shop()
+	_hint.visible = games < hint_games and flow.allows(MenuUnlocks.Entry.START)  # 다른 버튼을 누를 차례면 안내가 어긋나지 않게
 	if _hint.visible and is_inside_tree() and not _reduce_motion:
 		var tween: Tween = _hint.create_tween().set_loops()
 		tween.tween_property(_hint, "modulate:a", 0.35, hint_period / 2.0).set_trans(Tween.TRANS_SINE)
@@ -145,12 +175,13 @@ func _on_start_swiped() -> void:
 	if _starting:
 		return
 	_starting = true
+	_guide.close()
 	if flow.start_goes_to_shop() or _reduce_motion or not is_inside_tree():
 		_leave()
 		return
 	var block: Control = _nav.block()
 	var tween: Tween = create_tween()
-	tween.tween_property(block, "global_position", _ghost.global_position, start_fly_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(block, "global_position", _start_spot(), start_fly_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_callback(_leave)
 
 

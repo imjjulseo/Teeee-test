@@ -2,6 +2,7 @@ class_name BottomNav
 extends Control
 ## 메뉴 화면 공통 아래 줄 (기획서 8.1장, E38·E43·E61): 상점 · 캐릭터 · [플레이] · 업적 · 퍼즐. 설정은 위 줄의 톱니바퀴.
 ## 지금 화면의 버튼은 자기 색 타일로 솟아 있고, 다시 누르면 메인으로 간다. 버튼은 튜토리얼 흐름(TutorialFlow)에 따라 잠기고, 지금 누를 버튼이 빛난다.
+## 안내 중에는 빛나는 버튼(과 지금 화면 버튼)만 눌린다 (E62). 메인은 guide_rects로 그 버튼만 밝히고 나머지를 어둡게 한다.
 ## 가운데 빨간 버튼은 게임 시작: 메인에서는 크고(위로 밀거나 누르면 start_swiped — 메인이 연출과 함께 시작), 다른 화면에서는 작고 누르면 바로 시작한다.
 ## 첫 뽑기 유도 단계에서는 게임 대신 상점으로 간다.
 ## 받을 수 있는 업적 보상이 있으면 업적 버튼에 점. 주인 화면이 _ready에서 setup을 부르고, 상태가 바뀌면 refresh를 부른다.
@@ -40,14 +41,13 @@ func setup(save_path: String = "") -> void:
 ## 저장 파일의 지금 값으로 잠금 · 알림 점 · 빛남을 다시 보인다.
 func refresh() -> void:
 	var flow: TutorialFlow = TutorialFlow.current(_save_path)
-	var unlocks: MenuUnlocks = flow.unlocks()
 	for entry: MenuUnlocks.Entry in _buttons():
 		var button: Button = _buttons()[entry]
-		button.disabled = not unlocks.is_open(entry)
+		button.disabled = entry != current and not flow.allows(entry)
 		button.modulate.a = locked_alpha if button.disabled else 1.0
 		(button.get_node("Label") as Label).theme_type_variation = &"DockActiveLabel" if entry == current else &"DockLabel"
-	_show_play_button(unlocks)
-	(%AchievementsDot as Control).visible = unlocks.is_open(MenuUnlocks.Entry.ACHIEVEMENTS) and _has_claimable_achievement()
+	_show_play_button(flow.allows(MenuUnlocks.Entry.START))
+	(%AchievementsDot as Control).visible = flow.allows(MenuUnlocks.Entry.ACHIEVEMENTS) and _has_claimable_achievement()
 	_glow(flow.highlighted_entry())
 	_pop_current()
 
@@ -88,16 +88,17 @@ func _buttons() -> Dictionary[MenuUnlocks.Entry, Button]:
 
 
 ## 가운데 버튼: 메인이면 크게("위로 밀어 시작"), 다른 화면이면 작게("플레이").
-func _show_play_button(unlocks: MenuUnlocks) -> void:
+func _show_play_button(open: bool) -> void:
 	var gesture: BlockGesture = %BlockGesture as BlockGesture
-	var open: bool = unlocks.is_open(MenuUnlocks.Entry.START)
+	var label: Label = %PlayLabel as Label
 	gesture.tap_enabled = open
 	gesture.swipe_enabled = open
 	if current == MenuUnlocks.Entry.START:
 		return
+	gesture.modulate.a = 1.0 if open else locked_alpha
+	label.modulate.a = gesture.modulate.a
 	gesture.position = PLAY_SMALL.position
 	gesture.size = PLAY_SMALL.size
-	var label: Label = %PlayLabel as Label
 	label.theme_type_variation = &"DockLabel"
 	label.text = "플레이"
 	label.position = PLAY_SMALL_LABEL.position
@@ -110,6 +111,19 @@ func _has_claimable_achievement() -> bool:
 	var tracker: AchievementTracker = AchievementTracker.new(achievements, AchievementStore.new(_save_path), ProgressStore.new(_save_path))
 	tracker.check_common(BestScoreStore.new(_save_path).best)  # 뽑기·상점으로 모은 캐릭터 등 판 밖의 변화
 	return tracker.has_claimable()
+
+
+## 안내 중에 밝힐 곳: 지금 누를 버튼과 그 이름 (화면 좌표). 안내가 없으면 빈 목록.
+func guide_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	var target: Control = (%Glow as GlowRing).target
+	if target == null:
+		return rects
+	var label: Control = (%PlayLabel if target == block() else target.get_node_or_null("../Label")) as Control
+	rects.append(target.get_global_rect())
+	if label != null:
+		rects.append(label.get_global_rect())
+	return rects
 
 
 ## 지금 누를 버튼 (이 화면 버튼은 빼고). 시작은 가운데 버튼, 레벨은 위 줄.

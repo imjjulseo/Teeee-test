@@ -37,7 +37,7 @@ func refresh() -> void:
 	(%LevelLabel as Label).text = "Lv %d" % progress.level
 	(%ExpFill as Control).anchor_right = clampf(float(progress.experience) / maxi(progression.exp_to_next(progress.level), 1), 0.0, 1.0)
 	(%WalletLabel as WalletView).show_amounts(progress.coins, progress.diamonds)
-	var open: bool = TutorialFlow.current(_save_path).unlocks().is_open(MenuUnlocks.Entry.LEVEL)
+	var open: bool = TutorialFlow.current(_save_path).allows(MenuUnlocks.Entry.LEVEL)
 	level_button().disabled = not open
 	(%ClaimMark as Control).visible = open and not progress.claimable_levels().is_empty()
 

@@ -97,7 +97,10 @@ func hold_revive(held: bool) -> void:
 func request_move(dir: Vector2i, hand: int = 0) -> bool:
 	if not _accepts_moves():
 		return false
-	return session.request_move(dir, hand)
+	var handled: bool = session.request_move(dir, hand)
+	if handled:
+		session.metrics.on_swipe(hand)  # 양손 쓰기 업적 (옆 칸 탭은 세지 않는다)
+	return handled
 
 
 ## 옆 칸을 탭했다: 플레이어(둘이면 둘 중 하나) 바로 옆 칸이면 그쪽으로 이동한다. 이동을 전달했으면 true.

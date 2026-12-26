@@ -69,6 +69,8 @@ func _queue_guides(tutorial: TutorialStore) -> void:
 func _on_spotlight_tapped() -> void:
 	if _guides != null:
 		_guides.next()
+	(%TopBar as TopBar).refresh()  # 안내를 봤으니 다음 버튼이 열린다
+	(%BottomNav as BottomNav).refresh()
 
 
 ## 처음 보일 판: 풀 차례인 판 (열린 마지막 판).

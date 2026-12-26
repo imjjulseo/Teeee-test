@@ -5,12 +5,20 @@ extends RefCounted
 ## 새 캐릭터면 해금, 이미 있으면 그 등급 선택권 1장. 다이아 구매·선택권 사용은 CharacterCollection.
 ## 튜토리얼 흐름의 첫 뽑기는 pull(forced)로 고정한다 (ShopScreen이 TutorialFlow를 보고 정한다).
 
-## 뽑기 1회의 결과.
+## 획득 카드(GachaReveal)에 보일 결과: 뽑기 1회, 또는 선택권 · 다이아로 해금.
 class PullResult:
 	var character: CharacterData
 	var grade: int = 0
 	## 새로 얻었으면 true, 중복이라 선택권을 받았으면 false.
 	var is_new: bool = false
+
+	## 뽑지 않고 바로 해금한 캐릭터 (선택권 · 다이아).
+	static func unlocked(p_character: CharacterData) -> PullResult:
+		var result: PullResult = PullResult.new()
+		result.character = p_character
+		result.grade = p_character.grade
+		result.is_new = true
+		return result
 
 var collection: CharacterCollection
 var gacha: GachaConfig

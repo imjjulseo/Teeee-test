@@ -88,6 +88,8 @@ var _offer: CharacterTutorial
 var _runner: PuzzleRunner
 var _puzzle_label: String = ""
 var _puzzle_sub: String = ""
+## 설명 칸에 퍼즐 줄(수 · 되돌리기 · 처음부터)을 보이는지. 캐릭터 튜토리얼의 "매치해 보세요"는 퍼즐이 아니라서 뺀다 (E62).
+var _shows_puzzle_bar: bool = true
 var _puzzle_holes: PackedStringArray = PackedStringArray()
 var _puzzle_caption: String = ""
 var _hold_seeds: bool = false
@@ -956,6 +958,7 @@ func start_puzzle(def: PuzzleDef, target: int, hide_goal: bool, quick: bool, coi
 	var origin: Vector2i = Vector2i.ONE * ((session.board.size - book.window_size) / 2)
 	var puzzle: BlockPuzzle = BlockPuzzle.new(session.board, def, target, origin, book, session.get_config().color_count, _rng, fill_real)
 	puzzle.hide_goal = hide_goal
+	_shows_puzzle_bar = true
 	_attach_coins(puzzle, coins)
 	_prepare_runner(puzzle, quick, label, sub, holes, hold_seeds, caption)
 	_hold_text = ""
@@ -968,6 +971,7 @@ func start_puzzle(def: PuzzleDef, target: int, hide_goal: bool, quick: bool, coi
 ## 결과 제목은 칭찬. delay초 동안 조작을 받지 않고(HTML 첫 판 800ms), swipe면 첫 수 쪽 손가락 안내와 swipe_caption,
 ## hold_text면 풀린 첫 매치를 멈추고 그 설명을 띄운 뒤 매치한다.
 ## keep_others면 모을 블록 칸만 바꾸고 나머지 칸(씨앗 포함)은 그대로 둔다 (캐릭터 발동해 보기: 판이 바뀌어 보이지 않게).
+## 그 색이면 아무 매치나 되는 단계라 퍼즐 줄과 퍼즐 문구도 보이지 않는다.
 func start_rule_puzzle(def: PuzzleDef, target: int, quick: bool, coins: int, progress: Vector2i, holes: PackedStringArray,
 		hold_seeds: bool, caption: String = "", delay: float = 0.0, swipe: bool = false, hold_text: String = "",
 		hold_holes: PackedStringArray = PackedStringArray(), keep_others: bool = false) -> void:
@@ -986,6 +990,7 @@ func start_rule_puzzle(def: PuzzleDef, target: int, quick: bool, coins: int, pro
 		stamp = BlockPuzzle.stamp(session.board, def, target, color_count, _pick)
 	var puzzle: BlockPuzzle = BlockPuzzle.new(session.board, stamp.def, target, stamp.origin, book, color_count, _rng, false, true)
 	puzzle.show_goal = false
+	_shows_puzzle_bar = not keep_others
 	var window_cells: Array[Vector2i] = []
 	for y: int in def.size():
 		for x: int in def.size():
@@ -1156,10 +1161,11 @@ func _on_puzzle_finished(stars: int) -> void:
 func _on_puzzle_changed() -> void:
 	if _runner == null:
 		return
-	if _puzzle_caption_open:
+	if _puzzle_caption_open and _shows_puzzle_bar:
 		puzzle_bar.show_runner(_runner, _puzzle_label, _puzzle_sub)
 	if spotlight.is_open() and spotlight.mode == SpotlightOverlay.Mode.ACT and _banner_left < 0.0 and not _moment_open:
-		set_caption(_puzzle_caption if not _puzzle_caption.is_empty() and _runner.tip_override.is_empty() else _runner.tip_text())
+		var plain: bool = not _puzzle_caption.is_empty() and (_runner.tip_override.is_empty() or not _shows_puzzle_bar)
+		set_caption(_puzzle_caption if plain else _runner.tip_text())
 
 
 ## 결과 카드·퍼즐 막대 버튼 (main.tscn에서 연결).
