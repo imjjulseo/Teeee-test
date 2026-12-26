@@ -167,7 +167,7 @@ theme_override_constants/separation = 22
 [node name="CommonTitle" type="Label" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Inner/Scroll/VBox"]
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
-theme_override_font_sizes/font_size = 38
+theme_override_font_sizes/font_size = 44
 text = "공통 업적"
 
 [node name="CommonList" type="VBoxContainer" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Inner/Scroll/VBox"]
@@ -180,7 +180,7 @@ theme_override_constants/separation = 22
 layout_mode = 2
 unique_name_in_owner = true
 theme_type_variation = &"HeadingLabel"
-theme_override_font_sizes/font_size = 38
+theme_override_font_sizes/font_size = 44
 text = "히든 업적"
 
 [node name="HiddenList" type="VBoxContainer" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Inner/Scroll/VBox"]
