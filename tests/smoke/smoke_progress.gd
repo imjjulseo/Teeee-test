@@ -105,7 +105,7 @@ func _tick_stage() -> void:
 			if step_time > 1.5:  # 연출이 끝난 뒤
 				var result: ResultPanel = _result()
 				expect((result.get_node("%CoinLabel") as Label).text == NumberText.with_commas(ProgressStore.new().coins), "coins counted up to the held amount (%s)" % (result.get_node("%CoinLabel") as Label).text)
-				expect((result.get_node("%LevelLabel") as Label).text == "Lv 2" and (result.get_node("%NextLabel") as Label).text == "다음 4색, 4칸 족보", "level and next stage (%s)" % (result.get_node("%NextLabel") as Label).text)
+				expect((result.get_node("%LevelLabel") as Label).text == "Lv 2" and (result.get_node("%NextLabel") as Label).text == "다음 4칸 족보, 제한시간 60초", "level and next stage (%s)" % (result.get_node("%NextLabel") as Label).text)
 				expect((result.get_node("%LevelUpLabel") as Control).visible, "level up shown")
 				shot("result_levelup")
 				click_control(result.get_node("%RetryButton"))
@@ -113,6 +113,7 @@ func _tick_stage() -> void:
 		3:
 			if playing(0.2):
 				expect(is_equal_approx(session().remaining_time(), 45.0), "retry uses the Lv2 stage (45 s, %.1f)" % session().remaining_time())
+				expect(session().get_config().color_count == 4, "Lv2 opens green (E64)")
 				finish()
 
 

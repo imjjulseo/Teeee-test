@@ -48,7 +48,7 @@ theme_type_variation = &"TitleStripPanel"
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"StripTitleLabel"
-theme_override_font_sizes/font_size = 65
+theme_override_font_sizes/font_size = 58
 text = "캐릭터 획득"
 
 [node name="Card" type="PanelContainer" parent="Center"]

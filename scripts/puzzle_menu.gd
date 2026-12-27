@@ -2,7 +2,7 @@ class_name PuzzleMenu
 extends RefCounted
 ## 메뉴 > 퍼즐의 판 목록과 별점 보상 (기획서 8.8장, 팀 결정 11/06, E28 · E63).
 ## - 판은 PuzzleBook.menu_boards() 순서(Lv.2~4, 단계 구분 없이)로 1번부터 번호를 붙인다. 앞 판을 풀어야 다음 판이 열린다 (E38).
-## - 풀면 별 수만큼 PuzzleBook.menu_star_coins를 준다. 나중에 별을 더 얻으면 차액만 (PuzzleStore.paid_stars).
+## - 별 3개로 풀면 PuzzleBook.menu_star_coins의 코인을 한 번 준다 (E64). 별마다 줄 수도 있는 구조라 나중에 별을 더 얻으면 차액만 (PuzzleStore.paid_stars).
 ## 저장은 PuzzleStore(별·보상을 받은 별)와 ProgressStore(코인)가 한다. 화면은 이 결과를 보여 주기만 한다.
 
 var book: PuzzleBook
@@ -65,13 +65,10 @@ func pending_reward(id: String) -> int:
 	return reward_of(id, PuzzleStore.PERFECT_STARS) - reward_of(id, store.paid_stars_of(id))
 
 
-## 카드의 보상 문구: 풀기 전 = 별마다 받는 코인, 별이 모자라면 더 받을 코인, 다 받았으면 빈 문자열.
+## 보상 문구: 별 3개로 풀면 (더) 받을 코인, 다 받았으면 빈 문자열.
 func reward_text(id: String) -> String:
-	if pending_reward(id) <= 0:
-		return ""
-	if store.stars_of(id) > 0:
-		return "별 3개면 %d 코인 더" % pending_reward(id)
-	return "★ %d   ★★ %d   ★★★ %d 코인" % [reward_of(id, 1), reward_of(id, 2), reward_of(id, 3)]
+	var coins: int = pending_reward(id)
+	return "별 %d개면 %d 코인" % [PuzzleStore.PERFECT_STARS, coins] if coins > 0 else ""
 
 
 ## 지금까지 가장 좋은 별만큼 주지 않은 보상을 준다. 준 코인 (없으면 0).

@@ -93,7 +93,7 @@ theme_type_variation = &"TitleStripPanel"
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"StripTitleLabel"
-theme_override_font_sizes/font_size = 68
+theme_override_font_sizes/font_size = 58
 text = "내 캐릭터"
 
 [node name="Window" type="PanelContainer" parent="SafeArea/Content/Layout/Page/Box"]
