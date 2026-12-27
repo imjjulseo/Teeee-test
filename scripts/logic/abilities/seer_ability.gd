@@ -34,7 +34,7 @@ func trigger(session: GameSession) -> String:
 		_held = shapes
 		_holding = true
 		session.notify_marks_changed()
-		return "예언: 모양 %d개" % shapes.size()
+		return "오늘의 운세: 모양 %d개" % shapes.size()
 	return _fulfil(session, shapes)
 
 
@@ -72,8 +72,8 @@ func _fulfil(session: GameSession, shapes: Array[MatchRule.Found]) -> String:
 			recipes.advance_slot(slot, outcome)
 	session.apply_recipe_outcome(outcome)
 	if shapes.is_empty():
-		return "예언: 모양 없음 / 족보 %d칸 전진" % steps
-	return "예언 실현: 모양 %d개 / 족보 모두 %d칸" % [shapes.size(), steps]
+		return "오늘의 운세: 모양 없음 / 족보 %d칸 전진" % steps
+	return "운세 적중: 모양 %d개 / 족보 모두 %d칸" % [shapes.size(), steps]
 
 
 func display_style() -> DisplayStyle:

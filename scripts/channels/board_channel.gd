@@ -4,6 +4,8 @@ extends Node
 ## 보드 쪽 View는 이 채널의 signal만 구독한다 (연결은 main.tscn에 명시).
 
 signal board_created(board: Board)
+## 능력이 판을 통째로 바꿨다 (거울). 칸은 그대로 두고 다시 그린다.
+signal board_rearranged(board: Board)
 signal character_ready(character: CharacterData)
 signal move_started(result: Board.MoveResult)
 signal move_blocked(result: Board.MoveResult)
@@ -15,6 +17,10 @@ signal cells_changed(cells: Array[Vector2i])
 signal coins_changed(cells: Array[Vector2i])
 ## 능력의 판 위 표시 (깃발·구역).
 signal marks_changed(marks: Array[BoardMark])
+## 이번 판의 능력 (없으면 null). 이펙트가 남은 시간 · 횟수를 읽기만 한다.
+signal ability_ready(ability: Ability)
+## 업적 지표가 올랐다: 상시형 능력이 일한 순간을 이펙트가 알아본다 (CharacterEffect.cue_metrics).
+signal metric_changed(key: StringName)
 ## 능력이 블록을 터뜨렸다 (폭파범 연쇄).
 signal cells_blasted(cells: Array[Vector2i], color: int)
 ## 블록 표시 방식 (색약·레트로, null = 보통).
@@ -36,8 +42,10 @@ func bind(session: GameSession, character: CharacterData) -> void:
 	session.marks_changed.connect(marks_changed.emit)
 	session.cells_blasted.connect(cells_blasted.emit)
 	session.display_style_changed.connect(display_style_changed.emit)
-	session.board_rearranged.connect(board_created.emit)  # 판을 통째로 바꿨다 (거울): 다시 그린다
+	session.board_rearranged.connect(board_rearranged.emit)
+	session.metrics.changed.connect(func(key: StringName, _amount: int) -> void: metric_changed.emit(key))
 	character_ready.emit(character)
+	ability_ready.emit(session.ability)
 	display_style_changed.emit(session.display_style())
 	board_created.emit(session.board)
 	board_dealt.emit()

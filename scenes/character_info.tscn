@@ -8,6 +8,7 @@
 [ext_resource type="FontVariation" path="res://resources/name_font.tres" id="6_namefont"]
 [ext_resource type="PackedScene" path="res://scenes/character_block.tscn" id="7_characterb"]
 [ext_resource type="PackedScene" path="res://scenes/recipe_view.tscn" id="8_recipeview"]
+[ext_resource type="PackedScene" path="res://scenes/skill_preview.tscn" id="9_skillpreview"]
 
 [node name="CharacterInfo" type="VBoxContainer"]
 mouse_filter = 2
@@ -114,6 +115,46 @@ grow_horizontal = 2
 grow_vertical = 2
 ground_shadow = true
 
+[node name="PreviewHint" type="Label" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -170.0
+offset_top = 128.0
+offset_right = 170.0
+offset_bottom = 178.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 32
+text = "눌러서 능력 보기"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PreviewButton" type="Button" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -250.0
+offset_top = 120.0
+offset_right = 250.0
+offset_bottom = -106.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+mouse_filter = 1
+theme_type_variation = &"ClearButton"
+
+[node name="SkillPreview" parent="Stage" instance=ExtResource("9_skillpreview")]
+unique_name_in_owner = true
+layout_mode = 1
+
 [node name="Card" type="PanelContainer" parent="."]
 layout_mode = 2
 custom_minimum_size = Vector2(0,295)
@@ -181,7 +222,7 @@ unique_name_in_owner = true
 visible = false
 theme_type_variation = &"InkHeadingLabel"
 theme_override_font_sizes/font_size = 36
-text = "예지 / 상시형"
+text = "살짝 보기 / 상시형"
 
 [node name="EffectLabel" type="Label" parent="Card/VBox/Scroll/Details"]
 layout_mode = 2
@@ -196,7 +237,7 @@ unique_name_in_owner = true
 visible = false
 theme_type_variation = &"InkHeadingLabel"
 theme_override_font_sizes/font_size = 36
-text = "예언 / 족보형"
+text = "오늘의 운세 / 족보형"
 
 [node name="SecondLabel" type="Label" parent="Card/VBox/Scroll/Details"]
 layout_mode = 2
@@ -252,6 +293,9 @@ theme_override_font_sizes/font_size = 56
 text = "◆ 80"
 focus_mode = 0
 
+[connection signal="pressed" from="Stage/PreviewButton" to="." method="_on_preview_button_pressed"]
+[connection signal="started" from="Stage/SkillPreview" to="." method="_on_preview_changed"]
+[connection signal="finished" from="Stage/SkillPreview" to="." method="_on_preview_changed"]
 [connection signal="pressed" from="Actions/EquipButton" to="." method="_on_equip_button_pressed"]
 [connection signal="pressed" from="Actions/PurchaseButton" to="." method="_on_purchase_button_pressed"]
 [connection signal="pressed" from="Actions/LessonButton" to="." method="_on_lesson_button_pressed"]

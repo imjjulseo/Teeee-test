@@ -36,7 +36,7 @@ func trigger(session: GameSession) -> String:
 	used = 0
 	time_left = duration
 	session.notify_marks_changed()
-	return "끈 %d칸: %s초 안에 감싸고 시작점으로" % [rope, Ability.format_seconds(duration)]
+	return "면 %d칸: %s초 안에 감싸고 시작점으로" % [rope, Ability.format_seconds(duration)]
 
 
 func condition_frozen() -> bool:
@@ -58,7 +58,7 @@ func after_move(session: GameSession, _matched: bool) -> void:
 	if used >= min_loop and session.board.player_pos == path[0]:
 		_close(session)
 	if armed and used >= rope:
-		_fail(session, "끈이 모자라요")
+		_fail(session, "면이 모자라요")
 
 
 func advance(session: GameSession, delta: float) -> void:
@@ -74,7 +74,7 @@ func time_to_next_event() -> float:
 
 
 func status_text() -> String:
-	return "끈 %d칸 / %s초" % [rope - used, Ability.format_seconds(time_left)] if armed else ""
+	return "면 %d칸 / %s초" % [rope - used, Ability.format_seconds(time_left)] if armed else ""
 
 
 func effect_time_left() -> float:
@@ -151,7 +151,7 @@ func _close(session: GameSession) -> void:
 	session.metrics.add(METRIC_CLOSES)
 	for color: int in best_order(colors, session.recipes, canonical):
 		session.apply_clear_to_recipes(color)
-	session.announce("수선: 블록 %d개" % blocks.size())
+	session.announce("돌돌 말기: 블록 %d개" % blocks.size())
 
 
 func _fail(session: GameSession, why: String) -> void:

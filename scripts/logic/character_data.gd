@@ -35,6 +35,8 @@ const GRADE_LETTERS: PackedStringArray = ["", "C", "B", "A", "S", "H"]
 @export var condition_colors: PackedInt32Array = PackedInt32Array()
 
 @export_group("Appearance")
+## 움직이는 모습 · 재료 블록 · 이펙트 (CharacterSkin, 주방 컨셉 E65). 그림이 커서 경로만 두고 load_skin()으로 읽는다.
+@export_file("*.tres") var skin_path: String = ""
 ## 캐릭터 이미지 (한 장). 판 위 플레이어·캐릭터 카드·상세 시트·뽑기 결과·상점 줄·뽑기 목록에 쓴다. 비어 있으면 아래 색으로 그린다.
 @export var portrait: Texture2D
 ## 흰색 아이콘 (투명 바탕). HUD 캐릭터 줄과 메뉴의 캐릭터 타일에서 캐릭터 색 네모 위에 그린다. 비어 있으면 이름 첫 글자.
@@ -47,6 +49,11 @@ const GRADE_LETTERS: PackedStringArray = ["", "C", "B", "A", "S", "H"]
 @export var accent_color: Color = Color("e6f0f2")
 @export var player_fill: Color = Color("1d1f26")
 @export var player_border: Color = Color("ffffff")
+
+
+## 움직이는 모습을 읽는다 (없으면 null → 이미지 한 장이나 색으로 그린다).
+func load_skin() -> CharacterSkin:
+	return load(skin_path) as CharacterSkin if not skin_path.is_empty() else null
 
 
 ## HUD 캐릭터 줄에 쓸 이미지 (없으면 null → 캐릭터 색 칸 + 첫 글자).

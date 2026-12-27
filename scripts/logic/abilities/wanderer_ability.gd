@@ -57,6 +57,6 @@ func _teleport(session: GameSession) -> void:
 		return
 	teleports += 1
 	session.metrics.add(METRIC_TELEPORTS)
-	session.announce("순간이동!")
+	session.announce("아이스크림이 자리를 옮겼어요")
 	if session.teleport_player(options[session.get_rng().randi_range(0, options.size() - 1)]):
 		session.metrics.add(METRIC_TELEPORT_MATCHES)

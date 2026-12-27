@@ -24,6 +24,8 @@ var _pulse_time: float = 0.0
 var _zone_born: Dictionary = {}
 ## 효과 줄이기 (BoardView가 알려 준다).
 var reduce_motion: bool = false
+## 길 표시(수선사 끈 · 사진사 계획)를 그리지 않는다: 캐릭터 모습이 있으면 BoardFx가 대신 그린다 (BoardView가 알려 준다).
+var hides_path: bool = false
 
 
 func show_marks(marks: Array[BoardMark]) -> void:
@@ -74,7 +76,8 @@ func _draw() -> void:
 			BoardMark.Kind.FLAG_NEXT:
 				draw_rect(rect.grow(-theme_data.mark_line_width / 2.0), theme_data.mark_flag_next_color, false, theme_data.mark_line_width)
 			BoardMark.Kind.PATH:
-				_draw_path(mark, step)
+				if not hides_path:
+					_draw_path(mark, step)
 			BoardMark.Kind.WARN:  # HTML emberWarn: 점선 #FFB04A ↔ #FF4A2A, 0.35초 왕복
 				var k: float = 0.0 if reduce_motion else 0.5 - 0.5 * cos(_pulse_time / 0.35 * PI)
 				var warn: Color = theme_data.mark_warn_color.lerp(theme_data.mark_warn_hot_color, k)

@@ -10,6 +10,8 @@ signal exit_requested
 @export var book: PuzzleBook
 @export var board_channel: BoardChannel
 @export var theme_data: BoardTheme
+## 장착한 캐릭터를 찾는 곳. 퍼즐도 그 캐릭터의 모습과 재료 블록으로 푼다 (E65).
+@export var roster: CharacterRoster
 ## 퍼즐 판의 색 수 (본 게임 4색).
 @export var color_count: int = 4
 ## 저장 파일. 비어 있으면 SaveData 기본 경로 (테스트·스모크는 SaveData.path_override).
@@ -47,6 +49,7 @@ func _ready() -> void:
 	runner.result_ready.connect(_on_result_ready)
 	runner.finished.connect(_on_finished)
 	runner.changed.connect(_refresh_labels)
+	board_channel.character_ready.emit(CharacterCollection.new(roster, ProgressStore.new(save_path), CharacterStore.new(save_path)).equipped_character())
 	var def: PuzzleDef = book.find_board(request.board_id) if not request.board_id.is_empty() else null
 	if def == null and request.board_id.is_empty() and not menu.boards().is_empty():
 		def = menu.boards()[0]

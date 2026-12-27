@@ -20,7 +20,7 @@ func trigger(session: GameSession) -> String:
 	if not was_active:
 		_window.begin()
 		session.notify_display_changed()
-	return "레트로: %s초 동안 점수 ×%s" % [Ability.format_seconds(duration), Ability.format_number(multiplier)]
+	return "그때 그 시절: %s초 동안 점수 ×%s" % [Ability.format_seconds(duration), Ability.format_number(multiplier)]
 
 
 func condition_frozen() -> bool:

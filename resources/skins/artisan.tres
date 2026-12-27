@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="CharacterSkin" format=3]
+
+[ext_resource type="Script" path="res://scripts/theme/character_skin.gd" id="s_skin"]
+[ext_resource type="Script" path="res://scripts/theme/sprite_anim.gd" id="s_anim"]
+[ext_resource type="Texture2D" path="res://assets/characters/artisan/idle.webp" id="t_idle"]
+[ext_resource type="Texture2D" path="res://assets/characters/artisan/match.webp" id="t_match"]
+[ext_resource type="Texture2D" path="res://assets/characters/artisan/ability.webp" id="t_ability"]
+[ext_resource type="Texture2D" path="res://assets/characters/artisan/block_0.webp" id="t_block_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/artisan/block_1.webp" id="t_block_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/artisan/block_2.webp" id="t_block_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/artisan/block_3.webp" id="t_block_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/artisan/gray_0.webp" id="t_gray_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/artisan/gray_1.webp" id="t_gray_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/artisan/gray_2.webp" id="t_gray_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/artisan/gray_3.webp" id="t_gray_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/artisan/dish.webp" id="t_dish"]
+[ext_resource type="Script" path="res://scripts/effects/character_effect.gd" id="s_effect"]
+[ext_resource type="Script" path="res://scripts/effects/fx_toss.gd" id="s_toss"]
+[ext_resource type="Script" path="res://scripts/effects/fx_burst.gd" id="s_burst"]
+
+[sub_resource type="Resource" id="idle"]
+script = ExtResource("s_anim")
+texture = ExtResource("t_idle")
+frame_count = 16
+fps = 10.0
+ping_pong = true
+frame_size = Vector2(212, 204)
+columns = 7
+offset = Vector2(-106.128, -188.672)
+
+[sub_resource type="Resource" id="match"]
+script = ExtResource("s_anim")
+texture = ExtResource("t_match")
+frame_count = 19
+fps = 30.0
+frame_size = Vector2(212, 204)
+columns = 7
+offset = Vector2(-106.128, -188.672)
+
+[sub_resource type="Resource" id="ability"]
+script = ExtResource("s_anim")
+texture = ExtResource("t_ability")
+frame_count = 30
+fps = 30.0
+regions = PackedInt32Array(0, 321, 137, 120, 185, 201, 139, 321, 137, 120, 185, 196, 278, 321, 137, 120, 185, 191, 417, 321, 137, 120, 185, 188, 834, 321, 137, 119, 185, 186, 556, 321, 137, 120, 185, 185, 695, 321, 137, 120, 185, 195, 489, 173, 132, 138, 186, 182, 1848, 173, 160, 122, 172, 202, 908, 173, 182, 135, 161, 194, 0, 173, 196, 146, 154, 186, 1682, 0, 206, 153, 149, 181, 1303, 0, 220, 158, 142, 178, 838, 0, 228, 160, 138, 177, 1068, 0, 233, 160, 135, 177, 1092, 173, 234, 134, 135, 203, 1328, 173, 234, 133, 135, 203, 1564, 173, 142, 131, 185, 203, 623, 173, 143, 137, 180, 203, 198, 173, 149, 146, 174, 203, 1525, 0, 155, 155, 168, 203, 675, 0, 161, 165, 162, 203, 0, 0, 167, 171, 156, 203, 169, 0, 173, 171, 150, 203, 344, 0, 174, 171, 149, 203, 520, 0, 153, 171, 170, 203, 973, 321, 138, 119, 185, 203, 1708, 173, 138, 127, 185, 203, 768, 173, 138, 137, 185, 203, 349, 173, 138, 146, 185, 203)
+offset = Vector2(-294.8, -374.396)
+pixel_scale = 1.16269
+
+[sub_resource type="Resource" id="toss_1"]
+script = ExtResource("s_toss")
+kind = 12
+count = 6
+speed = 380.0
+size = 38.0
+color = Color(1, 0.941176, 0.721569, 1)
+life = 0.6
+gravity = 900.0
+up = 0.4
+offset = Vector2(0, -30)
+
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("s_effect")
+ability_bursts = Array[ExtResource("s_burst")]([SubResource("toss_1")])
+cue_on_recipe = true
+
+[resource]
+script = ExtResource("s_skin")
+idle = SubResource("idle")
+match_anim = SubResource("match")
+ability = SubResource("ability")
+body = Rect2(-80.1, -140.7, 160, 141)
+blocks = Array[Texture2D]([ExtResource("t_block_0"), ExtResource("t_block_1"), ExtResource("t_block_2"), ExtResource("t_block_3")])
+gray_blocks = Array[Texture2D]([ExtResource("t_gray_0"), ExtResource("t_gray_1"), ExtResource("t_gray_2"), ExtResource("t_gray_3")])
+dish = ExtResource("t_dish")
+effect = SubResource("effect")

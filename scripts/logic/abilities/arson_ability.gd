@@ -24,6 +24,8 @@ extends Ability
 ## 지표 (캐릭터 튜토리얼 목표): 물방울을 얻은 수, 소화한 수.
 const METRIC_WATER: StringName = &"arson_water"
 const METRIC_DOUSES: StringName = &"arson_douses"
+## 불 매치로 족보를 2칸씩 채운 족보 수 (이펙트가 능력이 일한 순간을 안다).
+const METRIC_DOUBLES: StringName = &"arson_doubles"
 
 var water: int = 0
 ## 다음 번짐까지 남은 시간.
@@ -87,6 +89,7 @@ func override_clear(session: GameSession, color: int) -> RecipeSet.ClearOutcome:
 			doubles += 1
 	if doubles > 0:
 		session.add_time(double_bonus_time * doubles)
+		session.metrics.add(METRIC_DOUBLES, doubles)
 	return outcome
 
 
@@ -98,7 +101,7 @@ func on_match(session: GameSession, color: int, _cells: Array[Vector2i]) -> void
 
 func on_long_press(session: GameSession) -> void:
 	if water < water_cost:
-		session.announce("물방울 %d/%d" % [water, water_cost])
+		session.announce("육수 %d/%d" % [water, water_cost])
 		return
 	var fires: Array[Vector2i] = _fires(session.board)
 	if fires.size() <= 1:
@@ -113,7 +116,7 @@ func on_long_press(session: GameSession) -> void:
 	doused += put_out.size()
 	session.metrics.add(METRIC_DOUSES)
 	session.cells_changed.emit(put_out)
-	session.announce("소화 %d칸" % put_out.size())
+	session.announce("육수로 불 %d칸 꺼짐" % put_out.size())
 
 
 func advance(session: GameSession, delta: float) -> void:
@@ -232,7 +235,7 @@ func _reignite(session: GameSession) -> void:
 	board.recolor_block(best, fire_color)
 	_fire_count = 1
 	session.cells_changed.emit([best] as Array[Vector2i])
-	session.announce("불씨가 다시 붙었어요")
+	session.announce("불이 다시 붙었어요")
 
 
 func _fires(board: Board) -> Array[Vector2i]:

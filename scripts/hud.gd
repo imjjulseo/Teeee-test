@@ -8,7 +8,7 @@ extends CanvasLayer
 ## 족보 카드는 깨지며 파편을 뿌리고 새 카드가 내려온다 (RecipeView). 효과 줄이기면 날지 않고 바로 오른다.
 ## 캐릭터 줄 (족보 카드 아래, CharacterRow): 아이콘·이름·등급 문자·상태(남은 초·스택)·지속 효과 막대, 오른쪽에 캐릭터 족보 점.
 ## 능력이 없으면 줄을 숨긴다 (HUD 높이는 그대로 → 판 크기는 변하지 않는다).
-## 능력 발동: 캐릭터 색 섬광 + 배너("촉진!" + 설명) + 메시지 줄에 결과 문구. 족보 밖 점수(피버 정산)도 배너로.
+## 능력 발동 (모습이 없는 캐릭터만, 있으면 판 위 캐릭터가 보여 준다): 캐릭터 색 섬광 + 배너("촉진!" + 설명) + 메시지 줄에 결과 문구. 족보 밖 점수(피버 정산)도 배너로.
 ## 게임 상태를 바꾸지 않고, 버튼 입력은 pause_requested signal로만 알린다.
 
 signal pause_requested
@@ -260,7 +260,10 @@ func highlight_character(on: bool) -> void:
 ## 족보 밖 점수 (피버 정산 등): 배너 + 판 가운데에서 점수로 날아가는 숫자 (HTML fever 정산 floatText → rScore).
 func _on_bonus_scored(points: int, label: String) -> void:
 	var amount: String = ("+%d" if points >= 0 else "%d") % points  # 음수(마탄 저주)는 부호 그대로
-	_show_banner(label, amount)
+	if _covers_board():
+		_show_banner(label, amount)
+	else:
+		_show_message(label)
 	_fly_score(_floats.get_global_rect().get_center(), amount, _accent, theme_data.float_bonus_size, points)
 
 
@@ -387,10 +390,16 @@ func _on_ability_announced(text: String) -> void:
 ## 능력 발동: 캐릭터 카드 강조, 캐릭터 색 섬광, 배너, 메시지 줄에 결과 문구 (7.2).
 func _on_ability_triggered(character: CharacterData, message: String) -> void:
 	_character_row.play_burst()
-	_flash_screen()
-	if character != null:
-		_show_banner("%s!" % character.ability_name, character.player_summary())
+	if _covers_board():
+		_flash_screen()
+		if character != null:
+			_show_banner("%s!" % character.ability_name, character.player_summary())
 	_show_message(message)
+
+
+## 섬광 · 배너로 발동을 알릴지. 캐릭터 모습이 있으면 판 위의 캐릭터가 직접 보여 주므로 판을 가리지 않는다 (E65).
+func _covers_board() -> bool:
+	return theme_data.skin == null
 
 
 ## 지금 배너 제목 (보이지 않으면 빈 문자열, 테스트/디버그용).

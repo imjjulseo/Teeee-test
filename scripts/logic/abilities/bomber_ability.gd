@@ -32,7 +32,7 @@ var _chaining: bool = false
 
 func trigger(_session: GameSession) -> String:
 	charges += charges_per_trigger
-	return "연쇄 폭파: 다음 매치 %d회 폭발" % charges
+	return "뻥이요: 다음 매치 %d회 뻥튀기" % charges
 
 
 func on_match(session: GameSession, color: int, cells: Array[Vector2i]) -> void:
@@ -79,8 +79,8 @@ func is_chaining() -> bool:
 
 func status_text() -> String:
 	if _chaining:
-		return "%d연쇄" % blasted
-	return "폭발 %d" % charges if charges > 0 else ""
+		return "%d개 뻥" % blasted
+	return "뻥 %d" % charges if charges > 0 else ""
 
 
 ## 튜토리얼 힌트: 그 매치 자리 옆에 같은 색 블록이 goal개 이상 이어져 있는 매치 (크게 터지는 곳).
@@ -97,7 +97,7 @@ func _pop(session: GameSession) -> void:
 	if _index >= chain.size():
 		_chaining = false
 		if blasted > 0:
-			session.announce("%d연쇄!" % blasted)
+			session.announce("%d개 뻥!" % blasted)
 		session.notify_moment(MOMENT_END)
 		return
 	var pos: Vector2i = chain[_index]

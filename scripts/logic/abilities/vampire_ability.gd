@@ -85,7 +85,7 @@ func advance(session: GameSession, delta: float) -> void:
 	if time_left <= TimedSystem.EPSILON:
 		time_left = 0.0
 		session.notify_display_changed()
-		session.announce("피의 시간 종료")
+		session.announce("핵매운맛 끝")
 
 
 func time_to_next_event() -> float:

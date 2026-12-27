@@ -108,7 +108,7 @@ offset_bottom = 142.0
 theme_type_variation = &"InkLabel"
 theme_override_fonts/font = SubResource("Font_title")
 theme_override_font_sizes/font_size = 86
-text = "FLIPOVER"
+text = "SLIDE DISH"
 vertical_alignment = 1
 
 [node name="PauseButton" type="Button" parent="SafeArea/Content/InfoPlate"]
@@ -633,7 +633,7 @@ layout_mode = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.4)
 theme_override_constants/outline_size = 12
 theme_override_font_sizes/font_size = 144
-text = "촉진!"
+text = "취사 완료!"
 horizontal_alignment = 1
 
 [node name="BannerSub" type="Label" parent="SafeArea/Content/Banner/VBox"]
@@ -641,7 +641,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(780, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 39
-text = "촉진: 자라는 중인 씨앗 전부 즉시 성장"
+text = "취사 완료: 자라는 중인 씨앗 전부 즉시 성장"
 horizontal_alignment = 1
 autowrap_mode = 3
 

@@ -90,7 +90,7 @@ func _dash_step(session: GameSession) -> void:
 	if not board.is_inside(board.step_from(board.player_pos, hold_dir)):
 		_stop()
 		if steps >= 2:
-			session.announce("쿵")
+			session.announce("절구질 성공")
 		return
 	steps += 1
 	var matches: int = session.match_count
@@ -98,7 +98,7 @@ func _dash_step(session: GameSession) -> void:
 	if session.match_count > matches:
 		headbutts += 1
 		session.metrics.add(METRIC_HEADBUTTS)
-		session.add_bonus_score(headbutt_points(steps), "박치기 %d칸!" % steps)
+		session.add_bonus_score(headbutt_points(steps), "쿵덕 %d칸!" % steps)
 		_stop()
 		return
 	_next_in += maxf(min_gap, first_gap * pow(gap_scale, steps))

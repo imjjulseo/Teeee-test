@@ -23,7 +23,7 @@ func trigger(_session: GameSession) -> String:
 	if not is_active():
 		stacks = 0
 	time_left += duration
-	return "피버 %s초" % Ability.format_seconds(duration)
+	return "거품 폭발 %s초" % Ability.format_seconds(duration)
 
 
 func on_match(session: GameSession, _color: int, _cells: Array[Vector2i]) -> void:
@@ -87,5 +87,5 @@ func _settle(session: GameSession) -> void:
 	stacks = 0
 	if n > 0:
 		session.metrics.add(METRIC_POINTS, payout(n))
-		session.add_bonus_score(payout(n), "피버 %d스택!" % n)
+		session.add_bonus_score(payout(n), "거품 %d겹!" % n)
 	session.notify_moment(MOMENT_END)

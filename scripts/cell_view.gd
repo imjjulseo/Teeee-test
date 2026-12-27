@@ -13,6 +13,8 @@ extends Control
 @onready var _art: TextureRect = $Art
 @onready var _growth_art: TextureRect = $GrowthArt
 @onready var _coin_art: TextureRect = $CoinArt
+## 움직이는 캐릭터 (모습이 있는 캐릭터의 플레이어 칸에서만 보인다).
+@onready var _actor: CharacterActor = $Actor
 
 
 ## character를 주면 플레이어 칸에 캐릭터 외형(채움/테두리 색)을 쓴다.
@@ -28,13 +30,18 @@ func display(type: Board.CellType, color_id: int, theme_data: BoardTheme, charac
 	_growth.visible = type == Board.CellType.SEED
 	_growth_art.visible = false
 	_show_art(null)
+	_art.self_modulate = Color.WHITE
+	_wear_skin(theme_data.skin if type == Board.CellType.PLAYER else null, character, theme_data)
 	match type:
 		Board.CellType.PLAYER:
 			_fill.color = character.player_fill if character != null else theme_data.player_fill
 			_border.border_color = character.player_border if character != null else theme_data.player_border
 			_glyph.set_glyph(GlyphView.Shape.NONE, theme_data.glyph_color)
 			var portrait: Texture2D = character.portrait if character != null and character.portrait != null else theme_data.player_texture
-			if _show_art(portrait):
+			if _actor.skin != null:
+				_fill.color = Color.TRANSPARENT
+				_border.visible = false
+			elif _show_art(portrait):
 				_border.visible = false
 			z_index = 1
 		Board.CellType.COLOR_BLOCK:
@@ -47,7 +54,13 @@ func display(type: Board.CellType, color_id: int, theme_data: BoardTheme, charac
 			_fill.color = theme_data.seed_base_color
 			_growth.color = theme_data.seed_fill_color
 			_glyph.set_glyph(GlyphView.Shape.NONE, theme_data.glyph_color)
-			if style != null and style.reveal_seeds:  # 예지안: 자랄 색과 문양을 흐리게 보여 준다
+			if style != null and style.reveal_seeds and _show_art(theme_data.block_art(color_id, style)):  # 예지안: 자랄 블록이 흐리게 비친다
+				_art.self_modulate.a = theme_data.seed_reveal_alpha
+				_growth.visible = false
+				_growth_art.texture = _art.texture
+				_growth_art.visible = true
+				_glyph.set_glyph(GlyphView.Shape.NONE, theme_data.glyph_color)
+			elif style != null and style.reveal_seeds:  # 이미지가 없으면 자랄 색과 문양을 흐리게
 				var next: Color = theme_data.display_color(color_id, style)
 				_fill.color = Color(next, theme_data.seed_reveal_alpha)
 				_growth.color = next
@@ -63,6 +76,24 @@ func display(type: Board.CellType, color_id: int, theme_data: BoardTheme, charac
 			_fill.color = theme_data.empty_color
 			_glyph.set_glyph(GlyphView.Shape.NONE, theme_data.glyph_color)
 			z_index = 0
+
+
+## 이 칸의 움직이는 캐릭터 (플레이어 칸이 아니거나 모습이 없으면 null).
+func actor() -> CharacterActor:
+	return _actor if _actor.skin != null else null
+
+
+## 칸에 보이는 블록 이미지 (없으면 null).
+func art() -> Texture2D:
+	return _art.texture
+
+
+## 등급 한도에 맞춘 크기로 캐릭터를 세운다. 발은 칸 아래 가운데.
+func _wear_skin(skin: CharacterSkin, character: CharacterData, theme_data: BoardTheme) -> void:
+	var look: GradeLook = theme_data.grade_look(character.grade) if character != null else null
+	_actor.wear(skin, skin.fit_scale(theme_data.cell_size, theme_data.actor_foot, look) if skin != null else 1.0)
+	if skin != null:
+		_actor.position = Vector2(size.x / 2.0, size.y + theme_data.actor_foot) + _actor.shift
 
 
 ## 금화가 붙어 있으면 표시한다.

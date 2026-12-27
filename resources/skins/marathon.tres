@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="CharacterSkin" format=3]
+
+[ext_resource type="Script" path="res://scripts/theme/character_skin.gd" id="s_skin"]
+[ext_resource type="Script" path="res://scripts/theme/sprite_anim.gd" id="s_anim"]
+[ext_resource type="Texture2D" path="res://assets/characters/marathon/idle.webp" id="t_idle"]
+[ext_resource type="Texture2D" path="res://assets/characters/marathon/match.webp" id="t_match"]
+[ext_resource type="Texture2D" path="res://assets/characters/marathon/ability.webp" id="t_ability"]
+[ext_resource type="Texture2D" path="res://assets/characters/marathon/block_0.webp" id="t_block_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/marathon/block_1.webp" id="t_block_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/marathon/block_2.webp" id="t_block_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/marathon/block_3.webp" id="t_block_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/marathon/gray_0.webp" id="t_gray_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/marathon/gray_1.webp" id="t_gray_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/marathon/gray_2.webp" id="t_gray_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/marathon/gray_3.webp" id="t_gray_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/marathon/dish.webp" id="t_dish"]
+[ext_resource type="Script" path="res://scripts/effects/character_effect.gd" id="s_effect"]
+[ext_resource type="Script" path="res://scripts/effects/fx_ring.gd" id="s_ring"]
+[ext_resource type="Script" path="res://scripts/effects/fx_toss.gd" id="s_toss"]
+[ext_resource type="Script" path="res://scripts/effects/fx_burst.gd" id="s_burst"]
+
+[sub_resource type="Resource" id="idle"]
+script = ExtResource("s_anim")
+texture = ExtResource("t_idle")
+frame_count = 16
+fps = 10.0
+ping_pong = true
+frame_size = Vector2(208, 139)
+columns = 7
+offset = Vector2(-104.146, -124.648)
+
+[sub_resource type="Resource" id="match"]
+script = ExtResource("s_anim")
+texture = ExtResource("t_match")
+frame_count = 19
+fps = 30.0
+frame_size = Vector2(208, 139)
+columns = 7
+offset = Vector2(-104.146, -124.648)
+
+[sub_resource type="Resource" id="ability"]
+script = ExtResource("s_anim")
+texture = ExtResource("t_ability")
+frame_count = 37
+fps = 30.0
+regions = PackedInt32Array(139, 356, 136, 68, 166, 230, 0, 356, 137, 71, 162, 229, 1809, 184, 137, 74, 159, 228, 1670, 184, 137, 114, 157, 189, 1252, 184, 136, 143, 156, 162, 1114, 184, 136, 148, 155, 157, 697, 184, 135, 155, 155, 151, 419, 184, 136, 161, 155, 144, 280, 184, 137, 165, 156, 139, 1769, 0, 138, 170, 158, 133, 1628, 0, 139, 172, 160, 129, 1347, 0, 139, 174, 163, 125, 1206, 0, 139, 176, 165, 122, 920, 0, 144, 178, 160, 120, 488, 0, 150, 180, 154, 118, 163, 0, 155, 181, 149, 117, 0, 0, 161, 182, 143, 116, 320, 0, 166, 181, 138, 117, 640, 0, 138, 180, 166, 118, 780, 0, 138, 179, 166, 119, 1066, 0, 138, 177, 166, 121, 1488, 0, 138, 174, 166, 124, 0, 184, 138, 170, 166, 128, 140, 184, 138, 166, 166, 132, 557, 184, 138, 161, 166, 137, 834, 184, 138, 155, 166, 143, 974, 184, 138, 149, 166, 149, 1390, 184, 138, 142, 166, 156, 1530, 184, 138, 134, 166, 164, 277, 356, 138, 68, 166, 230, 417, 356, 138, 68, 166, 230, 557, 356, 138, 68, 166, 230, 697, 356, 138, 68, 166, 230, 837, 356, 137, 68, 166, 230, 976, 356, 137, 68, 166, 230, 1115, 356, 137, 68, 166, 230, 1254, 356, 136, 68, 167, 230)
+offset = Vector2(-273.077, -346.061)
+pixel_scale = 1.1627
+
+[sub_resource type="Resource" id="ring_1"]
+script = ExtResource("s_ring")
+size = 300.0
+color = Color(1, 0.823529, 0.247059, 1)
+life = 0.4
+
+[sub_resource type="Resource" id="toss_2"]
+script = ExtResource("s_toss")
+kind = 12
+count = 8
+speed = 420.0
+size = 44.0
+color = Color(1, 0.886275, 0.478431, 1)
+life = 0.6
+gravity = 900.0
+up = 0.4
+
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("s_effect")
+ability_bursts = Array[ExtResource("s_burst")]([SubResource("ring_1"), SubResource("toss_2")])
+cue_metrics = Array[StringName]([&"marathon_flags"])
+
+[resource]
+script = ExtResource("s_skin")
+idle = SubResource("idle")
+match_anim = SubResource("match")
+ability = SubResource("ability")
+body = Rect2(-80.1, -79.6, 160, 80)
+blocks = Array[Texture2D]([ExtResource("t_block_0"), ExtResource("t_block_1"), ExtResource("t_block_2"), ExtResource("t_block_3")])
+gray_blocks = Array[Texture2D]([ExtResource("t_gray_0"), ExtResource("t_gray_1"), ExtResource("t_gray_2"), ExtResource("t_gray_3")])
+dish = ExtResource("t_dish")
+effect = SubResource("effect")

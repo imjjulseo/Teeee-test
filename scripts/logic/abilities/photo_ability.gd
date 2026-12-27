@@ -52,7 +52,7 @@ func trigger(session: GameSession) -> String:
 		_again = true
 	else:
 		_start_photo(session)
-	return "셔터: %s초" % Ability.format_seconds(duration)
+	return "급속 냉동: %s초" % Ability.format_seconds(duration)
 
 
 func intercept_move(session: GameSession, dir: Vector2i) -> bool:
@@ -182,7 +182,7 @@ func _finish(session: GameSession) -> void:
 	if hits > 0:
 		session.add_bonus_score(bonus_for(hits), "%d연속!" % hits)
 		session.metrics.add(METRIC_PHOTO_POINTS, bonus_for(hits))
-	session.announce("사진 실행: %d수, 매치 %d회" % [plan.size(), hits])
+	session.announce("해동: %d수, 매치 %d회" % [plan.size(), hits])
 	session.notify_moment(MOMENT_END)
 	plan = []
 	plan_path = []

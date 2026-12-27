@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" path="res://scenes/cell_view.tscn" id="3_cell"]
 [ext_resource type="PackedScene" path="res://scenes/burst_effect.tscn" id="4_burst"]
 [ext_resource type="Script" path="res://scripts/board_marks_view.gd" id="5_marks"]
+[ext_resource type="Script" path="res://scripts/effects/board_fx.gd" id="6_fx"]
+[ext_resource type="Texture2D" path="res://assets/effects/kitchen_bits.webp" id="7_bits"]
 
 [node name="BoardView" type="Node2D"]
 script = ExtResource("1_view")
@@ -17,6 +19,15 @@ mouse_filter = 2
 theme_type_variation = &"BoardFramePanel"
 
 [node name="Cells" type="Node2D" parent="."]
+
+[node name="Fx" type="Node2D" parent="Cells"]
+z_index = 5
+script = ExtResource("6_fx")
+theme_data = ExtResource("2_theme")
+atlas = ExtResource("7_bits")
+
+[node name="Front" type="Node2D" parent="Cells/Fx"]
+z_index = 4
 
 [node name="Marks" type="Node2D" parent="."]
 script = ExtResource("5_marks")

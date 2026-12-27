@@ -5,7 +5,8 @@ extends Node2D
 ## 영역보다 크면 영역 안에 들어가도록 축소하고, 넓은 화면(태블릿)에서는 max_scale까지 커진다 (화면 비율·안전 영역 대응).
 ## 연출은 HTML 판 연출과 같다 (E32, 수치는 BoardTheme Feedback 그룹): 이동 미끄러짐, 벽 튕김, 매치 = 깨진 블록이 커지며
 ## 밝아지고 사라짐 + 칸마다 색 파편 + 판 흔들림, 블록이 생기거나 색이 바뀌면 번쩍임(pop), 퍼즐을 깔면 내 칸에서 가까운 칸부터
-## 튀어나옴. 효과 줄이기 옵션이면 흔들림·튕김·파편·번쩍임·튀어나옴을 모두 끄고 바로 그린다.
+## 튀어나옴. 모습(CharacterSkin)이 있는 캐릭터면 매치한 블록을 받아먹고, 능력 · 완성 요리 연출은 자식 BoardFx가 맡는다 (E65).
+## 효과 줄이기 옵션이면 흔들림·튕김·파편·번쩍임·튀어나옴을 모두 끄고 바로 그린다.
 
 ## 탭한 화면 위치가 판의 칸이면 알린다 (조작 해석만 하고 이동은 GameController가 판단).
 signal cell_tapped(cell: Vector2i)
@@ -36,12 +37,27 @@ var _shake_tween: Tween
 var _board_shake_tween: Tween
 ## 효과 줄이기 옵션 (흔들림·파편 끔).
 var _reduce_motion: bool = false
+## 바로 앞 이동을 시작한 칸 (순간이동 · 거울 이펙트가 어디서 왔는지 안다).
+var _came_from: Vector2i = Vector2i.ZERO
+var _flip_tween: Tween
 
 @onready var _cells: Node2D = $Cells
+## 캐릭터 이펙트 (칸과 같은 좌표).
+@onready var _fx: BoardFx = $Cells/Fx
 ## 칸을 감싸는 판 틀 (BoardTheme.board_frame_padding만큼 바깥, 0이면 숨김).
 @onready var _frame: Panel = $Frame
 ## 능력의 판 위 표시 (깃발·구역). 칸 위에 그린다.
 @onready var _marks: BoardMarksView = $Marks
+
+
+func _ready() -> void:
+	_fx.view_at = view_at
+	_fx.actor_at = player_actor
+
+
+## 판을 떠나면 캐릭터 모습을 벗긴다 (메뉴의 블록 그림은 기본 모습으로).
+func _exit_tree() -> void:
+	theme_data.skin = null
 
 
 ## 씨앗 칸의 자람 표시를 매 프레임 논리 Board에 맞춘다 (읽기만 함).
@@ -55,12 +71,32 @@ func _process(_delta: float) -> void:
 
 func _on_character_ready(character: CharacterData) -> void:
 	_character = character
+	theme_data.skin = character.load_skin() if character != null else null
+	_marks.hides_path = theme_data.skin != null
+	_fx.setup(theme_data.skin, theme_data.grade_look(character.grade) if character != null else null)
+
+
+func _on_ability_ready(ability: Ability) -> void:
+	_fx.ability = ability
+
+
+## 이 칸의 View (없으면 null).
+func view_at(cell: Vector2i) -> CellView:
+	return _views.get(cell)
+
+
+## 지금 플레이어 칸의 움직이는 캐릭터 (모습이 없는 캐릭터면 null).
+func player_actor() -> CharacterActor:
+	var view: CellView = view_at(_board.player_pos) if _board != null else null
+	return view.actor() if view != null else null
 
 
 func _on_board_created(board: Board) -> void:
 	_kill_tweens(true)
-	for child: Node in _cells.get_children():
-		child.queue_free()
+	_fx.board = board
+	_fx.clear()
+	for pos: Vector2i in _views:
+		_views[pos].queue_free()
 	_views.clear()
 	_board = board
 	_cells.position = _cells_home()
@@ -74,6 +110,31 @@ func _on_board_created(board: Board) -> void:
 			_draw_cell(pos)
 			view.position = _to_pixel(pos)
 	_fit_to_area()
+
+
+## 판을 통째로 바꿨다 (거울): 칸을 그대로 두고 다시 그리며, 넘어간 벽 쪽으로 판을 뒤집는다.
+func _on_board_rearranged(_board_now: Board) -> void:
+	_kill_tweens(true)
+	for pos: Vector2i in _views:
+		if _views[pos].actor() != null and pos != _board.player_pos:
+			var standing: CellView = _views[pos]
+			_views[pos] = _views[_board.player_pos]
+			_views[_board.player_pos] = standing
+			break
+	for pos: Vector2i in _views:
+		_draw_cell(pos)
+		_views[pos].position = _to_pixel(pos)
+	if _fx.active() and not _reduce_motion:
+		_flip_board(absi(_came_from.x - _board.player_pos.x) > absi(_came_from.y - _board.player_pos.y))
+
+
+func _flip_board(sideways: bool) -> void:
+	var home: Vector2 = _cells_home()
+	_flip_tween = create_tween()
+	_flip_tween.tween_method(func(k: float) -> void:
+		var turn: float = -cos(PI * k)
+		_cells.scale = (Vector2(turn, 1.0) if sideways else Vector2(1.0, turn)) * (1.0 + theme_data.flip_lift * sin(PI * k))
+		_cells.position = home * _cells.scale, 0.0, 1.0, theme_data.flip_duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 ## 화면(캔버스) 위치 → 칸 좌표. 판 밖이면 (-1, -1).
@@ -120,7 +181,7 @@ func board_extent() -> float:
 
 
 func _fit_to_area() -> void:
-	if board_area == null:
+	if board_area == null or not is_node_ready():
 		return
 	var area: Rect2 = board_area.get_global_rect()
 	global_position = area.get_center()
@@ -134,14 +195,19 @@ func _fit_to_area() -> void:
 
 func _on_move_started(result: Board.MoveResult) -> void:
 	_kill_tweens()
+	_came_from = result.from
+	_fx.moved(result.from, result.to)
 	var player_view: CellView = _views[result.from]
+	if player_view.actor() != null and not result.is_jump():
+		player_view.actor().face(result.to.x - result.from.x)
 	var displaced_view: CellView = _views[result.to]
 	_views[result.to] = player_view
 	_views[result.from] = displaced_view
 	if result.is_jump():  # 판 끝 넘기·순간이동: 판을 가로지르지 않게 바로 옮긴다 (항해사·떠돌이)
 		player_view.position = _to_pixel(result.to)
 		displaced_view.position = _to_pixel(result.from)
-		_pop_cells([result.to] as Array[Vector2i])
+		if not _fx.active():
+			_pop_cells([result.to] as Array[Vector2i])
 		return
 	if _reduce_motion:  # HTML: 효과 줄이기면 transition 없이 바로
 		player_view.position = _to_pixel(result.to)
@@ -179,7 +245,11 @@ func _on_state_changed(state: GameFlow.GameState) -> void:
 ## 매치: 깨진 칸은 바로 씨앗으로 그리고, 그 위에서 원래 블록이 커지며 밝아지고 사라진다 (HTML .gone).
 ## 칸마다 색 파편 + 판 흔들림 (7.2장). 금화를 날릴 자리를 match_point로 알린다.
 func _on_matched(_center: Vector2i, color: int, cells: Array[Vector2i]) -> void:
-	_clear_cells(cells, color)
+	if _fx.active():
+		_fx.swallow(cells, theme_data.block_art(color, _style), theme_data.display_color(color, _style), config.clear_animation_time)
+		_redraw(cells)
+	else:
+		_clear_cells(cells, color)
 	if not cells.is_empty():
 		match_point.emit(cell_center(cells[0]))
 	if not _reduce_motion:
@@ -189,6 +259,35 @@ func _on_matched(_center: Vector2i, color: int, cells: Array[Vector2i]) -> void:
 func _on_reduce_motion_ready(enabled: bool) -> void:
 	_reduce_motion = enabled
 	_marks.reduce_motion = enabled
+	_fx.calm = enabled
+
+
+## 캐릭터 족보를 완성해 능력이 발동했다. 판의 다른 변화가 먼저 반영되게 프레임 끝에 튼다.
+func _on_ability_triggered(_triggered: CharacterData, _message: String) -> void:
+	_play_ability.call_deferred()
+
+
+## 상시형 능력이 일했다 (업적 지표).
+func _on_metric_changed(key: StringName) -> void:
+	if _fx.is_cue(key):
+		_play_ability.call_deferred()
+
+
+## 족보를 완성하면 요리가 나온다.
+func _on_recipes_updated(_recipes: RecipeSet, outcome: RecipeSet.ClearOutcome) -> void:
+	if outcome.completed_recipes.is_empty() or not _fx.active():
+		return
+	_fx.serve(theme_data.skin.dish, outcome.completed_recipes)
+	if _fx.effect.cue_on_recipe:
+		_play_ability.call_deferred()
+
+
+func _play_ability() -> void:
+	if not _fx.active():
+		return
+	_fx.perform(_came_from)
+	if _fx.effect.shakes_board and not _reduce_motion:
+		_shake_board()
 
 
 ## 효과 줄이기가 켜져 있는지 (테스트/디버그용).
@@ -199,6 +298,7 @@ func is_reduce_motion() -> bool:
 ## 리필: 다 자란 씨앗을 색 블록으로 바꾸며 번쩍인다 (HTML mature → pop).
 func _on_cells_refilled(cells: Array[Vector2i]) -> void:
 	_pop_cells(cells)
+	_fx.grow(cells)
 
 
 ## 새 판이 깔렸다 (판 시작): 왼쪽 열부터 오른쪽으로 열마다 조금씩 늦게 튀어나온다 (E45). 효과 줄이기면 바로.
@@ -243,8 +343,18 @@ func _on_display_style_changed(style: DisplayStyle) -> void:
 	_style = style
 	if _board == null:
 		return
-	for pos: Vector2i in _views:
-		_draw_cell(pos)
+	if _fx.active() and not _reduce_motion and _fx.ability != null:
+		_fx.wave(_views.keys(), _restyle_cell)
+		return
+	_redraw(_views.keys())
+
+
+## 물결이 닿은 칸을 새 표시 방식으로 (보이는 블록이 바뀌면 튀어나온다).
+func _restyle_cell(cell: Vector2i) -> void:
+	var before: Texture2D = _views[cell].art()
+	_draw_cell(cell)
+	if _views[cell].art() != before and _board.get_cell_type(cell) == Board.CellType.COLOR_BLOCK:
+		_fx.pop(cell)
 
 
 ## 지금 표시 방식 (테스트/디버그용, null = 보통).
@@ -254,12 +364,19 @@ func display_style() -> DisplayStyle:
 
 ## 폭파범 연쇄: 터진 칸을 씨앗으로 다시 그리고 깨짐 연출 + 파편 (판 흔들림은 매치보다 약하게 생략).
 func _on_cells_blasted(cells: Array[Vector2i], color: int) -> void:
-	_clear_cells(cells, color)
+	if _fx.active():
+		_redraw(cells)
+		_fx.blast(cells, theme_data.block_art(color, _style), theme_data.display_color(color, _style))
+	else:
+		_clear_cells(cells, color)
 
 
 ## 능력(연금술사 "연금술" 등)·튜토리얼 판 고치기로 색이 바뀐 칸을 다시 그리며 번쩍인다 (HTML retrigger pop).
 func _on_cells_changed(cells: Array[Vector2i]) -> void:
-	_pop_cells(cells)
+	if _fx.active():
+		_fx.change(cells, _draw_cell)
+	else:
+		_pop_cells(cells)
 
 
 ## 칸 가운데의 화면(캔버스) 위치 (HUD 떠오르는 글자·금화).
@@ -284,6 +401,9 @@ func _pop_cells(cells: Array[Vector2i]) -> void:
 		_draw_cell(pos)
 		if _reduce_motion:
 			continue
+		if _fx.active():
+			_fx.pop(pos)
+			continue
 		# CSS처럼 filter 값(밝기·채도)을 보간하고 그때그때 색을 계산한다 (색 배율을 보간하면 하얗게 날아간 구간이 짧아진다).
 		var base: Variant = _plain_color(pos)
 		var b0: float = theme_data.pop_brightness
@@ -295,9 +415,7 @@ func _pop_cells(cells: Array[Vector2i]) -> void:
 ## 매치·폭파로 깨진 칸: 씨앗으로 다시 그리고, 그 자리에 원래 블록의 그림자를 띄워 커지며 밝아지고 사라지게 한다 (HTML .gone)
 ## + 칸마다 색 파편.
 func _clear_cells(cells: Array[Vector2i], color: int) -> void:
-	for pos: Vector2i in cells:
-		if _views.has(pos):
-			_draw_cell(pos)
+	_redraw(cells)
 	if _reduce_motion:
 		return
 	for pos: Vector2i in cells:
@@ -337,6 +455,8 @@ func _burst_at(pos: Vector2i, color: Color) -> void:
 
 ## 판 전체를 살짝 흔든다 (HTML #boardwrap.shake: 0.2초, 25% (2,-1) · 50% (-2,1) · 75% (1,1) CSS px, 구간마다 ease).
 func _shake_board() -> void:
+	if _flip_tween != null and _flip_tween.is_running():
+		return
 	if _board_shake_tween != null and _board_shake_tween.is_valid():
 		_board_shake_tween.kill()
 	var home: Vector2 = _cells_home()
@@ -375,6 +495,12 @@ func _cells_home() -> Vector2:
 	return -Vector2.ONE * board_extent() / 2.0
 
 
+func _redraw(cells: Array[Vector2i]) -> void:
+	for pos: Vector2i in cells:
+		if _views.has(pos):
+			_draw_cell(pos)
+
+
 ## 칸 하나를 논리 Board 상태대로 그린다 (타입·색·금화, 능력의 표시 방식).
 func _draw_cell(pos: Vector2i) -> void:
 	var view: CellView = _views[pos]
@@ -389,9 +515,12 @@ func _kill_tweens(with_board: bool = false) -> void:
 		if tween != null and tween.is_valid():
 			tween.kill()
 	if with_board:
-		if _board_shake_tween != null and _board_shake_tween.is_valid():
-			_board_shake_tween.kill()
+		for tween: Tween in [_board_shake_tween, _flip_tween]:
+			if tween != null and tween.is_valid():
+				tween.kill()
+		_cells.scale = Vector2.ONE
 		_cells.position = _cells_home()
+	_fx.settle()
 	for pos: Vector2i in _views:
 		var view: CellView = _views[pos]
 		view.position = _to_pixel(pos)

@@ -85,7 +85,7 @@ layout_mode = 2
 theme_type_variation = &"HeadingLabel"
 theme_override_fonts/font = ExtResource("6_numberfont")
 theme_override_font_sizes/font_size = 180
-text = "Flipover"
+text = "Slide Dish"
 horizontal_alignment = 1
 
 [node name="TapLabel" type="Label" parent="Center"]

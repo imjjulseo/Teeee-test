@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bgwe17jyq7rbk" path="res://scripts/logic/character_data.gd" id="1_char"]
 [ext_resource type="Script" uid="uid://dy2i3vym2j68a" path="res://scripts/logic/abilities/architect_ability.gd" id="2_ability"]
+[ext_resource type="Texture2D" path="res://assets/characters/architect/portrait.webp" id="art_portrait"]
 
 [sub_resource type="Resource" id="Ability_1"]
 script = ExtResource("2_ability")
@@ -9,14 +10,16 @@ script = ExtResource("2_ability")
 [resource]
 script = ExtResource("1_char")
 id = &"architect"
-display_name = "건축가"
+display_name = "게살버거"
 grade = 3
 ability = SubResource("Ability_1")
-ability_name = "증축"
-ability_description = "증축: 가장 많이 진행된 족보에 무작위 색 1칸씩 두 번 덧붙임"
+ability_name = "패티 추가"
+ability_description = "패티 추가: 가장 많이 진행된 족보에 무작위 색 1칸씩 두 번 덧붙임"
 summary = "가장 많이 채운 족보에 2칸을 덧붙여 점수를 키워요"
 detail_effect = "가장 많이 채워진 족보의 끝에 1칸씩 2번 덧붙여요.\n5칸까지 늘어나고, 칸이 늘어난 만큼 점수도 올라요."
 condition_colors = PackedInt32Array(3)
 accent_color = Color(0.72549, 0.760784, 0.811765, 1)
 player_fill = Color(0.159608, 0.167373, 0.178588, 1)
 player_border = Color(0.72549, 0.760784, 0.811765, 1)
+portrait = ExtResource("art_portrait")
+skin_path = "res://resources/skins/architect.tres"

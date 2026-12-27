@@ -26,7 +26,7 @@ func pass_through_wall(session: GameSession, result: Board.MoveResult) -> bool:
 	session.notify_board_rearranged()
 	session.notify_display_changed()
 	session.recipes_updated.emit(session.recipes, RecipeSet.ClearOutcome.new())
-	session.announce("거울세계" if in_mirror else "현실")
+	session.announce("뒷면" if in_mirror else "앞면")
 	return true
 
 
@@ -47,7 +47,7 @@ func display_style() -> DisplayStyle:
 
 
 func status_text() -> String:
-	return "거울세계" if in_mirror else "현실"
+	return "뒷면" if in_mirror else "앞면"
 
 
 ## 거울세계는 다시 벽을 넘기 전까지 이어진다: 튜토리얼이 끝을 기다리지 않는다.

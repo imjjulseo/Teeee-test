@@ -49,4 +49,4 @@ func prefers_hint(session: GameSession, _color: int, center: Vector2i, _goal: in
 
 
 func status_text() -> String:
-	return "양 끝 연결"
+	return "끝과 끝 연결"

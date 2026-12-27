@@ -15,10 +15,12 @@
 [ext_resource type="FontVariation" path="res://resources/heading_font.tres" id="13_headingfon"]
 [ext_resource type="PackedScene" path="res://scenes/puzzle_result_panel.tscn" id="14_puzzleresu"]
 [ext_resource type="Script" path="res://scripts/scene_navigator.gd" id="15_scenenavig"]
+[ext_resource type="Resource" path="res://resources/character_roster.tres" id="20_roster"]
 
 [node name="PuzzlePlay" type="Node2D" node_paths=PackedStringArray("board_channel")]
 script = ExtResource("1_puzzleplay")
 board_channel = NodePath("BoardChannel")
+roster = ExtResource("20_roster")
 book = ExtResource("2_puzzles")
 theme_data = ExtResource("3_boardtheme")
 
@@ -289,6 +291,7 @@ transition = 4
 [connection signal="tap_requested" from="InputRouter" to="BoardView" method="_on_tap_requested"]
 [connection signal="pause_requested" from="InputRouter" to="." method="_on_exit_pressed"]
 [connection signal="cell_tapped" from="BoardView" to="." method="_on_cell_tapped"]
+[connection signal="character_ready" from="BoardChannel" to="BoardView" method="_on_character_ready"]
 [connection signal="board_created" from="BoardChannel" to="BoardView" method="_on_board_created"]
 [connection signal="move_started" from="BoardChannel" to="BoardView" method="_on_move_started"]
 [connection signal="move_blocked" from="BoardChannel" to="BoardView" method="_on_move_blocked"]
