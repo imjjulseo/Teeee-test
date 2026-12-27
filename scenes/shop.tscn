@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" path="res://scenes/confirm_dialog.tscn" id="20_confirmdia"]
 [ext_resource type="PackedScene" path="res://scenes/spotlight_overlay.tscn" id="21_spotlighto"]
 [ext_resource type="Script" path="res://scripts/scene_navigator.gd" id="22_scenenavig"]
+[ext_resource type="PackedScene" path="res://scenes/charge_page.tscn" id="30_charge"]
 
 [node name="Shop" type="Control" node_paths=PackedStringArray("spotlight")]
 layout_mode = 3
@@ -117,7 +118,7 @@ theme_override_constants/separation = -25
 [node name="GachaTab" type="Button" parent="SafeArea/Content/Layout/Page/Box/Tabs"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(454,121)
+custom_minimum_size = Vector2(320,121)
 size_flags_horizontal = 3
 size_flags_vertical = 4
 theme_type_variation = &"TabLeftButton"
@@ -129,13 +130,25 @@ focus_mode = 0
 [node name="ShopTab" type="Button" parent="SafeArea/Content/Layout/Page/Box/Tabs"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(454,121)
+custom_minimum_size = Vector2(320,121)
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"TabMidButton"
+toggle_mode = true
+theme_override_font_sizes/font_size = 45
+text = "선택"
+focus_mode = 0
+
+[node name="ChargeTab" type="Button" parent="SafeArea/Content/Layout/Page/Box/Tabs"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320,121)
 size_flags_horizontal = 3
 size_flags_vertical = 4
 theme_type_variation = &"TabRightButton"
 toggle_mode = true
 theme_override_font_sizes/font_size = 45
-text = "선택"
+text = "충전"
 focus_mode = 0
 
 [node name="GachaPage" type="PanelContainer" parent="SafeArea/Content/Layout/Page/Box"]
@@ -384,6 +397,11 @@ grade = 3
 layout_mode = 2
 grade = 4
 
+[node name="ChargePage" parent="SafeArea/Content/Layout/Page/Box" instance=ExtResource("30_charge")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
 [node name="Reveal" parent="SafeArea/Content/Layout" instance=ExtResource("17_gacharevea")]
 layout_mode = 2
 unique_name_in_owner = true
@@ -411,6 +429,10 @@ transition = 2
 
 [connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/Tabs/GachaTab" to="." method="_on_gacha_tab_pressed"]
 [connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/Tabs/ShopTab" to="." method="_on_shop_tab_pressed"]
+[connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/Tabs/ChargeTab" to="." method="_on_charge_tab_pressed"]
+[connection signal="charge_requested" from="SafeArea/Content/Layout/TopBar" to="." method="_on_charge_tab_pressed"]
+[connection signal="diamonds_chosen" from="SafeArea/Content/Layout/Page/Box/ChargePage" to="." method="_on_diamonds_chosen"]
+[connection signal="coins_chosen" from="SafeArea/Content/Layout/Page/Box/ChargePage" to="." method="_on_coins_chosen"]
 [connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/GachaPage/Inner/VBox/Stage/Chest" to="." method="_on_pull_requested"]
 [connection signal="opened" from="SafeArea/Content/Layout/Page/Box/GachaPage/Inner/VBox/Stage/Chest" to="." method="_on_chest_opened"]
 [connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/GachaPage/Inner/VBox/PullBox/PullButton" to="." method="_on_pull_requested"]

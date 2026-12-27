@@ -14,7 +14,7 @@ config/name="Moving_Puzzle"
 run/main_scene="res://scenes/intro.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "Mobile")
-config/icon="res://icon.svg"
+config/icon="res://assets/ui/app_icon.png"
 
 [display]
 

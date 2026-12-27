@@ -3,6 +3,7 @@ extends "res://tests/smoke/smoke_base.gd"
 ## - stage   : Lv1 보드 단계(3색 · 족보 2장) → 0초 → 결과의 코인·경험치 바·레벨업·보드 업그레이드 → 실제 클릭 "다시 하기"
 ##             → 다음 판이 Lv2 단계(45초)
 ## - revive  : 다이아 30 → 0초에 부활 창 → 실제 클릭 "부활" → +10초·다이아 −20 → 다시 0초면 부활 없이 결과
+## - ad      : 다이아 없이 0초 → 부활 창의 "광고 보고 부활" → 광고를 먼저 닫으면 창 그대로 → 끝까지 보면 부활, 다이아 그대로 (E66)
 ## - decline : 부활 창에서 실제 클릭 "끝내기" → 결과, 다이아 그대로
 ## - timeout : 부활 창에서 아무것도 안 누르면 게이지가 줄고 시간이 다 되면 결과, 다이아 그대로
 ## - boost   : 경험치 2배 충전 2개 → 결과의 버튼 실제 클릭 → 경험치를 한 번 더, 충전 1개, 버튼 꺼짐 → 메인에 채워진 칸 1개
@@ -26,6 +27,11 @@ func _setup() -> void:
 			config.game_duration = 1.0
 			config.revive_decision_time = 1.0 if mode == "timeout" else 5.0
 			ProgressStore.new().add_currency(0, 30)
+			change_scene_to_file("res://scenes/main.tscn")
+		"ad":
+			config.game_duration = 1.0
+			progression.store.test_ads = true
+			progression.store.test_ad_seconds = 1.0
 			change_scene_to_file("res://scenes/main.tscn")
 		"boost":
 			config.game_duration = 1.0
@@ -54,6 +60,8 @@ func _tick() -> void:
 			_tick_revive(false)
 		"timeout":
 			_tick_timeout()
+		"ad":
+			_tick_ad()
 		"boost":
 			_tick_boost()
 		"claim":
@@ -105,7 +113,7 @@ func _tick_stage() -> void:
 			if step_time > 1.5:  # 연출이 끝난 뒤
 				var result: ResultPanel = _result()
 				expect((result.get_node("%CoinLabel") as Label).text == NumberText.with_commas(ProgressStore.new().coins), "coins counted up to the held amount (%s)" % (result.get_node("%CoinLabel") as Label).text)
-				expect((result.get_node("%LevelLabel") as Label).text == "Lv 2" and (result.get_node("%NextLabel") as Label).text == "다음 4색, 4칸 족보", "level and next stage (%s)" % (result.get_node("%NextLabel") as Label).text)
+				expect((result.get_node("%LevelLabel") as Label).text == "Lv 2" and (result.get_node("%NextLabel") as Label).text == "다음 4칸 족보, 제한시간 60초", "level and next stage (%s)" % (result.get_node("%NextLabel") as Label).text)
 				expect((result.get_node("%LevelUpLabel") as Control).visible, "level up shown")
 				shot("result_levelup")
 				click_control(result.get_node("%RetryButton"))
@@ -113,6 +121,7 @@ func _tick_stage() -> void:
 		3:
 			if playing(0.2):
 				expect(is_equal_approx(session().remaining_time(), 45.0), "retry uses the Lv2 stage (45 s, %.1f)" % session().remaining_time())
+				expect(session().get_config().color_count == 4, "Lv2 opens green (E64)")
 				finish()
 
 
@@ -251,6 +260,47 @@ func _tick_timeout() -> void:
 				finish()
 			elif step_time > 3.0:
 				fail("revive did not time out")
+				finish()
+
+
+func _tick_ad() -> void:
+	var panel: RevivePanel = node("RevivePanel") as RevivePanel
+	var ad: RewardedAd = node("RewardedAd") as RewardedAd
+	match step:
+		0:
+			if playing():
+				flow().request_move(Vector2i.UP)
+				next_step()
+		1:
+			if flow().state == S.REVIVE and step_time > 0.3:
+				expect((panel.get_node("%ReviveButton") as Button).disabled, "no diamonds → only the ad")
+				click_control(panel.get_node("%AdReviveButton"))
+				next_step()
+		2:
+			if step_time > 0.3:
+				expect(ad.is_showing() and (ad.get_node("%RewardButton") as Button).disabled, "the ad place opens, no reward yet")
+				click_control(ad.get_node("%CloseButton"))
+				next_step()
+		3:
+			if step_time > 0.2:
+				expect(not ad.is_showing() and flow().state == S.REVIVE, "closing early gives nothing")
+				click_control(panel.get_node("%AdReviveButton"))
+				next_step()
+		4:
+			if step_time > 1.3:
+				expect(flow().state == S.REVIVE and panel.gauge_ratio() > 0.5, "the decision time waits for the ad (%.2f)" % panel.gauge_ratio())
+				shot("revive_ad")
+				click_control(ad.get_node("%RewardButton"))
+				next_step()
+		5:
+			if step_time > 0.3:
+				expect(flow().state == S.PLAYING and not ad.is_showing() and not panel.visible, "revived by the ad")
+				expect(session().remaining_time() > 9.0 and ProgressStore.new().diamonds == 0, "+10 s for free (%.1f)" % session().remaining_time())
+				session().take_time(100.0, 0.0)
+				next_step()
+		6:
+			if step_time > 0.3:
+				expect(flow().state == S.RESULT, "one revive per game")
 				finish()
 
 

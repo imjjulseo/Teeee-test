@@ -1,7 +1,7 @@
 class_name PuzzlePlayScreen
 extends Node2D
 ## 퍼즐 화면 (기획서 8.8장, 메뉴 > 퍼즐): 고른 판부터 풀고, 결과의 "다음 퍼즐"로 목록의 다음 판을 이어서 푼다
-## (마지막 판이면 "목록으로"). 별 수만큼 코인을 받는다 (PuzzleMenu, E63).
+## (마지막 판이면 "목록으로"). 별 3개면 코인을 받는다 (PuzzleMenu, E64).
 ## 퍼즐 진행은 PuzzleRunner(규칙 BlockPuzzle, 판 그림 BoardView ← BoardChannel), 결과 카드는 PuzzleResultPanel.
 ## 이 화면은 판을 고르고 기록을 남기고 글자를 보여 준다.
 
@@ -10,6 +10,8 @@ signal exit_requested
 @export var book: PuzzleBook
 @export var board_channel: BoardChannel
 @export var theme_data: BoardTheme
+## 장착한 캐릭터를 찾는 곳. 퍼즐도 그 캐릭터의 모습과 재료 블록으로 푼다 (E65).
+@export var roster: CharacterRoster
 ## 퍼즐 판의 색 수 (본 게임 4색).
 @export var color_count: int = 4
 ## 저장 파일. 비어 있으면 SaveData 기본 경로 (테스트·스모크는 SaveData.path_override).
@@ -47,6 +49,7 @@ func _ready() -> void:
 	runner.result_ready.connect(_on_result_ready)
 	runner.finished.connect(_on_finished)
 	runner.changed.connect(_refresh_labels)
+	board_channel.character_ready.emit(CharacterCollection.new(roster, ProgressStore.new(save_path), CharacterStore.new(save_path)).equipped_character())
 	var def: PuzzleDef = book.find_board(request.board_id) if not request.board_id.is_empty() else null
 	if def == null and request.board_id.is_empty() and not menu.boards().is_empty():
 		def = menu.boards()[0]
@@ -128,13 +131,13 @@ func _on_solved(center: Vector2i, color: int) -> void:
 
 func _on_result_ready(info: PuzzleRunner.ResultInfo) -> void:
 	var coins: int = _record(info.stars)
-	var note: String = "별 %d개 보상 %d 코인" % [info.stars, coins] if coins > 0 else ""
+	var note: String = "별 %d개 보상 %d 코인" % [info.stars, coins] if coins > 0 else menu.reward_text(runner.puzzle.def.id)
 	_next = menu.next_after(runner.puzzle.def.id)
 	_result.show_result(info, "다음 퍼즐" if _next != null else "", note, true)
 
 
 ## 결과 기록은 퍼즐마다 처음 결과에서 한 번 (정답 보기·다시 해 보기 뒤에는 다시 세지 않는다).
-## 별 수만큼 보상을 받는다 (더 잘 풀었으면 차액, E63). 받은 코인 (없으면 0).
+## 별 3개면 보상을 받는다 (판마다 한 번, E64). 받은 코인 (없으면 0).
 func _record(stars: int) -> int:
 	if _recorded_for == runner.puzzle:
 		return 0

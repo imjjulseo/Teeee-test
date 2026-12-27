@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bgwe17jyq7rbk" path="res://scripts/logic/character_data.gd" id="1_char"]
 [ext_resource type="Script" uid="uid://dylte2fpad2s6" path="res://scripts/logic/abilities/bomber_ability.gd" id="2_ability"]
+[ext_resource type="Texture2D" path="res://assets/characters/bomber/portrait.webp" id="art_portrait"]
 
 [sub_resource type="Resource" id="Ability_1"]
 script = ExtResource("2_ability")
@@ -9,14 +10,16 @@ script = ExtResource("2_ability")
 [resource]
 script = ExtResource("1_char")
 id = &"bomber"
-display_name = "폭파범"
+display_name = "뻥튀기 대포"
 grade = 3
 ability = SubResource("Ability_1")
-ability_name = "연쇄 폭파"
-ability_description = "연쇄 폭파: 다음 매치 1번이 이어진 같은 색 블록을 모두 연쇄 폭파"
-summary = "다음 매치 때 이어진 같은 색 블록이 모두 터지고, 터진 수만큼 족보가 차요"
+ability_name = "뻥이요"
+ability_description = "뻥이요: 다음 매치 1번이 이어진 같은 색 블록을 한꺼번에 뻥튀기"
+summary = "다음 매치 때 뻥! 이어진 같은 색 블록이 모두 터지고, 터진 수만큼 족보가 차요"
 detail_effect = "다음에 매치할 때 매치한 블록과 이어진 같은 색 블록이 전부 터져요.\n터진 블록 1개마다 가장 많이 채워진 족보가 1칸씩 채워져요."
 condition_colors = PackedInt32Array(0, 1, 2, 3)
 accent_color = Color(1, 0.352941, 0.352941, 1)
 player_fill = Color(0.22, 0.077647, 0.077647, 1)
 player_border = Color(1, 0.352941, 0.352941, 1)
+portrait = ExtResource("art_portrait")
+skin_path = "res://resources/skins/bomber.tres"

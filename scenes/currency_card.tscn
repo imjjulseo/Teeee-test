@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/currency_card.gd" id="1_card"]
+[ext_resource type="Resource" path="res://resources/ui_assets.tres" id="2_uiassets"]
+[ext_resource type="FontVariation" path="res://resources/number_font.tres" id="3_numberfont"]
+
+[node name="CurrencyCard" type="PanelContainer"]
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"ShopCardPanel"
+script = ExtResource("1_card")
+assets = ExtResource("2_uiassets")
+
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="PackIcon" type="TextureRect" parent="VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 132)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PackAmount" type="Label" parent="VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkHeadingLabel"
+theme_override_fonts/font = ExtResource("3_numberfont")
+theme_override_font_sizes/font_size = 48
+text = "80"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PriceButton" type="Button" parent="VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 1
+theme_type_variation = &"SkyButton"
+theme_override_font_sizes/font_size = 38
+text = "1,500원"
+
+[connection signal="pressed" from="VBox/PriceButton" to="." method="_on_price_button_pressed"]

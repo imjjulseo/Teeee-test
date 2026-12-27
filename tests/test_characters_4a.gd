@@ -203,7 +203,7 @@ func test_marathon_flag_needs_a_match_first_then_gives_time() -> void:
 	assert_eq(marathon.target, 0)
 	session.request_move(Vector2i.RIGHT)
 	marathon.on_match(session, 0, [] as Array[Vector2i])  # 매치했다
-	assert_eq(marathon.status_text(), "깃발 ↖ 준비 / +2초")
+	assert_eq(marathon.status_text(), "테이블 ↖ 준비 / +2초")
 	session.request_move(Vector2i.LEFT)
 	assert_eq(gained, [2.0] as Array[float], "+2 s")
 	assert_eq(marathon.target, 1, "next corner")
@@ -248,7 +248,7 @@ func test_bounty_color_changes_every_20_seconds_to_a_different_color() -> void:
 		assert_ne(colors[i], colors[i - 1], "differs from the previous color")
 		assert_true(colors[i] >= 0 and colors[i] < 4)
 	assert_eq(announced.size(), 2)
-	assert_eq(announced[0], "현상금: %s" % Board.COLOR_NAMES[colors[1]])
+	assert_eq(announced[0], "오늘의 맛: %s" % Board.COLOR_NAMES[colors[1]])
 
 
 func test_bounty_change_is_frame_rate_independent_and_seeded() -> void:
@@ -285,7 +285,7 @@ func test_bounty_background_is_the_bounty_color_and_blinks_two_seconds_before() 
 	assert_near(bounty.effect_remaining(), 17.0, 1e-6)
 	assert_eq(bounty.effect_block_color(), bounty.bounty_color)
 	assert_near(bounty.effect_blink_window(), 2.0)
-	assert_eq(bounty.status_text(), "현상금 %s / 17초" % Board.COLOR_NAMES[bounty.bounty_color])
+	assert_eq(bounty.status_text(), "오늘의 맛 %s / 17초" % Board.COLOR_NAMES[bounty.bounty_color])
 
 
 # --- 탐험가 -------------------------------------------------------------------
@@ -344,7 +344,7 @@ func test_explorer_match_outside_zone_is_normal_and_zone_respawns_after_5_second
 	_match_cross(session.board, 0)
 	session.request_move(Vector2i.UP)
 	assert_false(explorer.has_zone())
-	assert_eq(explorer.status_text(), "새 구역까지 5초")
+	assert_eq(explorer.status_text(), "새 아홉 칸까지 5초")
 	_run(session, 4.9)
 	assert_false(explorer.has_zone())
 	_run(session, 0.2)

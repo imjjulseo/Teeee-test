@@ -289,24 +289,36 @@ func test_menu_numbers_boards_without_levels() -> void:
 	assert_true(menu.next_after("4b") == null and menu.next_after("1a") == null, "no next after the last (or outside the menu)")
 
 
-## 별 1 · 2 · 3개 = 5 · 10 · 20 코인, 나중에 더 잘 풀면 차액만 (E63).
-func test_star_rewards_pay_the_difference() -> void:
+## 별 3개로 풀 때만 20 코인, 판마다 한 번 (E64).
+func test_only_three_stars_pay() -> void:
 	var store: PuzzleStore = PuzzleStore.new(TEST_SAVE)
 	var menu: PuzzleMenu = PuzzleMenu.new(_book(), store)
-	assert_eq([menu.reward_of("2a", 0), menu.reward_of("2a", 1), menu.reward_of("2a", 2), menu.reward_of("2a", 3)], [0, 5, 10, 20], "coins by stars")
+	assert_eq([menu.reward_of("2a", 0), menu.reward_of("2a", 1), menu.reward_of("2a", 2), menu.reward_of("2a", 3)], [0, 0, 0, 20], "only three stars")
 	assert_eq(menu.reward_of("1a", 3), 0, "tutorial boards have no reward")
-	assert_eq(menu.reward_text("2a"), "★ 5   ★★ 10   ★★★ 20 코인", "before solving: every step")
+	assert_eq(menu.reward_text("2a"), "별 3개면 20 코인", "before solving")
 	var progress: ProgressStore = ProgressStore.new(TEST_SAVE)
 	assert_eq(menu.claim("2a", progress), 0, "not solved yet")
-	store.record_board("2a", 1)
-	assert_eq([menu.claim("2a", progress), menu.claim("2a", progress)], [5, 0], "once per star")
-	assert_eq([menu.pending_reward("2a"), menu.reward_text("2a")], [15, "별 3개면 15 코인 더"])
+	store.record_board("2a", 2)
+	assert_eq([menu.claim("2a", progress), menu.pending_reward("2a"), menu.reward_text("2a")], [0, 20, "별 3개면 20 코인"], "two stars pay nothing")
 	store.record_board("2a", 3)
-	assert_eq(menu.claim("2a", progress), 15, "only the difference")
+	assert_eq([menu.claim("2a", progress), menu.claim("2a", progress)], [20, 0], "once")
 	store.record_board("2a", 1)
 	assert_eq([menu.claim("2a", progress), menu.pending_reward("2a"), menu.reward_text("2a")], [0, 0, ""], "a worse run changes nothing")
 	var saved: PuzzleStore = PuzzleStore.new(TEST_SAVE)
 	assert_eq([ProgressStore.new(TEST_SAVE).coins, saved.paid_stars_of("2a"), saved.stars_of("2a")], [20, 3, 3], "saved")
+
+
+## 별마다 다른 코인을 주는 데이터로 바꾸면 나중에 얻은 별은 차액만 받는다 (구조 확인).
+func test_star_steps_pay_the_difference() -> void:
+	var book: PuzzleBook = _book().duplicate() as PuzzleBook
+	book.menu_star_coins = PackedInt32Array([5, 10, 20])
+	var store: PuzzleStore = PuzzleStore.new(TEST_SAVE)
+	var menu: PuzzleMenu = PuzzleMenu.new(book, store)
+	var progress: ProgressStore = ProgressStore.new(TEST_SAVE)
+	store.record_board("2a", 1)
+	assert_eq(menu.claim("2a", progress), 5)
+	store.record_board("2a", 3)
+	assert_eq(menu.claim("2a", progress), 15)
 
 
 ## 예전에 첫 클리어 ● 20을 받은 판은 별이 모자라도 더 받지 않는다.

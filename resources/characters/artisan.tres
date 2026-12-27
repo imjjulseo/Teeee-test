@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bgwe17jyq7rbk" path="res://scripts/logic/character_data.gd" id="1_char"]
 [ext_resource type="Script" uid="uid://db8xdb5wtujdp" path="res://scripts/logic/abilities/artisan_ability.gd" id="2_ability"]
-[ext_resource type="Texture2D" path="res://assets/characters/artisan_icon.png" id="3_icon"]
+[ext_resource type="Texture2D" path="res://assets/characters/artisan/portrait.webp" id="art_portrait"]
 
 [sub_resource type="Resource" id="Ability_1"]
 script = ExtResource("2_ability")
@@ -11,16 +11,17 @@ lengths = null
 [resource]
 script = ExtResource("1_char")
 id = &"artisan"
-display_name = "장인"
+display_name = "초콜릿 상자"
 grade = 1
 ability = SubResource("Ability_1")
-ability_name = "고효율"
+ability_name = "네 알 세트"
 ability_description = "족보가 4칸 두 장만"
 summary = "족보가 4칸 두 장만 나와요"
 detail_effect = "족보가 4칸짜리 두 장만 나와요."
 condition_colors = PackedInt32Array()
-icon = ExtResource("3_icon")
 tile_color = Color(0.937255, 0.619608, 0.0980392, 1)
 accent_color = Color(0.909804, 0.752941, 0.490196, 1)
 player_fill = Color(0.200157, 0.165647, 0.107843, 1)
 player_border = Color(0.909804, 0.752941, 0.490196, 1)
+portrait = ExtResource("art_portrait")
+skin_path = "res://resources/skins/artisan.tres"

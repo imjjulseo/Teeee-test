@@ -89,7 +89,8 @@ func test_board_stages() -> void:
 	var one: GameConfig = p.stage_for_level(1).apply_to(base)
 	assert_eq([one.color_count, one.recipe_lengths, one.refill_total_start, one.refill_total_end, one.game_duration],
 		[3, PackedInt32Array([2, 3]), 10.0, 4.0, 40.0], "Lv1: 3 colors, 2 recipes, refill 10 → 4 s, 40 s")
-	assert_near(p.stage_for_level(2).apply_to(base).game_duration, 45.0)
+	var two: GameConfig = p.stage_for_level(2).apply_to(base)
+	assert_eq([two.color_count, two.recipe_lengths, two.game_duration], [4, PackedInt32Array([2, 3]), 45.0], "Lv2: green opens (E64), 45 s")
 	var main: GameConfig = p.stage_for_level(30).apply_to(base)
 	assert_eq([main.color_count, main.recipe_lengths, main.game_duration], [4, PackedInt32Array([2, 3, 4]), 60.0], "Lv3+ = main board")
 	assert_eq(base.color_count, 4, "base config untouched")
@@ -107,9 +108,9 @@ func test_rewards_level_up_and_board_upgrade() -> void:
 	assert_eq(r.level_ups.size(), 1)
 	assert_eq([r.level_ups[0].level, r.level_ups[0].coins, r.level_ups[0].diamonds, r.level_ups[0].ticket_grade], [2, 10, 0, -1])
 	assert_true(r.board_upgraded())
-	assert_eq(r.upgraded_description, "제한시간 45초")
-	assert_eq(r.next_stage_description, "4색, 4칸 족보")
-	assert_eq(ResultPanel.reward_lines(r), [PackedStringArray(["보드 업그레이드", "제한시간 45초"])] as Array[PackedStringArray], "no level rewards on the result (E36)")
+	assert_eq(r.upgraded_description, "초록 블록, 제한시간 45초")
+	assert_eq(r.next_stage_description, "4칸 족보, 제한시간 60초")
+	assert_eq(ResultPanel.reward_lines(r), [PackedStringArray(["보드 업그레이드", "초록 블록, 제한시간 45초"])] as Array[PackedStringArray], "no level rewards on the result (E36)")
 
 
 func test_rewards_several_levels_milestone_and_ticket() -> void:
@@ -229,7 +230,7 @@ func _flow_with_diamonds(diamonds: int, duration: float = 1.0) -> GameFlow:
 	var config: GameConfig = make_config()
 	config.game_duration = duration
 	var flow: GameFlow = GameFlow.new(config)
-	flow.revive_policy = DiamondRevivePolicy.new(store, 20)
+	flow.revive_policy = PaidRevivePolicy.new(store, 20)
 	flow.start_new_game(_rng())
 	flow.request_move(Vector2i.ZERO)  # 시계 시작
 	return flow
@@ -286,7 +287,7 @@ func test_design_doc_matches_progression() -> void:
 			f, p.curve_base, p.curve_step, f, str(p.curve_square).trim_suffix(".0"), f],
 		"레벨 보상: 선택권 레벨은 선택권, 나머지 레벨은 코인 = 그 레벨까지 필요했던 경험치 × %s" % str(p.level_coin_ratio),
 		"레벨 마일스톤(%s)" % " · ".join(tickets),
-		"부활: 다이아 %d" % p.revive_diamonds,
+		"부활: 광고 보기 또는 다이아 %d" % p.revive_diamonds,
 	]
 	for i: int in p.stages.size():
 		var stage: BoardStage = p.stages[i]

@@ -29,6 +29,7 @@
 
 [ext_resource type="Script" path="res://scripts/reserved_space.gd" id="31_reserved"]
 [ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="32_token_rect"]
+[ext_resource type="PackedScene" path="res://scenes/rewarded_ad.tscn" id="40_ad"]
 
 [node name="Main" type="Node2D" unique_id=1779116694]
 
@@ -130,6 +131,8 @@ max_scale = 1.4
 
 [node name="RevivePanel" parent="." instance=ExtResource("19_revive")]
 
+[node name="RewardedAd" parent="." instance=ExtResource("40_ad")]
+
 [node name="MenuNavigator" type="Node" parent="." unique_id=1270239003]
 script = ExtResource("8_nav")
 target_scene = "res://scenes/main_menu.tscn"
@@ -188,6 +191,11 @@ script = ExtResource("16_audio_options")
 [connection signal="time_gained" from="GameController/HudChannel" to="Hud" method="_on_time_gained"]
 [connection signal="coins_updated" from="GameController/HudChannel" to="Hud" method="_on_coins_updated"]
 [connection signal="board_created" from="GameController/BoardChannel" to="BoardView" method="_on_board_created"]
+[connection signal="board_rearranged" from="GameController/BoardChannel" to="BoardView" method="_on_board_rearranged"]
+[connection signal="ability_ready" from="GameController/BoardChannel" to="BoardView" method="_on_ability_ready"]
+[connection signal="metric_changed" from="GameController/BoardChannel" to="BoardView" method="_on_metric_changed"]
+[connection signal="ability_triggered" from="GameController/BoardChannel" to="BoardView" method="_on_ability_triggered"]
+[connection signal="recipes_updated" from="GameController/BoardChannel" to="BoardView" method="_on_recipes_updated"]
 [connection signal="cells_changed" from="GameController/BoardChannel" to="BoardView" method="_on_cells_changed"]
 [connection signal="marks_changed" from="GameController/BoardChannel" to="BoardView" method="_on_marks_changed"]
 [connection signal="cells_blasted" from="GameController/BoardChannel" to="BoardView" method="_on_cells_blasted"]
@@ -233,6 +241,9 @@ script = ExtResource("16_audio_options")
 [connection signal="revive_countdown" from="GameController/FlowChannel" to="RevivePanel" method="_on_revive_countdown"]
 [connection signal="state_changed" from="GameController/FlowChannel" to="RevivePanel" method="_on_state_changed"]
 [connection signal="revive_accepted" from="RevivePanel" to="GameController" method="_on_revive_accepted"]
+[connection signal="ad_revive_requested" from="RevivePanel" to="GameController" method="_on_ad_revive_requested"]
+[connection signal="revive_ad_started" from="GameController/FlowChannel" to="RewardedAd" method="play"]
+[connection signal="finished" from="RewardedAd" to="GameController" method="_on_revive_ad_finished"]
 [connection signal="revive_declined" from="RevivePanel" to="GameController" method="_on_revive_declined"]
 [connection signal="state_changed" from="GameController/FlowChannel" to="BoardView" method="_on_state_changed"]
 [connection signal="state_changed" from="GameController/FlowChannel" to="Hud" method="_on_state_changed"]

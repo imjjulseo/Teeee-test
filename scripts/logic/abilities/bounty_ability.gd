@@ -32,7 +32,7 @@ func advance(session: GameSession, delta: float) -> void:
 		return
 	time_left += interval
 	_pick(session.get_rng())
-	session.announce("현상금: %s" % _color_name())
+	session.announce("오늘의 맛: %s" % _color_name())
 
 
 func time_to_next_event() -> float:
@@ -49,7 +49,7 @@ func modify_match_time(session: GameSession, seconds: float, found: MatchRule.Fo
 
 func status_text() -> String:
 	# 남은 초를 올림해 보인다 (7.0000001초가 8초로 보이지 않게 아주 작은 오차는 뺀다).
-	return "현상금 %s / %d초" % [_color_name(), ceili(maxf(time_left - 1e-6, 0.0))]
+	return "오늘의 맛 %s / %d초" % [_color_name(), ceili(maxf(time_left - 1e-6, 0.0))]
 
 
 ## 현상금 주기는 판 내내 돈다: 튜토리얼이 끝을 기다리지 않는다.

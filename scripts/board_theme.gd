@@ -260,6 +260,26 @@ extends Resource
 @export var swipe_color: Color = Color(1, 1, 1, 0.85)
 @export var swipe_halo: Color = Color(1, 1, 1, 0.25)
 
+@export_group("Kitchen")
+## 캐릭터 등급별 크기 한도와 이펙트 세기 (CharacterData.Grade 순서, E65). 낮은 등급은 칸 안에 들어간다.
+@export var grade_looks: Array[GradeLook] = []
+## 캐릭터 발이 칸 아래로 내려온 거리(px). 칸 사이 틈 안이라 아래 칸에 닿지 않는다.
+@export var actor_foot: float = 4.0
+## 매치한 블록이 캐릭터 입으로 빨려 들어갈 때 솟는 높이와 입 높이 (칸 가운데에서 위로, px).
+@export var eat_lift: float = 46.0
+@export var eat_height: float = 15.0
+## 족보를 완성하면 나오는 요리: 크기 배율, 사이 간격(px), 머리 위 높이(px), 여러 족보의 줄 간격(px), 떠 있는 시간(초).
+@export var dish_scale: float = 0.68
+@export var dish_gap: float = 68.0
+@export var dish_rise: float = 34.0
+@export var dish_row_gap: float = 74.0
+@export var dish_hold: float = 0.85
+## 거울세계로 넘어갈 때 판이 뒤집히는 시간(초)과 커지는 정도.
+@export var flip_duration: float = 0.36
+@export var flip_lift: float = 0.07
+## 색약 · 레트로로 바뀔 때 캐릭터에서 한 칸 멀어질 때마다 늦어지는 시간(초).
+@export var style_wave_delay: float = 0.032
+
 @export_group("Collection")
 ## 등급 바탕색 (CharacterData.Grade 순서: 기본·희귀·영웅·전설·신화·히든). 등급 알약·선택권 줄·확률 칸 (흰 글자).
 @export var grade_colors: Array[Color] = [Color("454c69"), Color("2858a1"), Color("7046a6"), Color("996018"), Color("ad354f"), Color("1f7f74")]
@@ -315,6 +335,16 @@ extends Resource
 @export var chest_open_texture: Texture2D
 
 
+## 지금 판의 캐릭터 모습 (주방 컨셉, E65). BoardView가 캐릭터가 정해질 때 입히고, 판을 떠날 때 벗긴다.
+## 있으면 판 칸 · 족보 점이 그 캐릭터의 재료 블록이 된다. 리소스에 저장하지 않는 실행 중 상태다.
+var skin: CharacterSkin
+
+
+## 등급별 크기 한도 · 이펙트 세기 (정해 두지 않은 등급이면 null).
+func grade_look(grade: int) -> GradeLook:
+	return grade_looks[grade] if grade >= 0 and grade < grade_looks.size() else null
+
+
 func grade_color(grade: int) -> Color:
 	return grade_colors[grade] if grade >= 0 and grade < grade_colors.size() else Color.WHITE
 
@@ -342,7 +372,10 @@ func display_color(color_id: int, style: DisplayStyle) -> Color:
 
 ## 판 칸·족보 점에 쓸 블록 이미지. 이미지가 없거나 능력이 블록 색을 바꾸는 중(style)이면 null → 색·문양 그림.
 ## (색을 바꾸는 동안은 모든 블록을 같은 방식으로 그려 이미지와 그림이 섞이지 않게 한다.)
+## 캐릭터 모습(skin)이 있으면 그 캐릭터의 재료 블록 — 색을 바꾸는 동안의 그림도 따로 있다.
 func block_art(color_id: int, style: DisplayStyle = null) -> Texture2D:
+	if skin != null:
+		return skin.block_art(color_id, style)
 	if color_id < 0 or color_id >= block_textures.size():
 		return null
 	if style != null and (style.monochrome or not style.color_alias.is_empty()):
@@ -353,6 +386,8 @@ func block_art(color_id: int, style: DisplayStyle = null) -> Texture2D:
 ## 족보 칸에 쓸 이미지. 전용 이미지가 없으면 블록 이미지 (능력이 색을 바꾸는 중이면 둘 다 null → 그림).
 func recipe_art(color_id: int, style: DisplayStyle = null) -> Texture2D:
 	var block: Texture2D = block_art(color_id, style)
+	if skin != null:
+		return block
 	return recipe_textures[color_id] if block != null and color_id < recipe_textures.size() else block
 
 

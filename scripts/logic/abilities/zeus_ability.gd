@@ -46,8 +46,8 @@ func trigger(session: GameSession) -> String:
 	_order_index = 0
 	_next_in = first_delay if not cells.is_empty() else empty_delay
 	if cells.is_empty():
-		return "낙뢰: 노랑이 없어요"
-	return "낙뢰: 노랑 %d개 흡수" % cells.size()
+		return "전기구이: 노랑이 없어요"
+	return "전기구이: 노랑 %d개 흡수" % cells.size()
 
 
 func advance(session: GameSession, delta: float) -> void:
@@ -71,7 +71,7 @@ func locks_input() -> bool:
 
 
 func status_text() -> String:
-	return "낙뢰 %d" % strikes_left if active else ""
+	return "전기구이 %d" % strikes_left if active else ""
 
 
 ## 낙뢰 중에는 배경을 칠한다 (끝나는 시각이 정해져 있지 않다).
@@ -91,7 +91,7 @@ func target_slot(recipes: RecipeSet) -> int:
 func _strike(session: GameSession) -> void:
 	if strikes_left <= 0:
 		active = false
-		session.announce("낙뢰 끝")
+		session.announce("전기구이 끝")
 		session.notify_moment(MOMENT_END)
 		return
 	strikes_left -= 1

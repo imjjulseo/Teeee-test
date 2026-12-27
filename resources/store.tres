@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="StoreConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/logic/store_config.gd" id="1_store"]
+[ext_resource type="Script" path="res://scripts/logic/currency_pack.gd" id="2_pack"]
+[ext_resource type="Texture2D" path="res://assets/ui/packs/gem_1.png" id="t_gem_1"]
+[ext_resource type="Texture2D" path="res://assets/ui/packs/gem_2.png" id="t_gem_2"]
+[ext_resource type="Texture2D" path="res://assets/ui/packs/gem_3.png" id="t_gem_3"]
+[ext_resource type="Texture2D" path="res://assets/ui/packs/gem_4.png" id="t_gem_4"]
+[ext_resource type="Texture2D" path="res://assets/ui/packs/coin_1.png" id="t_coin_1"]
+[ext_resource type="Texture2D" path="res://assets/ui/packs/coin_2.png" id="t_coin_2"]
+[ext_resource type="Texture2D" path="res://assets/ui/packs/coin_3.png" id="t_coin_3"]
+
+[sub_resource type="Resource" id="Pack_diamond_80"]
+script = ExtResource("2_pack")
+id = &"diamond_80"
+amount = 80
+price = 1500
+icon = ExtResource("t_gem_1")
+
+[sub_resource type="Resource" id="Pack_diamond_250"]
+script = ExtResource("2_pack")
+id = &"diamond_250"
+amount = 250
+price = 4400
+icon = ExtResource("t_gem_2")
+
+[sub_resource type="Resource" id="Pack_diamond_600"]
+script = ExtResource("2_pack")
+id = &"diamond_600"
+amount = 600
+price = 9900
+icon = ExtResource("t_gem_3")
+
+[sub_resource type="Resource" id="Pack_diamond_1300"]
+script = ExtResource("2_pack")
+id = &"diamond_1300"
+amount = 1300
+price = 19900
+icon = ExtResource("t_gem_4")
+
+[sub_resource type="Resource" id="Pack_coin_500"]
+script = ExtResource("2_pack")
+id = &"coin_500"
+amount = 500
+price = 40
+icon = ExtResource("t_coin_1")
+
+[sub_resource type="Resource" id="Pack_coin_1500"]
+script = ExtResource("2_pack")
+id = &"coin_1500"
+amount = 1500
+price = 110
+icon = ExtResource("t_coin_2")
+
+[sub_resource type="Resource" id="Pack_coin_5000"]
+script = ExtResource("2_pack")
+id = &"coin_5000"
+amount = 5000
+price = 340
+icon = ExtResource("t_coin_3")
+
+[resource]
+script = ExtResource("1_store")
+diamond_packs = Array[ExtResource("2_pack")]([SubResource("Pack_diamond_80"), SubResource("Pack_diamond_250"), SubResource("Pack_diamond_600"), SubResource("Pack_diamond_1300")])
+coin_packs = Array[ExtResource("2_pack")]([SubResource("Pack_coin_500"), SubResource("Pack_coin_1500"), SubResource("Pack_coin_5000")])

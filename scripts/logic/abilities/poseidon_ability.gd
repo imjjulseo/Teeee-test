@@ -79,4 +79,4 @@ func trigger(session: GameSession) -> String:
 			changed.append(pos)
 	if not changed.is_empty():
 		session.cells_changed.emit(changed)
-	return "해일: 파란 블록이 가라앉음"
+	return "펄 가라앉기: 파란 블록이 가라앉음"

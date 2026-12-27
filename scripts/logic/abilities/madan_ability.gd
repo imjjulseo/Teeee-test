@@ -52,7 +52,7 @@ func trigger(session: GameSession) -> String:
 	_planted.clear()
 	_window.begin()
 	session.refill.mature_all()
-	return "마탄 장전: %d발 / %d번째 탄 %s" % [shots, shots + 1, curse_name()]
+	return "여덟 알 장전: %d알 / %d번째 알 %s" % [shots, shots + 1, curse_name()]
 
 
 func intercept_move(session: GameSession, dir: Vector2i) -> bool:
@@ -129,7 +129,7 @@ func status_pips() -> Vector2i:
 func status_text() -> String:
 	if not armed:
 		return ""
-	return "%d번째 탄: %s" % [shots + 1, curse_name()]
+	return "%d번째 알: %s" % [shots + 1, curse_name()]
 
 
 func effect_remaining() -> float:
@@ -154,9 +154,9 @@ func _devil(session: GameSession) -> void:
 		Curse.TIME:
 			session.take_time(time_penalty, time_floor)
 		Curse.SCORE:
-			session.add_bonus_score(-mini(session.score, score_penalty), "%d번째 탄" % (shots + 1))
+			session.add_bonus_score(-mini(session.score, score_penalty), "%d번째 알" % (shots + 1))
 		Curse.REGEN:
 			for cell: BoardCell in _planted:
 				cell.delay_growth(regen_delay)
 	_planted.clear()
-	session.announce("%d번째 탄: %s" % [shots + 1, curse_name()])
+	session.announce("%d번째 알: %s" % [shots + 1, curse_name()])

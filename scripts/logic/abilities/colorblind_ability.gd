@@ -33,7 +33,7 @@ func trigger(session: GameSession) -> String:
 		_window.begin()
 	time_left += duration
 	session.notify_display_changed()
-	return "색약: %s초 동안 두 색이 같은 색" % Ability.format_seconds(duration)
+	return "섞어 먹기: %s초 동안 두 색이 같은 색" % Ability.format_seconds(duration)
 
 
 func condition_frozen() -> bool:

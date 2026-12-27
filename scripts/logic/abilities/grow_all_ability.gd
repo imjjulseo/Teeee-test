@@ -13,7 +13,7 @@ func trigger(session: GameSession) -> String:
 	session.metrics.record_max(METRIC_GROWN_ONCE, grown)
 	session.metrics.add(METRIC_USES)
 	session.metrics.add(METRIC_GROWN, grown)
-	return "촉진: 씨앗 전부 성장"
+	return "취사 완료: 씨앗 전부 성장"
 
 
 ## 튜토리얼 힌트: 씨앗이 goal개 모일 때까지는 다른 색으로, 그다음 캐릭터 족보 색으로 발동.

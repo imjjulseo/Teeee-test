@@ -14,6 +14,10 @@ var character: CharacterData
 
 @onready var _block: CharacterBlockView = %InfoBlock
 @onready var _stage: Control = %Stage
+## 무대를 누르면 작은 판에서 능력을 보여 준다 (E65).
+@onready var _preview: SkillPreview = %SkillPreview
+@onready var _preview_button: Button = %PreviewButton
+@onready var _preview_hint: Label = %PreviewHint
 @onready var _name_label: FitLabel = %SheetNameLabel
 @onready var _grade_label: GradePill = %SheetGradeLabel
 @onready var _best_caption: Label = %BestCaption
@@ -75,7 +79,10 @@ func stage() -> Control:
 
 
 func _show_common(data: CharacterData, veiled: bool, best: int, has_lesson: bool) -> void:
+	_preview.stop()
 	character = data
+	_preview_button.visible = not veiled
+	_preview_hint.visible = not veiled and data.has_ability()
 	_block.show_character(data, veiled)
 	_name_label.show_text("???" if veiled else data.display_name)
 	_grade_label.show_grade(data.grade)
@@ -122,6 +129,26 @@ func shown_details() -> String:
 		if label.visible:
 			parts.append(label.text)
 	return "\n".join(parts)
+
+
+## 미리보기 (테스트/디버그용).
+func preview() -> SkillPreview:
+	return _preview
+
+
+## 무대를 누름: 능력 미리보기를 켠다. 보여 주는 중이면 접는다.
+func _on_preview_button_pressed() -> void:
+	if _preview.is_playing():
+		_preview.stop()
+	else:
+		_preview.play(character)
+
+
+## 작은 판이 펴져 있는 동안 무대의 캐릭터와 글을 비운다.
+func _on_preview_changed() -> void:
+	var showing: bool = _preview.is_playing()
+	for node: CanvasItem in [_block, _name_label, _grade_label, _best_label, _best_caption, _preview_hint]:
+		node.modulate.a = 0.0 if showing else 1.0
 
 
 func _on_equip_button_pressed() -> void:

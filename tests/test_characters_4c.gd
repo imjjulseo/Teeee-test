@@ -111,7 +111,7 @@ func test_vampire_speeds_refill_and_ends_after_9_seconds() -> void:
 	_run(session, 2.05)
 	assert_eq(session.board.get_cell_type(Vector2i(0, 0)), Board.CellType.COLOR_BLOCK, "5 s of growth in 2 s (×2.5)")
 	_run(session, 7.0)
-	assert_eq(announced, ["피의 시간 종료"] as Array[String])
+	assert_eq(announced, ["핵매운맛 끝"] as Array[String])
 	var vampire: VampireAbility = session.ability as VampireAbility
 	assert_false(vampire.is_active())
 	assert_eq(vampire.canonical_color(2), 2, "colors back")
@@ -152,7 +152,7 @@ func test_mirror_passes_through_the_wall_into_the_mirror_world() -> void:
 	assert_eq(session.stats.moves, 1, "counts as a move")
 	assert_eq(session.stats.blocked_moves, 0)
 	assert_eq(rearranged[0], 1)
-	assert_eq(mirror.status_text(), "거울세계")
+	assert_eq(mirror.status_text(), "뒷면")
 	assert_true(session.display_style().mirrored_hud)
 	assert_eq(mirror.effect_remaining(), INF, "background on while in the mirror world")
 	session.request_move(Vector2i.UP)
@@ -208,7 +208,7 @@ func test_seer_matches_every_shape_including_seeds_and_advances_all_recipes() ->
 	var messages: Array[String] = []
 	session.ability_triggered.connect(func(m: String) -> void: messages.append(m))
 	session.advance_ability_condition(0)
-	assert_eq(messages, ["예언 실현: 모양 2개 / 족보 모두 2칸"] as Array[String])
+	assert_eq(messages, ["운세 적중: 모양 2개 / 족보 모두 2칸"] as Array[String])
 	assert_eq(session.match_count, 2, "one match per shape")
 	assert_eq(gained.size(), 2)
 	assert_near(gained[0], 2.5, 1e-9)
@@ -240,7 +240,7 @@ func test_seer_without_shapes() -> void:
 	session.recipes.set_recipe_colors(1, PackedInt32Array([3, 3, 3]))
 	session.recipes.set_recipe_colors(2, PackedInt32Array([3, 3, 3, 3]))
 	_trigger(session)
-	assert_eq(messages, ["예언: 모양 없음 / 족보 2칸 전진"] as Array[String])
+	assert_eq(messages, ["오늘의 운세: 모양 없음 / 족보 2칸 전진"] as Array[String])
 	assert_eq(session.match_count, 0)
 	assert_eq([session.recipes.recipes[1].progress, session.recipes.recipes[2].progress], [2, 2], "every recipe still advances 2 (1128j)")
 
@@ -277,7 +277,7 @@ func test_sewer_loop_pulls_the_inside_blocks_as_one_match() -> void:
 	assert_eq(gained, [2.5] as Array[float])
 	assert_eq(session.recipes.recipes[0].progress, 1, "its color advances the recipes")
 	assert_eq(session.ability_recipe.progress, 0, "sewer clears do not advance the character recipe")
-	assert_eq(announced, ["수선: 블록 1개"] as Array[String])
+	assert_eq(announced, ["돌돌 말기: 블록 1개"] as Array[String])
 	assert_eq(session.board_marks().size(), 0, "rope gone")
 
 

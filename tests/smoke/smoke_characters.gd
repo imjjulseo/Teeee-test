@@ -4,6 +4,9 @@ extends "res://tests/smoke/smoke_base.gd"
 ## - basic / gardener / clock / gambler / fever / joker / alchemist … : 해당 캐릭터로 게임, 실제 매치로 능력 발동
 ##   → 배너("이름!"), 메시지 줄 결과 문구, 캐릭터 카드 둘째 줄 상태, 배경 효과, 그리고 능력별 후속 확인
 
+## 판 그림이 캐릭터부터 물결처럼 바뀌는 능력 (BoardFx.wave, 약 0.2초) — 물결이 끝난 뒤에 본다.
+const RESTYLED: PackedStringArray = ["colorblind", "retro", "vampire", "seer"]
+
 var _snap: Variant
 var _points: int = 0
 
@@ -144,7 +147,7 @@ func _check_passive_followup() -> void:
 				expect(mirror.in_mirror, "mirror world")
 				expect(session().board.player_pos.x == session().board.size - 1, "player on the right edge")
 				expect(_views_show_board(), "board redrawn after the flip")
-				expect(_card() == "거울세계", "card status (%s)" % _card())
+				expect(_card() == "뒷면", "card status (%s)" % _card())
 				var recipe: RecipeSet.Recipe = session().recipes.recipes[2]
 				var first: Panel = node("Hud/%Recipe2").get_node("%Steps").get_child(0)
 				expect((first.get_node("Art") as TextureRect).texture == _theme().recipe_art(recipe.colors[0]), "recipe card keeps its order (the whole HUD is flipped instead, E55)")
@@ -200,7 +203,7 @@ func _tick_select() -> void:
 	match step:
 		0:
 			if in_scene("MainMenu"):
-				expect((node("%BottomNav") as BottomNav).block().shown_letter() == "기", "the home button shows the equipped character")
+				expect((node("%BottomNav") as BottomNav).block().shown_letter() == "빈", "the home button shows the equipped character")
 				click_control(node("%BottomNav/%CharactersButton"))
 				next_step()
 		1:
@@ -218,7 +221,7 @@ func _tick_select() -> void:
 				expect(page.character.id == &"gardener", "gardener page")
 				expect(page.shown_actions() == PackedStringArray(["미보유", "튜토리얼 / 체험"]), "unowned (%s)" % [page.shown_actions()])
 				expect((page.get_node("%EffectLabel") as Label).text == page.character.detail_effect, "effect detail shown")
-				expect((page.get_node("%AbilityName") as Label).text == "촉진" and (page.get_node("%AbilityKind") as Label).text == "족보형", "ability name and kind")
+				expect((page.get_node("%AbilityName") as Label).text == "취사 완료" and (page.get_node("%AbilityKind") as Label).text == "족보형", "ability name and kind")
 				var condition: RecipeView = page.get_node("%SheetCondition")
 				expect(condition.visible and condition.shown_step_count() == 1 and not (condition.get_node("%PointsLabel") as Control).visible, "the recipe card (1128j: one red step), without the ability name")
 				expect(page.get_global_rect().end.y <= (node("%BottomNav") as Control).get_global_rect().position.y + 0.5, "page above the nav")
@@ -299,7 +302,7 @@ func _tick_ability() -> void:
 				_trigger_by_match()
 				next_step()
 		1:
-			if step_time > 0.2:
+			if step_time > (0.45 if mode in RESTYLED else 0.2):
 				_check_triggered()
 				shot(mode)
 				next_step()
@@ -312,13 +315,13 @@ func _tick_ability() -> void:
 func _check_triggered() -> void:
 	var character: CharacterData = session().character
 	expect(session().stats.ability_triggers == 1, "triggered by the real match")
-	expect(_hud().banner_title() == character.ability_name + "!", "banner %s! (%s)" % [character.ability_name, _hud().banner_title()])
+	expect(_hud().banner_title() == "", "the character shows it on the board, no banner over it (E65)")
 	expect(not _hud().message_text().is_empty(), "message line shows the result (%s)" % _hud().message_text())
 	match mode:
 		"gardener":
 			expect(session().board.count_type(Board.CellType.SEED) == 0, "all seeds grown")
-			expect(_hud().message_text() == "촉진: 씨앗 전부 성장", "gardener message")
-			expect(_card() == "촉진", "no status for an instant ability")
+			expect(_hud().message_text() == "취사 완료: 씨앗 전부 성장", "gardener message")
+			expect(_card() == "취사 완료", "no status for an instant ability")
 		"clock":
 			expect(session().is_clock_stopped(), "time stop")
 			expect(_card().ends_with("초"), "card shows remaining stop (%s)" % _card())
@@ -334,14 +337,14 @@ func _check_triggered() -> void:
 		"joker":
 			expect(_card() == "" and _pips() == Vector2i(3, 3), "card shows the wilds as 3 pips, no text (%s, %s)" % [_card(), _pips()])
 		"bomber":
-			expect(_card() == "폭발 1", "card shows the bomb (%s)" % _card())
+			expect(_card() == "뻥 1", "card shows the bomb (%s)" % _card())
 		"poseidon":
 			expect(_views_show_board(), "board view shows the sunk colors")
 		"colorblind":
 			var colorblind: ColorblindAbility = session().ability as ColorblindAbility
 			expect(_board_view().display_style() != null, "board uses the merged palette")
 			expect(_views_show_board(), "merged color drawn as the base color")
-			expect(_recipe_fill(colorblind.merged_color).is_equal_approx(_theme().color_for(colorblind.base_color)), "recipe cards merge too")
+			expect(_recipe_art(colorblind.merged_color) == _theme().skin.block_art(colorblind.merged_color, session().ability.display_style()), "recipe cards merge too")
 		"retro":
 			expect(_board_view().display_style() != null and _board_view().display_style().monochrome, "board is monochrome")
 			expect(_views_show_board(), "blocks drawn in gray")
@@ -362,19 +365,19 @@ func _check_triggered() -> void:
 		"seer":
 			expect(_seeds_revealed(), "seeds show their next color")
 		"sewer":
-			expect(_card().begins_with("끈 16칸 / ") and _card().ends_with("초"), "card shows rope and time (%s)" % _card())
+			expect(_card().begins_with("면 16칸 / ") and _card().ends_with("초"), "card shows rope and time (%s)" % _card())
 			expect(_marks().size() == 1 and _marks()[0].kind == BoardMark.Kind.PATH, "rope drawn")
 		"zeus":
 			expect(session().is_input_locked(), "no input during the strikes")
 			expect(session().is_clock_stopped(), "time stopped")
-			expect(_card().begins_with("낙뢰 "), "card shows strikes left (%s)" % _card())
+			expect(_card().begins_with("전기구이 "), "card shows strikes left (%s)" % _card())
 		"photo":
 			expect((session().ability as PhotoAbility).planning, "photo taken")
 			expect(_marks().size() == 1 and _marks()[0].kind == BoardMark.Kind.PATH, "plan path drawn")
 		"madan":
 			var pips: StatusPips = node("Hud/%CharPips") as StatusPips
 			expect(pips.visible and pips.filled == 8 and pips.total == 8, "character row shows 8 bullets (%d/%d)" % [pips.filled, pips.total])
-			expect(_card().begins_with("9번째 탄: "), "card shows the curse (%s)" % _card())
+			expect(_card().begins_with("9번째 알: "), "card shows the curse (%s)" % _card())
 			expect(session().is_clock_stopped(), "time stopped")
 
 
@@ -387,9 +390,8 @@ func _seeds_revealed() -> bool:
 		if board.get_cell_type(pos) != Board.CellType.SEED:
 			continue
 		seeds += 1
-		var fill: Color = ((views[pos] as CellView).get_node("Fill") as ColorRect).color
-		var next: Color = _theme().color_for(board.get_color(pos))
-		if not Color(fill.r, fill.g, fill.b).is_equal_approx(Color(next.r, next.g, next.b)):
+		var art: TextureRect = (views[pos] as CellView).get_node("Art") as TextureRect
+		if not art.visible or art.texture != _theme().skin.block_art(board.get_color(pos)):
 			return false
 	return seeds > 0
 
@@ -437,12 +439,12 @@ func _views_show_board() -> bool:
 	return true
 
 
-## 족보 카드에서 color 칸이 칠해진 색 (족보 0을 그 색 한 칸짜리처럼 보이게 바꿔 확인).
-func _recipe_fill(color: int) -> Color:
+## 족보 카드에서 color 칸에 그려진 재료 그림 (족보 0을 그 색 한 칸짜리처럼 보이게 바꿔 확인).
+func _recipe_art(color: int) -> Texture2D:
 	session().recipes.set_recipe_colors(0, PackedInt32Array([color, color]))
 	controller.hud_channel.recipes_updated.emit(session().recipes, RecipeSet.ClearOutcome.new())
 	var step: Panel = node("Hud/%Recipe0").get_node("%Steps").get_child(0)
-	return (step.get_theme_stylebox("panel") as StyleBoxFlat).bg_color
+	return (step.get_node("Art") as TextureRect).texture
 
 
 func _check_followup() -> void:
@@ -462,7 +464,7 @@ func _check_followup() -> void:
 				step_time = 0.02
 			elif step_time > 0.5:
 				expect(session().score - int(_snap) == _points * 2, "next completion x2 (+%d)" % (session().score - int(_snap)))
-				expect(_card() == "올인", "charge used → card shows the name again (%s)" % _card())
+				expect(_card() == "우산 뽑기", "charge used → card shows the name again (%s)" % _card())
 				finish()
 		"fever":
 			var fever: FeverAbility = session().ability as FeverAbility
@@ -472,9 +474,9 @@ func _check_followup() -> void:
 				flow().request_move(Vector2i.DOWN)  # 피버 중 매치 → 스택 1
 				expect(fever.stacks == 1, "a match during fever adds a stack")
 			elif not fever.is_active():
-				expect(_hud().banner_title() == "피버 1스택!", "payout banner (%s)" % _hud().banner_title())
+				expect(_hud().message_text() == "거품 1겹!", "payout message (%s)" % _hud().message_text())
 				expect(session().score >= int(_snap) + 70, "payout 70 added (+%d)" % (session().score - int(_snap)))
-				expect(_card() == "피버", "card back to the name (%s)" % _card())
+				expect(_card() == "거품 폭발", "card back to the name (%s)" % _card())
 				next_step()
 			elif step_time > 14.0:
 				fail("fever did not end")

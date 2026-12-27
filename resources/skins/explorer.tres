@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="CharacterSkin" format=3]
+
+[ext_resource type="Script" path="res://scripts/theme/character_skin.gd" id="s_skin"]
+[ext_resource type="Script" path="res://scripts/theme/sprite_anim.gd" id="s_anim"]
+[ext_resource type="Texture2D" path="res://assets/characters/explorer/idle.webp" id="t_idle"]
+[ext_resource type="Texture2D" path="res://assets/characters/explorer/match.webp" id="t_match"]
+[ext_resource type="Texture2D" path="res://assets/characters/explorer/ability.webp" id="t_ability"]
+[ext_resource type="Texture2D" path="res://assets/characters/explorer/block_0.webp" id="t_block_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/explorer/block_1.webp" id="t_block_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/explorer/block_2.webp" id="t_block_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/explorer/block_3.webp" id="t_block_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/explorer/gray_0.webp" id="t_gray_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/explorer/gray_1.webp" id="t_gray_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/explorer/gray_2.webp" id="t_gray_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/explorer/gray_3.webp" id="t_gray_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/explorer/dish.webp" id="t_dish"]
+[ext_resource type="Script" path="res://scripts/effects/zone_glow_effect.gd" id="s_effect"]
+
+[sub_resource type="Resource" id="idle"]
+script = ExtResource("s_anim")
+texture = ExtResource("t_idle")
+frame_count = 16
+fps = 10.0
+ping_pong = true
+frame_size = Vector2(196, 207)
+columns = 7
+offset = Vector2(-97.96, -190.96)
+
+[sub_resource type="Resource" id="match"]
+script = ExtResource("s_anim")
+texture = ExtResource("t_match")
+frame_count = 19
+fps = 30.0
+frame_size = Vector2(196, 207)
+columns = 7
+offset = Vector2(-97.96, -190.96)
+
+[sub_resource type="Resource" id="ability"]
+script = ExtResource("s_anim")
+texture = ExtResource("t_ability")
+frame_count = 37
+fps = 30.0
+regions = PackedInt32Array(258, 366, 125, 125, 204, 215, 385, 366, 125, 125, 204, 215, 512, 366, 125, 125, 204, 215, 639, 366, 127, 125, 203, 215, 768, 366, 127, 125, 203, 215, 897, 366, 127, 125, 203, 215, 0, 366, 127, 126, 203, 215, 129, 366, 127, 126, 203, 215, 1828, 201, 127, 127, 203, 214, 1044, 201, 127, 136, 203, 205, 784, 201, 127, 143, 203, 198, 524, 201, 127, 150, 203, 191, 262, 201, 129, 157, 202, 184, 0, 201, 129, 163, 202, 178, 1670, 0, 129, 168, 202, 173, 1408, 0, 129, 173, 202, 168, 1146, 0, 129, 176, 202, 165, 884, 0, 129, 179, 202, 162, 590, 0, 132, 181, 202, 160, 295, 0, 138, 190, 202, 158, 0, 0, 143, 199, 202, 157, 145, 0, 148, 192, 202, 158, 435, 0, 153, 183, 202, 158, 724, 0, 158, 181, 202, 160, 1015, 0, 129, 179, 202, 162, 1277, 0, 129, 175, 202, 166, 1539, 0, 129, 172, 202, 169, 1801, 0, 129, 167, 202, 174, 131, 201, 129, 162, 202, 179, 393, 201, 129, 155, 202, 186, 653, 201, 129, 149, 202, 193, 913, 201, 129, 142, 202, 200, 1173, 201, 129, 133, 202, 209, 1566, 201, 129, 128, 202, 214, 1697, 201, 129, 128, 202, 214, 1304, 201, 129, 129, 202, 213, 1435, 201, 129, 129, 202, 213)
+offset = Vector2(-310, -391.84)
+pixel_scale = 1.16279
+
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("s_effect")
+cue_metrics = Array[StringName]([&"explorer_bonuses"])
+
+[resource]
+script = ExtResource("s_skin")
+idle = SubResource("idle")
+match_anim = SubResource("match")
+ability = SubResource("ability")
+body = Rect2(-75, -144, 150, 149)
+core = Rect2(-73, -144, 146, 149)
+blocks = Array[Texture2D]([ExtResource("t_block_0"), ExtResource("t_block_1"), ExtResource("t_block_2"), ExtResource("t_block_3")])
+gray_blocks = Array[Texture2D]([ExtResource("t_gray_0"), ExtResource("t_gray_1"), ExtResource("t_gray_2"), ExtResource("t_gray_3")])
+dish = ExtResource("t_dish")
+effect = SubResource("effect")

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bgwe17jyq7rbk" path="res://scripts/logic/character_data.gd" id="1_char"]
 [ext_resource type="Script" uid="uid://b8tqvufbbav4a" path="res://scripts/logic/abilities/pachy_ability.gd" id="2_ability"]
+[ext_resource type="Texture2D" path="res://assets/characters/pachy/portrait.webp" id="art_portrait"]
 
 [sub_resource type="Resource" id="Ability_1"]
 script = ExtResource("2_ability")
@@ -9,10 +10,10 @@ script = ExtResource("2_ability")
 [resource]
 script = ExtResource("1_char")
 id = &"pachy"
-display_name = "파키케팔로사우르스"
+display_name = "절구"
 grade = 5
 ability = SubResource("Ability_1")
-ability_name = "박치기"
+ability_name = "쿵덕"
 ability_description = "손가락·방향키를 0.18초 누르고 있으면 그 방향으로 돌진"
 summary = "밀고 손을 떼지 않으면 가속하며 돌진해요"
 detail_effect = "스와이프한 채로 꾹 누르면 그 방향으로 돌진해요.\n손을 떼거나 벽에 부딪히면 멈춰요.\n돌진 중에 매치하면 돌진한 칸 수만큼 점수를 얻고 멈춰요 (3칸 180 / 5칸 500)."
@@ -20,3 +21,5 @@ condition_colors = PackedInt32Array()
 accent_color = Color(0.721569, 0.627451, 0.415686, 1)
 player_fill = Color(0.158745, 0.138039, 0.091451, 1)
 player_border = Color(0.721569, 0.627451, 0.415686, 1)
+portrait = ExtResource("art_portrait")
+skin_path = "res://resources/skins/pachy.tres"

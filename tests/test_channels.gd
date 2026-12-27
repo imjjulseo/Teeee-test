@@ -4,7 +4,7 @@ extends "res://tests/framework/test_case.gd"
 const CHANNELS: Dictionary = {
 	"GameController/BoardChannel": ["BoardView", "SfxPlayer"],
 	"GameController/HudChannel": ["Hud", "SfxPlayer", "EffectBackground"],
-	"GameController/FlowChannel": ["InputRouter", "BoardView", "Hud", "PauseOverlay", "ResultPanel", "RevivePanel", "SfxPlayer", "MenuNavigator", "CharacterNavigator", "ShopNavigator", "TutorialNavigator", "EffectBackground"],
+	"GameController/FlowChannel": ["InputRouter", "BoardView", "Hud", "PauseOverlay", "ResultPanel", "RevivePanel", "SfxPlayer", "MenuNavigator", "CharacterNavigator", "ShopNavigator", "TutorialNavigator", "EffectBackground", "RewardedAd"],
 }
 
 
@@ -152,7 +152,7 @@ func test_hud_channel_relays_ability_trigger_and_bonus_score() -> void:
 		session.advance_ability_condition(color)
 	channel.publish_frame(session)
 	session.add_bonus_score(750, "피버 5스택!")
-	assert_eq(got, [[fever, "피버 12초"], fever.accent_color, [750, "피버 5스택!"]])
+	assert_eq(got, [[fever, "거품 폭발 12초"], fever.accent_color, [750, "피버 5스택!"]])
 	channel.free()
 
 func test_hud_channel_relays_time_gained_and_coins() -> void:

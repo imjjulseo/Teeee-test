@@ -162,7 +162,7 @@ alignment = 1
 
 [node name="LogoBox" type="Control" parent="SafeArea/Content/Layout/Page/Column/Center"]
 layout_mode = 2
-custom_minimum_size = Vector2(900,240)
+custom_minimum_size = Vector2(900,390)
 size_flags_horizontal = 4
 mouse_filter = 2
 
@@ -187,7 +187,7 @@ layout_mode = 2
 theme_type_variation = &"HeadingLabel"
 theme_override_fonts/font = ExtResource("10_numberfont")
 theme_override_font_sizes/font_size = 150
-text = "Flipover"
+text = "Slide Dish"
 horizontal_alignment = 1
 
 [node name="LogoImage" type="TextureRect" parent="SafeArea/Content/Layout/Page/Column/Center/LogoBox" node_paths=PackedStringArray("fallback")]

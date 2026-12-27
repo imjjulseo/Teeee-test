@@ -3,7 +3,7 @@ extends "res://tests/framework/test_case.gd"
 ## 스크롤 안에 코드로 넣는 반복 줄 씬도 함께 검사한다. 스크롤을 쓰는 화면이 늘면 자동으로 포함된다.
 
 const ROW_SCENES: Array[String] = [
-	"achievement_grade_section", "achievement_row", "character_block", "character_chain_group", "filter_chip", "grade_header", "level_reward_row",
+	"achievement_grade_section", "achievement_row", "character_block", "character_chain_group", "currency_card", "filter_chip", "grade_header", "level_reward_row",
 	"recipe_step", "reward_row", "shop_card", "shop_grade_section", "star_row", "ticket_row",
 ]
 

@@ -14,7 +14,7 @@ var charges: int = 0
 
 func trigger(_session: GameSession) -> String:
 	charges += charges_per_trigger
-	return "와일드 %d회 준비" % charges
+	return "비비기 %d회 준비" % charges
 
 
 func override_clear(session: GameSession, _color: int) -> RecipeSet.ClearOutcome:

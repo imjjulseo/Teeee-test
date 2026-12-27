@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bgwe17jyq7rbk" path="res://scripts/logic/character_data.gd" id="1_char"]
 [ext_resource type="Script" uid="uid://dssleuldogm0q" path="res://scripts/logic/abilities/retro_ability.gd" id="2_ability"]
+[ext_resource type="Texture2D" path="res://assets/characters/retro/portrait.webp" id="art_portrait"]
 
 [sub_resource type="Resource" id="Ability_1"]
 script = ExtResource("2_ability")
@@ -9,14 +10,16 @@ script = ExtResource("2_ability")
 [resource]
 script = ExtResource("1_char")
 id = &"retro"
-display_name = "레트로"
+display_name = "추억의 도시락"
 grade = 3
 ability = SubResource("Ability_1")
-ability_name = "흑백"
-ability_description = "흑백: 15초 동안 판·족보 흑백(문양으로만 구분), 족보 점수 ×2"
+ability_name = "그때 그 시절"
+ability_description = "그때 그 시절: 15초 동안 판·족보 흑백(문양으로만 구분), 족보 점수 ×2"
 summary = "15초 동안 화면이 흑백이 돼요\n대신 족보 점수 ×2"
 detail_effect = "15초 동안 모든 색이 흑백으로 바뀌어요.\n대신 족보를 완성할 때 주는 점수가 2배예요.\n그동안에는 캐릭터 족보가 차지 않아요."
 condition_colors = PackedInt32Array(3, 0, 1, 2, 3)
 accent_color = Color(0.85098, 0.85098, 0.85098, 1)
 player_fill = Color(0.187216, 0.187216, 0.187216, 1)
 player_border = Color(0.85098, 0.85098, 0.85098, 1)
+portrait = ExtResource("art_portrait")
+skin_path = "res://resources/skins/retro.tres"

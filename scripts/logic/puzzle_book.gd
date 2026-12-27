@@ -11,7 +11,7 @@ extends Resource
 
 @export_group("Menu")
 ## 메뉴 > 퍼즐 판마다 별 1 · 2 · 3개로 풀었을 때까지 받는 코인 합계. 나중에 별을 더 얻으면 차액을 받는다 (E63).
-@export var menu_star_coins: PackedInt32Array = PackedInt32Array([5, 10, 20])
+@export var menu_star_coins: PackedInt32Array = PackedInt32Array([0, 0, 20])
 
 @export_group("Rules")
 ## 퍼즐 창 크기 (칸).

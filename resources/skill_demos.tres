@@ -1,0 +1,190 @@
+[gd_resource type="Resource" script_class="SkillDemoBook" format=3]
+
+[ext_resource type="Script" path="res://scripts/logic/skill_demo_book.gd" id="1_book"]
+[ext_resource type="Script" path="res://scripts/logic/skill_demo.gd" id="2_demo"]
+
+[sub_resource type="Resource" id="Demo_common"]
+script = ExtResource("2_demo")
+rows = PackedStringArray("CDACB", "DAAAD", "BCPDC", "CBBBA", "ADBCD")
+moves = "U..DD."
+
+[sub_resource type="Resource" id="Demo_gardener"]
+script = ExtResource("2_demo")
+character_id = &"gardener"
+rows = PackedStringArray("cdAcb", "dAAAd", "bcPdc", "cBBBa", "adBcd")
+moves = ".U..DD."
+
+[sub_resource type="Resource" id="Demo_seer"]
+script = ExtResource("2_demo")
+character_id = &"seer"
+rows = PackedStringArray("cDAcB", "DAAAd", "bCPDc", "CBBBa", "ADBcD")
+moves = ".U..."
+
+[sub_resource type="Resource" id="Demo_bomber"]
+script = ExtResource("2_demo")
+character_id = &"bomber"
+rows = PackedStringArray("CDACB", "DAAAD", "BBPBB", "BBBBB", "BCBCB")
+moves = "U..DD..."
+
+[sub_resource type="Resource" id="Demo_poseidon"]
+script = ExtResource("2_demo")
+character_id = &"poseidon"
+rows = PackedStringArray("CCACC", "CAAAC", "CDPDC", "BBBBD", "DDBDB")
+moves = ".U..."
+
+[sub_resource type="Resource" id="Demo_zeus"]
+script = ExtResource("2_demo")
+character_id = &"zeus"
+rows = PackedStringArray("CDACA", "AAAAD", "BCPDA", "CBBBA", "ADBCA")
+moves = ".U"
+
+[sub_resource type="Resource" id="Demo_fever"]
+script = ExtResource("2_demo")
+character_id = &"fever"
+rows = PackedStringArray("CDACB", "DAAAD", "BCPDC", "CBBBA", "ADBCD")
+moves = "U..DD"
+tweaks = Dictionary[StringName, float]({
+&"duration": 6.0
+})
+
+[sub_resource type="Resource" id="Demo_colorblind"]
+script = ExtResource("2_demo")
+character_id = &"colorblind"
+rows = PackedStringArray("CDACB", "DAAAD", "BCPDC", "CBBBA", "ADBCD")
+moves = "U..DD"
+tweaks = Dictionary[StringName, float]({
+&"duration": 6.0
+})
+
+[sub_resource type="Resource" id="Demo_retro"]
+script = ExtResource("2_demo")
+character_id = &"retro"
+rows = PackedStringArray("CDACB", "DAAAD", "BCPDC", "CBBBA", "ADBCD")
+moves = "U..DD"
+tweaks = Dictionary[StringName, float]({
+&"duration": 6.0
+})
+
+[sub_resource type="Resource" id="Demo_vampire"]
+script = ExtResource("2_demo")
+character_id = &"vampire"
+rows = PackedStringArray("CDACB", "DAAAD", "BCPDC", "CBBBA", "ADBCD")
+moves = "U."
+tweaks = Dictionary[StringName, float]({
+&"duration": 6.0
+})
+
+[sub_resource type="Resource" id="Demo_sewer"]
+script = ExtResource("2_demo")
+character_id = &"sewer"
+rows = PackedStringArray("CDACB", "DAAAD", "BCPDC", "CBBBA", "ADBCD")
+moves = "U.RDDDLLLUUURR..."
+free_play = false
+
+[sub_resource type="Resource" id="Demo_madan"]
+script = ExtResource("2_demo")
+character_id = &"madan"
+rows = PackedStringArray("CDACB", "DAAAD", "BCPDC", "CBBBA", "ADBCD")
+moves = "U.RDDLLUUL...."
+
+[sub_resource type="Resource" id="Demo_photo"]
+script = ExtResource("2_demo")
+character_id = &"photo"
+rows = PackedStringArray("CDACB", "DAAAD", "BCPDC", "CBBBA", "ADBCD")
+moves = "U.RDLDLU...."
+tweaks = Dictionary[StringName, float]({
+&"duration": 2.6
+})
+free_play = false
+
+[sub_resource type="Resource" id="Demo_wall"]
+script = ExtResource("2_demo")
+character_id = &"wall"
+rows = PackedStringArray("ADCDB", "AABCD", "CBPDC", "DCBAD", "BDACB")
+moves = "LLU..."
+
+[sub_resource type="Resource" id="Demo_navigator"]
+script = ExtResource("2_demo")
+character_id = &"navigator"
+rows = PackedStringArray("ADCDB", "AABCA", "CBPDC", "DCBAD", "BDACB")
+moves = "LLU..LL.."
+
+[sub_resource type="Resource" id="Demo_marathon"]
+script = ExtResource("2_demo")
+character_id = &"marathon"
+rows = PackedStringArray("CDACB", "DAAAD", "BCPDC", "CBBBA", "ADBCD")
+moves = "U.LLU..."
+
+[sub_resource type="Resource" id="Demo_bounty"]
+script = ExtResource("2_demo")
+character_id = &"bounty"
+rows = PackedStringArray("CDACB", "DAAAD", "BCPDC", "CBBBA", "ADBCD")
+moves = "U..."
+rng_seed = 1
+
+[sub_resource type="Resource" id="Demo_artisan"]
+script = ExtResource("2_demo")
+character_id = &"artisan"
+rows = PackedStringArray("CDACB", "DAAAD", "BCPDC", "CBBBA", "ADBCD")
+moves = "U..DD..."
+
+[sub_resource type="Resource" id="Demo_twins"]
+script = ExtResource("2_demo")
+character_id = &"twins"
+rows = PackedStringArray("CDACB", "DAAAD", "BCPDC", "CBBBA", "ADBCD")
+moves = "U...DD.."
+recipe = "AAB"
+
+[sub_resource type="Resource" id="Demo_explorer"]
+script = ExtResource("2_demo")
+character_id = &"explorer"
+rows = PackedStringArray("CDBCD", "BCADB", "PDAAC", "CBABD", "DACDB")
+moves = ".RR..."
+recipe = "ABCD"
+
+[sub_resource type="Resource" id="Demo_mirror"]
+script = ExtResource("2_demo")
+character_id = &"mirror"
+rows = PackedStringArray("CDACB", "DAAAD", "BCPDC", "CBBBA", "ADBCD")
+moves = "LLL..."
+
+[sub_resource type="Resource" id="Demo_wanderer"]
+script = ExtResource("2_demo")
+character_id = &"wanderer"
+rows = PackedStringArray("ABCDA", "CDABC", "BAPCD", "DCBAB", "ABDCA")
+moves = "LURRDDLLUUR..."
+free_play = false
+
+[sub_resource type="Resource" id="Demo_arson"]
+script = ExtResource("2_demo")
+character_id = &"arson"
+rows = PackedStringArray("ADAAB", "DAAAA", "BDPBA", "ACCCD", "ABCDA")
+moves = "U..DD..*..."
+recipe = "AAC"
+tweaks = Dictionary[StringName, float]({
+&"water": 3.0
+})
+free_play = false
+
+[sub_resource type="Resource" id="Demo_racer"]
+script = ExtResource("2_demo")
+character_id = &"racer"
+rows = PackedStringArray("CDADB", "DAAAC", "BCDBD", "CBPCA", "ADBCD")
+moves = "U...R..D...L..."
+free_play = false
+
+[sub_resource type="Resource" id="Demo_pachy"]
+script = ExtResource("2_demo")
+character_id = &"pachy"
+rows = PackedStringArray("CDADB", "DAAAC", "BCDBD", "CBDCA", "ADPCD")
+moves = ".u.."
+
+[sub_resource type="Resource" id="Demo_ambi"]
+script = ExtResource("2_demo")
+character_id = &"ambi"
+rows = PackedStringArray("CADBC", "AAADB", "DCPCD", "CDBBB", "DACBA")
+moves = ".U..v..."
+
+[resource]
+script = ExtResource("1_book")
+demos = Array[ExtResource("2_demo")]([SubResource("Demo_common"), SubResource("Demo_gardener"), SubResource("Demo_seer"), SubResource("Demo_bomber"), SubResource("Demo_poseidon"), SubResource("Demo_zeus"), SubResource("Demo_fever"), SubResource("Demo_colorblind"), SubResource("Demo_retro"), SubResource("Demo_vampire"), SubResource("Demo_sewer"), SubResource("Demo_madan"), SubResource("Demo_photo"), SubResource("Demo_wall"), SubResource("Demo_navigator"), SubResource("Demo_marathon"), SubResource("Demo_bounty"), SubResource("Demo_artisan"), SubResource("Demo_twins"), SubResource("Demo_explorer"), SubResource("Demo_mirror"), SubResource("Demo_wanderer"), SubResource("Demo_arson"), SubResource("Demo_racer"), SubResource("Demo_pachy"), SubResource("Demo_ambi")])

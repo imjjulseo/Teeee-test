@@ -1,16 +1,17 @@
 class_name ShopScreen
 extends Control
-## 상점 화면 (기획서 8.1 · 8.5장, E38). 위 줄 · 아래 줄 + 탭 두 개 (열면 늘 뽑기부터):
+## 상점 화면 (기획서 8.1 · 8.5장, E38 · E66). 위 줄 · 아래 줄 + 탭 세 개 (열면 뽑기부터, 위 줄 지갑으로 들어오면 충전):
 ## - 뽑기: 머신 단계, 상자(누르거나 "뽑기"), 등급 확률. 광고 보상은 자리가 정해질 때까지 숨긴다 (%AdButton).
 ## - 선택: 등급 구역(ShopGradeSection, 씬에 등급마다): 머리줄, 선택권 수·[사용]·[합성], 그 등급 캐릭터 카드 (E37·E38).
 ##   카드 아래에 가격(◆ 80) · 선택([사용]이 켜졌을 때) · 보유. 누르면 캐릭터 설명창(CharacterSheet.open_for_shop)이 열리고 장착 자리에 구매 자리.
 ##   합성·구매·선택권 사용은 ConfirmDialog로 묻고, 캐릭터를 얻으면 뽑기와 같은 획득 카드(GachaReveal)를 보인다 (E62).
+## - 충전: 다이아 묶음(현금, PaymentProvider)과 코인 묶음(다이아, CurrencyShop) — ChargePage (E66).
 ## 규칙은 CharacterShop(뽑기·합성·광고)과 CharacterCollection(선택권·다이아 해금)이 정하고, 이 화면은 보여 주기만 한다.
 ## 캐릭터 카드 수는 로스터로 정해지므로 코드에서 인스턴스화한다.
 
 signal trial_started
 
-enum Tab { GACHA, SHOP }
+enum Tab { GACHA, SHOP, CHARGE }
 
 @export var roster: CharacterRoster
 @export var progression: ProgressionConfig
@@ -24,6 +25,8 @@ enum Tab { GACHA, SHOP }
 @export var save_path: String = ""
 
 var shop: CharacterShop
+var currency: CurrencyShop
+var payments: PaymentProvider
 var collection: CharacterCollection
 var tab: Tab = Tab.GACHA
 ## 상자가 열리는 중 (결과 카드를 닫을 때까지 다시 뽑지 않는다).
@@ -44,8 +47,10 @@ var _first_pull: bool = false
 @onready var _page: Control = %Page
 @onready var _gacha_tab: Button = %GachaTab
 @onready var _shop_tab: Button = %ShopTab
+@onready var _charge_tab: Button = %ChargeTab
 @onready var _gacha_page: Control = %GachaPage
 @onready var _shop_page: Control = %ShopPage
+@onready var _charge_page: ChargePage = %ChargePage
 @onready var _chest: GachaChest = %Chest
 @onready var _tap_label: Label = %TapLabel
 @onready var _pull_button: Button = %PullButton
@@ -63,6 +68,8 @@ func _ready() -> void:
 	progression = ProgressionConfig.ensure_valid(progression)
 	collection = CharacterCollection.new(roster, ProgressStore.new(save_path), CharacterStore.new(save_path), progression.gacha)
 	shop = CharacterShop.new(collection)
+	currency = CurrencyShop.new(collection.progress)
+	payments = PaymentProvider.create(progression.store)
 	_reduce_motion = OptionsStore.new(save_path).reduce_motion
 	_tutorial_store = TutorialStore.new(save_path)
 	_flow = TutorialFlow.new(_tutorial_store, AchievementStore.new(save_path).stat("games"))
@@ -70,9 +77,18 @@ func _ready() -> void:
 	_top_bar.setup(save_path)
 	_nav.setup(save_path)
 	_build_shop_list()
-	set_tab(Tab.SHOP if TrialRequest.take_back_to_shop() else Tab.GACHA)
+	_charge_page.setup(progression.store)
+	set_tab(_first_tab())
 	if _flow.is_first_pull():
 		_show_pull_guide.call_deferred()
+
+
+## 체험을 마치고 돌아왔으면 선택, 위 줄 지갑으로 들어왔으면 충전, 아니면 뽑기.
+func _first_tab() -> Tab:
+	var charge: bool = ShopRequest.take_charge()
+	if TrialRequest.take_back_to_shop():
+		return Tab.SHOP
+	return Tab.CHARGE if charge else Tab.GACHA
 
 
 ## 튜토리얼 흐름의 첫 뽑기 전 처음 들어오면 1회분 코인 (한 번만).
@@ -104,11 +120,13 @@ func _on_spotlight_tapped() -> void:
 
 func set_tab(p_tab: Tab) -> void:
 	tab = p_tab
-	_title.text = "캐릭터 뽑기" if tab == Tab.GACHA else "캐릭터 선택권"
+	_title.text = {Tab.GACHA: "캐릭터 뽑기", Tab.SHOP: "캐릭터 선택권", Tab.CHARGE: "코인과 다이아"}[tab]
 	_gacha_page.visible = tab == Tab.GACHA
 	_shop_page.visible = tab == Tab.SHOP
+	_charge_page.visible = tab == Tab.CHARGE
 	_gacha_tab.set_pressed_no_signal(tab == Tab.GACHA)
 	_shop_tab.set_pressed_no_signal(tab == Tab.SHOP)
+	_charge_tab.set_pressed_no_signal(tab == Tab.CHARGE)
 	_refresh()
 
 
@@ -146,9 +164,11 @@ func _build_shop_list() -> void:
 func _refresh() -> void:
 	var progress: ProgressStore = collection.progress
 	_top_bar.refresh()
-	_shop_tab.mouse_filter = Control.MOUSE_FILTER_IGNORE if _flow.is_first_pull() else Control.MOUSE_FILTER_STOP  # 첫 뽑기 안내 중에는 뽑기만 (E62)
+	for other: Button in [_shop_tab, _charge_tab]:  # 첫 뽑기 안내 중에는 뽑기만 (E62)
+		other.mouse_filter = Control.MOUSE_FILTER_IGNORE if _flow.is_first_pull() else Control.MOUSE_FILTER_STOP
 	_refresh_gacha(progress)
 	_refresh_shop(progress)
+	_charge_page.refresh(currency, payments)
 
 
 func _refresh_gacha(progress: ProgressStore) -> void:
@@ -253,6 +273,35 @@ func _on_gacha_tab_pressed() -> void:
 
 func _on_shop_tab_pressed() -> void:
 	set_tab(Tab.SHOP)
+
+
+## 충전 탭 버튼과 위 줄 지갑. 상자가 열리는 중이거나 첫 뽑기 안내 중에는 옮기지 않는다.
+func _on_charge_tab_pressed() -> void:
+	if not busy and _page.visible and not _flow.is_first_pull():
+		_sheet.close()
+		set_tab(Tab.CHARGE)
+
+
+func _on_coins_chosen(pack: CurrencyPack) -> void:
+	if currency.can_buy_coins(pack):
+		_ask("다이아 %s개로\n코인 %s개를 살까요?" % [NumberText.with_commas(pack.price), NumberText.with_commas(pack.amount)], "구매", _buy_coins.bind(pack))
+
+
+func _buy_coins(pack: CurrencyPack) -> void:
+	if currency.buy_coins(pack):
+		_refresh()
+
+
+func _on_diamonds_chosen(pack: CurrencyPack) -> void:
+	if payments.is_available():
+		_ask(payments.question(pack), "받기", _pay_for.bind(pack))
+
+
+func _pay_for(pack: CurrencyPack) -> void:
+	payments.purchase(pack, func(success: bool) -> void:
+		if success:
+			currency.grant_diamonds(pack)
+			_refresh())
 
 
 func _on_ad_button_pressed() -> void:

@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/skill_preview.gd" id="1_preview"]
+[ext_resource type="Resource" path="res://resources/skill_demos.tres" id="2_demos"]
+[ext_resource type="Resource" path="res://resources/game_config.tres" id="3_config"]
+[ext_resource type="Resource" path="res://resources/board_theme.tres" id="4_theme"]
+[ext_resource type="Script" path="res://scripts/channels/board_channel.gd" id="5_boardch"]
+[ext_resource type="PackedScene" path="res://scenes/board_view.tscn" id="7_board"]
+
+[node name="SkillPreview" type="Control"]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_preview")
+book = ExtResource("2_demos")
+config = ExtResource("3_config")
+theme_data = ExtResource("4_theme")
+
+[node name="BoardChannel" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("5_boardch")
+
+[node name="BoardArea" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -254.0
+offset_top = 60.0
+offset_right = 254.0
+offset_bottom = -106.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BoardView" parent="." node_paths=PackedStringArray("board_area") instance=ExtResource("7_board")]
+config = ExtResource("3_config")
+board_area = NodePath("../BoardArea")
+side_margin = 0.0
+
+[connection signal="reduce_motion_ready" from="." to="BoardView" method="_on_reduce_motion_ready"]
+[connection signal="visibility_changed" from="." to="." method="_on_visibility_changed"]
+[connection signal="board_created" from="BoardChannel" to="BoardView" method="_on_board_created"]
+[connection signal="board_rearranged" from="BoardChannel" to="BoardView" method="_on_board_rearranged"]
+[connection signal="ability_ready" from="BoardChannel" to="BoardView" method="_on_ability_ready"]
+[connection signal="metric_changed" from="BoardChannel" to="BoardView" method="_on_metric_changed"]
+[connection signal="ability_triggered" from="BoardChannel" to="BoardView" method="_on_ability_triggered"]
+[connection signal="recipes_updated" from="BoardChannel" to="BoardView" method="_on_recipes_updated"]
+[connection signal="cells_changed" from="BoardChannel" to="BoardView" method="_on_cells_changed"]
+[connection signal="marks_changed" from="BoardChannel" to="BoardView" method="_on_marks_changed"]
+[connection signal="cells_blasted" from="BoardChannel" to="BoardView" method="_on_cells_blasted"]
+[connection signal="display_style_changed" from="BoardChannel" to="BoardView" method="_on_display_style_changed"]
+[connection signal="cells_refilled" from="BoardChannel" to="BoardView" method="_on_cells_refilled"]
+[connection signal="board_dealt" from="BoardChannel" to="BoardView" method="_on_board_dealt"]
+[connection signal="character_ready" from="BoardChannel" to="BoardView" method="_on_character_ready"]
+[connection signal="coins_changed" from="BoardChannel" to="BoardView" method="_on_coins_changed"]
+[connection signal="matched" from="BoardChannel" to="BoardView" method="_on_matched"]
+[connection signal="move_blocked" from="BoardChannel" to="BoardView" method="_on_move_blocked"]
+[connection signal="move_started" from="BoardChannel" to="BoardView" method="_on_move_started"]
+[connection signal="resized" from="BoardArea" to="BoardView" method="_on_board_area_resized"]

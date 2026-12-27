@@ -20,8 +20,8 @@ var charges: int = 0
 func trigger(_session: GameSession) -> String:
 	charges = mini(max_charges, charges + 1)
 	if charges > 1:
-		return "올인: 다음 완성 ×%d (%d회)" % [multiplier, charges]
-	return "올인: 다음 완성 족보 ×%d" % multiplier
+		return "우산 뽑기: 다음 완성 ×%d (%d회)" % [multiplier, charges]
+	return "우산 뽑기: 다음 완성 족보 ×%d" % multiplier
 
 
 func modify_outcome(session: GameSession, outcome: RecipeSet.ClearOutcome) -> void:

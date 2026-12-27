@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bgwe17jyq7rbk" path="res://scripts/logic/character_data.gd" id="1_char"]
 [ext_resource type="Script" uid="uid://n25pqakwpvew" path="res://scripts/logic/abilities/sewer_ability.gd" id="2_ability"]
+[ext_resource type="Texture2D" path="res://assets/characters/sewer/portrait.webp" id="art_portrait"]
 
 [sub_resource type="Resource" id="Ability_1"]
 script = ExtResource("2_ability")
@@ -9,14 +10,16 @@ script = ExtResource("2_ability")
 [resource]
 script = ExtResource("1_char")
 id = &"sewer"
-display_name = "수선사"
+display_name = "파스타 기계"
 grade = 2
 ability = SubResource("Ability_1")
-ability_name = "바늘"
-ability_description = "바늘: 6초 동안 끈(16칸)이 따라옴. 시작 칸으로 돌아와 폐곡선을 만들면 안쪽 블록이 뽑히며 매치 1회"
-summary = "끈으로 한 바퀴 감싸면 안쪽 블록이 뽑히고, 그 색들로 족보가 차요"
-detail_effect = "6초 동안 16칸짜리 끈을 만들 수 있어요.\n시간 안에 끈을 이으면 끈 안의 블록이 뽑혀요.\n뽑힌 블록의 색들로 족보를 채워요. 색 순서는 상관없고 점수가 높은 족보부터 채워요.\n안쪽에 블록이 없으면 끈은 계속 따라와요.\n시간 안에 끈을 잇지 못하면 아무것도 없어요."
+ability_name = "돌돌 말기"
+ability_description = "돌돌 말기: 6초 동안 면(16칸)이 따라옴. 시작 칸으로 돌아와 폐곡선을 만들면 안쪽 블록이 뽑히며 매치 1회"
+summary = "면으로 한 바퀴 돌돌 감싸면 안쪽 블록이 뽑히고, 그 색들로 족보가 차요"
+detail_effect = "6초 동안 16칸짜리 면을 뽑을 수 있어요.\n시간 안에 면을 이으면 면 안의 블록이 뽑혀요.\n뽑힌 블록의 색들로 족보를 채워요. 색 순서는 상관없고 점수가 높은 족보부터 채워요.\n안쪽에 블록이 없으면 면은 계속 따라와요.\n시간 안에 면을 잇지 못하면 아무것도 없어요."
 condition_colors = PackedInt32Array(3)
 accent_color = Color(0.184314, 0.811765, 0.454902, 1)
 player_fill = Color(0.040549, 0.178588, 0.100078, 1)
 player_border = Color(0.184314, 0.811765, 0.454902, 1)
+portrait = ExtResource("art_portrait")
+skin_path = "res://resources/skins/sewer.tres"

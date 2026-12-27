@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="CharacterSkin" format=3]
+
+[ext_resource type="Script" path="res://scripts/theme/character_skin.gd" id="s_skin"]
+[ext_resource type="Script" path="res://scripts/theme/sprite_anim.gd" id="s_anim"]
+[ext_resource type="Texture2D" path="res://assets/characters/bounty/idle.webp" id="t_idle"]
+[ext_resource type="Texture2D" path="res://assets/characters/bounty/match.webp" id="t_match"]
+[ext_resource type="Texture2D" path="res://assets/characters/bounty/ability.webp" id="t_ability"]
+[ext_resource type="Texture2D" path="res://assets/characters/bounty/block_0.webp" id="t_block_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/bounty/block_1.webp" id="t_block_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/bounty/block_2.webp" id="t_block_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/bounty/block_3.webp" id="t_block_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/bounty/gray_0.webp" id="t_gray_0"]
+[ext_resource type="Texture2D" path="res://assets/characters/bounty/gray_1.webp" id="t_gray_1"]
+[ext_resource type="Texture2D" path="res://assets/characters/bounty/gray_2.webp" id="t_gray_2"]
+[ext_resource type="Texture2D" path="res://assets/characters/bounty/gray_3.webp" id="t_gray_3"]
+[ext_resource type="Texture2D" path="res://assets/characters/bounty/dish.webp" id="t_dish"]
+[ext_resource type="Script" path="res://scripts/effects/flavor_effect.gd" id="s_effect"]
+
+[sub_resource type="Resource" id="idle"]
+script = ExtResource("s_anim")
+texture = ExtResource("t_idle")
+frame_count = 16
+fps = 10.0
+ping_pong = true
+frame_size = Vector2(202, 224)
+columns = 7
+offset = Vector2(-101.06, -208.32)
+
+[sub_resource type="Resource" id="match"]
+script = ExtResource("s_anim")
+texture = ExtResource("t_match")
+frame_count = 19
+fps = 30.0
+frame_size = Vector2(202, 224)
+columns = 7
+offset = Vector2(-101.06, -208.32)
+
+[sub_resource type="Resource" id="ability"]
+script = ExtResource("s_anim")
+texture = ExtResource("t_ability")
+frame_count = 37
+fps = 30.0
+regions = PackedInt32Array(139, 371, 125, 135, 204, 203, 1708, 0, 107, 163, 211, 174, 623, 207, 124, 158, 206, 178, 0, 371, 137, 142, 195, 196, 1689, 207, 139, 150, 192, 186, 907, 207, 136, 157, 193, 180, 1045, 207, 136, 155, 193, 182, 483, 207, 138, 159, 192, 178, 1567, 0, 139, 165, 191, 172, 1426, 0, 139, 172, 191, 166, 1100, 0, 139, 178, 190, 160, 957, 0, 141, 184, 189, 154, 434, 0, 141, 190, 189, 148, 290, 0, 142, 196, 188, 142, 145, 0, 143, 201, 187, 137, 0, 0, 143, 205, 187, 133, 1817, 0, 144, 162, 186, 176, 0, 207, 148, 162, 185, 176, 330, 207, 151, 160, 185, 178, 749, 207, 156, 158, 184, 180, 1183, 207, 161, 155, 183, 183, 1522, 207, 165, 151, 183, 187, 1830, 207, 169, 147, 182, 191, 1346, 207, 174, 153, 181, 196, 150, 207, 178, 162, 181, 202, 1241, 0, 183, 174, 180, 205, 577, 0, 188, 189, 178, 205, 767, 0, 188, 189, 175, 204, 393, 371, 158, 134, 172, 204, 553, 371, 127, 134, 203, 204, 682, 371, 127, 134, 203, 204, 811, 371, 125, 134, 204, 204, 938, 371, 125, 134, 204, 204, 1065, 371, 125, 134, 204, 204, 1192, 371, 125, 134, 204, 204, 1319, 371, 125, 134, 204, 204, 266, 371, 125, 135, 204, 203)
+offset = Vector2(-310, -392.46)
+pixel_scale = 1.16279
+
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("s_effect")
+cue_metrics = Array[StringName]([&"bounty_hunts"])
+timer_frame_color = Color(1, 1, 1, 1)
+
+[resource]
+script = ExtResource("s_skin")
+idle = SubResource("idle")
+match_anim = SubResource("match")
+ability = SubResource("ability")
+body = Rect2(-73.1, -157.3, 146, 157)
+core = Rect2(-73, -157, 146, 157)
+blocks = Array[Texture2D]([ExtResource("t_block_0"), ExtResource("t_block_1"), ExtResource("t_block_2"), ExtResource("t_block_3")])
+gray_blocks = Array[Texture2D]([ExtResource("t_gray_0"), ExtResource("t_gray_1"), ExtResource("t_gray_2"), ExtResource("t_gray_3")])
+dish = ExtResource("t_dish")
+effect = SubResource("effect")

@@ -3,6 +3,7 @@ extends "res://tests/smoke/smoke_base.gd"
 ## - gacha  : 메인 → 상점 실제 클릭 → 뽑기 탭(머신 단계·가격·확률) → 상자 실제 클릭 → 흔들림·열림 → 결과 카드(NEW)
 ##            → 확인 → 뽑기 버튼으로 한 번 더 → 코인 부족 안내, 광고는 숨김
 ## - store  : 선택 탭(등급 구역, 4열 카드) → 합성 확인창(취소·합성) → 카드 → 설명창 가격 → 구매 확인 → 획득 카드 → 보유(비활성) → [사용] 켜고 끄기(카드 문구) → 선택권 사용 → 획득 카드
+## - charge : 메인의 지갑 실제 클릭 → 충전 탭 → 다이아로 코인 사기(확인창) → 테스트 결제로 다이아 받기 → 뽑기 탭에서 산 코인으로 뽑을 수 있다 (E66)
 ## - trial_back : 상점 설명창의 튜토리얼 / 체험을 건너뛰면 선택 탭으로
 ## - reduce : 효과 줄이기면 상자를 누르자마자 결과 카드
 const Grade = CharacterData.Grade
@@ -21,6 +22,10 @@ func _setup() -> void:
 			for _i: int in 5:
 				progress.add_ticket(Grade.RARE)
 			change_scene_to_file("res://scenes/shop.tscn")
+		"charge":
+			progression.store.test_payment = true  # 플레이테스트 동안은 꺼 둠 (E67)
+			progress.add_currency(0, 45)
+			change_scene_to_file("res://scenes/main_menu.tscn")
 		"reduce":
 			progress.add_currency(500, 0)
 			OptionsStore.new().set_reduce_motion(true)
@@ -39,6 +44,8 @@ func _tick() -> void:
 			_tick_gacha()
 		"store":
 			_tick_store()
+		"charge":
+			_tick_charge()
 		"reduce":
 			_tick_reduce()
 		"trial_back":
@@ -132,6 +139,49 @@ func _confirm() -> ConfirmDialog:
 	return node("%ConfirmDialog") as ConfirmDialog
 
 
+func _tick_charge() -> void:
+	match step:
+		0:
+			if in_scene("MainMenu", 0.4):
+				click_control(node("%TopBar/%WalletLabel"))
+				next_step()
+		1:
+			if in_scene("Shop", 0.4):
+				var page: ChargePage = node("%ChargePage") as ChargePage
+				expect(page.visible and (node("%ChargeTab") as Button).button_pressed, "the wallet opens the charge tab")
+				expect(not page.cards(true)[0].price_button().disabled and page.cards(true)[1].price_button().disabled, "only what 45 diamonds can pay")
+				shot("charge")
+				click_control(page.cards(true)[0].price_button())
+				next_step()
+		2:
+			if step_time > 0.3:
+				expect(_confirm().visible and _confirm().message() == "다이아 40개로\n코인 500개를 살까요?", "asks first (%s)" % _confirm().message())
+				expect(ProgressStore.new().diamonds == 45, "nothing paid yet")
+				click_control(node("%ConfirmDialog/%AcceptButton"))
+				next_step()
+		3:
+			if step_time > 0.3:
+				var progress: ProgressStore = ProgressStore.new()
+				expect([progress.coins, progress.diamonds] == [500, 5], "coins bought (%d, %d)" % [progress.coins, progress.diamonds])
+				expect((node("%TopBar/%WalletLabel") as WalletView).text == "500  5", "wallet updated")
+				click_control((node("%ChargePage") as ChargePage).cards(false)[0].price_button())
+				next_step()
+		4:
+			if step_time > 0.3:
+				expect(_confirm().message().contains("테스트 결제"), "says no money is charged")
+				click_control(node("%ConfirmDialog/%AcceptButton"))
+				next_step()
+		5:
+			if step_time > 0.3:
+				expect(ProgressStore.new().diamonds == 85, "80 diamonds added")
+				click_control(node("%GachaTab"))
+				next_step()
+		6:
+			if step_time > 0.2:
+				expect((node("%GachaPage") as Control).visible and not (node("%PullButton") as Button).disabled, "one pull with the coins")
+				finish()
+
+
 func _tick_store() -> void:
 	match step:
 		0:
@@ -184,7 +234,7 @@ func _tick_store() -> void:
 				next_step()
 		7:
 			if step_time > 0.3:
-				expect(_confirm().visible and _confirm().message().contains("정원사"), "buying asks first (%s)" % _confirm().message())
+				expect(_confirm().visible and _confirm().message().contains("밥솥"), "buying asks first (%s)" % _confirm().message())
 				expect(ProgressStore.new().diamonds == 100, "not paid yet")
 				click_control(node("%ConfirmDialog/%AcceptButton"))
 				next_step()

@@ -27,10 +27,10 @@ func trigger(session: GameSession) -> String:
 		added += 1
 		last = slot
 	if added == 0:
-		return "증축: 더 늘릴 족보 없음"
+		return "패티 추가: 더 늘릴 족보 없음"
 	session.recipes_updated.emit(recipes, RecipeSet.ClearOutcome.new())
 	var recipe: RecipeSet.Recipe = recipes.recipes[last]
-	return "증축: 족보 +%d칸 (%d칸 %d점)" % [added, recipe.length(), recipe.points]
+	return "패티 추가: 족보 +%d칸 (%d칸 %d점)" % [added, recipe.length(), recipe.points]
 
 
 func modify_outcome(session: GameSession, outcome: RecipeSet.ClearOutcome) -> void:

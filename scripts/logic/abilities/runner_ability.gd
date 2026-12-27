@@ -31,7 +31,7 @@ func trigger(session: GameSession) -> String:
 	moves_left = moves
 	time_left = duration
 	session.refill.mature_all()
-	return "수읽기: %d번 움직이거나 %s초가 지날 때까지 시간 정지" % [moves, Ability.format_seconds(duration)]
+	return "쉬는 시간: %d수 또는 %s초 동안 시간 정지" % [moves, Ability.format_seconds(duration)]
 
 
 func condition_frozen() -> bool:
@@ -97,5 +97,5 @@ func effect_remaining() -> float:
 func _end(session: GameSession) -> void:
 	active = false
 	moves_left = 0
-	session.announce("수읽기 끝")
+	session.announce("쉬는 시간 끝")
 	session.notify_moment(MOMENT_END)

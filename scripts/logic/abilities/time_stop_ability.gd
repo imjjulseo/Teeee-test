@@ -18,7 +18,7 @@ func trigger(_session: GameSession) -> String:
 	if not is_active():
 		_window.begin()
 	time_left += duration
-	return "시간 정지: %s초" % Ability.format_seconds(duration)
+	return "일시정지: %s초" % Ability.format_seconds(duration)
 
 
 ## 지속 효과가 켜진 동안 캐릭터 족보는 채워지지 않는다 (1128j: 이어 발동으로 판이 끝나지 않는 것을 막음).

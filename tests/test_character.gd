@@ -70,12 +70,12 @@ func test_roster_ids_in_order_1128j() -> void:
 func test_characters_as_specified() -> void:
 	# id: [이름, 능력 클래스, 캐릭터 족보, 캐릭터 색(HTML)]
 	var expected: Dictionary = {
-		&"gardener": ["정원사", "GrowAllAbility", [1], Color("379A43")],
-		&"alchemist": ["연금술사", "AlchemistAbility", [2, 0, 2], Color("E4DCFF")],
-		&"clock": ["시계공", "TimeStopAbility", [2, 3, 2], Color("F7E27A")],
-		&"gambler": ["도박사", "AllInAbility", [1, 1, 1], Color("56E6E6")],
-		&"fever": ["축제꾼", "FeverAbility", [3, 0, 2], Color("FF7A45")],
-		&"joker": ["조커", "WildAbility", [0, 1, 2, 3, 0], Color("FF6FD8")],
+		&"gardener": ["밥솥", "GrowAllAbility", [1], Color("379A43")],
+		&"alchemist": ["에스프레소 머신", "AlchemistAbility", [2, 0, 2], Color("E4DCFF")],
+		&"clock": ["전자레인지", "TimeStopAbility", [2, 3, 2], Color("F7E27A")],
+		&"gambler": ["달고나 뽑기", "AllInAbility", [1, 1, 1], Color("56E6E6")],
+		&"fever": ["콜라 로켓", "FeverAbility", [3, 0, 2], Color("FF7A45")],
+		&"joker": ["돌솥비빔밥", "WildAbility", [0, 1, 2, 3, 0], Color("FF6FD8")],
 	}
 	for id: StringName in expected:
 		var spec: Array = expected[id]
@@ -145,7 +145,7 @@ func test_condition_follows_recipe_rules_and_repeats() -> void:
 	session.advance_ability_condition(2)  # 다른 색 → 무시, 진행 유지
 	assert_eq(session.ability_recipe.progress, 1, "wrong color does not reset")
 	session.advance_ability_condition(1)  # 빨강 → 발동
-	assert_eq(messages, ["촉진: 씨앗 전부 성장"] as Array[String], "trigger message")
+	assert_eq(messages, ["취사 완료: 씨앗 전부 성장"] as Array[String], "trigger message")
 	assert_eq(session.ability_recipe.progress, 0, "progress resets after trigger")
 	session.advance_ability_condition(0)
 	session.advance_ability_condition(1)
@@ -219,7 +219,7 @@ func test_clock_stops_timer_for_2_seconds() -> void:
 	var messages: Array[String] = []
 	session.ability_triggered.connect(func(message: String) -> void: messages.append(message))
 	_trigger(session)
-	assert_eq(messages, ["시간 정지: 2초"] as Array[String])
+	assert_eq(messages, ["일시정지: 2초"] as Array[String])
 	assert_true(session.is_clock_stopped())
 	_run(session, 1.9)
 	assert_near(session.remaining_time(), remaining, 1e-9, "time does not decrease while stopped")
@@ -326,7 +326,7 @@ func test_gambler_charges_stack_up_to_two() -> void:
 		_trigger(session)
 	var ability: AllInAbility = session.ability as AllInAbility
 	assert_eq(ability.charges, 2, "capped at 2")
-	assert_eq(messages, ["올인: 다음 완성 족보 ×2", "올인: 다음 완성 ×2 (2회)", "올인: 다음 완성 ×2 (2회)"] as Array[String])
+	assert_eq(messages, ["우산 뽑기: 다음 완성 족보 ×2", "우산 뽑기: 다음 완성 ×2 (2회)", "우산 뽑기: 다음 완성 ×2 (2회)"] as Array[String])
 	assert_eq(ability.status_text(), "×2", "count is shown as pips, not text")
 	assert_eq(ability.status_pips(), Vector2i(2, 2))
 	session.apply_clear_to_recipes(1)
@@ -383,7 +383,7 @@ func test_fever_stacks_on_every_match_and_pays_at_the_end() -> void:
 	session.ability_triggered.connect(func(message: String) -> void: messages.append(message))
 	session.recipes.set_recipe_colors(0, PackedInt32Array([1, 2]))
 	_trigger(session)
-	assert_eq(messages, ["피버 12초"] as Array[String])
+	assert_eq(messages, ["거품 폭발 12초"] as Array[String])
 	assert_true(_fever(session).is_active())
 	for color: int in [0, 1, 2, 3, 1]:  # 색 무관 매치 5번
 		_fever(session).on_match(session, color, [] as Array[Vector2i])
@@ -395,7 +395,7 @@ func test_fever_stacks_on_every_match_and_pays_at_the_end() -> void:
 	_run(session, 11.9)
 	assert_eq(bonuses.size(), 0, "not yet")
 	_run(session, 0.2)
-	assert_eq(bonuses, [[1050, "피버 5스택!"]])
+	assert_eq(bonuses, [[1050, "거품 5겹!"]])
 	assert_eq(session.score, 1050)
 	assert_eq(session.stats.score_by_time[0], 1050, "counted in play-log score buckets")
 	assert_false(_fever(session).is_active())
@@ -508,7 +508,7 @@ func test_joker_wild_advances_all_recipes_for_three_matches() -> void:
 	session.ability_triggered.connect(func(message: String) -> void: messages.append(message))
 	_trigger(session)
 	var wild: WildAbility = session.ability as WildAbility
-	assert_eq(messages, ["와일드 3회 준비"] as Array[String])
+	assert_eq(messages, ["비비기 3회 준비"] as Array[String])
 	assert_eq(wild.status_text(), "", "wilds are pips only")
 	assert_eq(wild.status_pips(), Vector2i(3, 3), "wilds as pips")
 	session.apply_clear_to_recipes(1)  # 빨강 매치지만 색 무관 전체 진행

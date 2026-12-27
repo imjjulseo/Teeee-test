@@ -20,6 +20,8 @@ extends Node
 ## 규칙 튜토리얼·첫 실전 판 안내 (비어 있으면 튜토리얼 없이).
 @export var tutorial_director: TutorialDirector
 
+## 부활 광고를 보는 중 (결정 시간이 멈춰 있다).
+var _watching_ad: bool = false
 var _flow: GameFlow
 var _best_store: BestScoreStore
 var _progress: ProgressStore
@@ -72,7 +74,8 @@ func _ready() -> void:
 	_setup_lesson(_trial)  # 체험 판 = 캐릭터 튜토리얼 (E38)
 	_flow = GameFlow.new(_stage_config(), _character)
 	# 체험 판은 부활 없음 (8.4장)
-	_flow.revive_policy = RevivePolicy.new() if _trial or _tutorial else DiamondRevivePolicy.new(_progress, progression.revive_diamonds)
+	_flow.revive_policy = RevivePolicy.new() if _trial or _tutorial else \
+		PaidRevivePolicy.new(_progress, progression.revive_diamonds, progression.store.test_ads)
 	_flow.session_started.connect(_on_session_started)
 	_flow.state_changed.connect(_on_flow_state_changed)
 	_flow.time_up.connect(flow_channel.time_up.emit)
@@ -205,7 +208,7 @@ func _notification(what: int) -> void:
 			_flow.pause()
 			_flow.hold_revive(true)
 		NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_APPLICATION_RESUMED:
-			_flow.hold_revive(false)
+			_flow.hold_revive(_watching_ad)
 		NOTIFICATION_WM_GO_BACK_REQUEST:
 			_flow.toggle_pause()
 
@@ -280,6 +283,23 @@ func _on_revive_accepted() -> void:
 		_flow.accept_revive()
 
 
+## 광고 보고 부활 (E66): 보는 동안 결정 시간을 멈추고, 끝까지 봤으면 다이아 없이 부활한다.
+func _on_ad_revive_requested() -> void:
+	if not is_running() or _flow.state != GameFlow.GameState.REVIVE:
+		return
+	_watching_ad = true
+	_flow.hold_revive(true)
+	flow_channel.revive_ad_started.emit(progression.store.test_ad_seconds)
+
+
+func _on_revive_ad_finished(rewarded: bool) -> void:
+	_watching_ad = false
+	_flow.hold_revive(false)
+	if rewarded:
+		(_flow.revive_policy as PaidRevivePolicy).by_ad = true
+		_flow.accept_revive()
+
+
 func _on_revive_declined() -> void:
 	if is_running():
 		_flow.decline_revive()
@@ -345,7 +365,7 @@ func _start() -> void:
 func _on_flow_state_changed(state: GameFlow.GameState) -> void:
 	match state:
 		GameFlow.GameState.REVIVE:
-			flow_channel.revive_offered.emit(_flow.session.score, progression.revive_diamonds, _progress.diamonds, config.revive_time)
+			flow_channel.revive_offered.emit(_flow.session.score, progression.revive_diamonds, _progress.diamonds, config.revive_time, progression.store.test_ads)
 		GameFlow.GameState.RESULT when _trial or _in_lesson():
 			# 체험: 튜토리얼 뒤 한 판이 끝나면 보상·기록 없이 연 화면으로 (E55). 튜토리얼 판은 남은 시간이 0에서 멈춰 오지 않는다.
 			if _trial:

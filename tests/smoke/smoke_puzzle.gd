@@ -1,13 +1,13 @@
 extends "res://tests/smoke/smoke_base.gd"
 ## 블록 모으기 퍼즐 (기획서 8.8장, 메뉴 > 퍼즐 — 팀 결정 11/06). 모드:
-## - menu  : 메인 메뉴 → 퍼즐 실제 클릭 → 목록(11판, 1~11번, 별마다 5 · 10 · 20 코인) → 1번 실제 클릭 → "퍼즐 1" →
+## - menu  : 메인 메뉴 → 퍼즐 실제 클릭 → 목록(11판, 1~11번, 별 3개면 20 코인) → 1번 실제 클릭 → "퍼즐 1" →
 ##           실제 방향키로 최소 수 풀이 → ★★★ · "별 3개 보상 20 코인" → "다음 퍼즐" → "퍼즐 2" → 나가기 →
 ##           목록: 1번 별, 코인 +20 → 1번 다시 풀어도 보상 없음
 ## - board : 마지막 판(11번) → 가만히 6초(당길 블록 힌트) → 힌트 버튼(화살표) → 최소 수 풀이 → ★★★(힌트와 상관없이, HTML 11/04)·정답 보기 자동 없음 → "목록으로" → 목록 "★★★"
 
 const KEYS: Dictionary[Vector2i, Key] = {Vector2i.UP: KEY_UP, Vector2i.DOWN: KEY_DOWN, Vector2i.LEFT: KEY_LEFT, Vector2i.RIGHT: KEY_RIGHT}
 const LAST_BOARD: String = "4b"
-const ALL_REWARDS: String = "★ 5   ★★ 10   ★★★ 20 코인"
+const ALL_REWARDS: String = "별 3개면 20 코인"
 
 var _path: Array[Vector2i] = []
 var _coins_before: int = 0
@@ -76,7 +76,7 @@ func _tick_menu() -> void:
 					numbers.append(button.number_text())
 					texts.append(button.reward_text())
 				expect(numbers == PackedStringArray(range(1, 12).map(func(n: int) -> String: return "PUZZLE %02d" % n)), "numbered 01-11 (%s)" % ", ".join(numbers))
-				expect(texts.count(ALL_REWARDS) == 11, "coins by stars on every board (%s)" % ", ".join(texts))
+				expect(texts.count(ALL_REWARDS) == 11, "three-star coins on every board (%s)" % ", ".join(texts))
 				expect(not _list().cards()[0].is_locked() and _list().cards()[1].is_locked(), "only the first board is open")
 				expect(_list().cards()[0].board_id == "2a", "starts at Lv.2")
 				shot("menu_list")

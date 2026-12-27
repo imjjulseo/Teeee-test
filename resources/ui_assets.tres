@@ -13,9 +13,11 @@
 [ext_resource type="Texture2D" path="res://assets/ui/star_off.png" id="12_star"]
 [ext_resource type="Texture2D" path="res://assets/ui/download_icon.png" id="13_download"]
 [ext_resource type="Texture2D" path="res://assets/ui/close_icon.png" id="14_close"]
+[ext_resource type="Texture2D" path="res://assets/ui/logo.png" id="15_logo"]
 
 [resource]
 script = ExtResource("1_assets")
+logo = ExtResource("15_logo")
 coin_icon = ExtResource("2_coin")
 diamond_icon = ExtResource("3_gem")
 shop_icon = ExtResource("4_shop")

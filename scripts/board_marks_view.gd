@@ -24,6 +24,8 @@ var _pulse_time: float = 0.0
 var _zone_born: Dictionary = {}
 ## 효과 줄이기 (BoardView가 알려 준다).
 var reduce_motion: bool = false
+## 길 표시(수선사 끈 · 사진사 계획)를 그리지 않는다: 캐릭터 모습이 있으면 BoardFx가 대신 그린다 (BoardView가 알려 준다).
+var hides_path: bool = false
 
 
 func show_marks(marks: Array[BoardMark]) -> void:
@@ -58,6 +60,8 @@ func _draw() -> void:
 		var rect: Rect2 = Rect2(Vector2(mark.rect.position) * step,
 			Vector2(mark.rect.size) * step - Vector2.ONE * theme_data.cell_gap)
 		var art: Texture2D = theme_data.mark_art(mark.kind) if mark.kind != BoardMark.Kind.PATH else null
+		if mark.kind == BoardMark.Kind.FLAG_READY:  # HTML wpPulse: 빛 .7 → .35 → .7
+			_draw_glow(rect, Color(theme_data.mark_flag_ready_color, 0.7 * (1.0 if reduce_motion else _pulse(1.0, 0.5))), 0.03, 0.15)
 		if art != null:
 			_draw_art(art, rect, mark.direction if mark.kind == BoardMark.Kind.ARROW else Vector2i.RIGHT)
 			continue
@@ -67,14 +71,13 @@ func _draw() -> void:
 			BoardMark.Kind.FLAG:
 				draw_rect(rect.grow(-theme_data.mark_line_width / 2.0), theme_data.mark_flag_color, false, theme_data.mark_line_width)
 			BoardMark.Kind.FLAG_READY:
-				var glow: float = 1.0 if reduce_motion else _pulse(1.0, 0.5)  # HTML wpPulse: 빛 .7 → .35 → .7
-				_draw_glow(rect, Color(theme_data.mark_flag_ready_color, 0.7 * glow), 0.03, 0.15)
 				draw_rect(rect.grow(-theme_data.mark_line_width / 2.0), theme_data.mark_flag_ready_color, false, theme_data.mark_line_width * 1.5)
 				_draw_pennant(rect, theme_data.mark_flag_ready_color)
 			BoardMark.Kind.FLAG_NEXT:
 				draw_rect(rect.grow(-theme_data.mark_line_width / 2.0), theme_data.mark_flag_next_color, false, theme_data.mark_line_width)
 			BoardMark.Kind.PATH:
-				_draw_path(mark, step)
+				if not hides_path:
+					_draw_path(mark, step)
 			BoardMark.Kind.WARN:  # HTML emberWarn: 점선 #FFB04A ↔ #FF4A2A, 0.35초 왕복
 				var k: float = 0.0 if reduce_motion else 0.5 - 0.5 * cos(_pulse_time / 0.35 * PI)
 				var warn: Color = theme_data.mark_warn_color.lerp(theme_data.mark_warn_hot_color, k)

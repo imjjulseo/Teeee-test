@@ -107,7 +107,7 @@ func test_bomber_next_match_chains_connected_blocks_with_shrinking_gaps() -> voi
 	assert_eq(session.board.get_cell_type(Vector2i(5, 1)), Board.CellType.SEED)
 	_run(session, 0.02)
 	assert_false(bomber.is_chaining(), "ends one gap after the last block (0.180075 s)")
-	assert_eq(announced, ["2연쇄!"] as Array[String])
+	assert_eq(announced, ["2개 뻥!"] as Array[String])
 	assert_true(session.request_move(Vector2i.LEFT), "input back")
 	_run(session, 1.0)
 	assert_true(session.remaining_time() < remaining, "time runs again")
@@ -165,7 +165,7 @@ func test_poseidon_sinks_blue_blocks_to_the_bottom_keeping_counts() -> void:
 	var messages: Array[String] = []
 	session.ability_triggered.connect(func(m: String) -> void: messages.append(m))
 	_trigger(session)
-	assert_eq(messages, ["해일: 파란 블록이 가라앉음"] as Array[String])
+	assert_eq(messages, ["펄 가라앉기: 파란 블록이 가라앉음"] as Array[String])
 	assert_eq(board.color_counts(4), before, "color counts kept")
 	assert_eq(board.count_type(Board.CellType.COLOR_BLOCK), blocks_before)
 	assert_eq(board.get_cell_type(Vector2i(0, 4)), Board.CellType.SEED, "seed untouched")
@@ -236,7 +236,7 @@ func test_retro_doubles_recipe_points_and_turns_monochrome_for_15_seconds() -> v
 	var messages: Array[String] = []
 	session.ability_triggered.connect(func(m: String) -> void: messages.append(m))
 	_trigger(session)
-	assert_eq(messages, ["레트로: 15초 동안 점수 ×2"] as Array[String])
+	assert_eq(messages, ["그때 그 시절: 15초 동안 점수 ×2"] as Array[String])
 	assert_true((styles[0] as DisplayStyle).monochrome)
 	session.apply_clear_to_recipes(1)
 	assert_eq(session.score, 250, "125 × 2")
@@ -288,7 +288,7 @@ func test_architect_extends_the_most_advanced_recipe_and_rescores() -> void:
 	assert_true(recipe.points >= 1000)
 	var second: RecipeSet.Recipe = session.recipes.recipes[0]
 	assert_eq(second.length(), 3, "the second step goes to the next most advanced recipe (slot 2 is full)")
-	assert_eq(messages, ["증축: 족보 +2칸 (3칸 %d점)" % second.points] as Array[String])
+	assert_eq(messages, ["패티 추가: 족보 +2칸 (3칸 %d점)" % second.points] as Array[String])
 	for color: int in recipe.colors.slice(2):
 		session.apply_clear_to_recipes(color)
 	assert_eq(session.recipes.recipes[2].length(), 4, "next recipe in the slot is the normal length")
@@ -302,7 +302,7 @@ func test_architect_stops_at_5_steps() -> void:
 		_trigger(session)
 	for recipe: RecipeSet.Recipe in session.recipes.recipes:
 		assert_eq(recipe.length(), 5)
-	assert_eq(messages.back(), "증축: 더 늘릴 족보 없음")
+	assert_eq(messages.back(), "패티 추가: 더 늘릴 족보 없음")
 
 
 # --- 떠돌이 -------------------------------------------------------------------
@@ -368,7 +368,7 @@ func test_runner_stops_time_grows_seeds_and_ends_after_9_moves() -> void:
 	assert_eq(runner.status_pips(), Vector2i(1, 9), "moves left as pips")
 	session.request_move(Vector2i.LEFT)
 	assert_false(runner.active, "9 moves → ends")
-	assert_eq(announced, ["수읽기 끝"] as Array[String])
+	assert_eq(announced, ["쉬는 시간 끝"] as Array[String])
 	assert_near(session.remaining_time(), remaining, 1e-9)
 
 
