@@ -1,6 +1,6 @@
 class_name PourEffect
 extends CharacterEffect
-## 모카포트 (연금술사): 커피 방울이 바뀔 칸으로 날아가고, 닿는 순간 그 칸이 새 색으로 튀어나온다.
+## 에스프레소 머신 (연금술사): 커피 방울이 바뀔 칸으로 날아가고, 닿는 순간 그 칸이 새 색으로 튀어나온다.
 
 @export var coffee_color: Color = Color("7a4326")
 ## 칸마다 날아가는 방울 수와 크기, 칸 사이 간격(초).

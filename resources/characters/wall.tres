@@ -10,7 +10,7 @@ script = ExtResource("2_ability")
 [resource]
 script = ExtResource("1_char")
 id = &"wall"
-display_name = "탄두르 화덕"
+display_name = "벽돌 화덕"
 grade = 1
 ability = SubResource("Ability_1")
 ability_name = "벽에 철썩"

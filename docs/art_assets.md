@@ -44,13 +44,14 @@
 
 | 칸 | 넣을 이미지 | 비고 |
 |---|---|---|
-| `idle` · `match_anim` · `ability` | 움직임 시트 (SpriteAnim: 이미지 + 프레임 수 + fps + 한 칸 크기 또는 `regions`) | 좌표는 칸 px(96), 원점은 발(칸 아래 가운데). `idle`은 왕복 |
+| `idle` · `match_anim` · `ability` | 움직임 시트 (SpriteAnim: 이미지 + 프레임 수 + fps + 한 칸 크기 또는 `regions`) | 좌표는 칸 px(96), 원점은 발(칸 아래 가운데). `idle`은 왕복(`ping_pong`)이나 이어 돌기(`loops`, 회전초밥의 레일처럼 한쪽으로만 도는 것) |
 | `idle_left` · `match_left` · `ability_left` | 왼쪽을 볼 때 (글씨가 뒤집히면 안 되는 캐릭터만) | 비면 오른쪽 시트를 뒤집음 |
 | `body` | 평소 모습이 차지하는 범위 | 등급별 크기 한도(`BoardTheme.grade_looks`)에 맞춰 줄이는 기준. 기본·희귀는 칸 안, 신화는 양옆 30px · 위 70px까지 |
 | `core` | 그중 몸통 범위 (손잡이 · 숟가락 · 굴뚝을 뺌) | 이 부분의 가운데가 칸 가운데에 온다 (E67). 몸통이 네모에 가깝고 칸을 채울수록 어느 칸인지 잘 보인다 |
 | `blocks` | 재료 블록 4장 (색 ID 순서: 노랑 · 빨강 · 파랑 · 초록, 문양까지 그린 완성 이미지) | 정사각형 |
 | `gray_blocks` / `alias_blocks` | 흑백 4장 / (원래 색, 보이는 색) → 이미지 | 추억의 도시락 / 반반 훠궈 · 불닭 불사조 |
 | `dish` | 족보를 완성하면 나오는 요리 | |
+| `max_scale` | 가장 크게 그릴 배율 | 네모난 캐릭터는 0.69 = 칸을 꽉 채움 |
 | `effect` | 판 위 이펙트 (`scripts/effects/`의 하위 클래스) | 조각 그림은 `assets/effects/kitchen_bits.webp` 한 장 |
 
 ### 2.2 얼굴 — `resources/characters/<id>.tres` 의 `portrait` · `icon`
@@ -60,6 +61,8 @@
 캐릭터마다 한 장 (정사각형 권장). 게임 화면 캐릭터 줄 아이콘, 아래 줄 블록, 메인 시작 칸, 캐릭터 정보, 뽑기 결과 카드, 상점 카드에 쓰인다 (블록 그림은 `CharacterBlockView` 하나).
 이미지가 있으면 채움색 대신 이미지, 테두리(등급 색 등)는 그대로. 얻기 전 히든 캐릭터는 계속 가려진다.
 id는 기획서 5.2장 표 (`clock` = 전자레인지 등).
+
+직접 그린 캐릭터 6명(회전초밥 · 초콜릿 상자 · 벽돌 화덕 · 파스타 기계 · 추억의 도시락 · 에스프레소 머신)의 움직임 · 초상화 · 요리는 `docs/character_drafts/source/`의 스크립트로 다시 만든다 (`make_sheets.py [id …]` → `make_stills.py` → `godot --import`).
 
 ## 3. 화면 공통 — `resources/ui_assets.tres`
 

@@ -71,7 +71,7 @@ func test_characters_as_specified() -> void:
 	# id: [이름, 능력 클래스, 캐릭터 족보, 캐릭터 색(HTML)]
 	var expected: Dictionary = {
 		&"gardener": ["밥솥", "GrowAllAbility", [1], Color("379A43")],
-		&"alchemist": ["모카포트", "AlchemistAbility", [2, 0, 2], Color("E4DCFF")],
+		&"alchemist": ["에스프레소 머신", "AlchemistAbility", [2, 0, 2], Color("E4DCFF")],
 		&"clock": ["전자레인지", "TimeStopAbility", [2, 3, 2], Color("F7E27A")],
 		&"gambler": ["달고나 뽑기", "AllInAbility", [1, 1, 1], Color("56E6E6")],
 		&"fever": ["콜라 로켓", "FeverAbility", [3, 0, 2], Color("FF7A45")],

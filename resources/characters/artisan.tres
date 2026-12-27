@@ -11,10 +11,10 @@ lengths = null
 [resource]
 script = ExtResource("1_char")
 id = &"artisan"
-display_name = "초밥 장인"
+display_name = "초콜릿 상자"
 grade = 1
 ability = SubResource("Ability_1")
-ability_name = "오마카세"
+ability_name = "네 알 세트"
 ability_description = "족보가 4칸 두 장만"
 summary = "족보가 4칸 두 장만 나와요"
 detail_effect = "족보가 4칸짜리 두 장만 나와요."

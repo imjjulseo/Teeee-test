@@ -31,6 +31,9 @@ func test_sprite_anim_frames() -> void:
 	for i: int in 6:
 		frames.append(loop.frame_at(i * 0.1 + 0.05))
 	assert_eq(frames, [0, 1, 2, 1, 0, 1] as Array[int], "back and forth")
+	var belt: SpriteAnim = _anim(3, 10.0, false)
+	belt.loops = true
+	assert_eq([belt.frame_at(0.25), belt.frame_at(0.35), belt.frame_at(0.75)], [2, 0, 1], "round and round")
 
 
 func test_sprite_anim_regions() -> void:
@@ -56,7 +59,7 @@ func test_every_character_has_a_complete_skin() -> void:
 			continue
 		for anim: SpriteAnim in [skin.idle, skin.match_anim, skin.ability] as Array[SpriteAnim]:
 			assert_true(anim != null and anim.texture != null and anim.frame_count > 0, "%s moves" % character.id)
-		assert_true(skin.idle.ping_pong, "%s idles without a jump" % character.id)
+		assert_true(skin.idle.ping_pong or skin.idle.loops, "%s idles without a jump" % character.id)
 		assert_eq(skin.blocks.size(), COLORS, "%s blocks" % character.id)
 		assert_false(skin.blocks.has(null), "%s blocks" % character.id)
 		assert_true(skin.dish != null and skin.effect != null and skin.body.has_area(), "%s dish, effect, body" % character.id)

@@ -5,7 +5,7 @@ extends RefCounted
 
 ## 조각 그림 (atlas 안의 자리 순서).
 enum Kind { PUFF, POPCORN, BUBBLE, ICE, SHARD, FLAME_A, FLAME_B, FLAME_C, NAAN, RING, GLOW, DROP, SPARK, UMBRELLA, TAKO, PEARL,
-	POOF, CRUMB, NOODLE, DONUT, CRACK, CONE, CLOVER, SNOW, BOLT, TEA, PATTY, CHILI }
+	POOF, CRUMB, NOODLE, SUSHI, CRACK, CONE, CLOVER, SNOW, BOLT, TEA, PATTY, CHILI }
 
 const FLAMES: Array[Kind] = [Kind.FLAME_A, Kind.FLAME_B, Kind.FLAME_C]
 ## atlas 한 칸 크기와 한 줄 칸 수.

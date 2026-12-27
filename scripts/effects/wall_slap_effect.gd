@@ -1,6 +1,6 @@
 class_name WallSlapEffect
 extends CharacterEffect
-## 탄두르 화덕 (벽 타는 자): 벽 쪽으로 난을 철썩 붙이고, 벽을 따라 불꽃이 오른다.
+## 벽돌 화덕 (벽 타는 자): 벽 쪽으로 난을 철썩 붙이고, 벽을 따라 불꽃이 오른다.
 
 @export var naan_size: float = 104.0
 ## 벽을 따라 오르는 불꽃 수 (홀수)와 크기.

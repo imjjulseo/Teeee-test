@@ -10,7 +10,7 @@ script = ExtResource("2_ability")
 [resource]
 script = ExtResource("1_char")
 id = &"alchemist"
-display_name = "모카포트"
+display_name = "에스프레소 머신"
 grade = 1
 ability = SubResource("Ability_1")
 ability_name = "블렌딩"
