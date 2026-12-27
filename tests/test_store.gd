@@ -69,6 +69,14 @@ func test_buy_coins_with_diamonds() -> void:
 	assert_eq([saved.coins, saved.diamonds], [pack.amount, 5], "nothing changed")
 
 
+## 큰 묶음일수록 다른 그림 (뭉치 · 보자기 · 카트 · 트럭).
+func test_every_pack_has_its_own_picture() -> void:
+	var seen: Array[Texture2D] = []
+	for pack: CurrencyPack in _store().diamond_packs + _store().coin_packs:
+		assert_true(pack.icon != null and not seen.has(pack.icon), String(pack.id))
+		seen.append(pack.icon)
+
+
 # --- 결제 ---------------------------------------------------------------------
 
 func test_payment_provider_follows_test_payment() -> void:

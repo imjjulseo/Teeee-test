@@ -84,6 +84,7 @@ idle = SubResource("idle")
 match_anim = SubResource("match")
 ability = SubResource("ability")
 body = Rect2(-82.8, -123.6, 165, 128)
+core = Rect2(-83, -118, 166, 116)
 blocks = Array[Texture2D]([ExtResource("t_block_0"), ExtResource("t_block_1"), ExtResource("t_block_2"), ExtResource("t_block_3")])
 gray_blocks = Array[Texture2D]([ExtResource("t_gray_0"), ExtResource("t_gray_1"), ExtResource("t_gray_2"), ExtResource("t_gray_3")])
 alias_blocks = Dictionary[Vector2i, Texture2D]({

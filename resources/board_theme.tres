@@ -20,6 +20,7 @@
 script = ExtResource("grade_look")
 overflow_side = 4.0
 overflow_top = 4.0
+overflow_part = 4.0
 effect_size = 0.5
 effect_amount = 0.5
 
@@ -27,6 +28,7 @@ effect_amount = 0.5
 script = ExtResource("grade_look")
 overflow_side = 4.0
 overflow_top = 4.0
+overflow_part = 4.0
 effect_size = 0.6
 effect_amount = 0.6
 
@@ -34,6 +36,7 @@ effect_amount = 0.6
 script = ExtResource("grade_look")
 overflow_side = 12.0
 overflow_top = 26.0
+overflow_part = 12.0
 effect_size = 0.8
 effect_amount = 0.8
 
@@ -41,6 +44,7 @@ effect_amount = 0.8
 script = ExtResource("grade_look")
 overflow_side = 22.0
 overflow_top = 52.0
+overflow_part = 8.0
 effect_size = 1
 effect_amount = 1
 
@@ -48,6 +52,7 @@ effect_amount = 1
 script = ExtResource("grade_look")
 overflow_side = 30.0
 overflow_top = 70.0
+overflow_part = 8.0
 effect_size = 1.15
 effect_amount = 1.3
 
@@ -55,6 +60,7 @@ effect_amount = 1.3
 script = ExtResource("grade_look")
 overflow_side = 22.0
 overflow_top = 52.0
+overflow_part = 8.0
 effect_size = 1
 effect_amount = 1
 

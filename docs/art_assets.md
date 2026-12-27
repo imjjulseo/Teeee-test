@@ -47,6 +47,7 @@
 | `idle` · `match_anim` · `ability` | 움직임 시트 (SpriteAnim: 이미지 + 프레임 수 + fps + 한 칸 크기 또는 `regions`) | 좌표는 칸 px(96), 원점은 발(칸 아래 가운데). `idle`은 왕복 |
 | `idle_left` · `match_left` · `ability_left` | 왼쪽을 볼 때 (글씨가 뒤집히면 안 되는 캐릭터만) | 비면 오른쪽 시트를 뒤집음 |
 | `body` | 평소 모습이 차지하는 범위 | 등급별 크기 한도(`BoardTheme.grade_looks`)에 맞춰 줄이는 기준. 기본·희귀는 칸 안, 신화는 양옆 30px · 위 70px까지 |
+| `core` | 그중 몸통 범위 (손잡이 · 숟가락 · 굴뚝을 뺌) | 이 부분의 가운데가 칸 가운데에 온다 (E67). 몸통이 네모에 가깝고 칸을 채울수록 어느 칸인지 잘 보인다 |
 | `blocks` | 재료 블록 4장 (색 ID 순서: 노랑 · 빨강 · 파랑 · 초록, 문양까지 그린 완성 이미지) | 정사각형 |
 | `gray_blocks` / `alias_blocks` | 흑백 4장 / (원래 색, 보이는 색) → 이미지 | 추억의 도시락 / 반반 훠궈 · 불닭 불사조 |
 | `dish` | 족보를 완성하면 나오는 요리 | |
@@ -75,6 +76,8 @@ id는 기획서 5.2장 표 (`clock` = 전자레인지 등).
 | `star_on` · `star_off` | 퍼즐 별점, 기록만 하는 업적의 별 (둘 다 넣어야 바뀐다) |
 
 씬에서는 `UiImage` 노드가 `slot` 이름으로 이 칸을 읽고, 이미지가 있으면 글자(`fallback`)를 숨긴다. 새 자리는 `UiAssets`에 칸 하나 + 씬에 `UiImage` 하나로 늘린다.
+
+충전 탭의 묶음 그림은 `resources/store.tres`의 묶음마다 `icon` (240×180, `assets/ui/packs/`, SVG 원본은 `docs/character_drafts/charge/`). 비면 재화 아이콘.
 
 버튼·설명 문장 안의 ◆ (예: 상점 카드 "◆ 80")는 글자 그대로다.
 

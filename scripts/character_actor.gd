@@ -17,6 +17,7 @@ var _pose: Pose = Pose.IDLE
 var _time: float = 0.0
 var _left: bool = false
 var _size: float = 1.0
+var _centering: Vector2 = Vector2.ZERO
 
 @onready var _sprite: Sprite2D = $Sprite
 
@@ -32,14 +33,15 @@ func _process(delta: float) -> void:
 		_show(frame)
 
 
-## 이 모습으로 그린다. size = 그림 배율 (CharacterSkin.fit_scale). null이면 숨는다.
-func wear(p_skin: CharacterSkin, size: float = 1.0) -> void:
+## 이 모습으로 그린다. size = 그림 배율 (CharacterSkin.fit_scale), centering = 몸통을 칸 가운데로 옮기는 거리. null이면 숨는다.
+func wear(p_skin: CharacterSkin, size: float = 1.0, centering: Vector2 = Vector2.ZERO) -> void:
 	visible = p_skin != null
 	set_process(visible)
-	if skin == p_skin and is_equal_approx(_size, size):
+	if skin == p_skin and is_equal_approx(_size, size) and _centering.is_equal_approx(centering):
 		return
 	skin = p_skin
 	_size = size
+	_centering = centering
 	_left = false
 	_apply_scale()
 	if skin != null:
@@ -69,14 +71,23 @@ func face(dir_x: int) -> void:
 	_apply_scale()
 
 
-## 발에서 머리까지의 높이 (칸 px).
+## 칸 바닥에서 머리까지의 높이 (칸 px).
 func height() -> float:
-	return -skin.body.position.y * _size if skin != null else 0.0
+	return -skin.body.position.y * _size - _centering.y if skin != null else 0.0
 
 
 ## 지금 화면에 그린 자리 (부모 좌표). 칸 밖으로 나가는지 검사할 때 쓴다.
 func body_rect() -> Rect2:
-	return Rect2(position + skin.body.position * _size, skin.body.size * _size) if skin != null else Rect2()
+	return _placed(skin.body) if skin != null else Rect2()
+
+
+## 몸통(손잡이 등을 뺀 부분)을 그린 자리 (부모 좌표).
+func core_rect() -> Rect2:
+	return _placed(skin.core if skin.core.has_area() else skin.body) if skin != null else Rect2()
+
+
+func _placed(area: Rect2) -> Rect2:
+	return Rect2(position + _centering + area.position * _size, area.size * _size)
 
 
 func _start(pose_id: Pose) -> void:
@@ -99,7 +110,7 @@ func _show(frame: int) -> void:
 	_sprite.texture = anim.texture
 	_sprite.region_rect = anim.region(frame)
 	_sprite.scale = Vector2.ONE * anim.pixel_scale
-	_sprite.position = anim.origin(frame)
+	_sprite.position = anim.origin(frame) + _centering / _size
 
 
 func _apply_scale() -> void:

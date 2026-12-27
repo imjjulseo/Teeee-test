@@ -23,6 +23,7 @@ func _setup() -> void:
 				progress.add_ticket(Grade.RARE)
 			change_scene_to_file("res://scenes/shop.tscn")
 		"charge":
+			progression.store.test_payment = true  # 플레이테스트 동안은 꺼 둠 (E67)
 			progress.add_currency(0, 45)
 			change_scene_to_file("res://scenes/main_menu.tscn")
 		"reduce":

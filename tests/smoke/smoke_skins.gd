@@ -46,8 +46,10 @@ func _run(character: CharacterData) -> void:
 	expect(actor != null and actor.visible, "%s stands on the board" % character.id)
 	var body: Rect2 = actor.body_rect()
 	var cell: float = view().theme_data.cell_size
-	expect(body.position.x >= -look.overflow_side - 0.5 and body.end.x <= cell + look.overflow_side + 0.5
-		and body.position.y >= -look.overflow_top - 0.5, "%s fits its grade (%s)" % [character.id, body])
+	var side: float = look.overflow_side + look.overflow_part + 0.5
+	expect(body.position.x >= -side and body.end.x <= cell + side
+		and body.position.y >= -look.overflow_top - look.overflow_part - 0.5, "%s fits its grade (%s)" % [character.id, body])
+	expect(absf(actor.core_rect().get_center().x - cell / 2.0) < 0.5, "%s stands in the middle of its cell" % character.id)
 	if not character.has_ability():
 		await _film(character.id)
 		return

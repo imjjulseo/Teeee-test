@@ -88,11 +88,13 @@ func art() -> Texture2D:
 	return _art.texture
 
 
-## 등급 한도에 맞춘 크기로 캐릭터를 세운다. 발은 칸 아래 가운데.
+## 등급 한도에 맞춘 크기로, 몸통 가운데가 칸 가운데에 오게 캐릭터를 세운다. 발은 칸 아래.
 func _wear_skin(skin: CharacterSkin, character: CharacterData, theme_data: BoardTheme) -> void:
 	var look: GradeLook = theme_data.grade_look(character.grade) if character != null else null
-	_actor.wear(skin, skin.fit_scale(theme_data.cell_size, theme_data.actor_foot, look) if skin != null else 1.0)
-	if skin != null:
+	if skin == null:
+		_actor.wear(null)
+	else:
+		_actor.wear(skin, skin.fit_scale(theme_data.cell_size, theme_data.actor_foot, look), skin.centering(theme_data.cell_size, theme_data.actor_foot, look))
 		_actor.position = Vector2(size.x / 2.0, size.y + theme_data.actor_foot) + _actor.shift
 
 

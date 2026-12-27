@@ -7,6 +7,8 @@ extends Resource
 @export var amount: int = 0
 ## 값. 다이아 묶음은 원, 코인 묶음은 다이아.
 @export var price: int = 0
+## 묶음 그림 (뭉치 · 보자기 · 카트 · 트럭). 비어 있으면 재화 아이콘.
+@export var icon: Texture2D
 
 
 func is_valid() -> bool:

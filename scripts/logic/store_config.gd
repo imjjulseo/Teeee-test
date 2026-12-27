@@ -8,7 +8,7 @@ extends Resource
 @export var coin_packs: Array[CurrencyPack] = []
 @export_group("Test")
 ## 스토어 결제가 붙기 전의 테스트 결제: 돈 없이 다이아를 바로 준다. false면 다이아 묶음이 "준비 중"으로 잠긴다.
-@export var test_payment: bool = true
+@export var test_payment: bool = false
 ## 광고 도구가 붙기 전의 테스트 광고: 자리 화면을 잠깐 보이고 부활시킨다. false면 광고 부활 버튼이 없다.
 @export var test_ads: bool = true
 ## 테스트 광고를 끝까지 본 것으로 치는 시간(초).

@@ -99,13 +99,32 @@ func test_low_grades_stay_inside_their_cell() -> void:
 	for character: CharacterData in _roster().characters:
 		var look: GradeLook = theme.grade_look(character.grade)
 		var skin: CharacterSkin = character.load_skin()
-		var fit: float = skin.fit_scale(theme.cell_size, 0.0, look)
+		var fit: float = skin.fit_scale(theme.cell_size, theme.actor_foot, look)
+		var moved: Vector2 = skin.centering(theme.cell_size, theme.actor_foot, look)
 		assert_true(fit > 0.0 and fit <= 1.0)
-		var half: float = maxf(-skin.body.position.x, skin.body.end.x) * fit
-		assert_true(half <= theme.cell_size * 0.5 + look.overflow_side + 0.01, "%s side" % character.id)
-		assert_true(-skin.body.position.y * fit <= theme.cell_size + look.overflow_top + 0.01, "%s top" % character.id)
+		var half: float = theme.cell_size * 0.5 + look.overflow_side + 0.01
+		assert_true(skin.core.size.x * fit <= half * 2.0, "%s side" % character.id)
+		assert_true(skin.body.position.x * fit + moved.x >= -half - look.overflow_part, "%s left part" % character.id)
+		assert_true(skin.body.end.x * fit + moved.x <= half + look.overflow_part, "%s right part" % character.id)
+		var top: float = theme.actor_foot + skin.body.position.y * fit + moved.y
+		assert_true(top >= -theme.cell_size - look.overflow_top - look.overflow_part - 0.01, "%s top" % character.id)
 		if character.grade <= CharacterData.Grade.RARE:
-			assert_true(look.overflow_side <= theme.cell_gap * 0.5 and look.overflow_top <= theme.cell_gap * 0.5, "%s does not reach the next cell" % character.id)
+			assert_true(look.overflow_side + look.overflow_part <= theme.cell_gap and look.overflow_top + look.overflow_part <= theme.cell_gap, "%s does not reach the next cell" % character.id)
+
+
+## 손잡이 · 숟가락이 한쪽에 있어도 몸통 가운데가 칸 가운데에 온다 (E67). 칸보다 작은 몸통은 세로로도.
+func test_the_main_part_sits_in_the_middle_of_the_cell() -> void:
+	var theme: BoardTheme = _theme()
+	for character: CharacterData in _roster().characters:
+		var look: GradeLook = theme.grade_look(character.grade)
+		var skin: CharacterSkin = character.load_skin()
+		assert_true(skin.core.has_area(), "%s core" % character.id)
+		var fit: float = skin.fit_scale(theme.cell_size, theme.actor_foot, look)
+		var moved: Vector2 = skin.centering(theme.cell_size, theme.actor_foot, look)
+		assert_near(skin.core.get_center().x * fit + moved.x, 0.0)
+		if skin.core.size.y * fit <= theme.cell_size:
+			var middle: float = theme.actor_foot + skin.core.get_center().y * fit + moved.y
+			assert_true(absf(middle + theme.cell_size * 0.5) <= 5.0, "%s is %.1f away from the middle" % [character.id, middle + theme.cell_size * 0.5])
 
 
 # --- 이펙트 --------------------------------------------------------------------
