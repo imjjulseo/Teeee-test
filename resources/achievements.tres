@@ -22,7 +22,7 @@ goals = PackedInt32Array(4, 26, 28)
 [sub_resource type="Resource" id="Chain_marathon"]
 script = ExtResource("3_chain")
 character_id = &"marathon"
-texts = PackedStringArray("한 판에 깃발 53번 통과", "한 판에 깃발 57번 통과", "한 판에 깃발 62번 통과")
+texts = PackedStringArray("한 판에 테이블 53번 서빙", "한 판에 테이블 57번 서빙", "한 판에 테이블 62번 서빙")
 metrics = PackedStringArray("marathon_flags", "marathon_flags", "marathon_flags")
 goals = PackedInt32Array(53, 57, 62)
 
@@ -169,7 +169,7 @@ goals = PackedInt32Array(8, 6000, 6700)
 [sub_resource type="Resource" id="Chain_runner"]
 script = ExtResource("3_chain")
 character_id = &"runner"
-texts = PackedStringArray("한 판에 티타임 중 매치 15회", "티타임 한 번에 매치 6회", "한 판에 티타임 중 매치 23회")
+texts = PackedStringArray("한 판에 쉬는 시간 중 매치 15회", "쉬는 시간 한 번에 매치 6회", "한 판에 쉬는 시간 중 매치 23회")
 metrics = PackedStringArray("runner_matches", "runner_matches_once", "runner_matches")
 goals = PackedInt32Array(15, 6, 23)
 

@@ -3,9 +3,9 @@ import sys,re,os,io
 from anim import *
 from PIL import Image
 import numpy as np
-RT=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../..'))+'/'
+RT=os.environ.get('GAME_ROOT') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../..'))+'/'
 W_,H_=int(VB[2]*SC),int(VB[3]*SC); FX,FY=(100-VB[0])*SC,(200-VB[1])*SC
-CORE={'wall':(0,4),'sewer':(0,4),'alchemist':(0,10),'navigator':(0,2),'artisan':(0,6),'retro':(0,0)}
+CORE={'wall':(0,4),'sewer':(0,4),'alchemist':(0,10),'navigator':(0,2),'artisan':(0,6),'retro':(0,0),'runner':(0,4),'marathon':(0,4)}
 def save(im,p):
     best=None
     for kw in(dict(lossless=True,quality=100),dict(quality=90,alpha_quality=95)):

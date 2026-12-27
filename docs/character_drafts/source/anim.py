@@ -162,7 +162,68 @@ def alchemist(m,i,n):
         a=clamp((u-.14-j*.05)/.55)
         if 0<a<1: ang=(-150+j*30)*pi/180; e+=G(bean(c),100+cos(ang)*150*a,6+sin(ang)*190*a+110*a*a,.95,r=(j-2)*140*a,op=1-clamp((a-.7)/.3))
     return e+squash(s,kf(u,[(0,0),(.1,.07),(.25,-.03),(.6,-.02),(.78,.04),(1,0)]))
-WHO=dict(navigator=navigator,artisan=artisan,wall=wall,sewer=sewer,retro=retro,alchemist=alchemist)
+# ---- 음료 자판기 ----
+CAN=['#ffc93c','#ef4458','#4487f5','#58bd5b','#ffc93c','#ef4458','#4487f5','#58bd5b','#ffc93c']
+def can(c): return R(-13,-19,26,38,7,c,6)+r_(-10,-16,20,5,2,'#e9eef8')+r_(-10,11,20,5,2,'#e9eef8')+r_(-7,-7,6,14,3,'#ffffff88')
+def vend(lit=(1,)*9,press=-1,flap=0,out=0,shut=0,hop=0,shake=0):
+    g=r_(0,0,200,200,0,'#ef4f5f')+r_(0,184,200,24,0,'#b8303f')
+    g+=R(16,60,116,86,10,'#dff4ff',6)
+    for i in range(9):
+        x=28+(i%3)*33; y=63+(i//3)*28; g+=r_(x-3,y+22,32,4,2,'#a9c4d8')+R(x,y,24,22,5,CAN[i],4.5)+r_(x+5,y+7,14,5,2,'#ffffffaa')
+        if lit[i]>0: g+=f'<rect x="{x-4}" y="{y-4}" width="32" height="30" rx="8" fill="#ffffff" opacity="{lit[i]*.62:.2f}"/>'
+    g+=R(142,62,42,28,8,O,0)+L('M157,69 V83 M169,69 V83','#7df0a0',6)
+    for i in range(4): g+=E(153+(i%2)*20,106+(i//2)*20,7 if i!=press else 8.5,7 if i!=press else 8.5,'#fff1c9' if i!=press else '#7df0a0',4)
+    g+=R(16,156,168,24,9,O,0)
+    if out>0: g+=clip('<rect x="16" y="150" width="168" height="34" rx="9"/>',G(can('#4487f5'),30+out*56,168,.62,r=90+out*260))
+    g+=G(r_(20,159,160,18,6,'#7a3a55')+r_(26,162,148,5,2,'#a85a74'),0,0,f'1,{1-.82*flap:.3f}',ox=100,oy=159)
+    s=box(4,8,192,188,26,'#ef4f5f',g)
+    h=r_(0,0,200,60,0,C)+r_(0,42,200,12,0,CS)+eye2(100,31,36,.95,shut)
+    s+=G(clip('<path d="M4,52 V30 Q4,4 30,4 H170 Q196,4 196,30 V52Z"/>',h)+P('M4,52 V30 Q4,4 30,4 H170 Q196,4 196,30 V52Z','none',8),0,-hop)
+    return G(s,shake) if shake else s
+def runner(m,i,n):
+    if m=='idle': u=i/(n-1); return squash(vend([max(0,1-abs(u*12-1.5-(k%3)-(k//3)*1.2)) for k in range(9)],shut=i==n-1),.016*ss(u))
+    u=i/(n-1)
+    if m=='match': return squash(vend([1 if k==4 and u<.4 else 0 for k in range(9)],press=1 if .08<u<.4 else -1,flap=kf(u,[(0,0),(.35,0),(.5,1),(.8,1),(1,0)]),out=clamp((u-.3)/.4) if u<.95 else 0,hop=kf(u,[(0,0),(.25,14),(.5,-2),(.7,3),(1,0)])),kf(u,[(0,0),(.12,-.05),(.45,.09),(.7,-.03),(1,0)]))
+    w=kf(u,[(0,0),(.1,1),(.5,1),(.62,0),(1,0)])
+    s=vend([sin(clamp((u-.04-k*.045)/.3)*pi) for k in range(9)],press=int(u*24)%4 if u<.55 else -1,flap=w,hop=kf(u,[(0,0),(.12,10),(.5,7),(.64,-3),(1,0)]),shake=2.4*w*sin(u*62))
+    e=''
+    for k in range(9):
+        a=clamp((u-.10-k*.04)/.16); q=1-(1-a)**3; z=clamp((u-.82)/.16)
+        if a>0 and z<1:
+            an=(-180+k*22.5)*pi/180; e+=G(can(CAN[k]),100+cos(an)*142*q*(1-z*.6),96+sin(an)*(132*q)*(1-z*.6),(.3+.72*q)*(1-.7*z)*(1+.16*sin(clamp((u-.55-k*.02)/.12)*pi)),r=(k-4)*7*q,op=1-z)
+    return e+squash(s,kf(u,[(0,0),(.08,.07),(.2,-.04),(.5,-.02),(.64,.06),(.8,-.02),(1,0)]))
+# ---- 서빙 로봇 ----
+MINT,MINTD='#4fc3b8','#2f8f8a'
+def omu(steam=None):
+    s=E(0,16,54,11,'#ffffff',6)+P('M-41,14 Q-40,-26 0,-28 Q40,-26 41,14 Q0,22 -41,14Z','#ffc93c',6)+p_('M-37,10 Q0,14 37,2 Q38,8 37,12 Q0,19 -37,12Z','#e8a71c')
+    return s+L('M-20,-4 q8,-14 16,-2 t16,-3','#ef4458',7)
+def face(look=0,shut=0,happy=0,ding=0):
+    c='#8ff3ff'; g=R(22,20,156,48,20,'#26314f',0)
+    if happy>.5: g+=L('M60,49 q10,-14 20,0 M120,49 q10,-14 20,0',c,7)
+    elif shut: g+=L('M61,45 h18 M121,45 h18',c,6)
+    else: g+=E(70+look,44,9.5,12.5,c)+E(130+look,44,9.5,12.5,c)
+    return g+E(42,54,7,4.5,'#ff8fa8')+E(158,54,7,4.5,'#ff8fa8')
+def bell(r=0): return G(E(0,2,20,5,MINTD,6)+P('M-16,0 Q-16,-17 0,-17 Q16,-17 16,0Z','#ffd257',6)+E(0,-20,4.5,4.5,'#ffd257',4),100,2,1,r=r)
+def robot(t=0,food=0,foodup=0,look=0,shut=0,happy=0,ring=0,tilt=0,fop=1,st=''):
+    s=G(bell(12*sin(ring*30)*(1 if ring else 0)),0,0)
+    s+=r_(14,76,172,92,0,'#cfe9e6')+r_(14,76,172,20,0,'#a9d3cf')+R(10,72,16,90,6,MINT,6)+R(174,72,16,90,6,MINT,6)+st
+    f=G(omu(),100,128-foodup,1+food*.12,op=fop)
+    s+=box(4,4,192,78,26,C,r_(0,72,200,12,0,CS)+face(look,shut,happy))
+    s+=(f if foodup<=30 else '')
+    for x in(50,150): s+=E(x,183,15,14,'#3a3550',6)+L(f'M{x},184 l{6*cos(t*2*pi):.1f},{6*sin(t*2*pi):.1f}','#cfd6e4',4)
+    s+=R(16,141,168,12,6,'#e9eef8',6)+box(4,150,192,30,12,MINT,r_(0,169,200,14,0,MINTD)+E(100,162,5,5,'#ffd257'))
+    return f'<g transform="rotate({tilt:.2f} 100 196)">'+s+'</g>'+(f if foodup>30 else '')
+def marathon(m,i,n):
+    if m=='idle': u=i/(n-1); return squash(robot(u*.5,look=7*sin(u*2*pi),shut=i==n-1),.014*ss(u))
+    u=i/(n-1)
+    if m=='match':
+        st=''.join(puff(56+j*44,112-46*clamp((u-.15-j*.06)/.5),.3+.35*u,sin(clamp((u-.15-j*.06)/.5)*pi)) for j in range(3) if 0<(u-.15-j*.06)/.5<1)
+        return squash(robot(u,food=sin(clamp((u-.1)/.5)*pi)*1.2,foodup=kf(u,[(0,0),(.1,-3),(.35,20),(.6,-2),(.75,3),(1,0)]),ring=clamp((u-.15)/.6)*(1-clamp((u-.8)/.1)),happy=1 if .15<u<.8 else 0,st=st),kf(u,[(0,0),(.12,.06),(.35,-.05),(.6,.06),(.8,-.02),(1,0)]))
+    up=kf(u,[(0,0),(.12,-4),(.36,176),(.70,170),(.84,190),(1,190)]); back=u>.86
+    s=robot(u*3,food=1.6*clamp((up-20)/100),foodup=kf(u,[(0,0),(.86,-60),(.95,4),(1,0)]) if back else up,fop=clamp((u-.86)/.05) if back else 1-clamp((u-.74)/.10),ring=clamp((u-.05)/.6)*(1-clamp((u-.66)/.05)),happy=1 if .12<u<.86 else 0,tilt=kf(u,[(0,0),(.1,-6),(.3,7),(.5,-4),(.7,3),(.85,0),(1,0)]))
+    e=''.join(spark(100+x,-34+y,.55*sin(clamp((u-.3-d)/.34)*pi)) for x,y,d in((-86,10,0),(84,-14,.07),(-52,-44,.14),(56,-52,.2)) if 0<(u-.3-d)/.34<1)
+    return squash(s,kf(u,[(0,0),(.1,.09),(.25,-.05),(.4,.05),(.6,-.02),(.9,.03),(1,0)]))+e
+WHO=dict(navigator=navigator,artisan=artisan,wall=wall,sewer=sewer,retro=retro,alchemist=alchemist,runner=runner,marathon=marathon)
 N=dict(idle=16,match=19,ability=37); IDLE_LOOP=dict(navigator=36)
 VB=(-160,-240,520,500); SC=.75
 def frames(id,m):

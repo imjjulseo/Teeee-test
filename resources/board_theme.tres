@@ -15,6 +15,9 @@
 [ext_resource type="Texture2D" path="res://assets/ui/chest_closed.png" id="art_chest_closed"]
 [ext_resource type="Texture2D" path="res://assets/ui/chest_open.png" id="art_chest_open"]
 [ext_resource type="Script" path="res://scripts/theme/grade_look.gd" id="grade_look"]
+[ext_resource type="Texture2D" path="res://assets/ui/marks/table_wait.png" id="art_table_wait"]
+[ext_resource type="Texture2D" path="res://assets/ui/marks/table_ready.png" id="art_table_ready"]
+[ext_resource type="Texture2D" path="res://assets/ui/marks/table_next.png" id="art_table_next"]
 
 [sub_resource type="Resource" id="look_basic"]
 script = ExtResource("grade_look")
@@ -141,6 +144,11 @@ recipe_card_margins = Vector4(20, 76, 20, 20)
 recipe_card_colors = PackedColorArray(0.905882, 0.635294, 0.0352941, 1, 0.937255, 0.160784, 0.262745, 1, 0.141176, 0.423529, 0.960784, 1, 0.215686, 0.603922, 0.262745, 1)
 grade_looks = Array[ExtResource("grade_look")]([SubResource("look_basic"), SubResource("look_rare"), SubResource("look_epic"), SubResource("look_legendary"), SubResource("look_mythic"), SubResource("look_hidden")])
 player_texture = ExtResource("art_player_slot")
+mark_textures = Dictionary[int, Texture2D]({
+0: ExtResource("art_table_wait"),
+1: ExtResource("art_table_ready"),
+2: ExtResource("art_table_next")
+})
 coin_texture = ExtResource("art_coin")
 float_time_color = Color(0.215686, 0.603922, 0.262745, 1)
 float_recipe_color = Color(1, 1, 1, 1)

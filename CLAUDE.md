@@ -42,7 +42,7 @@ tools/                     # 개발 도구 (build_ui_theme.gd: 토큰 → ui_the
 tests/                     # 로직 단위 테스트. test_*.gd의 test_* 메서드를 자동 실행 (하위 폴더 제외)
 tests/framework/           # 테스트 기반(test_case.gd), 스크립트 오류 감지 로거
 tests/smoke/               # 실제 창 스모크 테스트 (run_smoke.ps1)
-docs/                      # 기획서 (docs/archive/ = 이전 판 보관, docs/character_drafts/ = 캐릭터 점검표 · 시안 · 직접 그린 그림의 SVG 원본, 그 안의 source/ = 직접 그린 캐릭터 6명의 움직임 시트를 만드는 스크립트)
+docs/                      # 기획서 (docs/archive/ = 이전 판 보관, docs/character_drafts/ = 캐릭터 점검표 · 시안 · 직접 그린 그림의 SVG 원본, 그 안의 source/ = 직접 그린 캐릭터 8명의 움직임 시트를 만드는 스크립트)
 .github/workflows/         # CI 초안 (헤드리스 단위 테스트)
 ```
 

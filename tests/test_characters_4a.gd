@@ -203,7 +203,7 @@ func test_marathon_flag_needs_a_match_first_then_gives_time() -> void:
 	assert_eq(marathon.target, 0)
 	session.request_move(Vector2i.RIGHT)
 	marathon.on_match(session, 0, [] as Array[Vector2i])  # 매치했다
-	assert_eq(marathon.status_text(), "깃발 ↖ 준비 / +2초")
+	assert_eq(marathon.status_text(), "테이블 ↖ 준비 / +2초")
 	session.request_move(Vector2i.LEFT)
 	assert_eq(gained, [2.0] as Array[float], "+2 s")
 	assert_eq(marathon.target, 1, "next corner")

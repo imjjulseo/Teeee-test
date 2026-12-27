@@ -368,7 +368,7 @@ func test_runner_stops_time_grows_seeds_and_ends_after_9_moves() -> void:
 	assert_eq(runner.status_pips(), Vector2i(1, 9), "moves left as pips")
 	session.request_move(Vector2i.LEFT)
 	assert_false(runner.active, "9 moves → ends")
-	assert_eq(announced, ["티타임 끝"] as Array[String])
+	assert_eq(announced, ["쉬는 시간 끝"] as Array[String])
 	assert_near(session.remaining_time(), remaining, 1e-9)
 
 

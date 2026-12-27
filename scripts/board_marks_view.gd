@@ -60,6 +60,8 @@ func _draw() -> void:
 		var rect: Rect2 = Rect2(Vector2(mark.rect.position) * step,
 			Vector2(mark.rect.size) * step - Vector2.ONE * theme_data.cell_gap)
 		var art: Texture2D = theme_data.mark_art(mark.kind) if mark.kind != BoardMark.Kind.PATH else null
+		if mark.kind == BoardMark.Kind.FLAG_READY:  # HTML wpPulse: 빛 .7 → .35 → .7
+			_draw_glow(rect, Color(theme_data.mark_flag_ready_color, 0.7 * (1.0 if reduce_motion else _pulse(1.0, 0.5))), 0.03, 0.15)
 		if art != null:
 			_draw_art(art, rect, mark.direction if mark.kind == BoardMark.Kind.ARROW else Vector2i.RIGHT)
 			continue
@@ -69,8 +71,6 @@ func _draw() -> void:
 			BoardMark.Kind.FLAG:
 				draw_rect(rect.grow(-theme_data.mark_line_width / 2.0), theme_data.mark_flag_color, false, theme_data.mark_line_width)
 			BoardMark.Kind.FLAG_READY:
-				var glow: float = 1.0 if reduce_motion else _pulse(1.0, 0.5)  # HTML wpPulse: 빛 .7 → .35 → .7
-				_draw_glow(rect, Color(theme_data.mark_flag_ready_color, 0.7 * glow), 0.03, 0.15)
 				draw_rect(rect.grow(-theme_data.mark_line_width / 2.0), theme_data.mark_flag_ready_color, false, theme_data.mark_line_width * 1.5)
 				_draw_pennant(rect, theme_data.mark_flag_ready_color)
 			BoardMark.Kind.FLAG_NEXT:

@@ -576,7 +576,7 @@ lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_64")])
 
 [sub_resource type="Resource" id="Lesson_68"]
 script = ExtResource("4_lesson")
-text = "빛나는 깃발 칸으로 가 보세요"
+text = "빛나는 테이블로 요리를 가져다주세요"
 goal = &"marathon_flags"
 activate = true
 practice_rows = null
@@ -584,7 +584,7 @@ practice_marks = null
 
 [sub_resource type="Resource" id="Lesson_68b"]
 script = ExtResource("4_lesson")
-text = "매치하면 활성화되고, 그 칸을 밟으면 +2초"
+text = "매치하면 요리가 준비되고, 테이블에 가져다주면 +2초"
 goal = &"marathon_flags"
 hint = 1
 practice_rows = null
@@ -594,7 +594,7 @@ practice_marks = null
 script = ExtResource("3_moment")
 event = &"marathon_flags"
 holes = PackedStringArray("time")
-text = "깃발을 밟아 +2초를 얻었어요!"
+text = "요리를 가져다주고 +2초를 얻었어요!"
 
 [sub_resource type="Resource" id="Tutorial_marathon_69"]
 script = ExtResource("2_tutorial")
