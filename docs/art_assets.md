@@ -1,7 +1,7 @@
 # 디자인 이미지 넣기
 
 모든 이미지 자리는 **비어 있으면 지금 그림(색·도형·글자)을 그대로 쓴다.** 이미지를 넣으면 그 자리만 바뀐다 (코드 수정 없음).
-형식은 **PNG가 기본**(한 장 이미지, 투명 배경 가능). 애니메이션 시트는 아직 받지 않는다.
+형식은 **PNG가 기본**(한 장 이미지, 투명 배경 가능). 움직이는 그림은 캐릭터만 받는다 (2장, 시트 한 장).
 크기는 기준 해상도 **1080×1920**에서 1:1이다 (E31).
 
 ## 0. 공통 순서
@@ -34,21 +34,37 @@
 
 **블록 이미지와 능력**: 이미지에 색이 칠해져 있으므로, 능력이 블록 색을 바꾸는 동안(색약 "뒤섞임", 뱀파이어 "피의 시간",
 레트로 "흑백")에는 **모든 블록이 원래 그림(색 + 문양)으로** 그려지고 효과가 끝나면 이미지로 돌아온다.
-(능력별 이미지가 필요하면 따로 자리를 만든다.)
+지금은 캐릭터 모습(2장)이 있는 판이라 이 규칙 대신 캐릭터의 `gray_blocks` · `alias_blocks` 이미지가 나온다. `block_textures`는 메뉴의 퍼즐 카드 · 족보 점에 쓴다.
 
-## 2. 캐릭터 — `resources/characters/<id>.tres` 의 `portrait` · `icon`
+## 2. 캐릭터
 
-`icon`은 캐릭터 얼굴 그림(투명 배경 정사각형 160px, 지금 11명). 게임 화면 캐릭터 줄과, `portrait`가 없는 캐릭터의 블록(캐릭터 색 칸 위에 얹힘)에 쓰인다. 비어 있으면 이름 첫 글자. 얼굴이 없는 캐릭터 목록은 `docs/figma_missing_screens.md`.
+### 2.1 움직이는 모습 — `resources/skins/<id>.tres` (CharacterSkin, E65)
 
-캐릭터마다 한 장 (정사각형 권장). 판 위 플레이어, 게임 화면 캐릭터 줄 아이콘, 아래 줄 블록, 메인 시작 칸, 캐릭터 정보, 뽑기 결과 카드, 상점 카드에 쓰인다 (블록 그림은 `CharacterBlockView` 하나).
+그림은 `assets/characters/<id>/`에 있고, 스킨 리소스가 묶는다. 스킨(코스튬)을 더할 때도 이 폴더와 리소스를 한 벌 더 만들면 된다.
+
+| 칸 | 넣을 이미지 | 비고 |
+|---|---|---|
+| `idle` · `match_anim` · `ability` | 움직임 시트 (SpriteAnim: 이미지 + 프레임 수 + fps + 한 칸 크기 또는 `regions`) | 좌표는 칸 px(96), 원점은 발(칸 아래 가운데). `idle`은 왕복 |
+| `idle_left` · `match_left` · `ability_left` | 왼쪽을 볼 때 (글씨가 뒤집히면 안 되는 캐릭터만) | 비면 오른쪽 시트를 뒤집음 |
+| `body` | 평소 모습이 차지하는 범위 | 등급별 크기 한도(`BoardTheme.grade_looks`)에 맞춰 줄이는 기준. 기본·희귀는 칸 안, 신화는 양옆 30px · 위 70px까지 |
+| `blocks` | 재료 블록 4장 (색 ID 순서: 노랑 · 빨강 · 파랑 · 초록, 문양까지 그린 완성 이미지) | 정사각형 |
+| `gray_blocks` / `alias_blocks` | 흑백 4장 / (원래 색, 보이는 색) → 이미지 | 추억의 도시락 / 반반 훠궈 · 불닭 불사조 |
+| `dish` | 족보를 완성하면 나오는 요리 | |
+| `effect` | 판 위 이펙트 (`scripts/effects/`의 하위 클래스) | 조각 그림은 `assets/effects/kitchen_bits.webp` 한 장 |
+
+### 2.2 얼굴 — `resources/characters/<id>.tres` 의 `portrait` · `icon`
+
+`portrait`는 32명 모두 들어 있다 (`assets/characters/<id>/portrait.webp`). `icon`은 게임 화면 캐릭터 줄에만 다른 그림을 쓰고 싶을 때 넣고, 비어 있으면 portrait. 둘 다 없으면 이름 첫 글자.
+
+캐릭터마다 한 장 (정사각형 권장). 게임 화면 캐릭터 줄 아이콘, 아래 줄 블록, 메인 시작 칸, 캐릭터 정보, 뽑기 결과 카드, 상점 카드에 쓰인다 (블록 그림은 `CharacterBlockView` 하나).
 이미지가 있으면 채움색 대신 이미지, 테두리(등급 색 등)는 그대로. 얻기 전 히든 캐릭터는 계속 가려진다.
-id는 기획서 5.2장 표 (`clock` = 시계공 등).
+id는 기획서 5.2장 표 (`clock` = 전자레인지 등).
 
 ## 3. 화면 공통 — `resources/ui_assets.tres`
 
 | 칸 | 쓰이는 곳 |
 |---|---|
-| `logo` | 인트로 로고 (900×390 영역, 비율 유지). 비면 색 칸 + "Flipover" 글자 |
+| `logo` | 인트로 로고 (900×390 영역, 비율 유지). 비면 색 칸 + "Slide Dish" 글자 |
 | `coin_icon` / `diamond_icon` | 위 줄 지갑, 게임 HUD의 코인 — "●" "◆" 글자 대신 (글자 크기 정사각형) |
 | `shop_icon` · `characters_icon` · `achievements_icon` · `puzzle_icon` | 아래 줄 버튼 그림 (글자는 아래에 그대로) |
 | `options_icon` | 위 줄의 설정 톱니바퀴 (66×66, 비면 코드로 그린 톱니바퀴) |
@@ -84,7 +100,7 @@ id는 기획서 5.2장 표 (`clock` = 시계공 등).
 | 효과음 | `scenes/sfx_player.tscn` → `sounds`에 ID별 오디오 |
 | 폰트 | `resources/ui_theme_spec.tres`의 Default Font → 테마 다시 만들기 (`assets/fonts/README.md`) |
 | 화면 색 | `resources/design_tokens.tres` → 테마 다시 만들기 |
-| 앱 아이콘 | `icon.svg` 교체, 또는 `export_presets.cfg`(에디터 프로젝트 → 내보내기)의 Android·iOS 아이콘 칸 |
+| 앱 아이콘 | `assets/ui/app_icon.png`(프로젝트 · 웹) · `app_icon_192.png`(Android) · `app_icon_fg_432.png` + `app_icon_bg_432.png`(Android 적응형). iOS는 `export_presets.cfg`의 아이콘 칸이 비어 있음. `icon.svg`는 테스트용 더미 |
 
 매치 파편은 지금 이미지 자리가 없다: `BurstEffect`가 HTML 파편을 코드로 그린다 (E32).
 

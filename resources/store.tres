@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="StoreConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/logic/store_config.gd" id="1_store"]
+[ext_resource type="Script" path="res://scripts/logic/currency_pack.gd" id="2_pack"]
+
+[sub_resource type="Resource" id="Pack_diamond_80"]
+script = ExtResource("2_pack")
+id = &"diamond_80"
+amount = 80
+price = 1500
+
+[sub_resource type="Resource" id="Pack_diamond_250"]
+script = ExtResource("2_pack")
+id = &"diamond_250"
+amount = 250
+price = 4400
+
+[sub_resource type="Resource" id="Pack_diamond_600"]
+script = ExtResource("2_pack")
+id = &"diamond_600"
+amount = 600
+price = 9900
+
+[sub_resource type="Resource" id="Pack_diamond_1300"]
+script = ExtResource("2_pack")
+id = &"diamond_1300"
+amount = 1300
+price = 19900
+
+[sub_resource type="Resource" id="Pack_coin_500"]
+script = ExtResource("2_pack")
+id = &"coin_500"
+amount = 500
+price = 40
+
+[sub_resource type="Resource" id="Pack_coin_1500"]
+script = ExtResource("2_pack")
+id = &"coin_1500"
+amount = 1500
+price = 110
+
+[sub_resource type="Resource" id="Pack_coin_5000"]
+script = ExtResource("2_pack")
+id = &"coin_5000"
+amount = 5000
+price = 340
+
+[resource]
+script = ExtResource("1_store")
+diamond_packs = Array[ExtResource("2_pack")]([SubResource("Pack_diamond_80"), SubResource("Pack_diamond_250"), SubResource("Pack_diamond_600"), SubResource("Pack_diamond_1300")])
+coin_packs = Array[ExtResource("2_pack")]([SubResource("Pack_coin_500"), SubResource("Pack_coin_1500"), SubResource("Pack_coin_5000")])

@@ -1,6 +1,6 @@
 extends "res://tests/smoke/smoke_base.gd"
 ## 5d 업적 (기획서 8.6 · 8.7장). 모드:
-## - result : 9판 해 둔 저장으로 정원사 한 판 → 결과 보상 목록에 "업적 단골 I"(달성)·"업적 정원사 입문"(받기 대기)
+## - result : 9판 해 둔 저장으로 정원사 한 판 → 결과 보상 목록에 "업적 단골 I"(달성)·"업적 밥솥 입문"(받기 대기)
 ##            → 메뉴(업적 버튼 빨간 점) → 업적 실제 클릭 → 공통 업적 6장(보상 없이 기록, 단골 II 10 / 100), 히든 3장 → 캐릭터 탭 → [받기] 실제 클릭 → ● 50 → 메인
 ## - hidden : 달성한 히든 업적 줄 실제 클릭 → 획득 카드(내용·아래 줄을 가림) → 확인 → 목록, 캐릭터 해금 (E63)
 ## - sheet  : 캐릭터 탭 — 정원사(입문 달성 · 숙련 진행 · 극한 잠김), 업적 없는 캐릭터·히든 등급은 없음, 미보유 표시
@@ -62,7 +62,7 @@ func _tick_result() -> void:
 				var names: PackedStringArray = PackedStringArray()
 				for line: PackedStringArray in result.shown_rewards():
 					names.append(line[0])
-				expect(names.has("업적 정원사 입문") and names.has("업적 단골 I"), "achievements in the reward list (%s)" % [names])
+				expect(names.has("업적 밥솥 입문") and names.has("업적 단골 I"), "achievements in the reward list (%s)" % [names])
 				_result_ready_coins = ProgressStore.new().coins
 				next_step()
 			elif step_time > 6.0:

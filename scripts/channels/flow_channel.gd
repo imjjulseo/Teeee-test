@@ -19,9 +19,11 @@ signal exp_boost_applied(bonus: RunRewards.Result, charges_left: int)
 ## RESULT 진입 시 이번 판에 달성한 업적 [이름, 보상] (rewards_ready 다음, 없으면 빈 목록).
 signal achievements_ready(lines: Array[PackedStringArray])
 ## REVIVE 진입 시 부활 제안: 점수, 비용(다이아), 가진 다이아, 부활하면 남는 시간.
-signal revive_offered(score: int, cost: int, diamonds: int, seconds: float)
+signal revive_offered(score: int, cost: int, diamonds: int, seconds: float, ads_ready: bool)
 ## REVIVE 동안 매 프레임: 남은 결정 시간 비율 (1 → 0).
 signal revive_countdown(ratio: float)
+## 부활 광고를 연다. seconds = 끝까지 본 것으로 치는 시간.
+signal revive_ad_started(seconds: float)
 ## 게임 화면 시작 시 옵션의 효과 줄이기 (흔들림·파편·떠오르는 숫자 끔).
 signal reduce_motion_ready(enabled: bool)
 ## 일시정지에서 메뉴로 나가기로 판을 포기함 (점수 미반영).

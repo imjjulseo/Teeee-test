@@ -263,7 +263,7 @@ func _on_reduce_motion_ready(enabled: bool) -> void:
 
 
 ## 캐릭터 족보를 완성해 능력이 발동했다. 판의 다른 변화가 먼저 반영되게 프레임 끝에 튼다.
-func _on_ability_triggered(_triggered: CharacterData, _message: String) -> void:
+func _on_ability_triggered(_message: String) -> void:
 	_play_ability.call_deferred()
 
 

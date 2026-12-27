@@ -82,7 +82,7 @@ func test_zeus_absorbs_yellow_stops_time_and_strikes_recipes_in_order() -> void:
 	var messages: Array[String] = []
 	session.ability_triggered.connect(func(m: String) -> void: messages.append(m))
 	_trigger(session)
-	assert_eq(messages, ["낙뢰: 노랑 %d개 흡수" % yellow] as Array[String])
+	assert_eq(messages, ["전기구이: 노랑 %d개 흡수" % yellow] as Array[String])
 	assert_eq(session.board.count_color_blocks(0), 0, "all yellow absorbed")
 	assert_eq(zeus.strikes_left, yellow * 2, "two strikes per absorbed yellow (1128j)")
 	assert_false(session.request_move(Vector2i.UP), "no input during the strikes")
@@ -110,7 +110,7 @@ func test_zeus_without_yellow_ends_quickly() -> void:
 	var messages: Array[String] = []
 	session.ability_triggered.connect(func(m: String) -> void: messages.append(m))
 	_trigger(session)
-	assert_eq(messages, ["낙뢰: 노랑이 없어요"] as Array[String])
+	assert_eq(messages, ["전기구이: 노랑이 없어요"] as Array[String])
 	_run(session, 0.65)
 	assert_false((session.ability as ZeusAbility).active)
 
@@ -343,14 +343,14 @@ func test_arson_long_press_puts_out_half_the_fire() -> void:
 	var announced: Array[String] = []
 	session.ability_announced.connect(func(t: String) -> void: announced.append(t))
 	session.long_press()
-	assert_eq(announced.back(), "물방울 0/2")
+	assert_eq(announced.back(), "육수 0/2")
 	arson.water = 4
 	session.long_press()
 	assert_eq(announced.back(), "불이 1칸뿐")
 	_paint(session.board, [Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2), Vector2i(0, 3)] as Array[Vector2i], 1)
 	var fires: int = session.board.count_color_blocks(1)
 	session.long_press()
-	assert_eq(announced.back(), "소화 %d칸" % (fires / 2), "half put out")
+	assert_eq(announced.back(), "육수로 불 %d칸 꺼짐" % (fires / 2), "half put out")
 	assert_eq(arson.water, 2)
 	assert_eq(session.board.count_color_blocks(1), fires - fires / 2)
 
@@ -441,7 +441,7 @@ func test_pachy_dash_into_a_match_is_a_headbutt() -> void:
 	session.request_move(Vector2i.RIGHT)
 	_run(session, 0.18 + 0.25 + 0.2 + 0.01)
 	assert_eq(session.match_count, 1)
-	assert_eq(bonuses, [[80, "박치기 2칸!"]], "20 × 2²")
+	assert_eq(bonuses, [[80, "쿵덕 2칸!"]], "20 × 2²")
 	assert_false((session.ability as PachyAbility).dashing, "stops after the headbutt")
 	assert_eq((session.ability as PachyAbility).headbutt_points(9), 500, "capped at 5 cells")
 

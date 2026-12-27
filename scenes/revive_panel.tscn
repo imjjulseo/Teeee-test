@@ -137,11 +137,20 @@ theme_type_variation = &"RecordCaptionLabel"
 theme_override_font_sizes/font_size = 43
 text = "보유 다이아 0"
 
+[node name="AdReviveButton" type="Button" parent="Center/Card/Inner/Box"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,186)
+theme_type_variation = &"HotButton"
+theme_override_font_sizes/font_size = 60
+text = "광고 보고 부활 +10초"
+focus_mode = 0
+
 [node name="ReviveButton" type="Button" parent="Center/Card/Inner/Box"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0,202)
-theme_type_variation = &"HotButton"
+custom_minimum_size = Vector2(0,186)
+theme_type_variation = &"SkyButton"
 theme_override_font_sizes/font_size = 60
 text = "◆ 20  부활 +10초"
 focus_mode = 0
@@ -156,4 +165,5 @@ text = "끝내기"
 focus_mode = 0
 
 [connection signal="pressed" from="Center/Card/Inner/Box/ReviveButton" to="." method="_on_revive_button_pressed"]
+[connection signal="pressed" from="Center/Card/Inner/Box/AdReviveButton" to="." method="_on_ad_revive_button_pressed"]
 [connection signal="pressed" from="Center/Card/Inner/Box/EndButton" to="." method="_on_end_button_pressed"]

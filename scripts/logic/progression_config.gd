@@ -69,6 +69,10 @@ func boost_interval() -> int:
 ## 뽑기·다이아 상점·선택권 합성 수치 (레벨 보상 문구에도 쓴다). 비어 있으면 기본값.
 @export var gacha: GachaConfig
 
+@export_group("Store")
+## 충전(다이아 · 코인 묶음)과 부활 광고 수치 (E66). 비어 있으면 파는 묶음이 없다.
+@export var store: StoreConfig
+
 
 ## level에서 다음 레벨까지 필요한 경험치 (직선 → curve_from_level부터 포물선, 내림).
 func exp_to_next(level: int) -> int:
@@ -177,6 +181,7 @@ static func ensure_valid(config: ProgressionConfig) -> ProgressionConfig:
 		push_error("ProgressionConfig: invalid settings, using defaults instead: %s" % ", ".join(config.validate()))
 		valid = ProgressionConfig.new()
 	valid.gacha = GachaConfig.ensure_valid(valid.gacha) if valid.gacha != null else GachaConfig.new()
+	valid.store = StoreConfig.ensure_valid(valid.store) if valid.store != null else StoreConfig.new()
 	return valid
 
 

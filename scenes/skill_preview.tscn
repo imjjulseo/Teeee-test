@@ -5,7 +5,6 @@
 [ext_resource type="Resource" path="res://resources/game_config.tres" id="3_config"]
 [ext_resource type="Resource" path="res://resources/board_theme.tres" id="4_theme"]
 [ext_resource type="Script" path="res://scripts/channels/board_channel.gd" id="5_boardch"]
-[ext_resource type="Script" path="res://scripts/channels/hud_channel.gd" id="6_hudch"]
 [ext_resource type="PackedScene" path="res://scenes/board_view.tscn" id="7_board"]
 
 [node name="SkillPreview" type="Control"]
@@ -25,10 +24,6 @@ theme_data = ExtResource("4_theme")
 [node name="BoardChannel" type="Node" parent="."]
 unique_name_in_owner = true
 script = ExtResource("5_boardch")
-
-[node name="HudChannel" type="Node" parent="."]
-unique_name_in_owner = true
-script = ExtResource("6_hudch")
 
 [node name="BoardArea" type="Control" parent="."]
 layout_mode = 1
@@ -55,8 +50,8 @@ side_margin = 0.0
 [connection signal="board_rearranged" from="BoardChannel" to="BoardView" method="_on_board_rearranged"]
 [connection signal="ability_ready" from="BoardChannel" to="BoardView" method="_on_ability_ready"]
 [connection signal="metric_changed" from="BoardChannel" to="BoardView" method="_on_metric_changed"]
-[connection signal="ability_triggered" from="HudChannel" to="BoardView" method="_on_ability_triggered"]
-[connection signal="recipes_updated" from="HudChannel" to="BoardView" method="_on_recipes_updated"]
+[connection signal="ability_triggered" from="BoardChannel" to="BoardView" method="_on_ability_triggered"]
+[connection signal="recipes_updated" from="BoardChannel" to="BoardView" method="_on_recipes_updated"]
 [connection signal="cells_changed" from="BoardChannel" to="BoardView" method="_on_cells_changed"]
 [connection signal="marks_changed" from="BoardChannel" to="BoardView" method="_on_marks_changed"]
 [connection signal="cells_blasted" from="BoardChannel" to="BoardView" method="_on_cells_blasted"]

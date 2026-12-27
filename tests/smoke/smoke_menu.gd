@@ -5,6 +5,7 @@ extends "res://tests/smoke/smoke_base.gd"
 ## - swipe : 아래 줄 블록을 실제 터치로 위로 밀면 게임 시작
 ## - tap   : 아래 줄 블록을 그냥 누르면 캐릭터 화면, 다시 누르면 메인, 상점 → 위 줄 레벨 → 뒤로 → 상점
 ## - sheet : 캐릭터 화면 → 장착 → 화살표로 넘김 → 미보유 캐릭터의 튜토리얼 / 체험 → 건너뛰면 캐릭터 화면, 장착은 그대로
+## - preview : 캐릭터 화면의 캐릭터를 실제로 누르면 능력 미리보기가 나오고, 끝나면 돌아온다. 다시 누르면 멈춘다 (E65)
 ## - trial_quit : 체험 판 일시정지 → 메뉴 실제 클릭 → 캐릭터 화면, 플레이 기록 없음
 const Grade = CharacterData.Grade
 const LEVEL: int = 12
@@ -29,6 +30,10 @@ func _setup() -> void:
 			ProgressStore.new().add_ticket(Grade.RARE)
 			ProgressStore.new().unlock(&"gardener")
 			change_scene_to_file("res://scenes/character_select.tscn")
+		"preview":
+			ProgressStore.new().unlock(&"bomber")
+			CharacterStore.new().select(&"bomber")
+			change_scene_to_file("res://scenes/character_select.tscn")
 		"trial_quit":
 			TrialRequest.character_id = &"clock"
 			change_scene_to_file("res://scenes/main.tscn")
@@ -47,8 +52,46 @@ func _tick() -> void:
 			_tick_tap()
 		"sheet":
 			_tick_sheet()
+		"preview":
+			_tick_preview()
 		"trial_quit":
 			_tick_trial_quit()
+
+
+func _tick_preview() -> void:
+	if not in_scene("CharacterSelect", 0.0):
+		return
+	var info: CharacterInfo = (node("%Carousel") as CharacterCarousel).current_page()
+	var preview: SkillPreview = info.preview()
+	match step:
+		0:
+			if step_time > 0.5:
+				expect(info.character.id == &"bomber" and not preview.is_playing(), "the equipped character first")
+				click_control(info.get_node("%PreviewButton"))
+				next_step()
+		1:
+			if step_time > 0.2 and step_time < 0.4:
+				expect(preview.is_playing(), "tapping the character starts its ability")
+			if step_time > 2.0:
+				expect(preview.session() != null and preview.session().stats.moves > 0, "it plays by itself")
+				shot("preview")
+				next_step()
+		2:
+			if not preview.is_playing():
+				expect((info.get_node("%InfoBlock") as CanvasItem).visible, "back to the character")
+				click_control(info.get_node("%PreviewButton"))
+				next_step()
+			elif step_time > 12.0:
+				fail("the preview does not end")
+				finish()
+		3:
+			if step_time > 0.5:
+				click_control(info.get_node("%PreviewButton"))
+				next_step()
+		4:
+			if step_time > 0.5:
+				expect(not preview.is_playing(), "tapping again stops it")
+				finish()
 
 
 func _tick_intro() -> void:

@@ -19,6 +19,9 @@ signal coins_changed(cells: Array[Vector2i])
 signal marks_changed(marks: Array[BoardMark])
 ## 이번 판의 능력 (없으면 null). 이펙트가 남은 시간 · 횟수를 읽기만 한다.
 signal ability_ready(ability: Ability)
+## 능력이 발동했다 · 족보가 진행하거나 완성됐다 (판 위의 능력 움직임과 완성 요리).
+signal ability_triggered(message: String)
+signal recipes_updated(recipes: RecipeSet, outcome: RecipeSet.ClearOutcome)
 ## 업적 지표가 올랐다: 상시형 능력이 일한 순간을 이펙트가 알아본다 (CharacterEffect.cue_metrics).
 signal metric_changed(key: StringName)
 ## 능력이 블록을 터뜨렸다 (폭파범 연쇄).
@@ -43,6 +46,8 @@ func bind(session: GameSession, character: CharacterData) -> void:
 	session.cells_blasted.connect(cells_blasted.emit)
 	session.display_style_changed.connect(display_style_changed.emit)
 	session.board_rearranged.connect(board_rearranged.emit)
+	session.ability_triggered.connect(ability_triggered.emit)
+	session.recipes_updated.connect(recipes_updated.emit)
 	session.metrics.changed.connect(func(key: StringName, _amount: int) -> void: metric_changed.emit(key))
 	character_ready.emit(character)
 	ability_ready.emit(session.ability)

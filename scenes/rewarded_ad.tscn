@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/rewarded_ad.gd" id="1_ad"]
+[ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="2_tokenrect"]
+
+[node name="RewardedAd" type="CanvasLayer"]
+layer = 12
+script = ExtResource("1_ad")
+
+[node name="Background" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_tokenrect")
+token = &"overlay"
+
+[node name="Center" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Box" type="VBoxContainer" parent="Center"]
+custom_minimum_size = Vector2(860, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 40
+
+[node name="Title" type="Label" parent="Center/Box"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 80
+text = "광고 자리"
+horizontal_alignment = 1
+
+[node name="Note" type="Label" parent="Center/Box"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 40
+text = "테스트라 실제 광고는 나오지 않아요"
+horizontal_alignment = 1
+
+[node name="CountLabel" type="Label" parent="Center/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 160)
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 60
+text = "3초 남았어요"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RewardButton" type="Button" parent="Center/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 186)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HotButton"
+theme_override_font_sizes/font_size = 60
+text = "부활하기"
+
+[node name="CloseButton" type="Button" parent="Center/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"SlateButton"
+theme_override_font_sizes/font_size = 48
+text = "그만 보기"
+
+[connection signal="pressed" from="Center/Box/RewardButton" to="." method="_on_reward_button_pressed"]
+[connection signal="pressed" from="Center/Box/CloseButton" to="." method="_on_close_button_pressed"]

@@ -19,7 +19,6 @@ var _outro: float = 0.0
 var _tween: Tween
 
 @onready var _board_channel: BoardChannel = %BoardChannel
-@onready var _hud_channel: HudChannel = %HudChannel
 
 
 func _ready() -> void:
@@ -44,7 +43,6 @@ func play(character: CharacterData) -> void:
 	set_process(true)
 	reduce_motion_ready.emit(OptionsStore.new().reduce_motion)
 	_board_channel.bind(_player.session, character)
-	_hud_channel.bind(_player.session, character)
 	modulate.a = 0.0
 	_fade_to(1.0)
 	started.emit()

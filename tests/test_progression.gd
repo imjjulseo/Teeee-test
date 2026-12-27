@@ -230,7 +230,7 @@ func _flow_with_diamonds(diamonds: int, duration: float = 1.0) -> GameFlow:
 	var config: GameConfig = make_config()
 	config.game_duration = duration
 	var flow: GameFlow = GameFlow.new(config)
-	flow.revive_policy = DiamondRevivePolicy.new(store, 20)
+	flow.revive_policy = PaidRevivePolicy.new(store, 20)
 	flow.start_new_game(_rng())
 	flow.request_move(Vector2i.ZERO)  # 시계 시작
 	return flow
@@ -287,7 +287,7 @@ func test_design_doc_matches_progression() -> void:
 			f, p.curve_base, p.curve_step, f, str(p.curve_square).trim_suffix(".0"), f],
 		"레벨 보상: 선택권 레벨은 선택권, 나머지 레벨은 코인 = 그 레벨까지 필요했던 경험치 × %s" % str(p.level_coin_ratio),
 		"레벨 마일스톤(%s)" % " · ".join(tickets),
-		"부활: 다이아 %d" % p.revive_diamonds,
+		"부활: 광고 보기 또는 다이아 %d" % p.revive_diamonds,
 	]
 	for i: int in p.stages.size():
 		var stage: BoardStage = p.stages[i]

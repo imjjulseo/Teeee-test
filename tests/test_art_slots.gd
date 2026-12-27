@@ -145,7 +145,9 @@ func test_cell_uses_art_only_when_given() -> void:
 func test_character_portrait_slot() -> void:
 	var character: CharacterData = (load("res://resources/character_roster.tres") as CharacterRoster).find(&"clock").duplicate() as CharacterData
 	var portrait: PortraitRect = PortraitRect.new()
-	assert_false(portrait.show_character(character), "no portrait yet")
+	assert_true(portrait.show_character(character), "every character ships with its face (E65)")
+	character.portrait = null
+	assert_false(portrait.show_character(character), "no portrait: the caller draws the letter")
 	character.portrait = _texture()
 	assert_true(portrait.show_character(character))
 	assert_false(portrait.show_character(character, true), "hidden character stays veiled")

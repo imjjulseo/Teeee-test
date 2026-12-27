@@ -43,6 +43,7 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SHOT_DIR))
 	# 기본은 튜토리얼을 끝낸 저장으로 시작한다 (튜토리얼·흐름 스모크는 _setup에서 TutorialStore를 다시 정한다).
 	TutorialStore.new().finish_all()
+	progression.store.test_ads = false  # 0초에 부활 창 없이 바로 결과로 (광고 부활을 보는 스모크만 _setup에서 켠다, E66)
 	_setup()
 	if not keep_stages:
 		progression.stages = []
@@ -241,9 +242,9 @@ func cell_draws_block(cell: CellView, color_id: int, theme_data: BoardTheme, sty
 		and (cell.get_node("Fill") as ColorRect).color.is_equal_approx(theme_data.display_color(color_id, style))
 
 
-## 칸이 플레이어로 그려져 있는지: 플레이어 이미지, 없으면 테두리.
+## 칸이 플레이어로 그려져 있는지: 움직이는 캐릭터(E65), 없으면 플레이어 이미지나 테두리.
 func cell_draws_player(cell: CellView, theme_data: BoardTheme) -> bool:
-	return (cell.get_node("Border") as Control).visible \
+	return cell.actor().visible or (cell.get_node("Border") as Control).visible \
 		or (theme_data.player_texture != null and (cell.get_node("Art") as TextureRect).texture == theme_data.player_texture)
 
 

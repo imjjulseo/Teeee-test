@@ -3,11 +3,11 @@ extends "res://tests/smoke/smoke_base.gd"
 ## (tools/anim_compare.py). 시간을 느리게(Engine.time_scale) 돌려 연출 시각을 정확히 맞춘다.
 ## 모드:
 ## - match: 위 칸 십자 매치 + 족보 완성(+점수가 점수로 날아감, 카드 깨짐 → 새 카드) + 다른 족보 칸 채움 + 금화 "+10"이 코인으로.
-##   깨진 블록 그림자·파편·판 흔들림·날아가는 글자가 생기고, 날아가는 동안은 점수·코인이 오르지 않다가 닿으면 오른다.
-## - pop: 블록 번쩍임 (modulate가 1보다 밝게 시작해 원래로).
+##   깨진 재료를 캐릭터가 받아먹는 조각(BoardFx, E65)·판 흔들림·날아가는 글자가 생기고, 날아가는 동안은 점수·코인이 오르지 않다가 닿으면 오른다.
+## - pop: 색이 바뀐 블록이 튀어나옴 (칸 크기가 변했다 원래로).
 ## - stamp: 퍼즐 깔기 — 내 칸에서 가까운 칸부터 튀어나옴 (먼 칸은 아직 작고 투명).
 ## - wall: 벽 튕김.
-## - reduce: 효과 줄이기면 match 장면에서 그림자·파편·떠오르는 글자·카드 연출이 없고 점수·코인이 바로 오른다.
+## - reduce: 효과 줄이기면 match 장면에서 조각·떠오르는 글자·카드 연출이 없고 점수·코인이 바로 오른다.
 ## 스크린샷은 user://smoke_shots/smoke_anim_<모드>_<ms>.png.
 
 const FRAMES: PackedInt32Array = [0, 30, 60, 90, 120, 160, 200, 260, 320, 400, 500, 650, 800]
@@ -105,22 +105,8 @@ func _floating_texts() -> PackedStringArray:
 	return texts
 
 
-func _count_in_cells(type: Variant) -> int:
-	var count: int = 0
-	for child: Node in _board_view().get_node("Cells").get_children():
-		if is_instance_of(child, type) and not child.is_queued_for_deletion():
-			count += 1
-	return count
-
-
-## 칸 그림(CellView) 중 판 칸이 아닌 것 = 깨진 블록 그림자.
-func _ghosts() -> int:
-	var views: Dictionary = _board_view().get("_views")
-	var count: int = 0
-	for child: Node in _board_view().get_node("Cells").get_children():
-		if child is CellView and not views.values().has(child) and not child.is_queued_for_deletion():
-			count += 1
-	return count
+func _fx() -> BoardFx:
+	return _board_view().get_node("Cells/Fx") as BoardFx
 
 
 func _view(cell: Vector2i) -> CellView:
@@ -132,17 +118,17 @@ func _check(ms: int) -> void:
 	match mode:
 		"match":
 			if ms == 30:
-				expect(_ghosts() == 4, "4 cleared-block ghosts (%d)" % _ghosts())
-				expect(_count_in_cells(BurstEffect) == 4, "a burst per cell")
+				expect(_fx().bit_count() >= 4, "the 4 blocks fly to the character (%d)" % _fx().bit_count())
+				expect(_board_view().player_actor().pose() == CharacterActor.Pose.MATCH, "the character eats")
 				expect(_floating_texts().has("+%d" % _points), "+%d flies (%s)" % [_points, _floating_texts()])
 				expect(_floating_texts().has("+10"), "coin +10 flies")
 				expect((node("Hud/%Recipe0") as RecipeView).is_breaking(), "completed card is breaking")
 				expect(not _board_view().get_node("Cells").position.is_equal_approx(_home()), "board is shaking")
 				expect((node("Hud") as Hud).shown_score() == 0, "score waits for the flying points")
 		"pop":
-			if ms == 0:
+			if ms == 60:
 				var view: CellView = _view(me + Vector2i.RIGHT)
-				expect(view.modulate.r > 1.05 or view.modulate.g > 1.05 or view.modulate.b > 1.05, "pop starts brighter (%s)" % view.modulate)
+				expect(not is_equal_approx(view.scale.x, 1.0), "the changed cell pops (%.2f)" % view.scale.x)
 		"stamp":
 			if ms == 160:  # 거리 1칸은 0.055초, 거리 4칸은 0.22초 뒤 시작
 				var near: CellView = _view(me + Vector2i.RIGHT)
@@ -155,8 +141,7 @@ func _check(ms: int) -> void:
 				expect(view.position.x < (_board_view().call("_to_pixel", me) as Vector2).x - 1.0, "player nudged toward the wall")
 		"reduce":
 			if ms == 30:
-				expect(_ghosts() == 0, "no ghosts")
-				expect(_count_in_cells(BurstEffect) == 0, "no bursts")
+				expect(_fx().bit_count() == 0, "no flying bits (%d)" % _fx().bit_count())
 				expect(_floating_texts().is_empty(), "no floating text")
 				expect(not (node("Hud/%Recipe0") as RecipeView).is_breaking(), "card replaced at once")
 				expect(_board_view().get_node("Cells").position.is_equal_approx(_home()), "board does not shake")
@@ -171,7 +156,9 @@ func _final_checks() -> void:
 		"match":
 			expect((node("Hud/%CoinLabel") as Label).text.ends_with("10"), "coins arrive (%s)" % (node("Hud/%CoinLabel") as Label).text)
 			expect(not (node("Hud/%Recipe0") as RecipeView).is_breaking(), "new card in place")
-			expect(_ghosts() == 0, "ghosts gone")
+			expect(_fx().bit_count() == 0, "every bit is gone (%d)" % _fx().bit_count())
+		"pop":
+			expect(is_equal_approx(_view(session().board.player_pos + Vector2i.RIGHT).scale.x, 1.0), "the cell settles")
 		"stamp":
 			expect(is_equal_approx(_view(session().board.player_pos + Vector2i(2, 2)).scale.x, 1.0), "every stamped cell settles")
 		"wall":

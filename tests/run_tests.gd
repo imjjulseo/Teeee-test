@@ -82,6 +82,9 @@ func _reset_global_state() -> PackedStringArray:
 	if TrialRequest.character_id != &"":
 		leaks.append("leaked global state: TrialRequest.character_id = \"%s\" (reset)" % TrialRequest.character_id)
 		TrialRequest.character_id = &""
+	if ShopRequest.is_pending():
+		leaks.append("leaked global state: ShopRequest (reset)")
+		ShopRequest.take_charge()
 	if PlayRequest.is_pending():
 		leaks.append("leaked global state: PlayRequest (reset)")
 		PlayRequest.take_replay_tutorial()

@@ -165,7 +165,7 @@ func test_main_menu_shows_level_wallet_stage_and_character() -> void:
 	assert_eq((menu.get_node("%TopBar/%LevelLabel") as Label).text, "Lv 2")
 	assert_eq((menu.get_node("%TopBar/%WalletLabel") as WalletView).text, "120  5", "icons replace the symbols")
 	assert_eq((menu.get_node("%BestLabel") as Label).text, "0")
-	assert_eq((menu.get_node("%BottomNav") as BottomNav).block().shown_letter(), "시", "the home button is the equipped character")
+	assert_eq((menu.get_node("%BottomNav") as BottomNav).block().shown_letter(), "전", "the home button is the equipped character")
 	for entry: int in MenuUnlocks.Entry.values():
 		assert_true(menu.is_entry_enabled(entry), "entry %d open" % entry)
 	menu.free()
@@ -191,9 +191,9 @@ func test_two_abilities_are_explained_one_by_one() -> void:
 	var info: CharacterInfo = (load("res://scenes/character_info.tscn") as PackedScene).instantiate() as CharacterInfo
 	info.notification(Node.NOTIFICATION_READY)
 	var seer: CharacterData = roster.find(&"seer")
-	assert_eq([seer.second_ability_name, seer.second_first], ["예지", true], "seer explains 예지 first, then 예언")
+	assert_eq([seer.second_ability_name, seer.second_first], ["살짝 보기", true], "seer explains 살짝 보기 first, then 오늘의 운세")
 	info.show_for_equip(roster.find(&"arson"), CharacterCollection.Status.UNOWNED, false, 0, true)
-	assert_true(info.shown_details().begins_with("불씨 / 상시형") and info.shown_details().contains("진화 / 상시형"))
+	assert_true(info.shown_details().begins_with("불맛 / 상시형") and info.shown_details().contains("육수 붓기 / 상시형"))
 	info.show_for_equip(roster.find(&"navigator"), CharacterCollection.Status.UNOWNED, false, 0, true)
 	assert_eq(info.shown_details(), "벽 밖으로 나가면 반대편 끝으로 이동해요.\n매치 판정도 벽을 넘어 이어져요.\n가장자리 칸에서 매치하면 시간 3초를 더 얻고, 그 매치로 완성한 족보 점수가 2배예요.", "one ability: no titles")
 	info.free()

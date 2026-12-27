@@ -8,7 +8,7 @@
 | 빌드할 수 있는 PC | Windows · macOS · Linux | **macOS + Xcode만** (Apple 정책) |
 | 빌드 스크립트 | `tools/build_android.ps1` (Windows PowerShell) | `tools/build_ios.sh` (Mac 터미널) |
 | 결과 | `build/android/swap_match.apk` | `build/ios/swap_match.xcodeproj` (+ 서명되면 `.ipa`) |
-| 앱 이름 / 식별자 | Flipover / `com.swapmatch.game` | Flipover / `com.swapmatch.game` |
+| 앱 이름 / 식별자 | Slide Dish / `com.swapmatch.game` | Slide Dish / `com.swapmatch.game` |
 | 버전 | 1.0 (코드 1) | 1.0 (빌드 1) |
 | 아키텍처 | arm64-v8a | arm64 |
 | 서명 | 디버그 키 | Apple 개발 인증서 (Team ID 필요) |
@@ -139,7 +139,7 @@ Godot 템플릿에 시뮬레이터 라이브러리가 없어 빌드가 실패하
 ### 2-5. 로그·기록 꺼내기
 
 - 실시간 로그: Xcode 콘솔 (A 방법) 또는 Mac의 콘솔 앱에서 기기 선택
-- 플레이 기록: Xcode → Window → Devices and Simulators → 내 iPhone → 설치된 앱의 Flipover → ⋯ → **Download Container**
+- 플레이 기록: Xcode → Window → Devices and Simulators → 내 iPhone → 설치된 앱의 Slide Dish → ⋯ → **Download Container**
   → 받은 컨테이너의 `AppData/Documents/` 아래 `playtest_log.csv` → `tools/playtest_summary.gd`로 요약
 
 ---
@@ -158,5 +158,5 @@ Godot 템플릿에 시뮬레이터 라이브러리가 없어 빌드가 실패하
 ## 4. 아직 안 한 것
 
 - 출시용 서명(Android 릴리스 keystore, iOS 배포 인증서·프로비저닝), 릴리스 빌드, Play 스토어용 AAB(Gradle 빌드)
-- 앱 아이콘(지금은 `icon.svg`)·Android 적응형 아이콘·iOS 아이콘 세트, iOS 실행 화면
+- iOS 아이콘 세트와 실행 화면 (Android와 프로젝트 아이콘은 `assets/ui/app_icon*.png`로 넣음, 12/27)
 - 메뉴 화면에서 Android 뒤로 가기 동작 (지금은 아무 일도 하지 않음)

@@ -100,7 +100,7 @@ skip_when_inactive = true
 script = ExtResource("3_moment")
 event = &"fever_stacks"
 holes = PackedStringArray("chr")
-text = "매치할 때마다 캐릭터 줄 칸이 하나씩 차요\n스택이 쌓일수록 끝날 때 받는 점수가 커요"
+text = "매치할 때마다 캐릭터 줄 칸이 하나씩 차요\n거품이 쌓일수록 끝날 때 받는 점수가 커요"
 
 [sub_resource type="Resource" id="Tutorial_fever_13"]
 script = ExtResource("2_tutorial")

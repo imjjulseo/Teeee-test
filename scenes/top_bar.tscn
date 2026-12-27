@@ -132,6 +132,7 @@ mouse_filter = 2
 
 [node name="WalletLabel" parent="Column/Row" instance=ExtResource("4_walletview")]
 layout_mode = 2
+chargeable = true
 unique_name_in_owner = true
 size_flags_vertical = 8
 
@@ -184,5 +185,11 @@ unique_name_in_owner = true
 script = ExtResource("8_scenenavig")
 target_scene = "res://scenes/options.tscn"
 
+[node name="ShopNavigator" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("8_scenenavig")
+target_scene = "res://scenes/shop.tscn"
+
+[connection signal="pressed" from="Column/Row/WalletLabel" to="." method="_on_wallet_pressed"]
 [connection signal="pressed" from="Column/Row/LevelButton" to="." method="_on_level_button_pressed"]
 [connection signal="pressed" from="Column/Row/OptionsButton" to="." method="_on_options_button_pressed"]

@@ -141,7 +141,7 @@ func test_character_tiers_complete_in_order_and_are_claimed_by_hand() -> void:
 	session.metrics.add(GrowAllAbility.METRIC_USES, 15)
 	session.metrics.add(GrowAllAbility.METRIC_GROWN, 50)
 	var completions: Array[AchievementTracker.Completion] = _tracker().record_game(session, 0)
-	assert_eq(_names(completions), PackedStringArray(["정원사 입문", "정원사 숙련"]), "tier 2 opens after tier 1 in the same game")
+	assert_eq(_names(completions), PackedStringArray(["밥솥 입문", "밥솥 숙련"]), "tier 2 opens after tier 1 in the same game")
 	var store: AchievementStore = AchievementStore.new(TEST_SAVE)
 	assert_true(store.is_done("gardener_1") and store.is_done("gardener_2") and not store.is_done("gardener_3"))
 	assert_eq(store.progress_of("gardener_3"), 50, "progress kept")
