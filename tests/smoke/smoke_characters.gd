@@ -4,6 +4,9 @@ extends "res://tests/smoke/smoke_base.gd"
 ## - basic / gardener / clock / gambler / fever / joker / alchemist … : 해당 캐릭터로 게임, 실제 매치로 능력 발동
 ##   → 배너("이름!"), 메시지 줄 결과 문구, 캐릭터 카드 둘째 줄 상태, 배경 효과, 그리고 능력별 후속 확인
 
+## 판 그림이 캐릭터부터 물결처럼 바뀌는 능력 (BoardFx.wave, 약 0.2초) — 물결이 끝난 뒤에 본다.
+const RESTYLED: PackedStringArray = ["colorblind", "retro", "vampire", "seer"]
+
 var _snap: Variant
 var _points: int = 0
 
@@ -299,7 +302,7 @@ func _tick_ability() -> void:
 				_trigger_by_match()
 				next_step()
 		1:
-			if step_time > 0.2:
+			if step_time > (0.45 if mode in RESTYLED else 0.2):
 				_check_triggered()
 				shot(mode)
 				next_step()
