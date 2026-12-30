@@ -1,8 +1,8 @@
 class_name AchievementsScreen
 extends Control
 ## 업적 화면 (기획서 8.1 · 8.6 · 8.7장). 탭 두 개 (E36):
-## - 일반: 공통 업적 카드(지금 단계, 진행, 별) + 히든 업적(조건 공개).
-## - 캐릭터: 창 아래 등급 칩을 누르면 그 등급 구역으로 스크롤. 구역 안에 업적이 있는 캐릭터의 3단계 (미보유 포함), 일반 · 히든 구역은 "준비 중" (E38). 처음 누를 때 만든다.
+## - 일반: 공통 업적(누적) + 실력 업적(한 판) 줄(지금 단계, 진행) + 히든 업적(조건 공개).
+## - 캐릭터: 창 아래 등급 칩을 누르면 그 등급 구역으로 스크롤. 구역 안에 업적이 있는 캐릭터의 3단계 (미보유 포함), 일반 구역은 "준비 중" (E38). 처음 누를 때 만든다.
 ## 달성한 업적의 보상은 그 줄을 누르거나 [모두 받기]로 받는다 (AchievementTracker.claim · claim_all, E38 · E61).
 ## 히든 업적을 받으면 뽑기와 같은 획득 카드(%Reveal)로 캐릭터를 보여 준다. 여럿이면 하나씩 (E63).
 ## 열 때 공통 업적을 다시 본다 (뽑기·상점으로 모은 캐릭터 등 판 밖의 변화).
@@ -35,6 +35,7 @@ var _progress: ProgressStore
 var _reveals: Array[StringName] = []
 
 @onready var _common_box: VBoxContainer = %CommonList
+@onready var _skill_box: VBoxContainer = %SkillList
 @onready var _hidden_box: VBoxContainer = %HiddenList
 @onready var _top_bar: TopBar = %TopBar
 @onready var _nav: BottomNav = %BottomNav
@@ -57,7 +58,7 @@ func _ready() -> void:
 	tracker.check_common(best)
 	for item: CommonAchievement in achievements.common:
 		var row: AchievementRow = row_scene.instantiate() as AchievementRow
-		_common_box.add_child(row)
+		(_skill_box if item.is_run_skill() else _common_box).add_child(row)
 		row.show_status(tracker.common_status(item, best))
 		row.claim_requested.connect(_on_claim_requested)
 		_common_rows.append(row)

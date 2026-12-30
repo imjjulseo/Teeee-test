@@ -25,7 +25,7 @@ const METRIC_PHOTO_POINTS: StringName = &"photo_points"
 ## 계획 실행이 끝났다.
 const MOMENT_END: StringName = &"photo_end"
 
-var _window: EffectWindowMetrics = EffectWindowMetrics.new(METRIC_PHOTO_MATCHES, METRIC_PHOTO_RECIPES, METRIC_PHOTO_POINTS, METRIC_PHOTO_MATCHES_TOTAL)
+var _window: EffectWindowMetrics = EffectWindowMetrics.new(METRIC_PHOTO_MATCHES, METRIC_PHOTO_RECIPES, &"", METRIC_PHOTO_MATCHES_TOTAL)
 
 ## 사진(계획) 중.
 var planning: bool = false

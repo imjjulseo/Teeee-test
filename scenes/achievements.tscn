@@ -176,6 +176,18 @@ unique_name_in_owner = true
 mouse_filter = 2
 theme_override_constants/separation = 22
 
+[node name="SkillTitle" type="Label" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Inner/Scroll/VBox"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 44
+text = "실력 업적"
+
+[node name="SkillList" type="VBoxContainer" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Inner/Scroll/VBox"]
+layout_mode = 2
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/separation = 22
+
 [node name="HiddenTitle" type="Label" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Inner/Scroll/VBox"]
 layout_mode = 2
 unique_name_in_owner = true

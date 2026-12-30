@@ -7,7 +7,7 @@ extends Ability
 
 ## 업적 지표: 와일드 한 번에 완성한 족보 수 (가장 큰 값), 한 판에 와일드로 완성한 족보 수 (누적).
 const METRIC_WILD_RECIPES: StringName = &"joker_wild_recipes"
-const METRIC_WILD_RECIPES_TOTAL: StringName = &"joker_wild_recipes_total"
+const METRIC_WILD_RECIPES_TOTAL: StringName = &"joker_wild_total"
 
 var charges: int = 0
 

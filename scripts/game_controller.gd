@@ -420,7 +420,7 @@ func _log_playtest(end: String) -> void:
 	PlaytestLog.append(PlaytestLog.row_for(_flow.session, character_id, end, "", context))
 
 
-## 결과 화면 보상 목록 줄 [이름, 보상]: ["업적 돌머리", "업적에서 받기"], 보상 없는 업적은 ["업적 블록 부수기 I", "달성"].
+## 결과 화면 보상 목록 줄 [이름, 보상]: ["업적 돌머리 수련", "업적에서 받기"], 보상 없는 업적은 ["업적 블록 부수기 I", "달성"].
 static func achievement_lines(completions: Array[AchievementTracker.Completion]) -> Array[PackedStringArray]:
 	var lines: Array[PackedStringArray] = []
 	for completion: AchievementTracker.Completion in completions:
@@ -429,7 +429,7 @@ static func achievement_lines(completions: Array[AchievementTracker.Completion])
 
 
 func _on_session_started(session: GameSession) -> void:
-	session.metrics.straight_run = achievements.straight_run
+	session.metrics.habit.reverse_gap = achievements.reverse_gap
 	session.metrics.skill.clutch_seconds = achievements.clutch_seconds
 	_run_level = _progress.level
 	if _lesson_pending:  # 캐릭터 튜토리얼 시작 판: 발동해 보기 모양·씨앗을 그리기 전에 깔아 둔다 (판이 중간에 바뀌지 않게, E55)

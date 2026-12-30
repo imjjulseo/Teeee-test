@@ -65,7 +65,7 @@ goals = PackedInt32Array(6, 4700, 5800)
 script = ExtResource("3_chain")
 character_id = &"joker"
 texts = PackedStringArray("한 판에 비비기로 족보 11개 완성", "비비기 한 번에 족보 3개 완성", "한 판에 비비기로 족보 15개 완성")
-metrics = PackedStringArray("joker_wild_recipes_total", "joker_wild_recipes", "joker_wild_recipes_total")
+metrics = PackedStringArray("joker_wild_total", "joker_wild_recipes", "joker_wild_total")
 goals = PackedInt32Array(11, 3, 15)
 
 [sub_resource type="Resource" id="Chain_photo"]
@@ -201,6 +201,27 @@ texts = PackedStringArray("오늘의 운세 한 번에 모양 3개 매치", "한
 metrics = PackedStringArray("seer_shapes_once", "seer_shapes", "seer_shapes")
 goals = PackedInt32Array(3, 12, 16)
 
+[sub_resource type="Resource" id="Chain_racer"]
+script = ExtResource("3_chain")
+character_id = &"racer"
+texts = PackedStringArray("한 판에 달리다가 매치 12회", "한 판에 달리다가 매치 14회", "한 판에 달리다가 매치 16회")
+metrics = PackedStringArray("racer_streak_matches", "racer_streak_matches", "racer_streak_matches")
+goals = PackedInt32Array(12, 14, 16)
+
+[sub_resource type="Resource" id="Chain_pachy"]
+script = ExtResource("3_chain")
+character_id = &"pachy"
+texts = PackedStringArray("한 판에 박치기 3회", "한 판에 박치기 4회", "한 판에 박치기 6회")
+metrics = PackedStringArray("pachy_headbutts", "pachy_headbutts", "pachy_headbutts")
+goals = PackedInt32Array(3, 4, 6)
+
+[sub_resource type="Resource" id="Chain_ambi"]
+script = ExtResource("3_chain")
+character_id = &"ambi"
+texts = PackedStringArray("한 판에 양손 각각 매치 21회", "한 판에 양손 각각 매치 24회", "한 판에 매치 57회")
+metrics = PackedStringArray("ambi_both_hands", "ambi_both_hands", "matches")
+goals = PackedInt32Array(21, 24, 57)
+
 [sub_resource type="Resource" id="Common_blocks"]
 script = ExtResource("2_common")
 stat = &"blocks"
@@ -227,21 +248,14 @@ script = ExtResource("2_common")
 stat = &"games"
 name = "단골"
 text = "플레이한 판"
-goals = PackedInt32Array(10, 100, 1000)
-
-[sub_resource type="Resource" id="Common_coins"]
-script = ExtResource("2_common")
-stat = &"coins"
-name = "코인 줍기"
-text = "판에서 주운 코인"
-goals = PackedInt32Array(300, 3000, 30000)
+goals = PackedInt32Array(10, 100, 300)
 
 [sub_resource type="Resource" id="Common_owned"]
 script = ExtResource("2_common")
 stat = &"owned"
 name = "수집가"
 text = "모은 캐릭터"
-goals = PackedInt32Array(5, 15, 30)
+goals = PackedInt32Array(5, 15, 28)
 
 [sub_resource type="Resource" id="Common_color_streak"]
 script = ExtResource("2_common")
@@ -249,31 +263,23 @@ stat = &"color_streak"
 name = "한 색 몰이"
 goals = PackedInt32Array(4, 5, 6)
 texts = PackedStringArray("같은 색 매치 4번 연속", "같은 색 매치 5번 연속", "같은 색 매치 6번 연속")
-run_metrics = PackedStringArray("skill_color_streak")
+run_metrics = PackedStringArray("gen_same_color")
 
 [sub_resource type="Resource" id="Common_clutch"]
 script = ExtResource("2_common")
 stat = &"clutch"
 name = "벼랑 끝"
 goals = PackedInt32Array(1, 2, 3)
-texts = PackedStringArray("한 판에 남은 시간 1초 미만에서 매치해 시간 얻기 1번", "한 판에 남은 시간 1초 미만에서 매치해 시간 얻기 2번", "한 판에 남은 시간 1초 미만에서 매치해 시간 얻기 3번")
-run_metrics = PackedStringArray("skill_clutch_matches")
+texts = PackedStringArray("남은 시간 1초 미만에서 매치해 살아나기", "한 판에 남은 시간 1초 미만에서 2번 살아나기", "한 판에 남은 시간 1초 미만에서 3번 살아나기")
+run_metrics = PackedStringArray("gen_clutch")
 
 [sub_resource type="Resource" id="Common_multi"]
 script = ExtResource("2_common")
 stat = &"multi"
 name = "동시 완성"
 goals = PackedInt32Array(2, 4, 3)
-texts = PackedStringArray("한 판에 족보 2개 이상 동시 완성 2번", "한 판에 족보 2개 이상 동시 완성 4번", "한 매치로 족보 3개 완성")
-run_metrics = PackedStringArray("skill_multi_completions", "skill_multi_completions", "skill_completions_once")
-
-[sub_resource type="Resource" id="Common_coin_chain"]
-script = ExtResource("2_common")
-stat = &"coin_chain"
-name = "금화 사냥"
-goals = PackedInt32Array(2, 3, 4)
-texts = PackedStringArray("금화를 4초 안에 이어서 2개", "금화를 4초 안에 이어서 3개", "금화를 4초 안에 이어서 4개")
-run_metrics = PackedStringArray("skill_coin_chain")
+texts = PackedStringArray("한 판에 족보 2개 이상 동시 완성 2번", "한 판에 족보 2개 이상 동시 완성 4번", "매치 한 번으로 족보 3개 완성")
+run_metrics = PackedStringArray("gen_multi2", "gen_multi2", "gen_multi")
 
 [sub_resource type="Resource" id="Common_useful"]
 script = ExtResource("2_common")
@@ -281,62 +287,43 @@ stat = &"useful"
 name = "헛매치 없이"
 goals = PackedInt32Array(45, 55, 75)
 texts = PackedStringArray("족보를 채우는 매치만 45번 연속", "족보를 채우는 매치만 55번 연속", "족보를 채우는 매치만 75번 연속")
-run_metrics = PackedStringArray("skill_useful_streak")
-
-[sub_resource type="Resource" id="Common_laps"]
-script = ExtResource("2_common")
-stat = &"laps"
-name = "판 일주"
-goals = PackedInt32Array(1, 2, 3)
-texts = PackedStringArray("한 판에 81칸을 모두 밟기 1바퀴", "한 판에 81칸을 모두 밟기 2바퀴", "한 판에 81칸을 모두 밟기 3바퀴")
-run_metrics = PackedStringArray("skill_laps")
-
-[sub_resource type="Resource" id="Common_clean_path"]
-script = ExtResource("2_common")
-stat = &"clean_path"
-name = "한붓 그리기"
-goals = PackedInt32Array(10, 20, 30)
-texts = PackedStringArray("매치와 매치 사이에 같은 칸을 두 번 밟지 않기 10번 연속", "매치와 매치 사이에 같은 칸을 두 번 밟지 않기 20번 연속", "매치와 매치 사이에 같은 칸을 두 번 밟지 않기 30번 연속")
-run_metrics = PackedStringArray("skill_clean_path_streak")
-
-[sub_resource type="Resource" id="Common_ability_characters"]
-script = ExtResource("2_common")
-stat = &"ability_characters"
-name = "도감"
-text = "능력을 발동한 서로 다른 캐릭터"
-goals = PackedInt32Array(5, 15, 28)
-[sub_resource type="Resource" id="Hidden_ambi"]
-script = ExtResource("4_hidden")
-character_id = &"ambi"
-name = "양손 쓰기"
-text = "한 판에 화면 왼쪽과 오른쪽에서 스와이프 30회씩"
-metric = &"hidden_both_sides_swipes"
-goal = 30
+run_metrics = PackedStringArray("gen_clean")
 
 [sub_resource type="Resource" id="Hidden_racer"]
 script = ExtResource("4_hidden")
 character_id = &"racer"
-name = "멈추지 않는 발"
-text = "한 판 평균 초당 5회 이동"
-metric = &"hidden_moves_per_second_x100"
-goal = 500
+name = "공회전"
+text = "같은 자리에서 반대 방향으로 10번 연달아 왕복"
+hint = "출발 전엔 엔진부터 데워야지"
+metric = &"hidden_rev_moves"
+goal = 10
 
 [sub_resource type="Resource" id="Hidden_pachy"]
 script = ExtResource("4_hidden")
 character_id = &"pachy"
-name = "돌머리"
-text = "5칸 이상 직선 이동한 뒤 매치하기를 5회"
-metric = &"hidden_straight_matches"
-goal = 5
+name = "돌머리 수련"
+text = "한 판에 벽으로 30번 머리 박기"
+hint = "머리가 단단해지는 중…"
+metric = &"hidden_wall_bumps"
+goal = 30
+
+[sub_resource type="Resource" id="Hidden_ambi"]
+script = ExtResource("4_hidden")
+character_id = &"ambi"
+name = "왼손 오른손"
+text = "판 왼쪽과 오른쪽을 번갈아 가며 매치 8번 연속"
+hint = "한 손만 쓰면 반쪽짜리"
+metric = &"hidden_half_alternate"
+goal = 8
 
 [resource]
 script = ExtResource("1_book")
 chain_tier_names = null
 common_tier_names = null
-tier_coins = PackedInt32Array(50, 150, 300)
+tier_coins = PackedInt32Array(25, 75, 150)
 tier_diamonds = PackedInt32Array(0, 0, 0)
-common_tier_coins = PackedInt32Array(0, 0, 0)
+common_tier_coins = PackedInt32Array(50, 150, 300)
 common_tier_diamonds = PackedInt32Array(0, 0, 0)
-common = Array[ExtResource("2_common")]([SubResource("Common_blocks"), SubResource("Common_recipes"), SubResource("Common_best"), SubResource("Common_games"), SubResource("Common_coins"), SubResource("Common_owned"), SubResource("Common_color_streak"), SubResource("Common_clutch"), SubResource("Common_multi"), SubResource("Common_coin_chain"), SubResource("Common_useful"), SubResource("Common_laps"), SubResource("Common_clean_path"), SubResource("Common_ability_characters")])
-chains = Array[ExtResource("3_chain")]([SubResource("Chain_gardener"), SubResource("Chain_wall"), SubResource("Chain_marathon"), SubResource("Chain_sewer"), SubResource("Chain_gambler"), SubResource("Chain_clock"), SubResource("Chain_bomber"), SubResource("Chain_fever"), SubResource("Chain_joker"), SubResource("Chain_photo"), SubResource("Chain_mirror"), SubResource("Chain_vampire"), SubResource("Chain_madan"), SubResource("Chain_alchemist"), SubResource("Chain_poseidon"), SubResource("Chain_colorblind"), SubResource("Chain_retro"), SubResource("Chain_navigator"), SubResource("Chain_twins"), SubResource("Chain_bounty"), SubResource("Chain_explorer"), SubResource("Chain_architect"), SubResource("Chain_artisan"), SubResource("Chain_runner"), SubResource("Chain_wanderer"), SubResource("Chain_zeus"), SubResource("Chain_arson"), SubResource("Chain_seer")])
-hidden = Array[ExtResource("4_hidden")]([SubResource("Hidden_ambi"), SubResource("Hidden_racer"), SubResource("Hidden_pachy")])
+common = Array[ExtResource("2_common")]([SubResource("Common_blocks"), SubResource("Common_recipes"), SubResource("Common_best"), SubResource("Common_games"), SubResource("Common_owned"), SubResource("Common_color_streak"), SubResource("Common_clutch"), SubResource("Common_multi"), SubResource("Common_useful")])
+chains = Array[ExtResource("3_chain")]([SubResource("Chain_gardener"), SubResource("Chain_wall"), SubResource("Chain_marathon"), SubResource("Chain_sewer"), SubResource("Chain_gambler"), SubResource("Chain_clock"), SubResource("Chain_bomber"), SubResource("Chain_fever"), SubResource("Chain_joker"), SubResource("Chain_photo"), SubResource("Chain_mirror"), SubResource("Chain_vampire"), SubResource("Chain_madan"), SubResource("Chain_alchemist"), SubResource("Chain_poseidon"), SubResource("Chain_colorblind"), SubResource("Chain_retro"), SubResource("Chain_navigator"), SubResource("Chain_twins"), SubResource("Chain_bounty"), SubResource("Chain_explorer"), SubResource("Chain_architect"), SubResource("Chain_artisan"), SubResource("Chain_runner"), SubResource("Chain_wanderer"), SubResource("Chain_zeus"), SubResource("Chain_arson"), SubResource("Chain_seer"), SubResource("Chain_racer"), SubResource("Chain_pachy"), SubResource("Chain_ambi")])
+hidden = Array[ExtResource("4_hidden")]([SubResource("Hidden_racer"), SubResource("Hidden_pachy"), SubResource("Hidden_ambi")])

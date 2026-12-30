@@ -1,9 +1,9 @@
 extends "res://tests/smoke/smoke_base.gd"
 ## 5d 업적 (기획서 8.6 · 8.7장). 모드:
-## - result : 9판 해 둔 저장으로 정원사 한 판 → 결과 보상 목록에 "업적 단골 I"(달성)·"업적 밥솥 입문"(받기 대기)
-##            → 메뉴(업적 버튼 빨간 점) → 업적 실제 클릭 → 공통 업적 6장(보상 없이 기록, 단골 II 10 / 100), 히든 3장 → 캐릭터 탭 → [받기] 실제 클릭 → ● 50 → 메인
+## - result : 9판 해 둔 저장으로 정원사 한 판 → 결과 보상 목록에 "업적 단골 I"(받기 대기)·"업적 밥솥 입문"(받기 대기)
+##            → 메뉴(업적 버튼 빨간 점) → 업적 실제 클릭 → 공통 5 · 실력 4 · 히든 3장, 단골 I 실제 클릭 → ● 50 → 캐릭터 탭 → 밥솥 입문 실제 클릭 → ● 25 → 메인 (E70)
 ## - hidden : 달성한 히든 업적 줄 실제 클릭 → 획득 카드(내용·아래 줄을 가림) → 확인 → 목록, 캐릭터 해금 (E63)
-## - sheet  : 캐릭터 탭 — 정원사(입문 달성 · 숙련 진행 · 극한 잠김), 업적 없는 캐릭터·히든 등급은 없음, 미보유 표시
+## - sheet  : 캐릭터 탭 — 정원사(입문 달성 · 숙련 진행 · 극한 잠김), 히든 등급도 있음, 미보유 표시
 ## - trial  : 체험 판은 업적·통계가 남지 않는다
 
 var _result_ready_coins: int = 0
@@ -84,32 +84,44 @@ func _tick_result() -> void:
 		4:
 			if in_scene("Achievements", 0.4):
 				var screen: AchievementsScreen = current_scene as AchievementsScreen
-				expect(screen.common_rows().size() == 14 and screen.hidden_rows().size() == 3, "14 common (12/06) + 3 hidden")
+				expect(screen.common_rows().size() == 9 and screen.hidden_rows().size() == 3, "5 common + 4 skill + 3 hidden (E70)")
+				expect((node("%CommonList") as Control).get_child_count() == 5 and (node("%SkillList") as Control).get_child_count() == 4, "common and skill sections")
+				expect(screen.hidden_rows()[0].shown_name() == "공회전" and not screen.hidden_rows()[0].can_claim(), "hidden conditions are shown (E42)")
 				var games: AchievementRow = screen.common_rows()[3]
-				expect(games.shown_name() == "단골 II" and games.shown_value() == "10 / 100" and games.claim_button().disabled, "record only: next tier at once, no reward chip (E50) (%s %s)" % [games.shown_name(), games.shown_value()])
-				expect(screen.hidden_rows()[0].shown_name() == "양손 쓰기" and not screen.hidden_rows()[0].can_claim(), "hidden conditions are shown (E42)")
+				expect(games.shown_name() == "단골 I" and games.can_claim() and games.shown_reward() == "● 50", "waits for the claim (%s %s)" % [games.shown_name(), games.shown_reward()])
 				shot("achievements")
-				click_control(node("%CharacterTab"))
+				(node("%Scroll") as ScrollContainer).ensure_control_visible(games)
 				next_step()
 		5:
+			if step_time > 0.2:
+				click_control((current_scene as AchievementsScreen).common_rows()[3].claim_button())
+				next_step()
+		6:
+			if step_time > 0.3:
+				var games: AchievementRow = (current_scene as AchievementsScreen).common_rows()[3]
+				expect(games.shown_name() == "단골 II" and games.shown_value() == "10 / 100" and not games.can_claim(), "next tier after the claim (%s %s)" % [games.shown_name(), games.shown_value()])
+				expect(ProgressStore.new().coins == _result_ready_coins + 50, "common tier I pays 50")
+				click_control(node("%CharacterTab"))
+				next_step()
+		7:
 			if step_time > 0.3:
 				var screen: AchievementsScreen = current_scene as AchievementsScreen
 				var first: AchievementRow = screen.character_groups()[0].rows()[0]
 				expect(screen.character_groups()[0].character.id == &"gardener" and first.can_claim(), "gardener 입문 waits for the claim")
-				expect(first.shown_reward() == "● 50", "easy tier pays 50 coins (%s)" % first.shown_reward())
+				expect(first.shown_reward() == "● 25", "easy tier pays 25 coins (%s)" % first.shown_reward())
 				_result_ready_coins = ProgressStore.new().coins
 				click_control(first.claim_button())
 				next_step()
-		6:
+		8:
 			if step_time > 0.3:
 				var screen: AchievementsScreen = current_scene as AchievementsScreen
-				expect(ProgressStore.new().coins == _result_ready_coins + 50, "paid on press")
+				expect(ProgressStore.new().coins == _result_ready_coins + 25, "paid on press")
 				expect(not screen.character_groups()[0].rows()[0].can_claim(), "claimed")
 				expect((node("%TopBar/%WalletLabel") as WalletView).text.contains(str(ProgressStore.new().coins)), "top bar updated")
 				expect(not (node("%BottomNav") as BottomNav).shows_achievement_dot(), "nothing left to claim")
 				click_control(node("%BottomNav/%AchievementsButton"))  # 지금 화면 버튼을 다시 누르면 메인
 				next_step()
-		7:
+		9:
 			if in_scene("MainMenu"):
 				finish()
 
@@ -128,11 +140,11 @@ func _tick_character_tab() -> void:
 				expect(screen.tab == AchievementsScreen.Tab.CHARACTER and (node("%CharacterTab") as Button).button_pressed, "real click switches the tab")
 				expect((node("%CharacterScroll") as Control).is_visible_in_tree() and not (node("%Scroll") as Control).visible, "character page only")
 				var groups: Array[CharacterChainGroup] = screen.character_groups()
-				expect(groups.size() == 28, "28 gacha characters with a chain, no hidden ones (12/06) (%d)" % groups.size())
+				expect(groups.size() == 31, "31 characters with a chain, hidden ones too (E70) (%d)" % groups.size())
 				var ids: Array[StringName] = []
 				for group: CharacterChainGroup in groups:
 					ids.append(group.character.id)
-				expect(ids.has(&"zeus") and not ids.has(&"ambi") and not ids.has(&"basic"), "every gacha character with a chain, no hidden ones (12/06) (%s)" % [ids])
+				expect(ids.has(&"zeus") and ids.has(&"ambi") and not ids.has(&"basic"), "every character but the basic one (%s)" % [ids])
 				expect(groups[0].character.id == &"gardener", "grade order")
 				var rows: Array[AchievementRow] = groups[0].rows()
 				expect(rows.size() == 3, "three tiers")
@@ -140,11 +152,11 @@ func _tick_character_tab() -> void:
 					expect(rows[0].can_claim(), "입문 done")
 					expect(rows[1].shown_value() == "6 / 15", "숙련 progress (%s)" % rows[1].shown_value())
 					expect(rows[2].shown_value() == "" and rows[2].modulate.a < 1.0, "극한 locked (dimmed, no text)")
-					expect(rows[1].shown_reward() == "● 150" and not rows[1].can_claim(), "reward chip waits dimmed")
+					expect(rows[1].shown_reward() == "● 75" and not rows[1].can_claim(), "reward chip waits dimmed")
 				expect(not groups[0].shows_unowned(), "owned character")
 				expect(groups[1].shows_unowned(), "unowned characters are shown and marked")
 				expect(rows[0].can_claim(), "입문 can be claimed")
-				expect(screen.section_for(CharacterData.Grade.BASIC).is_preparing() and screen.section_for(CharacterData.Grade.HIDDEN).is_preparing(), "일반 · 히든: 준비 중 (12/06 히든 캐릭터 업적 없앰)")
+				expect(screen.section_for(CharacterData.Grade.BASIC).is_preparing() and not screen.section_for(CharacterData.Grade.HIDDEN).is_preparing(), "only 일반 is empty (E70)")
 				var unowned: Array[AchievementRow] = groups[1].rows()
 				expect(unowned[0].modulate.a < 1.0 and not unowned[0].can_claim(), "unowned character: even 입문 is locked")
 				expect(not screen.section_for(CharacterData.Grade.RARE).is_preparing(), "희귀 has characters")
@@ -160,8 +172,8 @@ func _tick_character_tab() -> void:
 				next_step()
 		3:
 			if step_time > 0.3:
-				expect((node("%CharacterScroll") as ScrollContainer).get_global_rect().has_point(screen.section_for(CharacterData.Grade.HIDDEN).get_node("%PreparingLabel").get_global_rect().get_center()), "hidden: preparing is in view")
-				shot("character_preparing")
+				expect((node("%CharacterScroll") as ScrollContainer).get_global_rect().has_point(screen.section_for(CharacterData.Grade.HIDDEN).get_global_rect().position + Vector2(40, 40)), "hidden section is in view")
+				shot("character_hidden")
 				click_control(node("%CommonTab"))
 				next_step()
 		4:
