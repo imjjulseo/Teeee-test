@@ -24,12 +24,12 @@ vertical_scroll_mode = 3
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/separation = 34
+theme_override_constants/separation = 30
 
 [node name="Coins" type="VBoxContainer" parent="Inner/Scroll/Sections"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="Inner/Scroll/Sections/Coins"]
 layout_mode = 2
@@ -56,7 +56,7 @@ columns = 3
 [node name="Diamonds" type="VBoxContainer" parent="Inner/Scroll/Sections"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="Inner/Scroll/Sections/Diamonds"]
 layout_mode = 2

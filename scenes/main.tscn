@@ -30,6 +30,8 @@
 [ext_resource type="Script" path="res://scripts/reserved_space.gd" id="31_reserved"]
 [ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="32_token_rect"]
 [ext_resource type="PackedScene" path="res://scenes/rewarded_ad.tscn" id="40_ad"]
+[ext_resource type="Script" path="res://scripts/ui_image.gd" id="n_ui_image"]
+[ext_resource type="Resource" path="res://resources/ui_assets.tres" id="n_ui_assets"]
 
 [node name="Main" type="Node2D" unique_id=1779116694]
 
@@ -70,6 +72,20 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("32_token_rect")
 token = &"play_background"
+
+[node name="Image" type="TextureRect" parent="Backdrop"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+script = ExtResource("n_ui_image")
+assets = ExtResource("n_ui_assets")
+slot = &"bg_play"
 
 [node name="EffectBackground" parent="." instance=ExtResource("17_effect_bg")]
 

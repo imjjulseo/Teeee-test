@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/grade_pill.gd" id="5_gradepill"]
 [ext_resource type="Resource" path="res://resources/board_theme.tres" id="6_boardtheme"]
 [ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="7_tokenrect"]
+[ext_resource type="FontVariation" path="res://resources/heading_font.tres" id="n_heading_font"]
 
 [node name="LevelRewardRow" type="VBoxContainer"]
 mouse_filter = 2
@@ -16,32 +17,31 @@ script = ExtResource("1_levelrewar")
 [node name="Card" type="PanelContainer" parent="."]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0,218)
+custom_minimum_size = Vector2(0,215)
 mouse_filter = 2
 theme_type_variation = &"LevelRowPanel"
 
 [node name="Line" type="HBoxContainer" parent="Card"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 29
+theme_override_constants/separation = 0
 
 [node name="Tile" type="Panel" parent="Card/Line"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(168,168)
+custom_minimum_size = Vector2(172,173)
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"LevelTilePanel"
 
 [node name="Prefix" type="Label" parent="Card/Line/Tile"]
 layout_mode = 0
-offset_left = 21.0
-offset_top = 8.0
-offset_right = 141.0
-offset_bottom = 48.0
+offset_left = 22.0
+offset_top = 12.0
+offset_right = 110.0
+offset_bottom = 52.0
 mouse_filter = 2
-theme_type_variation = &"MutedLabel"
-theme_override_fonts/font = ExtResource("2_numberfont")
+theme_type_variation = &"OnInkHeadingLabel"
 theme_override_font_sizes/font_size = 32
 text = "Lv."
 
@@ -49,8 +49,8 @@ text = "Lv."
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 0.0
-offset_top = 34.0
-offset_right = 168.0
+offset_top = 42.0
+offset_right = 172.0
 offset_bottom = 164.0
 mouse_filter = 2
 theme_type_variation = &"TileNumberLabel"
@@ -59,22 +59,73 @@ text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="Dot0" type="ColorRect" parent="Card/Line/Tile"]
+modulate = Color(1, 1, 1, 0.45)
+layout_mode = 0
+offset_left = 103.0
+offset_top = 24.0
+offset_right = 114.0
+offset_bottom = 34.0
+mouse_filter = 2
+script = ExtResource("7_tokenrect")
+token = &"level_dot"
+
+[node name="Dot1" type="ColorRect" parent="Card/Line/Tile"]
+modulate = Color(1, 1, 1, 0.7)
+layout_mode = 0
+offset_left = 120.0
+offset_top = 24.0
+offset_right = 131.0
+offset_bottom = 34.0
+mouse_filter = 2
+script = ExtResource("7_tokenrect")
+token = &"level_dot"
+
+[node name="Dot2" type="ColorRect" parent="Card/Line/Tile"]
+modulate = Color(1, 1, 1, 1.0)
+layout_mode = 0
+offset_left = 137.0
+offset_top = 24.0
+offset_right = 148.0
+offset_bottom = 34.0
+mouse_filter = 2
+script = ExtResource("7_tokenrect")
+token = &"level_dot"
+
+[node name="Space" type="Control" parent="Card/Line"]
+custom_minimum_size = Vector2(16,0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Rule" type="ColorRect" parent="Card/Line"]
+custom_minimum_size = Vector2(2,0)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("7_tokenrect")
+token = &"paper_edge"
+
+[node name="Space2" type="Control" parent="Card/Line"]
+custom_minimum_size = Vector2(13,0)
+layout_mode = 2
+mouse_filter = 2
+
 [node name="Texts" type="VBoxContainer" parent="Card/Line"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 mouse_filter = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 18
 
 [node name="Rewards" type="HBoxContainer" parent="Card/Line/Texts"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 19
+custom_minimum_size = Vector2(0,68)
 
 [node name="CoinIcon" type="TextureRect" parent="Card/Line/Texts/Rewards"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(57,57)
+custom_minimum_size = Vector2(52,52)
 size_flags_vertical = 4
 mouse_filter = 2
 expand_mode = 1
@@ -88,7 +139,7 @@ layout_mode = 2
 unique_name_in_owner = true
 size_flags_vertical = 4
 theme_type_variation = &"InkHeadingLabel"
-theme_override_font_sizes/font_size = 42
+theme_override_font_sizes/font_size = 45
 text = "100 코인"
 
 [node name="TicketPill" type="Label" parent="Card/Line/Texts/Rewards"]
@@ -96,23 +147,26 @@ layout_mode = 2
 unique_name_in_owner = true
 size_flags_vertical = 4
 theme_type_variation = &"GradePillLabel"
-theme_override_font_sizes/font_size = 38
+theme_override_font_sizes/font_size = 40
 text = "희귀 선택권"
 script = ExtResource("5_gradepill")
 theme_data = ExtResource("6_boardtheme")
+custom_minimum_size = Vector2(276,72)
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="NoteLabel" type="Label" parent="Card/Line/Texts"]
 layout_mode = 2
 unique_name_in_owner = true
 theme_type_variation = &"OnPaperBoldLabel"
-theme_override_font_sizes/font_size = 33
+theme_override_font_sizes/font_size = 34
 autowrap_mode = 3
 text = "레벨 1에 열려요"
 
 [node name="StateLabel" type="Label" parent="Card/Line"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(150,94)
+custom_minimum_size = Vector2(150,93)
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"PillMutedLabel"
@@ -125,11 +179,11 @@ vertical_alignment = 1
 layout_mode = 2
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(158,139)
+custom_minimum_size = Vector2(156,139)
 size_flags_vertical = 4
 mouse_filter = 1
 theme_type_variation = &"HotButton"
-theme_override_font_sizes/font_size = 46
+theme_override_font_sizes/font_size = 43
 text = "받기"
 focus_mode = 0
 
@@ -144,7 +198,7 @@ theme_override_constants/margin_bottom = 0
 
 [node name="Stem" type="ColorRect" parent="StemBox"]
 layout_mode = 2
-custom_minimum_size = Vector2(30,21)
+custom_minimum_size = Vector2(30,14)
 size_flags_horizontal = 0
 mouse_filter = 2
 script = ExtResource("7_tokenrect")

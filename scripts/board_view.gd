@@ -22,7 +22,7 @@ signal match_point(canvas_position: Vector2)
 @export var board_area: Control
 ## 영역이 넓을 때 디자인 크기보다 얼마나 커질 수 있는지 (1이면 커지지 않는다), 화면 양옆에 비워 두는 여백(px).
 @export var max_scale: float = 1.0
-@export var side_margin: float = 36.0
+@export var side_margin: float = 20.0
 
 ## 셀 좌표 → 그 칸을 표시하는 CellView. Board 이동 결과를 받을 때 함께 갱신한다.
 var _views: Dictionary[Vector2i, CellView] = {}

@@ -33,3 +33,24 @@ extends Resource
 ## 별점의 채운 별 · 빈 별 ("★" "☆" 대신).
 @export var star_on: Texture2D
 @export var star_off: Texture2D
+
+@export_group("Delivery Box")
+## 뽑기 택배 상자 (E71): 닫힌 상자 · 안쪽 · 빛 · 커터 · 위로 화살표. box_brand = 이름표 안의 상표 (게임 제목이 정해지면 이것만 바꾼다).
+@export var box: Texture2D
+@export var box_inside: Texture2D
+@export var box_glow: Texture2D
+@export var box_brand: Texture2D
+@export var cutter: Texture2D
+@export var box_arrow: Texture2D
+@export_group("Backgrounds")
+## 화면 바탕 (세로 화면을 덮게 늘린다, 비면 단색 토큰): 홈 · 인트로 / 메뉴 / 게임판 · 퍼즐 / 결과 · 설정 · 팝업 / 상자 개봉.
+@export var bg_home: Texture2D
+@export var bg_menu: Texture2D
+@export var bg_play: Texture2D
+@export var bg_popup: Texture2D
+@export var bg_box: Texture2D
+## 무대: 캐릭터 정보 / 뽑기 상자 / 퍼즐 미리보기 / 홈의 캐릭터 받침.
+@export var stage_character: Texture2D
+@export var stage_box: Texture2D
+@export var stage_puzzle: Texture2D
+@export var stage_home: Texture2D

@@ -3,11 +3,11 @@
 [ext_resource type="Script" path="res://scripts/filter_chip.gd" id="1_filterchip"]
 
 [node name="FilterChip" type="Button"]
-custom_minimum_size = Vector2(91,91)
+custom_minimum_size = Vector2(89,95)
 mouse_filter = 1
 theme_type_variation = &"ChipButton"
 toggle_mode = true
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 33
 text = "전체"
 focus_mode = 0
 script = ExtResource("1_filterchip")

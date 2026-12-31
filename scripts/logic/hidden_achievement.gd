@@ -6,6 +6,8 @@ extends Resource
 @export var character_id: StringName = &""
 @export var name: String = ""
 @export var text: String = ""
+## 조건 대신 보일 힌트 (AchievementBook.hidden_shows_hint가 켜져 있을 때, 달성 전까지).
+@export var hint: String = ""
 ## RunMetrics 지표 이름과 목표 (한 판에서 가장 큰 값).
 @export var metric: StringName = &""
 @export var goal: int = 1

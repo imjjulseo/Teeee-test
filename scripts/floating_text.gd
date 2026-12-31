@@ -43,6 +43,8 @@ func fly(text_value: String, color: Color, from: Vector2, to: Vector2, font_size
 func _prepare(text_value: String, color: Color, font_size: float) -> void:
 	text = text_value
 	add_theme_color_override("font_color", color)
+	add_theme_color_override("font_outline_color", get_theme_color(&"float_outline", DesignTokens.THEME_TYPE))
+	add_theme_color_override("font_shadow_color", get_theme_color(&"float_shadow", DesignTokens.THEME_TYPE))
 	if font_size > 0.0:
 		add_theme_font_size_override("font_size", roundi(font_size))
 	reset_size()

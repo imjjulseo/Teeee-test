@@ -10,8 +10,10 @@ extends Control
 signal start_swiped
 
 ## 메인이 아닐 때의 홈 버튼 자리 (1020 너비 줄 기준)와 이름 자리.
-const HOME_SMALL: Rect2 = Rect2(436, 94, 148, 148)
-const HOME_SMALL_LABEL: Rect2 = Rect2(426, 250, 168, 44)
+const HOME_SMALL: Rect2 = Rect2(447, 76, 126, 126)
+const HOME_SMALL_LABEL: Rect2 = Rect2(426, 213, 168, 44)
+## 솟은 버튼 둘레의 홈 크기.
+const TAB_CUTOUT: float = 174.0
 
 ## 이 화면 (START = 메인, OPTIONS = 설정은 아래 줄에 버튼이 없다).
 @export var current: MenuUnlocks.Entry = MenuUnlocks.Entry.START
@@ -19,22 +21,46 @@ const HOME_SMALL_LABEL: Rect2 = Rect2(426, 250, 168, 44)
 @export var achievements: AchievementBook
 ## 지금 화면 버튼이 솟아오르는 시간, 솟는 높이(px), 솟기 전 타일 배율, 솟은 버튼의 그림 배율.
 @export var pop_time: float = 0.23
-@export var pop_rise: float = 80.0
+@export var pop_rise: float = 35.0
 @export var pop_from_scale: float = 0.66
-@export var active_icon_scale: float = 1.08
+@export var active_icon_scale: float = 0.94
+## 솟은 업적 버튼의 알림 점이 함께 올라가는 높이(px).
+@export var dot_rise: float = 58.0
 ## 잠긴 버튼의 투명도.
 @export var locked_alpha: float = 0.35
+## 줄 높이(선반 아래 끝까지)와, 안전 영역 여백이 없을 때 화면 아래 끝에서 띄우는 거리(px).
+@export var dock_height: float = 272.0
+@export var min_bottom_gap: float = 16.0
 ## 레벨 버튼을 빛낼 때 쓰는 위 줄 (없으면 빛내지 않는다).
 @export var top_bar: TopBar
 
 var _save_path: String = ""
 var _popped: bool = false
 var _icon_rest: float = 0.0
+var _dot_rest: float = 0.0
+
+
+func _ready() -> void:
+	set_notify_transform(true)
+	_fit_to_bottom()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSFORM_CHANGED or what == NOTIFICATION_RESIZED:
+		_fit_to_bottom()
 
 
 func setup(save_path: String = "") -> void:
 	_save_path = save_path
 	refresh()
+
+
+## 화면 아래 끝에 붙지 않게 한다: 안전 영역이 이미 띄운 만큼은 빼고 더한다.
+func _fit_to_bottom() -> void:
+	if not is_inside_tree():
+		return
+	var below: float = maxf(get_viewport_rect().size.y - get_global_rect().end.y, 0.0)
+	custom_minimum_size.y = dock_height + maxf(min_bottom_gap - below, 0.0)
 
 
 ## 저장 파일의 지금 값으로 잠금 · 알림 점 · 빛남을 다시 보인다.
@@ -43,7 +69,8 @@ func refresh() -> void:
 	for entry: MenuUnlocks.Entry in _buttons():
 		var button: Button = _buttons()[entry]
 		button.disabled = entry != current and not flow.allows(entry)
-		button.modulate.a = locked_alpha if button.disabled else 1.0
+		_show_locked(button, not flow.unlocks().is_open(entry))
+		button.modulate.a = locked_alpha if button.disabled and flow.unlocks().is_open(entry) else 1.0
 		(button.get_node("Label") as Label).theme_type_variation = &"DockActiveLabel" if entry == current else &"DockLabel"
 	_show_home_button(flow.allows(MenuUnlocks.Entry.START))
 	(%AchievementsDot as Control).visible = flow.allows(MenuUnlocks.Entry.ACHIEVEMENTS) and _has_claimable_achievement()
@@ -51,9 +78,22 @@ func refresh() -> void:
 	_pop_current()
 
 
+## 아직 열리지 않은 버튼은 아이콘 대신 자물쇠 (열렸지만 안내 중이라 못 누르는 버튼은 흐리게만).
+func _show_locked(button: Button, locked: bool) -> void:
+	(button.get_node("Icon") as CanvasItem).self_modulate.a = 0.0 if locked else 1.0
+	(button.get_node("Lock") as CanvasItem).visible = locked
+
+
 ## 가운데 캐릭터 블록 (메인의 시작 연출이 위치를 본다).
 func block() -> CharacterBlockView:
 	return %Block as CharacterBlockView
+
+
+## 장착한 캐릭터 (캐릭터 목록이 없으면 null).
+func equipped() -> CharacterData:
+	if roster == null:
+		return null
+	return CharacterCollection.new(roster, ProgressStore.new(_save_path), CharacterStore.new(_save_path)).equipped_character()
 
 
 ## 이 화면 버튼의 그림 (캐릭터 화면의 올라오는 연출이 위치를 본다). 버튼이 없는 화면이면 null.
@@ -86,15 +126,14 @@ func _buttons() -> Dictionary[MenuUnlocks.Entry, Button]:
 	}
 
 
-## 가운데 홈 버튼 = 장착한 캐릭터. 메인이면 크게("위로 밀어 시작"), 다른 화면이면 작게("홈").
+## 가운데 홈 버튼 = 장착한 캐릭터. 메인이면 크게(위로 밀어 시작), 다른 화면이면 작게(눌러서 메인으로).
 func _show_home_button(open: bool) -> void:
 	var gesture: BlockGesture = %BlockGesture as BlockGesture
 	var label: Label = %HomeLabel as Label
 	var on_main: bool = current == MenuUnlocks.Entry.START
 	gesture.tap_enabled = open and not on_main
 	gesture.swipe_enabled = open and on_main
-	if roster != null:
-		block().show_character(CharacterCollection.new(roster, ProgressStore.new(_save_path), CharacterStore.new(_save_path)).equipped_character())
+	block().show_character(equipped())
 	if on_main:
 		return
 	gesture.modulate.a = 1.0 if open else locked_alpha
@@ -102,7 +141,6 @@ func _show_home_button(open: bool) -> void:
 	gesture.position = HOME_SMALL.position
 	gesture.size = HOME_SMALL.size
 	label.theme_type_variation = &"DockLabel"
-	label.text = "홈"
 	label.position = HOME_SMALL_LABEL.position
 	label.size = HOME_SMALL_LABEL.size
 
@@ -156,7 +194,8 @@ func _pop_current() -> void:
 	tile.pivot_offset = Vector2(tile.size.x / 2.0, tile.size.y)
 	icon.pivot_offset = icon.size / 2.0
 	_icon_rest = icon.position.y
-	cutout.size = Vector2.ONE * 202.0
+	_dot_rest = (%AchievementsDot as Control).position.y
+	cutout.size = Vector2.ONE * TAB_CUTOUT
 	cutout.position = button.position + Vector2((button.size.x - cutout.size.x) / 2.0, 0.0)
 	cutout.pivot_offset = Vector2(cutout.size.x / 2.0, cutout.size.y)
 	if not is_inside_tree() or OptionsStore.new(_save_path).reduce_motion:
@@ -170,6 +209,8 @@ func _set_pop(amount: float, tile: Control, icon: Control, cutout: Control) -> v
 	tile.modulate.a = amount
 	tile.scale = Vector2.ONE * lerpf(pop_from_scale, 1.0, amount)
 	cutout.scale = tile.scale
+	if current == MenuUnlocks.Entry.ACHIEVEMENTS:
+		(%AchievementsDot as Control).position.y = _dot_rest - dot_rise * amount
 	icon.position.y = _icon_rest - pop_rise * amount
 	icon.scale = Vector2.ONE * lerpf(1.0, active_icon_scale, amount)
 

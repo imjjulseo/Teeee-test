@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/puzzle_result_panel.gd" id="1_puzzleresu"]
 [ext_resource type="PackedScene" path="res://scenes/color_tiles.tscn" id="2_colortiles"]
 [ext_resource type="PackedScene" path="res://scenes/star_row.tscn" id="3_starrow"]
+[ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="n_token_rect"]
 
 [node name="PuzzleResultPanel" type="Control"]
 layout_mode = 3
@@ -40,24 +41,25 @@ theme_type_variation = &"PopupWindowPanel"
 [node name="Inner" type="PanelContainer" parent="Center/Card"]
 layout_mode = 2
 mouse_filter = 1
-theme_type_variation = &"WindowInnerPanel"
+theme_type_variation = &"PopupInnerPanel"
 
 [node name="VBox" type="VBoxContainer" parent="Center/Card/Inner"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 30
+theme_override_constants/separation = 26
 
 [node name="TilesBox" type="MarginContainer" parent="Center/Card/Inner/VBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 10
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 14
 theme_override_constants/margin_right = 0
 theme_override_constants/margin_bottom = 6
 
 [node name="Tiles" parent="Center/Card/Inner/VBox/TilesBox" instance=ExtResource("2_colortiles")]
 layout_mode = 2
 size_flags_horizontal = 0
+custom_minimum_size = Vector2(171,36)
 
 [node name="Paper" type="PanelContainer" parent="Center/Card/Inner/VBox"]
 layout_mode = 2
@@ -67,13 +69,13 @@ theme_type_variation = &"PaperCardPanel"
 [node name="PaperBox" type="VBoxContainer" parent="Center/Card/Inner/VBox/Paper"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 30
+theme_override_constants/separation = 24
 
 [node name="ResultHead" type="Label" parent="Center/Card/Inner/VBox/Paper/PaperBox"]
 layout_mode = 2
 unique_name_in_owner = true
 theme_type_variation = &"InkHeadingLabel"
-theme_override_font_sizes/font_size = 60
+theme_override_font_sizes/font_size = 52
 text = "최소 수로 성공!"
 horizontal_alignment = 1
 autowrap_mode = 3
@@ -81,16 +83,39 @@ autowrap_mode = 3
 [node name="ResultStars" parent="Center/Card/Inner/VBox/Paper/PaperBox" instance=ExtResource("3_starrow")]
 layout_mode = 2
 unique_name_in_owner = true
-star_size = 169.0
-middle_size = 205.0
+star_size = 182.0
+middle_size = 182.0
+theme_override_constants/separation = 56
 
-[node name="ResultCount" type="Label" parent="Center/Card/Inner/VBox/Paper/PaperBox"]
+[node name="CountRow" type="HBoxContainer" parent="Center/Card/Inner/VBox/Paper/PaperBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 34
+alignment = 1
+
+[node name="LineLeft" type="ColorRect" parent="Center/Card/Inner/VBox/Paper/PaperBox/CountRow"]
+custom_minimum_size = Vector2(133,4)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("n_token_rect")
+token = &"pause_bar"
+
+[node name="ResultCount" type="Label" parent="Center/Card/Inner/VBox/Paper/PaperBox/CountRow"]
 layout_mode = 2
 unique_name_in_owner = true
 theme_type_variation = &"InkHeadingLabel"
-theme_override_font_sizes/font_size = 50
+theme_override_font_sizes/font_size = 58
 text = "내 기록 9수"
 horizontal_alignment = 1
+
+[node name="LineRight" type="ColorRect" parent="Center/Card/Inner/VBox/Paper/PaperBox/CountRow"]
+custom_minimum_size = Vector2(133,4)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("n_token_rect")
+token = &"pause_bar"
 
 [node name="ResultDetail" type="Label" parent="Center/Card/Inner/VBox/Paper/PaperBox"]
 layout_mode = 2
@@ -103,10 +128,10 @@ autowrap_mode = 3
 [node name="ResultNote" type="Label" parent="Center/Card/Inner/VBox/Paper/PaperBox"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(600,96)
+custom_minimum_size = Vector2(594,105)
 size_flags_horizontal = 4
-theme_type_variation = &"PillAccentLabel"
-theme_override_font_sizes/font_size = 40
+theme_type_variation = &"PuzzleRewardLabel"
+theme_override_font_sizes/font_size = 41
 text = "별 3개 보상 20 코인"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -114,8 +139,8 @@ vertical_alignment = 1
 [node name="ReplayButton" type="Button" parent="Center/Card/Inner/VBox"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0,170)
-theme_override_font_sizes/font_size = 58
+custom_minimum_size = Vector2(0,190)
+theme_override_font_sizes/font_size = 54
 text = "정답 보기"
 focus_mode = 0
 
@@ -124,7 +149,7 @@ layout_mode = 2
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0,190)
 theme_type_variation = &"HotButton"
-theme_override_font_sizes/font_size = 62
+theme_override_font_sizes/font_size = 54
 text = "다음"
 focus_mode = 0
 
@@ -136,20 +161,20 @@ theme_override_constants/separation = 20
 [node name="RetryButton" type="Button" parent="Center/Card/Inner/VBox/Row"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0,164)
+custom_minimum_size = Vector2(0,177)
 size_flags_horizontal = 3
 theme_type_variation = &"SlateButton"
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 44
 text = "다시 도전"
 focus_mode = 0
 
 [node name="ExitButton" type="Button" parent="Center/Card/Inner/VBox/Row"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0,164)
+custom_minimum_size = Vector2(0,177)
 size_flags_horizontal = 3
 theme_type_variation = &"SlateButton"
-theme_override_font_sizes/font_size = 42
+theme_override_font_sizes/font_size = 44
 text = "퍼즐 선택으로"
 focus_mode = 0
 

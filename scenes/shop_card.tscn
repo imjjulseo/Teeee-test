@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://scripts/fit_label.gd" id="3_fitlabel"]
 
 [node name="ShopCard" type="PanelContainer"]
-custom_minimum_size = Vector2(0,287)
+custom_minimum_size = Vector2(0,250)
 mouse_filter = 2
 theme_type_variation = &"ShopCardPanel"
 script = ExtResource("1_shopcard")

@@ -134,7 +134,6 @@ func _init(p_config: GameConfig, rng: RandomNumberGenerator, p_board: Board = nu
 	stats.max_remaining = remaining_time()
 	if ability != null:
 		ability.setup(self)
-	metrics.on_visit(board.player_pos, board.size * board.size)
 
 
 ## 이동 요청 (플레이어 입력). 0초가 지났으면 거절하고 false. 첫 이동이면 시계를 시작한다.
@@ -163,14 +162,11 @@ func perform_move(dir: Vector2i) -> bool:
 			return true
 	else:
 		move_started.emit(result)
-		metrics.on_move(dir)
-		metrics.on_visit(board.player_pos, board.size * board.size)
+		metrics.on_move(dir, stats.play_time)
 		if ability != null:
 			ability.on_move(self, result)
 	stats.count_move()
 	var matched_now: bool = _resolve_match()
-	if matched_now:
-		metrics.on_move_match()
 	if ability != null:
 		ability.after_move(self, matched_now)
 	return true
@@ -182,7 +178,6 @@ func shift_player(dir: Vector2i) -> Board.MoveResult:
 	if result.is_accepted():
 		stats.count_move()
 		move_started.emit(result)
-		metrics.on_visit(board.player_pos, board.size * board.size)
 	else:
 		move_blocked.emit(result)
 	return result
@@ -245,7 +240,6 @@ func teleport_player(to: Vector2i) -> bool:
 	if not result.is_accepted():
 		return false
 	move_started.emit(result)
-	metrics.on_visit(board.player_pos, board.size * board.size)
 	return _resolve_match()
 
 
@@ -269,7 +263,6 @@ func apply_recipe_outcome(outcome: RecipeSet.ClearOutcome) -> void:
 	if ability != null:
 		ability.modify_outcome(self, outcome)
 	recipes_updated.emit(recipes, outcome)
-	metrics.on_outcome(outcome)
 	stats.recipes_completed += outcome.completed_slots.size()
 	if outcome.points != 0:
 		score += outcome.points
@@ -457,7 +450,7 @@ func _resolve_match() -> bool:
 	if ability != null:
 		ability.on_match(self, color, cells)
 	var outcome: RecipeSet.ClearOutcome = apply_clear_to_recipes(color)
-	metrics.on_player_match(color, has_color, remaining_before, gained, not outcome.advanced_slots.is_empty(), center)
+	metrics.on_player_match(color, has_color, remaining_before, gained, outcome, center.x, board.size)
 	advance_ability_condition(color)
 	return true
 
@@ -548,5 +541,4 @@ func _on_coins_changed(cells: Array[Vector2i]) -> void:
 
 
 func _on_coins_collected(amount: int, chain: int) -> void:
-	metrics.on_coin_chain(chain)
 	coins_collected.emit(amount, chain)

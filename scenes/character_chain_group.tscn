@@ -8,7 +8,7 @@
 
 [node name="CharacterChainGroup" type="VBoxContainer"]
 mouse_filter = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 10
 script = ExtResource("1_characterc")
 row_scene = ExtResource("2_achievemen")
 
@@ -20,7 +20,7 @@ theme_override_constants/separation = 18
 [node name="ChainBlock" parent="Header" instance=ExtResource("3_characterb")]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(84,84)
+custom_minimum_size = Vector2(76,76)
 size_flags_vertical = 4
 
 [node name="ChainName" type="Label" parent="Header"]
@@ -59,4 +59,4 @@ vertical_alignment = 1
 layout_mode = 2
 unique_name_in_owner = true
 mouse_filter = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 9

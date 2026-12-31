@@ -18,8 +18,6 @@ func _setup() -> void:
 	theme.player_texture = art
 	theme.ability_flash_texture = art
 	theme.effect_background_texture = art
-	theme.chest_closed_texture = art
-	theme.chest_open_texture = art
 	for kind: int in BoardMark.Kind.values():
 		theme.mark_textures[kind] = art
 	for character: CharacterData in (load("res://resources/character_roster.tres") as CharacterRoster).characters:
@@ -86,18 +84,22 @@ func _tick() -> void:
 				next_step()
 		8:
 			if in_scene("Shop", 0.5):
-				expect((node("%Chest") as GachaChest).uses_art(), "chest image")
+				expect((node("%DeliveryBox") as DeliveryBox).uses_art(), "box image")
 				shot("shop")
-				click_control(node("%Chest"))
+				click_control(node("%DeliveryBox"))
 				next_step()
 		9:
-			if (node("%Reveal") as Control).visible and step_time > 2.5:
+			if (node("%BoxOpening") as BoxOpening).phase == BoxOpening.Phase.READY and step_time > 0.4:
+				shot("box")
+				push_cutter()
+				step_time = 0.0
+			elif (node("%Reveal") as Control).visible and step_time > 2.5:
 				expect((node("%Reveal").get_node("%RevealBlock") as CharacterBlockView).shows_art(), "reveal portrait")
 				shot("reveal")
 				change_scene_to_file("res://scenes/puzzle_menu.tscn")
 				next_step()
 			elif step_time > 8.0:
-				fail("chest did not open")
+				fail("box did not open")
 				finish()
 		10:
 			if in_scene("PuzzleMenu", 0.5):

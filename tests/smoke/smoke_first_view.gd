@@ -56,7 +56,7 @@ func _tick_multi() -> void:
 				expect(_director().halts_game(), "the guide holds the game")
 				expect(TutorialStore.new().has_seen(TutorialStore.SEEN_MULTI_RECIPES), "seen")
 				shot("multi")
-				click_control(spot.get_node("%Caption"))
+				click_control((spot as SpotlightOverlay).next_control())
 				next_step()
 		2:
 			if step_time > 0.3:
@@ -90,7 +90,7 @@ func _tick_result() -> void:
 				expect(spot.caption_head() == "경험치" and spot.is_blocking(), "experience guide on the first result")
 				expect(TutorialStore.new().has_seen(TutorialStore.SEEN_EXPERIENCE), "seen")
 				shot("result")
-				click_control(spot.get_node("%Caption"))
+				click_control((spot as SpotlightOverlay).next_control())
 				next_step()
 			elif step_time > 5.0:
 				fail("no experience guide")
@@ -118,7 +118,7 @@ func _tick_screens() -> void:
 				expect((current_scene as AchievementsScreen).guide_key() == TutorialStore.SEEN_ACHIEVEMENTS, "achievements guide first")
 				expect((node("Spotlight") as SpotlightOverlay).caption_head() == "업적", "head")
 				shot("achievements")
-				click_control(node("Spotlight").get_node("%Caption"))
+				click_control((node("Spotlight") as SpotlightOverlay).next_control())
 				next_step()
 		1:
 			if step_time > 0.3:
@@ -128,7 +128,7 @@ func _tick_screens() -> void:
 				var view: Rect2 = (node("%Scroll") as Control).get_global_rect()
 				expect(view.intersects(row.get_global_rect()), "hidden rows scrolled into view")
 				shot("hidden")
-				click_control(node("Spotlight").get_node("%Caption"))
+				click_control((node("Spotlight") as SpotlightOverlay).next_control())
 				next_step()
 		2:
 			if step_time > 0.3:
@@ -139,7 +139,7 @@ func _tick_screens() -> void:
 			if in_scene("CharacterSelect", 0.3) and (current_scene as CharacterSelect).is_guiding():
 				expect((node("Spotlight") as SpotlightOverlay).caption_head() == "캐릭터", "characters guide")
 				shot("characters")
-				click_control(node("Spotlight").get_node("%Caption"))
+				click_control((node("Spotlight") as SpotlightOverlay).next_control())
 				next_step()
 		4:
 			if step_time > 0.3:

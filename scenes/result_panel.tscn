@@ -17,6 +17,7 @@
 [ext_resource type="FontVariation" path="res://resources/heading_font.tres" id="15_headingfon"]
 [ext_resource type="Script" path="res://scripts/fit_scroll.gd" id="16_fitscroll"]
 [ext_resource type="PackedScene" path="res://scenes/spotlight_overlay.tscn" id="17_spotlighto"]
+[ext_resource type="Script" path="res://scripts/pattern_tile.gd" id="n_pattern_tile"]
 
 [node name="ResultPanel" type="CanvasLayer"]
 layer = 10
@@ -35,6 +36,20 @@ grow_vertical = 2
 script = ExtResource("5_tokenrect")
 token = &"overlay"
 
+[node name="BackgroundImage" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+script = ExtResource("13_uiimage")
+assets = ExtResource("14_uiassets")
+slot = &"bg_popup"
+
 [node name="SafeArea" type="MarginContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -48,9 +63,9 @@ script = ExtResource("6_safearea")
 [node name="Page" type="MarginContainer" parent="SafeArea"]
 layout_mode = 2
 theme_override_constants/margin_left = 47
-theme_override_constants/margin_top = 30
+theme_override_constants/margin_top = 24
 theme_override_constants/margin_right = 47
-theme_override_constants/margin_bottom = 30
+theme_override_constants/margin_bottom = 24
 mouse_filter = 2
 script = ExtResource("7_pagecolumn")
 max_width = 986.0
@@ -65,34 +80,35 @@ theme_type_variation = &"PopupWindowPanel"
 [node name="Inner" type="PanelContainer" parent="SafeArea/Page/Card"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"WindowInnerPanel"
+theme_type_variation = &"PopupInnerPanel"
 
 [node name="Box" type="VBoxContainer" parent="SafeArea/Page/Card/Inner"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 26
+theme_override_constants/separation = 24
 
 [node name="Paper" type="PanelContainer" parent="SafeArea/Page/Card/Inner/Box"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"PaperCardPanel"
+theme_type_variation = &"ScorePaperPanel"
 
 [node name="PaperBox" type="VBoxContainer" parent="SafeArea/Page/Card/Inner/Box/Paper"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 8
 
 [node name="Head" type="Control" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox"]
 layout_mode = 2
-custom_minimum_size = Vector2(0,150)
+custom_minimum_size = Vector2(0,132)
 mouse_filter = 2
 
 [node name="Tiles" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox/Head" instance=ExtResource("8_colortiles")]
 layout_mode = 0
-offset_left = 0.0
-offset_top = 6.0
-offset_right = 163.0
-offset_bottom = 40.0
+offset_left = 14.0
+offset_top = 16.0
+offset_right = 170.0
+offset_bottom = 49.0
+custom_minimum_size = Vector2(156,33)
 
 [node name="Tile" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox/Head" instance=ExtResource("9_characterb")]
 unique_name_in_owner = true
@@ -100,8 +116,8 @@ layout_mode = 1
 anchors_preset = -1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -120.0
-offset_bottom = 120.0
+offset_left = -149.0
+offset_bottom = 149.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -112,19 +128,51 @@ anchors_preset = -1
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -96.0
+offset_top = -100.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"InkHeadingLabel"
-theme_override_font_sizes/font_size = 63
+theme_override_font_sizes/font_size = 62
 text = "기본"
 horizontal_alignment = 1
 vertical_alignment = 1
+offset_left = 190.0
+offset_right = -160.0
 
 [node name="ScoreBox" type="Control" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox"]
 layout_mode = 2
-custom_minimum_size = Vector2(0,212)
+custom_minimum_size = Vector2(0,196)
 mouse_filter = 2
+
+[node name="PatternRight" type="Control" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox/ScoreBox"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -216.0
+offset_top = 16.0
+offset_right = -52.0
+offset_bottom = 180.0
+rotation = 0.2
+pivot_offset = Vector2(82, 82)
+mouse_filter = 2
+script = ExtResource("n_pattern_tile")
+mark = 1
+
+[node name="PatternLeft" type="Control" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox/ScoreBox"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_right = 0.0
+offset_left = -20.0
+offset_top = 16.0
+offset_right = 144.0
+offset_bottom = 180.0
+rotation = -0.2
+pivot_offset = Vector2(82, 82)
+mouse_filter = 2
+script = ExtResource("n_pattern_tile")
+mark = 0
 
 [node name="FinalScoreLabel" type="Label" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox/ScoreBox"]
 unique_name_in_owner = true
@@ -136,23 +184,36 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_type_variation = &"InkHeadingLabel"
-theme_override_fonts/font = ExtResource("10_numberfont")
-theme_override_font_sizes/font_size = 195
+theme_override_font_sizes/font_size = 166
 text = "0"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("11_fitlabel")
-full_size = 195
+full_size = 166
 
-[node name="NewBestLabel" type="Label" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox"]
+[node name="BestSpot" type="Control" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox"]
+custom_minimum_size = Vector2(0,92)
 layout_mode = 2
+mouse_filter = 2
+
+[node name="NewBestLabel" type="Label" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox/BestSpot"]
+layout_mode = 1
 unique_name_in_owner = true
 visible = false
-size_flags_horizontal = 4
 theme_type_variation = &"NewPillLabel"
-theme_override_font_sizes/font_size = 45
+theme_override_font_sizes/font_size = 41
 text = "최고 기록"
 horizontal_alignment = 1
+custom_minimum_size = Vector2(272,74)
+vertical_alignment = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -136.0
+offset_right = 136.0
+offset_bottom = 80.0
+grow_horizontal = 2
+offset_top = 6.0
 
 [node name="Records" type="HBoxContainer" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox"]
 layout_mode = 2
@@ -161,7 +222,7 @@ theme_override_constants/separation = 17
 
 [node name="Total" type="PanelContainer" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox/Records"]
 layout_mode = 2
-custom_minimum_size = Vector2(0,196)
+custom_minimum_size = Vector2(0,191)
 size_flags_horizontal = 3
 mouse_filter = 2
 theme_type_variation = &"RecordTilePanel"
@@ -175,7 +236,7 @@ alignment = 1
 [node name="TotalCaption" type="Label" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox/Records/Total/TotalBox"]
 layout_mode = 2
 theme_type_variation = &"RecordCaptionLabel"
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 38
 text = "전체 최고점"
 horizontal_alignment = 1
 
@@ -183,14 +244,14 @@ horizontal_alignment = 1
 layout_mode = 2
 unique_name_in_owner = true
 theme_type_variation = &"InkHeadingLabel"
-theme_override_font_sizes/font_size = 68
+theme_override_font_sizes/font_size = 63
 text = "0"
 horizontal_alignment = 1
 
 [node name="Mine" type="PanelContainer" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox/Records"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0,196)
+custom_minimum_size = Vector2(0,191)
 size_flags_horizontal = 3
 mouse_filter = 2
 theme_type_variation = &"RecordTilePanel"
@@ -204,7 +265,7 @@ alignment = 1
 [node name="MineCaption" type="Label" parent="SafeArea/Page/Card/Inner/Box/Paper/PaperBox/Records/Mine/MineBox"]
 layout_mode = 2
 theme_type_variation = &"RecordCaptionLabel"
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 38
 text = "캐릭터 최고점"
 horizontal_alignment = 1
 
@@ -212,7 +273,7 @@ horizontal_alignment = 1
 layout_mode = 2
 unique_name_in_owner = true
 theme_type_variation = &"InkHeadingLabel"
-theme_override_font_sizes/font_size = 68
+theme_override_font_sizes/font_size = 63
 text = "0"
 horizontal_alignment = 1
 
@@ -224,7 +285,7 @@ theme_type_variation = &"DeckCardPanel"
 [node name="ExpBox" type="VBoxContainer" parent="SafeArea/Page/Card/Inner/Box/Exp"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 30
+theme_override_constants/separation = 22
 
 [node name="ExpHead" type="HBoxContainer" parent="SafeArea/Page/Card/Inner/Box/Exp/ExpBox"]
 layout_mode = 2
@@ -234,10 +295,10 @@ theme_override_constants/separation = 40
 [node name="LevelLabel" type="Label" parent="SafeArea/Page/Card/Inner/Box/Exp/ExpBox/ExpHead"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(220,93)
+custom_minimum_size = Vector2(204,91)
 size_flags_vertical = 4
-theme_type_variation = &"PillDoneLabel"
-theme_override_font_sizes/font_size = 43
+theme_type_variation = &"LevelChipLabel"
+theme_override_font_sizes/font_size = 41
 text = "Lv 1"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -248,7 +309,7 @@ unique_name_in_owner = true
 visible = false
 size_flags_vertical = 4
 theme_type_variation = &"AccentHeadingLabel"
-theme_override_font_sizes/font_size = 58
+theme_override_font_sizes/font_size = 50
 text = "레벨 업!"
 
 [node name="NextLabel" type="Label" parent="SafeArea/Page/Card/Inner/Box/Exp/ExpBox/ExpHead"]
@@ -265,7 +326,7 @@ autowrap_mode = 3
 [node name="ExpBar" type="Panel" parent="SafeArea/Page/Card/Inner/Box/Exp/ExpBox"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0,49)
+custom_minimum_size = Vector2(0,39)
 mouse_filter = 2
 clip_children = 2
 theme_type_variation = &"ResultTrackPanel"
@@ -282,7 +343,7 @@ theme_type_variation = &"ResultFillPanel"
 
 [node name="CoinRow" type="HBoxContainer" parent="SafeArea/Page/Card/Inner/Box"]
 layout_mode = 2
-custom_minimum_size = Vector2(0,146)
+custom_minimum_size = Vector2(0,126)
 mouse_filter = 2
 theme_override_constants/separation = 24
 
@@ -300,8 +361,7 @@ slot = &"coin_icon"
 [node name="CoinCaption" type="Label" parent="SafeArea/Page/Card/Inner/Box/CoinRow"]
 layout_mode = 2
 size_flags_vertical = 4
-theme_type_variation = &"MutedLabel"
-theme_override_fonts/font = ExtResource("15_headingfon")
+theme_type_variation = &"OnInkHeadingLabel"
 theme_override_font_sizes/font_size = 41
 text = "보유 코인"
 
@@ -311,19 +371,49 @@ unique_name_in_owner = true
 size_flags_horizontal = 3
 size_flags_vertical = 4
 theme_type_variation = &"HeadingLabel"
-theme_override_font_sizes/font_size = 49
+theme_override_font_sizes/font_size = 46
 text = "0"
 
 [node name="BoostButton" type="Button" parent="SafeArea/Page/Card/Inner/Box/CoinRow"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(392,146)
+custom_minimum_size = Vector2(372,126)
 size_flags_vertical = 4
 theme_type_variation = &"AccentButton"
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 42
 disabled = true
-text = "경험치 2배 (0)"
 focus_mode = 0
+
+[node name="BoostLine" type="HBoxContainer" parent="SafeArea/Page/Card/Inner/Box/CoinRow/BoostButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="BoostCaption" type="Label" parent="SafeArea/Page/Card/Inner/Box/CoinRow/BoostButton/BoostLine"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"InkHeadingLabel"
+theme_override_font_sizes/font_size = 42
+text = "경험치 2배"
+
+[node name="BoostCount" type="Label" parent="SafeArea/Page/Card/Inner/Box/CoinRow/BoostButton/BoostLine"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(85,78)
+size_flags_vertical = 4
+theme_type_variation = &"BoostCountLabel"
+theme_override_font_sizes/font_size = 44
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Rewards" type="ScrollContainer" parent="SafeArea/Page/Card/Inner/Box" node_paths=PackedStringArray("bounds", "frame")]
 layout_mode = 2
@@ -348,7 +438,7 @@ theme_override_constants/separation = 18
 [node name="RetryButton" type="Button" parent="SafeArea/Page/Card/Inner/Box/Buttons"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0,211)
+custom_minimum_size = Vector2(0,191)
 size_flags_horizontal = 3
 theme_type_variation = &"WarnButton"
 theme_override_font_sizes/font_size = 58
@@ -358,7 +448,7 @@ focus_mode = 0
 [node name="MainMenuButton" type="Button" parent="SafeArea/Page/Card/Inner/Box/Buttons"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0,211)
+custom_minimum_size = Vector2(0,191)
 size_flags_horizontal = 3
 theme_type_variation = &"HotButton"
 theme_override_font_sizes/font_size = 58

@@ -1,12 +1,15 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/floating_text.gd" id="1_float"]
+[ext_resource type="Font" path="res://resources/number_font.tres" id="n_number_font"]
 
 [node name="FloatingText" type="Label"]
 mouse_filter = 2
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.4)
 theme_override_constants/shadow_offset_x = 0
 theme_override_constants/shadow_offset_y = 5
 theme_override_font_sizes/font_size = 45
 horizontal_alignment = 1
 script = ExtResource("1_float")
+theme_override_fonts/font = ExtResource("n_number_font")
+theme_override_constants/outline_size = 16
+theme_override_constants/shadow_outline_size = 16

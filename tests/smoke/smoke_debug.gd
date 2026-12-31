@@ -6,7 +6,7 @@ extends "res://tests/smoke/smoke_base.gd"
 ## - folded : 배포 빌드처럼 접힌 상태 — 설정 화면을 열자마자(스크롤 없이) 디버그 버튼이 보이고, 누르면 펼쳐진다
 
 const PANEL: String = "%DebugPanel"
-const SCROLL: String = "SafeArea/Content/Page/Window/Box/Clip/Scroll"
+const SCROLL: String = "SafeArea/Content/Page/Scroll"
 
 var _coins: int = 0
 

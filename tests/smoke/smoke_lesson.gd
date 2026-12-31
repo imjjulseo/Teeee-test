@@ -173,8 +173,7 @@ func _drive() -> void:
 			_says += 1
 		if _spot().caption_head() == _director().lessons.ready_head:  # 준비 끝 전에 효과가 끝나 있어야 한다 (E56)
 			expect(not session().ability.lesson_busy(), "ability effect ended before the ready card")
-		var button: Button = _spot().get_node("%CaptionButton")
-		click_control(button if button.visible else _spot().get_node("%Caption"))
+		click_control(_spot().next_control())
 		_cooldown = 0.3
 		return
 	var runner: PuzzleRunner = director.runner()

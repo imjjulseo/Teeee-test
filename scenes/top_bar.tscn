@@ -10,7 +10,7 @@
 [ext_resource type="Script" path="res://scripts/scene_navigator.gd" id="8_scenenavig"]
 
 [node name="TopBar" type="Control"]
-custom_minimum_size = Vector2(0,172)
+custom_minimum_size = Vector2(0,167)
 mouse_filter = 2
 script = ExtResource("1_topbar")
 progression = ExtResource("2_progressio")
@@ -38,7 +38,7 @@ grow_vertical = 2
 theme_override_constants/margin_left = 47
 theme_override_constants/margin_top = 0
 theme_override_constants/margin_right = 47
-theme_override_constants/margin_bottom = 44
+theme_override_constants/margin_bottom = 42
 mouse_filter = 2
 script = ExtResource("3_pagecolumn")
 
@@ -50,7 +50,7 @@ theme_override_constants/separation = 18
 [node name="LevelButton" type="Button" parent="Column/Row"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(327,106)
+custom_minimum_size = Vector2(327,111)
 size_flags_vertical = 8
 theme_type_variation = &"LevelButton"
 focus_mode = 0
@@ -61,9 +61,9 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 21.0
-offset_top = 14.0
+offset_top = 11.0
 offset_right = -21.0
-offset_bottom = -14.0
+offset_bottom = -13.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -74,11 +74,11 @@ layout_mode = 1
 anchors_preset = -1
 anchor_right = 1.0
 offset_left = 3.0
-offset_bottom = 40.0
+offset_bottom = 52.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"LevelLabel"
-theme_override_font_sizes/font_size = 37
+theme_override_font_sizes/font_size = 42
 text = "Lv 1"
 vertical_alignment = 1
 
@@ -88,8 +88,8 @@ anchors_preset = -1
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -16.0
-offset_bottom = -5.0
+offset_top = -17.0
+offset_bottom = -3.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -113,10 +113,10 @@ layout_mode = 1
 anchors_preset = -1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -126.0
-offset_top = -12.0
-offset_right = -30.0
-offset_bottom = 40.0
+offset_left = -122.0
+offset_top = -9.0
+offset_right = -26.0
+offset_bottom = 41.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"ClaimMarkLabel"
@@ -139,7 +139,7 @@ size_flags_vertical = 8
 [node name="OptionsButton" type="Button" parent="Column/Row"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(100,106)
+custom_minimum_size = Vector2(92,106)
 size_flags_vertical = 8
 flat = true
 focus_mode = 0
@@ -149,22 +149,23 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 17.0
-offset_top = 40.0
-offset_right = -17.0
+offset_left = 18.0
+offset_top = 44.0
+offset_right = -18.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("5_gearicon")
+offset_bottom = -6.0
 
 [node name="Icon" type="TextureRect" parent="Column/Row/OptionsButton" node_paths=PackedStringArray("fallback")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 17.0
-offset_top = 40.0
-offset_right = -17.0
+offset_left = 18.0
+offset_top = 44.0
+offset_right = -18.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -174,6 +175,7 @@ script = ExtResource("6_uiimage")
 assets = ExtResource("7_uiassets")
 slot = &"options_icon"
 fallback = NodePath("../Gear")
+offset_bottom = -6.0
 
 [node name="LevelNavigator" type="Node" parent="."]
 unique_name_in_owner = true

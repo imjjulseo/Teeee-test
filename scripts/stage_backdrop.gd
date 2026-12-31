@@ -8,6 +8,9 @@ extends Control
 ## 빛과 고리 자리 (판 크기에 대한 비율).
 @export var glow_rect: Rect2 = Rect2(0.1, 0.17, 0.8, 0.8)
 @export var orbit_rect: Rect2 = Rect2(0.17, 0.25, 0.66, 0.65)
+## 무대 그림 자리 (UiAssets의 이름, 피그마 Main6, E71). 비어 있지 않으면 빛과 고리 대신 이 그림을 판에 꽉 차게 잘라 그린다.
+@export var assets: UiAssets
+@export var slot: StringName = &""
 ## 색종이를 그린다.
 @export var confetti: bool = true
 
@@ -26,9 +29,16 @@ func _init() -> void:
 
 
 func _draw() -> void:
-	_draw_base()
-	_draw_round(glow_rect, _token(&"stage_glow"), 0.0)
-	_draw_round(orbit_rect, _token(&"stage_orbit"), orbit_width)
+	var points: PackedVector2Array = _outline()
+	if points.is_empty():
+		return
+	_draw_base(points)
+	var art: Texture2D = _art()
+	if art != null:
+		_draw_art(points, art)
+	else:
+		_draw_round(glow_rect, _token(&"stage_glow"), 0.0)
+		_draw_round(orbit_rect, _token(&"stage_orbit"), orbit_width)
 	if not confetti:
 		return
 	for piece: Array in CONFETTI:
@@ -41,22 +51,44 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
-## 둥근 판: 꼭짓점마다 높이에 맞는 색을 주면 위아래로 고르게 짙어진다.
-func _draw_base() -> void:
+## 모서리가 둥근 판의 꼭짓점.
+func _outline() -> PackedVector2Array:
 	var radius: float = minf(corner_radius, minf(size.x, size.y) / 2.0)
-	if radius <= 0.0:
-		return
 	var points: PackedVector2Array = PackedVector2Array()
-	var colors: PackedColorArray = PackedColorArray()
-	var top: Color = _token(&"stage_top")
-	var bottom: Color = _token(&"stage_bottom")
+	if radius <= 0.0:
+		return points
 	var centers: Array[Vector2] = [Vector2(size.x - radius, radius), size - Vector2.ONE * radius, Vector2(radius, size.y - radius), Vector2.ONE * radius]
 	for corner: int in 4:
 		for step: int in 9:
-			var point: Vector2 = centers[corner] + Vector2.from_angle((corner - 1) * PI / 2.0 + step / 8.0 * PI / 2.0) * radius
-			points.append(point)
-			colors.append(top.lerp(bottom, point.y / size.y))
+			points.append(centers[corner] + Vector2.from_angle((corner - 1) * PI / 2.0 + step / 8.0 * PI / 2.0) * radius)
+	return points
+
+
+## 바탕: 꼭짓점마다 높이에 맞는 색을 주면 위아래로 고르게 짙어진다.
+func _draw_base(points: PackedVector2Array) -> void:
+	var colors: PackedColorArray = PackedColorArray()
+	var top: Color = _token(&"stage_top")
+	var bottom: Color = _token(&"stage_bottom")
+	for point: Vector2 in points:
+		colors.append(top.lerp(bottom, point.y / size.y))
 	draw_polygon(points, colors)
+
+
+## 그림을 비율대로 늘려 판을 꽉 채우고 넘치는 부분은 자른다.
+func _draw_art(points: PackedVector2Array, art: Texture2D) -> void:
+	var source: Vector2 = art.get_size()
+	var shown: Vector2 = source * maxf(size.x / source.x, size.y / source.y)
+	var uvs: PackedVector2Array = PackedVector2Array()
+	for point: Vector2 in points:
+		uvs.append((point - size / 2.0) / shown + Vector2.ONE / 2.0)
+	draw_polygon(points, PackedColorArray([Color.WHITE]), uvs, art)
+
+
+## 무대 그림 (자리가 비었으면 null).
+func _art() -> Texture2D:
+	if assets == null or slot.is_empty():
+		return null
+	return assets.get(slot) as Texture2D
 
 
 ## 양 끝이 둥근 넓은 원 (채우거나, width > 0이면 테두리만).

@@ -3,9 +3,9 @@
 [ext_resource type="Script" path="res://scripts/reward_row.gd" id="1_rewardrow"]
 
 [node name="RewardRow" type="PanelContainer"]
-custom_minimum_size = Vector2(0,150)
+custom_minimum_size = Vector2(0,145)
 mouse_filter = 2
-theme_type_variation = &"PaperCardPanel"
+theme_type_variation = &"ResultRewardPanel"
 script = ExtResource("1_rewardrow")
 
 [node name="Line" type="HBoxContainer" parent="."]
@@ -19,17 +19,17 @@ unique_name_in_owner = true
 size_flags_horizontal = 3
 size_flags_vertical = 4
 theme_type_variation = &"InkHeadingLabel"
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 43
 text = "업적"
 autowrap_mode = 3
 
 [node name="RewardValueLabel" type="Label" parent="Line"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(170,88)
+custom_minimum_size = Vector2(183,91)
 size_flags_vertical = 4
-theme_type_variation = &"PillDoneLabel"
-theme_override_font_sizes/font_size = 43
+theme_type_variation = &"LevelChipLabel"
+theme_override_font_sizes/font_size = 40
 text = "달성"
 horizontal_alignment = 1
 vertical_alignment = 1

@@ -46,6 +46,20 @@ mouse_filter = 2
 script = ExtResource("8_tokenrect")
 token = &"background"
 
+[node name="BackgroundImage" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+script = ExtResource("14_uiimage")
+assets = ExtResource("15_uiassets")
+slot = &"bg_menu"
+
 [node name="SafeArea" type="MarginContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -79,9 +93,9 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/margin_left = 47
-theme_override_constants/margin_top = 36
+theme_override_constants/margin_top = 19
 theme_override_constants/margin_right = 47
-theme_override_constants/margin_bottom = 42
+theme_override_constants/margin_bottom = 0
 mouse_filter = 2
 script = ExtResource("11_pagecolumn")
 
@@ -94,14 +108,87 @@ theme_override_constants/separation = 0
 layout_mode = 2
 custom_minimum_size = Vector2(0,134)
 mouse_filter = 2
-theme_type_variation = &"TitleStripPanel"
+theme_type_variation = &"TitleStripAchievementPanel"
 
-[node name="Title" type="Label" parent="SafeArea/Content/Layout/Page/Box/TitleStrip"]
+[node name="Line" type="HBoxContainer" parent="SafeArea/Content/Layout/Page/Box/TitleStrip"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="SafeArea/Content/Layout/Page/Box/TitleStrip/Line"]
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"StripTitleLabel"
 theme_override_font_sizes/font_size = 58
 text = "업적"
+size_flags_horizontal = 3
+
+[node name="ClaimAllButton" type="Button" parent="SafeArea/Content/Layout/Page/Box/TitleStrip/Line"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(264,104)
+size_flags_vertical = 4
+theme_type_variation = &"SkyButton"
+disabled = true
+focus_mode = 0
+
+[node name="ClaimAllIcon" type="TextureRect" parent="SafeArea/Content/Layout/Page/Box/TitleStrip/Line/ClaimAllButton"]
+layout_mode = 1
+anchors_preset = -1
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = 22.0
+offset_right = 80.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("14_uiimage")
+assets = ExtResource("15_uiassets")
+slot = &"download_icon"
+
+[node name="ClaimAllLabel" type="Label" parent="SafeArea/Content/Layout/Page/Box/TitleStrip/Line/ClaimAllButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 84.0
+offset_right = -14.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"OnInkHeadingLabel"
+theme_override_font_sizes/font_size = 33
+text = "모두 받기"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ClaimAllBadge" type="PanelContainer" parent="SafeArea/Content/Layout/Page/Box/TitleStrip/Line/ClaimAllButton"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -28.0
+offset_top = -22.0
+offset_right = 20.0
+offset_bottom = 26.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"BadgePanel"
+
+[node name="ClaimAllCount" type="Label" parent="SafeArea/Content/Layout/Page/Box/TitleStrip/Line/ClaimAllButton/ClaimAllBadge"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_type_variation = &"OnInkBoldLabel"
+theme_override_font_sizes/font_size = 30
+text = "2"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Tabs" type="HBoxContainer" parent="SafeArea/Content/Layout/Page/Box"]
 layout_mode = 2
@@ -138,19 +225,81 @@ focus_mode = 0
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
-theme_type_variation = &"WindowPanel"
+theme_type_variation = &"AchievementWindowPanel"
 
 [node name="Body" type="VBoxContainer" parent="SafeArea/Content/Layout/Page/Box/Window"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
 
+[node name="GradeRow" type="HBoxContainer" parent="SafeArea/Content/Layout/Page/Box/Window/Body"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0,109)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Side" type="Control" parent="SafeArea/Content/Layout/Page/Box/Window/Body/GradeRow"]
+custom_minimum_size = Vector2(17,0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="GradeCaption" type="Label" parent="SafeArea/Content/Layout/Page/Box/Window/Body/GradeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"InkHeadingLabel"
+theme_override_font_sizes/font_size = 40
+text = "등급"
+
+[node name="Chips" type="HBoxContainer" parent="SafeArea/Content/Layout/Page/Box/Window/Body/GradeRow"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 36
+
+[node name="CommonChip" parent="SafeArea/Content/Layout/Page/Box/Window/Body/GradeRow/Chips" instance=ExtResource("13_filterchip")]
+layout_mode = 2
+grade = 0
+focus_mode = 0
+
+[node name="RareChip" parent="SafeArea/Content/Layout/Page/Box/Window/Body/GradeRow/Chips" instance=ExtResource("13_filterchip")]
+layout_mode = 2
+grade = 1
+focus_mode = 0
+
+[node name="HeroChip" parent="SafeArea/Content/Layout/Page/Box/Window/Body/GradeRow/Chips" instance=ExtResource("13_filterchip")]
+layout_mode = 2
+grade = 2
+focus_mode = 0
+
+[node name="LegendChip" parent="SafeArea/Content/Layout/Page/Box/Window/Body/GradeRow/Chips" instance=ExtResource("13_filterchip")]
+layout_mode = 2
+grade = 3
+focus_mode = 0
+
+[node name="MythChip" parent="SafeArea/Content/Layout/Page/Box/Window/Body/GradeRow/Chips" instance=ExtResource("13_filterchip")]
+layout_mode = 2
+grade = 4
+focus_mode = 0
+
+[node name="HiddenChip" parent="SafeArea/Content/Layout/Page/Box/Window/Body/GradeRow/Chips" instance=ExtResource("13_filterchip")]
+layout_mode = 2
+grade = 5
+focus_mode = 0
+
+[node name="SideEnd" type="Control" parent="SafeArea/Content/Layout/Page/Box/Window/Body/GradeRow"]
+custom_minimum_size = Vector2(17,0)
+layout_mode = 2
+mouse_filter = 2
+
 [node name="Inner" type="PanelContainer" parent="SafeArea/Content/Layout/Page/Box/Window/Body"]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 clip_children = 2
-theme_type_variation = &"WindowInnerPanel"
+theme_type_variation = &"AchievementListPanel"
 
 [node name="Scroll" type="ScrollContainer" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Inner"]
 layout_mode = 2
@@ -162,32 +311,44 @@ vertical_scroll_mode = 3
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/separation = 22
+theme_override_constants/separation = 9
 
 [node name="CommonTitle" type="Label" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Inner/Scroll/VBox"]
 layout_mode = 2
-theme_type_variation = &"HeadingLabel"
-theme_override_font_sizes/font_size = 44
+theme_type_variation = &"SectionTitleLabel"
+theme_override_font_sizes/font_size = 42
 text = "공통 업적"
 
 [node name="CommonList" type="VBoxContainer" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Inner/Scroll/VBox"]
 layout_mode = 2
 unique_name_in_owner = true
 mouse_filter = 2
-theme_override_constants/separation = 22
+theme_override_constants/separation = 9
+
+[node name="SkillTitle" type="Label" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Inner/Scroll/VBox"]
+layout_mode = 2
+theme_type_variation = &"SectionTitleLabel"
+theme_override_font_sizes/font_size = 42
+text = "실력 업적"
+
+[node name="SkillList" type="VBoxContainer" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Inner/Scroll/VBox"]
+layout_mode = 2
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/separation = 9
 
 [node name="HiddenTitle" type="Label" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Inner/Scroll/VBox"]
 layout_mode = 2
 unique_name_in_owner = true
-theme_type_variation = &"HeadingLabel"
-theme_override_font_sizes/font_size = 44
+theme_type_variation = &"SectionTitleLabel"
+theme_override_font_sizes/font_size = 42
 text = "히든 업적"
 
 [node name="HiddenList" type="VBoxContainer" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Inner/Scroll/VBox"]
 layout_mode = 2
 unique_name_in_owner = true
 mouse_filter = 2
-theme_override_constants/separation = 22
+theme_override_constants/separation = 9
 
 [node name="CharacterScroll" type="ScrollContainer" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Inner"]
 layout_mode = 2
@@ -201,7 +362,7 @@ layout_mode = 2
 unique_name_in_owner = true
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/separation = 54
+theme_override_constants/separation = 14
 
 [node name="CommonSection" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Inner/CharacterScroll/CharacterList" instance=ExtResource("12_achievemen")]
 layout_mode = 2
@@ -228,127 +389,6 @@ grade = 4
 layout_mode = 2
 grade = 5
 
-[node name="Bottom" type="MarginContainer" parent="SafeArea/Content/Layout/Page/Box/Window/Body"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/margin_left = 18
-theme_override_constants/margin_top = 18
-theme_override_constants/margin_right = 18
-theme_override_constants/margin_bottom = 2
-
-[node name="Line" type="HBoxContainer" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Bottom"]
-layout_mode = 2
-custom_minimum_size = Vector2(0,108)
-mouse_filter = 2
-theme_override_constants/separation = 14
-alignment = 2
-
-[node name="Chips" type="HBoxContainer" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Bottom/Line"]
-layout_mode = 2
-unique_name_in_owner = true
-size_flags_horizontal = 3
-size_flags_vertical = 4
-mouse_filter = 2
-theme_override_constants/separation = 14
-
-[node name="CommonChip" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Bottom/Line/Chips" instance=ExtResource("13_filterchip")]
-layout_mode = 2
-grade = 0
-focus_mode = 0
-
-[node name="RareChip" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Bottom/Line/Chips" instance=ExtResource("13_filterchip")]
-layout_mode = 2
-grade = 1
-focus_mode = 0
-
-[node name="HeroChip" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Bottom/Line/Chips" instance=ExtResource("13_filterchip")]
-layout_mode = 2
-grade = 2
-focus_mode = 0
-
-[node name="LegendChip" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Bottom/Line/Chips" instance=ExtResource("13_filterchip")]
-layout_mode = 2
-grade = 3
-focus_mode = 0
-
-[node name="MythChip" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Bottom/Line/Chips" instance=ExtResource("13_filterchip")]
-layout_mode = 2
-grade = 4
-focus_mode = 0
-
-[node name="HiddenChip" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Bottom/Line/Chips" instance=ExtResource("13_filterchip")]
-layout_mode = 2
-grade = 5
-focus_mode = 0
-
-[node name="ClaimAllButton" type="Button" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Bottom/Line"]
-layout_mode = 2
-unique_name_in_owner = true
-custom_minimum_size = Vector2(272,104)
-size_flags_vertical = 4
-theme_type_variation = &"SkyButton"
-disabled = true
-focus_mode = 0
-
-[node name="ClaimAllIcon" type="TextureRect" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Bottom/Line/ClaimAllButton"]
-layout_mode = 1
-anchors_preset = -1
-anchor_bottom = 1.0
-offset_left = 28.0
-offset_top = 22.0
-offset_right = 80.0
-offset_bottom = -28.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-script = ExtResource("14_uiimage")
-assets = ExtResource("15_uiassets")
-slot = &"download_icon"
-
-[node name="ClaimAllLabel" type="Label" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Bottom/Line/ClaimAllButton"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 84.0
-offset_right = -14.0
-offset_bottom = -10.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_type_variation = &"OnInkHeadingLabel"
-theme_override_font_sizes/font_size = 33
-text = "모두 받기"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="ClaimAllBadge" type="PanelContainer" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Bottom/Line/ClaimAllButton"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -34.0
-offset_top = -18.0
-offset_right = 14.0
-offset_bottom = 30.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_type_variation = &"BadgePanel"
-
-[node name="ClaimAllCount" type="Label" parent="SafeArea/Content/Layout/Page/Box/Window/Body/Bottom/Line/ClaimAllButton/ClaimAllBadge"]
-layout_mode = 2
-unique_name_in_owner = true
-theme_type_variation = &"OnInkBoldLabel"
-theme_override_font_sizes/font_size = 30
-text = "2"
-horizontal_alignment = 1
-vertical_alignment = 1
-
 [node name="Reveal" parent="SafeArea/Content/Layout" instance=ExtResource("18_reveal")]
 unique_name_in_owner = true
 layout_mode = 2
@@ -363,12 +403,12 @@ current = 4
 
 [connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/Tabs/CommonTab" to="." method="_on_common_tab_pressed"]
 [connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/Tabs/CharacterTab" to="." method="_on_character_tab_pressed"]
-[connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/Window/Body/Bottom/Line/ClaimAllButton" to="." method="_on_claim_all_pressed"]
-[connection signal="chosen" from="SafeArea/Content/Layout/Page/Box/Window/Body/Bottom/Line/Chips/CommonChip" to="." method="jump_to_grade"]
-[connection signal="chosen" from="SafeArea/Content/Layout/Page/Box/Window/Body/Bottom/Line/Chips/RareChip" to="." method="jump_to_grade"]
-[connection signal="chosen" from="SafeArea/Content/Layout/Page/Box/Window/Body/Bottom/Line/Chips/HeroChip" to="." method="jump_to_grade"]
-[connection signal="chosen" from="SafeArea/Content/Layout/Page/Box/Window/Body/Bottom/Line/Chips/LegendChip" to="." method="jump_to_grade"]
-[connection signal="chosen" from="SafeArea/Content/Layout/Page/Box/Window/Body/Bottom/Line/Chips/MythChip" to="." method="jump_to_grade"]
-[connection signal="chosen" from="SafeArea/Content/Layout/Page/Box/Window/Body/Bottom/Line/Chips/HiddenChip" to="." method="jump_to_grade"]
+[connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/TitleStrip/Line/ClaimAllButton" to="." method="_on_claim_all_pressed"]
+[connection signal="chosen" from="SafeArea/Content/Layout/Page/Box/Window/Body/GradeRow/Chips/CommonChip" to="." method="jump_to_grade"]
+[connection signal="chosen" from="SafeArea/Content/Layout/Page/Box/Window/Body/GradeRow/Chips/RareChip" to="." method="jump_to_grade"]
+[connection signal="chosen" from="SafeArea/Content/Layout/Page/Box/Window/Body/GradeRow/Chips/HeroChip" to="." method="jump_to_grade"]
+[connection signal="chosen" from="SafeArea/Content/Layout/Page/Box/Window/Body/GradeRow/Chips/LegendChip" to="." method="jump_to_grade"]
+[connection signal="chosen" from="SafeArea/Content/Layout/Page/Box/Window/Body/GradeRow/Chips/MythChip" to="." method="jump_to_grade"]
+[connection signal="chosen" from="SafeArea/Content/Layout/Page/Box/Window/Body/GradeRow/Chips/HiddenChip" to="." method="jump_to_grade"]
 [connection signal="closed" from="SafeArea/Content/Layout/Reveal" to="." method="_on_reveal_closed"]
 [connection signal="tapped" from="Spotlight" to="." method="_on_spotlight_tapped"]

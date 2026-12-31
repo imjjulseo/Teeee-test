@@ -1,7 +1,7 @@
 class_name GachaReveal
 extends Control
-## 캐릭터 획득 창 (뽑기 · 선택권 · 다이아 구매 · 히든 업적, 기획서 8.5장 연출, E61~E63): 카드가 뒤집히며 무대 위에 캐릭터 타일과 등급 알약이 나온다. 새 캐릭터는 "NEW",
-## 중복이면 "<등급> 선택권". 확인 버튼 → closed. 화면을 누르면 뒤집기를 바로 끝낸다.
+## 캐릭터 획득 창 (뽑기 · 선택권 · 다이아 구매 · 히든 업적, 기획서 8.5장 연출, E61~E63): 무대 위의 캐릭터, 그 아래 등급 · 이름 · "NEW"(중복이면 "<등급> 선택권")와 능력 한 줄. 선택권 · 구매는 카드가 뒤집히며 나오고 뽑기는 상자에서 이미 튀어나와 바로 보인다 (E71).
+## 확인 버튼 → closed. 화면을 누르면 뒤집기를 바로 끝낸다.
 
 signal closed
 
@@ -15,6 +15,7 @@ var _tween: Tween
 @onready var _name_label: Label = %RevealName
 @onready var _grade_pill: GradePill = %RevealGrade
 @onready var _tag_label: Label = %RevealTag
+@onready var _ability_label: Label = %RevealAbility
 @onready var _ok_button: Button = %OkButton
 
 
@@ -29,6 +30,7 @@ func show_result(p_result: CharacterShop.PullResult, flip_time: float) -> void:
 	_name_label.text = result.character.display_name
 	_grade_pill.show_grade(result.grade)
 	_tag_label.text = GachaReveal.tag_text(result)
+	_ability_label.text = "%s / %s" % [result.character.ability_name, "족보형" if result.character.has_recipe() else "상시형"]
 	visible = true
 	_flip(flip_time)
 

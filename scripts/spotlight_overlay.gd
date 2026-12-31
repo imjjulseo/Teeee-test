@@ -4,6 +4,7 @@ extends CanvasLayer
 ## (HTML: 여백 16 · 모서리 28 · 흐림 16px 마스크, 구멍이 없으면 막도 없음, 처음 뜰 때 0.45초 서서히). 아래(또는 위)에 설명 칸:
 ## 왼쪽 아이콘(CaptionIcon) · 진행 막대(SegmentBar) · 제목 · 설명 · 퍼즐 줄(Foot = TutorialPuzzleBar) · 오른쪽 노란 버튼 또는 탭 고리.
 ## 건너뛰기는 설명 칸 위 오른쪽 알약 버튼.
+## 메뉴 화면의 처음 볼 때 안내(open_card)는 설명 칸 대신 제목 띠 + 종이 + "확인" 창을 쓴다 (피그마 "처음 방문 안내", E71).
 ## - TAP: 아무 곳이나 누르면 tapped (판은 주인이 멈춘다). 버튼 문구가 있으면 그 버튼으로.
 ## - ACT: 판을 직접 조작한다 — 어두운 막이 손을 막지 않는다 (설명만 떠 있다).
 ## 버튼이 둘이면(alt_text) 두 번째 버튼은 alt_pressed (첫 사용 질문의 "바로 시작"). 건너뛰기를 누르면 skip_requested. 구멍 자리는 주인이 매 프레임 update_holes로 넘긴다 (캔버스 좌표).
@@ -44,6 +45,10 @@ var _holes: Array[Rect2] = []
 @onready var _blocker: Control = %Blocker
 @onready var _dim: ColorRect = %Dim
 @onready var _caption: PanelContainer = %Caption
+@onready var _card: PanelContainer = %Card
+@onready var _card_head: Label = %CardHead
+@onready var _card_text: Label = %CardText
+@onready var _card_button: Button = %CardButton
 @onready var _icon: CaptionIcon = %Icon
 @onready var _segments: SegmentBar = %Segments
 @onready var _head: Label = %CaptionHead
@@ -79,6 +84,7 @@ func open(p_mode: Mode, head: String, text: String, holes: Array[Rect2], button_
 	if not was_open:
 		_fade_in()
 	_caption.visible = true
+	_card.visible = false
 	_caption.theme_type_variation = &"TaskPanel" if mode == Mode.ACT else &"CaptionPanel"
 	if mode == Mode.ACT and head.is_empty():
 		head = act_head
@@ -124,16 +130,40 @@ func light(holes: Array[Rect2]) -> void:
 	visible = true
 	_blocker.visible = false
 	_caption.visible = false
+	_card.visible = false
 	_skip.visible = false
 	update_holes(holes)
 
 
+## 메뉴 화면의 처음 볼 때 안내 창. 볼 곳(holes)을 밝히는 것은 open과 같고, "확인"을 누르면 tapped.
+func open_card(head: String, text: String, holes: Array[Rect2], top: bool = false) -> void:
+	open(Mode.TAP, head, text, holes, "", false, top)
+	_caption.visible = false
+	_card_head.text = head
+	_card_text.text = text
+	_card.anchor_top = 0.0 if top else 1.0
+	_card.anchor_bottom = _card.anchor_top
+	_card.grow_vertical = Control.GROW_DIRECTION_END if top else Control.GROW_DIRECTION_BEGIN
+	_card.offset_top = caption_margin if top else -caption_margin
+	_card.offset_bottom = _card.offset_top
+	_card.visible = true
+	OverlayIn.play(_card)
+
+
+## 누르면 다음으로 넘어가는 곳 (테스트·스모크용): 안내 창의 확인, 설명 칸의 버튼, 없으면 설명 칸.
+func next_control() -> Control:
+	if _card.visible:
+		return _card_button
+	return _button if _button.visible else _caption as Control
+
+
 ## 눌러야 할 버튼 밖을 눌렀다: 버튼이 살짝 커졌다 돌아온다 (HTML tnudge 0.3초, 30%에 1.06배).
 func _nudge_button() -> void:
-	if not _button.visible or OptionsStore.new().reduce_motion:
+	var button: Button = next_control() as Button
+	if button == null or OptionsStore.new().reduce_motion:
 		return
-	_button.pivot_offset = _button.size / 2.0
-	KeyframeAnim.play(_button, _button, 0.3, [
+	button.pivot_offset = button.size / 2.0
+	KeyframeAnim.play(button, button, 0.3, [
 		[0.0, {"scale": Vector2.ONE}], [0.3, {"scale": Vector2.ONE * 1.06}], [1.0, {"scale": Vector2.ONE}],
 	], KeyframeAnim.EASE)
 
@@ -254,10 +284,12 @@ func _on_blocker_gui_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	if is_tap_locked():
 		return
-	if mode == Mode.TAP and not _button.visible:
-		tapped.emit()
-	elif mode == Mode.TAP:
+	if mode != Mode.TAP:
+		return
+	if next_control() is Button:
 		_nudge_button()
+	else:
+		tapped.emit()
 
 
 func _on_caption_button_pressed() -> void:

@@ -20,6 +20,7 @@
 [ext_resource type="FontVariation" path="res://resources/points_font.tres" id="16_points"]
 [ext_resource type="Script" path="res://scripts/accent_bar.gd" id="17_accent_bar"]
 [ext_resource type="FontVariation" path="res://resources/name_font.tres" id="18_name"]
+[ext_resource type="PackedScene" path="res://scenes/color_tiles.tscn" id="n_color_tiles"]
 
 [sub_resource type="FontVariation" id="Font_title"]
 base_font = ExtResource("14_numbers")
@@ -103,13 +104,25 @@ anchors_preset = 10
 anchor_right = 1.0
 offset_left = 34.0
 offset_top = 26.0
-offset_right = -200.0
+offset_right = -380.0
 offset_bottom = 142.0
-theme_type_variation = &"InkLabel"
+theme_type_variation = &"PlateTitleLabel"
 theme_override_fonts/font = SubResource("Font_title")
 theme_override_font_sizes/font_size = 86
 text = "SLIDE DISH"
 vertical_alignment = 1
+
+[node name="TitleTiles" parent="SafeArea/Content/InfoPlate" instance=ExtResource("n_color_tiles")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(142, 31)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -368.0
+offset_top = 70.0
+offset_right = -226.0
+offset_bottom = 101.0
 
 [node name="PauseButton" type="Button" parent="SafeArea/Content/InfoPlate"]
 unique_name_in_owner = true
@@ -138,11 +151,11 @@ anchor_right = 1.0
 offset_left = 36.0
 offset_top = 172.0
 offset_right = -36.0
-offset_bottom = 177.0
+offset_bottom = 176.0
 grow_horizontal = 2
 mouse_filter = 2
 script = ExtResource("95_token_rect")
-token = &"ink"
+token = &"plate_rule"
 
 [node name="Records" type="HBoxContainer" parent="SafeArea/Content/InfoPlate"]
 unique_name_in_owner = true
@@ -221,7 +234,7 @@ layout_mode = 1
 anchor_right = 1.0
 anchor_bottom = 0.39
 grow_horizontal = 2
-theme_type_variation = &"OnInkLabel"
+theme_type_variation = &"ScoreTitleLabel"
 theme_override_fonts/font = SubResource("Font_card_title")
 theme_override_font_sizes/font_size = 34
 text = "SCORE"
@@ -493,9 +506,9 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -493.0
-offset_top = -200.0
+offset_top = -295.0
 offset_right = 493.0
-offset_bottom = -24.0
+offset_bottom = -119.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
@@ -579,13 +592,13 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -493.0
-offset_top = -68.0
+offset_top = -105.0
 offset_right = 493.0
-offset_bottom = -8.0
+offset_bottom = -25.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_type_variation = &"HintCaptionLabel"
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 35
 text = "블록을 깨면 시간이 늘고, 족보를 맞추면 점수를 얻어요"
 horizontal_alignment = 1
 vertical_alignment = 1

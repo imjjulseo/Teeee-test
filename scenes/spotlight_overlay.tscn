@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://scripts/segment_bar.gd" id="5_segments"]
 [ext_resource type="Script" path="res://scripts/tap_ring.gd" id="6_tap"]
 [ext_resource type="PackedScene" path="res://scenes/tutorial_puzzle_bar.tscn" id="7_bar"]
+[ext_resource type="PackedScene" path="res://scenes/color_tiles.tscn" id="n_color_tiles"]
+[ext_resource type="FontVariation" path="res://resources/name_font.tres" id="n_name_font"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_dim"]
 shader = ExtResource("2_shader")
@@ -127,6 +129,83 @@ text = "계속"
 custom_minimum_size = Vector2(180, 130)
 theme_override_font_sizes/font_size = 46
 
+[node name="Card" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(952, 0)
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -476.0
+offset_top = -60.0
+offset_right = 476.0
+offset_bottom = -60.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"PopupWindowPanel"
+
+[node name="VBox" type="VBoxContainer" parent="Card"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Head" type="HBoxContainer" parent="Card/VBox"]
+custom_minimum_size = Vector2(0, 118)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 34
+
+[node name="Gap" type="Control" parent="Card/VBox/Head"]
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Tiles" parent="Card/VBox/Head" instance=ExtResource("n_color_tiles")]
+custom_minimum_size = Vector2(154, 33)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="CardHead" type="Label" parent="Card/VBox/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+theme_type_variation = &"StripTitleLabel"
+theme_override_font_sizes/font_size = 58
+text = "제목"
+vertical_alignment = 1
+
+[node name="Paper" type="PanelContainer" parent="Card/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"GuidePaperPanel"
+
+[node name="Body" type="VBoxContainer" parent="Card/VBox/Paper"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 40
+
+[node name="CardText" type="Label" parent="Card/VBox/Paper/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkBodyLabel"
+theme_override_fonts/font = ExtResource("n_name_font")
+theme_override_font_sizes/font_size = 40
+text = "설명"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CardButton" type="Button" parent="Card/VBox/Paper/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HotButton"
+theme_override_font_sizes/font_size = 50
+text = "확인"
+
 [node name="SkipButton" type="Button" parent="."]
 unique_name_in_owner = true
 offset_right = 180.0
@@ -136,6 +215,8 @@ theme_type_variation = &"PillButton"
 theme_override_font_sizes/font_size = 33
 text = "건너뛰기"
 
+[connection signal="gui_input" from="Card" to="." method="_on_blocker_gui_input"]
+[connection signal="pressed" from="Card/VBox/Paper/Body/CardButton" to="." method="_on_caption_button_pressed"]
 [connection signal="gui_input" from="Blocker" to="." method="_on_blocker_gui_input"]
 [connection signal="gui_input" from="Caption" to="." method="_on_blocker_gui_input"]
 [connection signal="resized" from="Caption" to="." method="_on_caption_resized"]

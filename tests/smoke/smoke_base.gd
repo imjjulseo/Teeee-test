@@ -141,6 +141,16 @@ func touch(pos: Vector2, pressed: bool) -> void:
 	Input.parse_input_event(event)
 
 
+## 뽑기 상자를 연다: 커터를 잡고 위로 민다 (share = 열리는 거리의 몇 배를 밀지, 1 미만이면 열리지 않는다).
+func push_cutter(share: float = 1.2) -> void:
+	var opening: BoxOpening = node("%BoxOpening") as BoxOpening
+	var start: Vector2 = opening.cutter().get_global_rect().get_center()
+	var end: Vector2 = start - Vector2(0.0, opening.drag_distance() * share)
+	touch(start, true)
+	drag(end)
+	touch(end, false)
+
+
 func press_key(key: Key) -> void:
 	for pressed: bool in [true, false]:
 		var event: InputEventKey = InputEventKey.new()

@@ -30,6 +30,22 @@
 [ext_resource type="FontVariation" path="res://resources/name_font.tres" id="r25"]
 [ext_resource type="FontVariation" path="res://resources/number_font.tres" id="r26"]
 [ext_resource type="FontVariation" path="res://resources/amount_font.tres" id="r27"]
+[ext_resource type="Texture2D" path="res://assets/ui/panels/window.png" id="x_panels_window"]
+[ext_resource type="Texture2D" path="res://assets/ui/panels/popup.png" id="x_panels_popup"]
+[ext_resource type="Texture2D" path="res://assets/ui/panels/header.png" id="x_panels_header"]
+[ext_resource type="Texture2D" path="res://assets/ui/panels/title_strip.png" id="x_panels_title_strip"]
+[ext_resource type="Texture2D" path="res://assets/ui/panels/title_shop.png" id="x_panels_title_shop"]
+[ext_resource type="Texture2D" path="res://assets/ui/panels/title_character.png" id="x_panels_title_character"]
+[ext_resource type="Texture2D" path="res://assets/ui/panels/title_achievement.png" id="x_panels_title_achievement"]
+[ext_resource type="Texture2D" path="res://assets/ui/panels/title_puzzle.png" id="x_panels_title_puzzle"]
+[ext_resource type="Texture2D" path="res://assets/ui/panels/boost_cell_full.png" id="x_panels_boost_cell_full"]
+[ext_resource type="Texture2D" path="res://assets/ui/panels/title_plain.png" id="x_panels_title_plain"]
+[ext_resource type="Texture2D" path="res://assets/ui/panels/level_tile.png" id="x_panels_level_tile"]
+[ext_resource type="Texture2D" path="res://assets/ui/panels/level.png" id="x_panels_level"]
+[ext_resource type="Texture2D" path="res://assets/ui/panels/card.png" id="x_panels_card"]
+[ext_resource type="Texture2D" path="res://assets/ui/panels/popup_header.png" id="x_panels_popup_header"]
+[ext_resource type="Texture2D" path="res://assets/ui/panels/puzzle_header.png" id="x_panels_puzzle_header"]
+[ext_resource type="Texture2D" path="res://assets/ui/panels/info.png" id="x_panels_info"]
 
 [sub_resource type="StyleBoxFlat" id="Box_1"]
 content_margin_left = 30.0
@@ -44,16 +60,16 @@ base_type = &"Button"
 slots = PackedStringArray("normal", "hover")
 template = SubResource("Box_1")
 bg_token = &"paper"
-font_token = &"text_ink"
+font_token = &"text_button"
 font = ExtResource("r3")
 texture = ExtResource("r4")
 texture_margins = Vector4(40, 36, 40, 46)
 
 [sub_resource type="StyleBoxFlat" id="Box_2"]
 content_margin_left = 30.0
-content_margin_top = 6.0
+content_margin_top = 11.0
 content_margin_right = 30.0
-content_margin_bottom = 17.0
+content_margin_bottom = 12.0
 
 [sub_resource type="Resource" id="Style_2"]
 script = ExtResource("2_style")
@@ -62,7 +78,7 @@ base_type = &"Button"
 slots = PackedStringArray("pressed", "hover_pressed")
 template = SubResource("Box_2")
 bg_token = &"paper"
-font_token = &"text_ink"
+font_token = &"text_button"
 font = ExtResource("r3")
 texture = ExtResource("r5")
 texture_margins = Vector4(40, 36, 40, 46)
@@ -105,9 +121,9 @@ texture_margins = Vector4(40, 36, 40, 46)
 
 [sub_resource type="StyleBoxFlat" id="Box_5"]
 content_margin_left = 30.0
-content_margin_top = 6.0
+content_margin_top = 11.0
 content_margin_right = 30.0
-content_margin_bottom = 17.0
+content_margin_bottom = 12.0
 
 [sub_resource type="Resource" id="Style_5"]
 script = ExtResource("2_style")
@@ -159,9 +175,9 @@ texture_margins = Vector4(40, 36, 40, 46)
 
 [sub_resource type="StyleBoxFlat" id="Box_8"]
 content_margin_left = 30.0
-content_margin_top = 6.0
+content_margin_top = 11.0
 content_margin_right = 30.0
-content_margin_bottom = 17.0
+content_margin_bottom = 12.0
 
 [sub_resource type="Resource" id="Style_8"]
 script = ExtResource("2_style")
@@ -213,9 +229,9 @@ texture_margins = Vector4(40, 36, 40, 46)
 
 [sub_resource type="StyleBoxFlat" id="Box_11"]
 content_margin_left = 30.0
-content_margin_top = 6.0
+content_margin_top = 11.0
 content_margin_right = 30.0
-content_margin_bottom = 17.0
+content_margin_bottom = 12.0
 
 [sub_resource type="Resource" id="Style_11"]
 script = ExtResource("2_style")
@@ -267,9 +283,9 @@ texture_margins = Vector4(40, 36, 40, 46)
 
 [sub_resource type="StyleBoxFlat" id="Box_14"]
 content_margin_left = 30.0
-content_margin_top = 6.0
+content_margin_top = 11.0
 content_margin_right = 30.0
-content_margin_bottom = 17.0
+content_margin_bottom = 12.0
 
 [sub_resource type="Resource" id="Style_14"]
 script = ExtResource("2_style")
@@ -321,9 +337,9 @@ texture_margins = Vector4(40, 36, 40, 46)
 
 [sub_resource type="StyleBoxFlat" id="Box_17"]
 content_margin_left = 24.0
-content_margin_top = 6.0
+content_margin_top = 11.0
 content_margin_right = 24.0
-content_margin_bottom = 17.0
+content_margin_bottom = 12.0
 
 [sub_resource type="Resource" id="Style_17"]
 script = ExtResource("2_style")
@@ -375,9 +391,9 @@ texture_margins = Vector4(40, 36, 40, 46)
 
 [sub_resource type="StyleBoxFlat" id="Box_20"]
 content_margin_left = 30.0
-content_margin_top = 6.0
+content_margin_top = 11.0
 content_margin_right = 30.0
-content_margin_bottom = 17.0
+content_margin_bottom = 12.0
 
 [sub_resource type="Resource" id="Style_20"]
 script = ExtResource("2_style")
@@ -404,16 +420,16 @@ base_type = &"Button"
 slots = PackedStringArray("normal", "hover")
 template = SubResource("Box_21")
 bg_token = &"paper"
-font_token = &"text_ink"
+font_token = &"text_button"
 font = ExtResource("r3")
 texture = ExtResource("r4")
 texture_margins = Vector4(40, 36, 40, 46)
 
 [sub_resource type="StyleBoxFlat" id="Box_22"]
 content_margin_left = 18.0
-content_margin_top = 2.0
+content_margin_top = 7.0
 content_margin_right = 18.0
-content_margin_bottom = 13.0
+content_margin_bottom = 8.0
 
 [sub_resource type="Resource" id="Style_22"]
 script = ExtResource("2_style")
@@ -422,7 +438,7 @@ base_type = &"Button"
 slots = PackedStringArray("pressed", "hover_pressed")
 template = SubResource("Box_22")
 bg_token = &"paper"
-font_token = &"text_ink"
+font_token = &"text_button"
 font = ExtResource("r3")
 texture = ExtResource("r5")
 texture_margins = Vector4(40, 36, 40, 46)
@@ -458,7 +474,7 @@ base_type = &"Button"
 slots = PackedStringArray("normal", "hover")
 template = SubResource("Box_24")
 bg_token = &"paper"
-font_token = &"text_ink"
+font_token = &"text_button"
 font = ExtResource("r3")
 texture = ExtResource("r4")
 texture_margins = Vector4(40, 36, 40, 46)
@@ -612,10 +628,10 @@ content_margin_left = 12.0
 content_margin_top = 0.0
 content_margin_right = 12.0
 content_margin_bottom = 0.0
-corner_radius_top_left = 23
-corner_radius_top_right = 23
-corner_radius_bottom_right = 23
-corner_radius_bottom_left = 23
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
 
 [sub_resource type="Resource" id="Style_31"]
 script = ExtResource("2_style")
@@ -632,10 +648,10 @@ content_margin_left = 12.0
 content_margin_top = 0.0
 content_margin_right = 12.0
 content_margin_bottom = 0.0
-corner_radius_top_left = 23
-corner_radius_top_right = 23
-corner_radius_bottom_right = 23
-corner_radius_bottom_left = 23
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
 
 [sub_resource type="Resource" id="Style_32"]
 script = ExtResource("2_style")
@@ -755,6 +771,8 @@ slots = PackedStringArray("panel")
 template = SubResource("Box_39")
 bg_token = &"plate"
 border_token = &"ink"
+texture = ExtResource("x_panels_info")
+texture_margins = Vector4(64, 64, 64, 64)
 
 [sub_resource type="StyleBoxFlat" id="Box_40"]
 content_margin_left = 0.0
@@ -801,10 +819,10 @@ border_width_left = 8
 border_width_top = 8
 border_width_right = 8
 border_width_bottom = 8
-corner_radius_top_left = 45
-corner_radius_top_right = 45
-corner_radius_bottom_right = 45
-corner_radius_bottom_left = 45
+corner_radius_top_left = 47
+corner_radius_top_right = 47
+corner_radius_bottom_right = 47
+corner_radius_bottom_left = 47
 
 [sub_resource type="Resource" id="Style_42"]
 script = ExtResource("2_style")
@@ -842,10 +860,10 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
 
 [sub_resource type="Resource" id="Style_44"]
 script = ExtResource("2_style")
@@ -853,18 +871,22 @@ name = &"PaperLinePanel"
 base_type = &"Panel"
 slots = PackedStringArray("panel")
 template = SubResource("Box_44")
-bg_token = &"paper"
-border_token = &"paper_edge"
+bg_token = &"row_paper"
+border_token = &"row_line"
 
 [sub_resource type="StyleBoxFlat" id="Box_45"]
 content_margin_left = 20.0
 content_margin_top = 15.0
 content_margin_right = 20.0
 content_margin_bottom = 17.0
-corner_radius_top_left = 29
-corner_radius_top_right = 29
-corner_radius_bottom_right = 29
-corner_radius_bottom_left = 29
+corner_radius_top_left = 26
+corner_radius_top_right = 26
+corner_radius_bottom_right = 26
+corner_radius_bottom_left = 26
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
 
 [sub_resource type="Resource" id="Style_45"]
 script = ExtResource("2_style")
@@ -872,7 +894,8 @@ name = &"CharacterRowPanel"
 base_type = &"PanelContainer"
 slots = PackedStringArray("panel")
 template = SubResource("Box_45")
-bg_token = &"paper"
+bg_token = &"row_paper"
+border_token = &"row_edge"
 
 [sub_resource type="StyleBoxFlat" id="Box_46"]
 corner_radius_top_left = 15
@@ -967,12 +990,14 @@ slots = PackedStringArray("panel")
 template = SubResource("Box_51")
 bg_token = &"plate"
 border_token = &"ink"
+texture = ExtResource("x_panels_window")
+texture_margins = Vector4(60, 60, 60, 60)
 
 [sub_resource type="StyleBoxFlat" id="Box_52"]
-content_margin_left = 19.0
-content_margin_top = 19.0
-content_margin_right = 19.0
-content_margin_bottom = 19.0
+content_margin_left = 23.0
+content_margin_top = 23.0
+content_margin_right = 23.0
+content_margin_bottom = 23.0
 border_width_left = 10
 border_width_top = 10
 border_width_right = 10
@@ -994,12 +1019,14 @@ template = SubResource("Box_52")
 bg_token = &"plate"
 border_token = &"ink"
 shadow_token = &"window_shadow"
+texture = ExtResource("x_panels_popup")
+texture_margins = Vector4(60, 60, 60, 60)
 
 [sub_resource type="StyleBoxFlat" id="Box_53"]
-content_margin_left = 17.0
-content_margin_top = 17.0
-content_margin_right = 17.0
-content_margin_bottom = 17.0
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 14.0
 corner_radius_top_left = 39
 corner_radius_top_right = 39
 corner_radius_bottom_right = 39
@@ -1011,7 +1038,7 @@ name = &"WindowInnerPanel"
 base_type = &"PanelContainer"
 slots = PackedStringArray("panel")
 template = SubResource("Box_53")
-bg_token = &"window_inner"
+bg_token = &"clear"
 
 [sub_resource type="StyleBoxFlat" id="Box_54"]
 content_margin_left = 42.0
@@ -1040,7 +1067,7 @@ border_token = &"plate"
 shadow_token = &"ink"
 
 [sub_resource type="StyleBoxFlat" id="Box_55"]
-content_margin_left = 26.0
+content_margin_left = 36.0
 content_margin_top = 0.0
 content_margin_right = 26.0
 content_margin_bottom = 0.0
@@ -1056,6 +1083,8 @@ base_type = &"PanelContainer"
 slots = PackedStringArray("panel")
 template = SubResource("Box_55")
 bg_token = &"ink"
+texture = ExtResource("x_panels_title_strip")
+texture_margins = Vector4(40, 40, 330, 40)
 
 [sub_resource type="StyleBoxFlat" id="Box_56"]
 content_margin_left = 32.0
@@ -1094,14 +1123,14 @@ template = SubResource("Box_57")
 bg_token = &"paper"
 
 [sub_resource type="StyleBoxFlat" id="Box_58"]
-content_margin_left = 32.0
-content_margin_top = 28.0
-content_margin_right = 32.0
-content_margin_bottom = 40.0
-corner_radius_top_left = 29
-corner_radius_top_right = 29
-corner_radius_bottom_right = 29
-corner_radius_bottom_left = 29
+content_margin_left = 33.0
+content_margin_top = 20.0
+content_margin_right = 34.0
+content_margin_bottom = 24.0
+corner_radius_top_left = 27
+corner_radius_top_right = 27
+corner_radius_bottom_right = 27
+corner_radius_bottom_left = 27
 
 [sub_resource type="Resource" id="Style_58"]
 script = ExtResource("2_style")
@@ -1109,7 +1138,7 @@ name = &"DeckCardPanel"
 base_type = &"PanelContainer"
 slots = PackedStringArray("panel")
 template = SubResource("Box_58")
-bg_token = &"deck_card"
+bg_token = &"result_level"
 
 [sub_resource type="StyleBoxFlat" id="Box_59"]
 content_margin_left = 32.0
@@ -1134,10 +1163,10 @@ content_margin_left = 20.0
 content_margin_top = 16.0
 content_margin_right = 20.0
 content_margin_bottom = 22.0
-corner_radius_top_left = 29
-corner_radius_top_right = 29
-corner_radius_bottom_right = 29
-corner_radius_bottom_left = 29
+corner_radius_top_left = 27
+corner_radius_top_right = 27
+corner_radius_bottom_right = 27
+corner_radius_bottom_left = 27
 
 [sub_resource type="Resource" id="Style_60"]
 script = ExtResource("2_style")
@@ -1145,7 +1174,7 @@ name = &"RecordTilePanel"
 base_type = &"PanelContainer"
 slots = PackedStringArray("panel")
 template = SubResource("Box_60")
-bg_token = &"record_tile"
+bg_token = &"best_box"
 
 [sub_resource type="StyleBoxFlat" id="Box_61"]
 content_margin_left = 12.0
@@ -1170,10 +1199,10 @@ content_margin_left = 30.0
 content_margin_top = 0.0
 content_margin_right = 30.0
 content_margin_bottom = 0.0
-corner_radius_top_left = 29
-corner_radius_top_right = 29
-corner_radius_bottom_right = 29
-corner_radius_bottom_left = 29
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
 
 [sub_resource type="Resource" id="Style_62"]
 script = ExtResource("2_style")
@@ -1181,13 +1210,13 @@ name = &"RewardStripPanel"
 base_type = &"PanelContainer"
 slots = PackedStringArray("panel")
 template = SubResource("Box_62")
-bg_token = &"deck_card"
+bg_token = &"reward_strip"
 
 [sub_resource type="StyleBoxFlat" id="Box_63"]
-content_margin_left = 36.0
-content_margin_top = 22.0
-content_margin_right = 36.0
-content_margin_bottom = 26.0
+content_margin_left = 38.0
+content_margin_top = 14.0
+content_margin_right = 46.0
+content_margin_bottom = 18.0
 corner_radius_top_left = 42
 corner_radius_top_right = 42
 corner_radius_bottom_right = 42
@@ -1200,16 +1229,18 @@ base_type = &"PanelContainer"
 slots = PackedStringArray("panel")
 template = SubResource("Box_63")
 bg_token = &"ink"
+texture = ExtResource("x_panels_puzzle_header")
+texture_margins = Vector4(60, 60, 300, 60)
 
 [sub_resource type="StyleBoxFlat" id="Box_64"]
-content_margin_left = 34.0
+content_margin_left = 38.0
 content_margin_top = 0.0
-content_margin_right = 34.0
+content_margin_right = 38.0
 content_margin_bottom = 0.0
-corner_radius_top_left = 31
-corner_radius_top_right = 31
-corner_radius_bottom_right = 31
-corner_radius_bottom_left = 31
+corner_radius_top_left = 30
+corner_radius_top_right = 30
+corner_radius_bottom_right = 30
+corner_radius_bottom_left = 30
 
 [sub_resource type="Resource" id="Style_64"]
 script = ExtResource("2_style")
@@ -1224,10 +1255,10 @@ content_margin_left = 34.0
 content_margin_top = 18.0
 content_margin_right = 34.0
 content_margin_bottom = 20.0
-corner_radius_top_left = 30
-corner_radius_top_right = 30
-corner_radius_bottom_right = 30
-corner_radius_bottom_left = 30
+corner_radius_top_left = 27
+corner_radius_top_right = 27
+corner_radius_bottom_right = 27
+corner_radius_bottom_left = 27
 
 [sub_resource type="Resource" id="Style_65"]
 script = ExtResource("2_style")
@@ -1254,16 +1285,22 @@ slots = PackedStringArray("panel")
 template = SubResource("Box_66")
 bg_token = &"plate"
 border_token = &"header_edge"
+texture = ExtResource("x_panels_header")
+texture_margins = Vector4(90, 30, 90, 100)
 
 [sub_resource type="StyleBoxFlat" id="Box_67"]
 content_margin_left = 21.0
 content_margin_top = 12.0
 content_margin_right = 21.0
 content_margin_bottom = 12.0
-corner_radius_top_left = 29
-corner_radius_top_right = 29
-corner_radius_bottom_right = 29
-corner_radius_bottom_left = 29
+corner_radius_top_left = 27
+corner_radius_top_right = 27
+corner_radius_bottom_right = 27
+corner_radius_bottom_left = 27
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
 
 [sub_resource type="Resource" id="Style_67"]
 script = ExtResource("2_style")
@@ -1271,17 +1308,22 @@ name = &"LevelButton"
 base_type = &"Button"
 slots = PackedStringArray("normal", "hover", "disabled")
 template = SubResource("Box_67")
-bg_token = &"dock"
+bg_token = &"level_chip"
+border_token = &"level_chip_edge"
 
 [sub_resource type="StyleBoxFlat" id="Box_68"]
 content_margin_left = 21.0
 content_margin_top = 12.0
 content_margin_right = 21.0
 content_margin_bottom = 12.0
-corner_radius_top_left = 29
-corner_radius_top_right = 29
-corner_radius_bottom_right = 29
-corner_radius_bottom_left = 29
+corner_radius_top_left = 27
+corner_radius_top_right = 27
+corner_radius_bottom_right = 27
+corner_radius_bottom_left = 27
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
 
 [sub_resource type="Resource" id="Style_68"]
 script = ExtResource("2_style")
@@ -1290,12 +1332,13 @@ base_type = &"Button"
 slots = PackedStringArray("pressed", "hover_pressed")
 template = SubResource("Box_68")
 bg_token = &"panel_raised"
+border_token = &"level_chip_edge"
 
 [sub_resource type="StyleBoxFlat" id="Box_69"]
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
 
 [sub_resource type="Resource" id="Style_69"]
 script = ExtResource("2_style")
@@ -1306,10 +1349,10 @@ template = SubResource("Box_69")
 bg_token = &"level_track"
 
 [sub_resource type="StyleBoxFlat" id="Box_70"]
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
 
 [sub_resource type="Resource" id="Style_70"]
 script = ExtResource("2_style")
@@ -1328,10 +1371,10 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
+corner_radius_top_left = 29
+corner_radius_top_right = 29
+corner_radius_bottom_right = 29
+corner_radius_bottom_left = 29
 
 [sub_resource type="Resource" id="Style_71"]
 script = ExtResource("2_style")
@@ -1343,10 +1386,10 @@ bg_token = &"wallet"
 border_token = &"wallet_edge"
 
 [sub_resource type="StyleBoxFlat" id="Box_72"]
-corner_radius_top_left = 70
-corner_radius_top_right = 70
-corner_radius_bottom_right = 70
-corner_radius_bottom_left = 70
+corner_radius_top_left = 62
+corner_radius_top_right = 62
+corner_radius_bottom_right = 62
+corner_radius_bottom_left = 62
 corner_detail = 14
 
 [sub_resource type="Resource" id="Style_72"]
@@ -1358,10 +1401,10 @@ template = SubResource("Box_72")
 bg_token = &"dock_edge"
 
 [sub_resource type="StyleBoxFlat" id="Box_73"]
-corner_radius_top_left = 70
-corner_radius_top_right = 70
-corner_radius_bottom_right = 70
-corner_radius_bottom_left = 70
+corner_radius_top_left = 62
+corner_radius_top_right = 62
+corner_radius_bottom_right = 62
+corner_radius_bottom_left = 62
 corner_detail = 14
 
 [sub_resource type="Resource" id="Style_73"]
@@ -1373,10 +1416,10 @@ template = SubResource("Box_73")
 bg_token = &"dock"
 
 [sub_resource type="StyleBoxFlat" id="Box_74"]
-corner_radius_top_left = 56
-corner_radius_top_right = 56
-corner_radius_bottom_right = 56
-corner_radius_bottom_left = 56
+corner_radius_top_left = 51
+corner_radius_top_right = 51
+corner_radius_bottom_right = 51
+corner_radius_bottom_left = 51
 corner_detail = 14
 
 [sub_resource type="Resource" id="Style_74"]
@@ -1406,10 +1449,14 @@ content_margin_left = 0.0
 content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
-corner_radius_top_left = 26
-corner_radius_top_right = 26
-corner_radius_bottom_right = 26
-corner_radius_bottom_left = 26
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
 
 [sub_resource type="Resource" id="Style_77"]
 script = ExtResource("2_style")
@@ -1418,9 +1465,10 @@ base_type = &"Panel"
 slots = PackedStringArray("panel")
 template = SubResource("Box_77")
 bg_token = &"notify"
+border_token = &"notify_edge"
 
 [sub_resource type="StyleBoxFlat" id="Box_78"]
-border_width_bottom = 9
+border_width_bottom = 8
 corner_radius_top_left = 40
 corner_radius_top_right = 40
 corner_radius_bottom_right = 40
@@ -1436,7 +1484,7 @@ bg_token = &"nav_shop"
 border_token = &"nav_shop_edge"
 
 [sub_resource type="StyleBoxFlat" id="Box_79"]
-border_width_bottom = 9
+border_width_bottom = 8
 corner_radius_top_left = 40
 corner_radius_top_right = 40
 corner_radius_bottom_right = 40
@@ -1452,7 +1500,7 @@ bg_token = &"nav_character"
 border_token = &"nav_character_edge"
 
 [sub_resource type="StyleBoxFlat" id="Box_80"]
-border_width_bottom = 9
+border_width_bottom = 8
 corner_radius_top_left = 40
 corner_radius_top_right = 40
 corner_radius_bottom_right = 40
@@ -1468,7 +1516,7 @@ bg_token = &"nav_achievement"
 border_token = &"nav_achievement_edge"
 
 [sub_resource type="StyleBoxFlat" id="Box_81"]
-border_width_bottom = 9
+border_width_bottom = 8
 corner_radius_top_left = 40
 corner_radius_top_right = 40
 corner_radius_bottom_right = 40
@@ -1553,7 +1601,7 @@ name = &"PillAccentLabel"
 base_type = &"Label"
 slots = PackedStringArray("normal")
 template = SubResource("Box_85")
-bg_token = &"ink"
+bg_token = &"price_pill"
 
 [sub_resource type="StyleBoxFlat" id="Box_86"]
 content_margin_left = 24.0
@@ -1592,14 +1640,14 @@ template = SubResource("Box_87")
 bg_token = &"grade_basic"
 
 [sub_resource type="StyleBoxFlat" id="Box_88"]
-content_margin_left = 24.0
+content_margin_left = 48.0
 content_margin_top = 6.0
-content_margin_right = 24.0
-content_margin_bottom = 8.0
-corner_radius_top_left = 28
-corner_radius_top_right = 28
-corner_radius_bottom_right = 28
-corner_radius_bottom_left = 28
+content_margin_right = 48.0
+content_margin_bottom = 10.0
+corner_radius_top_left = 36
+corner_radius_top_right = 36
+corner_radius_bottom_right = 36
+corner_radius_bottom_left = 36
 
 [sub_resource type="Resource" id="Style_88"]
 script = ExtResource("2_style")
@@ -1607,13 +1655,13 @@ name = &"NewPillLabel"
 base_type = &"Label"
 slots = PackedStringArray("normal")
 template = SubResource("Box_88")
-bg_token = &"accent"
+bg_token = &"boost_label"
 
 [sub_resource type="StyleBoxFlat" id="Box_89"]
 content_margin_left = 10.0
-content_margin_top = 4.0
+content_margin_top = 0.0
 content_margin_right = 10.0
-content_margin_bottom = 5.0
+content_margin_bottom = 0.0
 corner_radius_top_left = 22
 corner_radius_top_right = 22
 corner_radius_bottom_right = 22
@@ -1629,17 +1677,17 @@ bg_token = &"dock_label"
 
 [sub_resource type="StyleBoxFlat" id="Box_90"]
 content_margin_left = 18.0
-content_margin_top = 4.0
+content_margin_top = 2.0
 content_margin_right = 18.0
-content_margin_bottom = 6.0
-border_width_left = 5
-border_width_top = 5
-border_width_right = 5
-border_width_bottom = 5
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
+content_margin_bottom = 3.0
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+corner_radius_top_left = 25
+corner_radius_top_right = 25
+corner_radius_bottom_right = 25
+corner_radius_bottom_left = 25
 
 [sub_resource type="Resource" id="Style_90"]
 script = ExtResource("2_style")
@@ -1648,7 +1696,7 @@ base_type = &"Label"
 slots = PackedStringArray("normal")
 template = SubResource("Box_90")
 bg_token = &"play"
-border_token = &"plate"
+border_token = &"claim_mark_edge"
 
 [sub_resource type="StyleBoxFlat" id="Box_91"]
 content_margin_left = 0.0
@@ -1678,10 +1726,10 @@ content_margin_left = 0.0
 content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
-border_width_left = 5
-border_width_top = 5
-border_width_right = 5
-border_width_bottom = 5
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
 corner_radius_top_left = 26
 corner_radius_top_right = 26
 corner_radius_bottom_right = 26
@@ -1725,10 +1773,10 @@ template = SubResource("Box_94")
 bg_token = &"scrim_strong"
 
 [sub_resource type="StyleBoxFlat" id="Box_95"]
-corner_radius_top_left = 25
-corner_radius_top_right = 25
-corner_radius_bottom_right = 25
-corner_radius_bottom_left = 25
+corner_radius_top_left = 19
+corner_radius_top_right = 19
+corner_radius_bottom_right = 19
+corner_radius_bottom_left = 19
 
 [sub_resource type="Resource" id="Style_95"]
 script = ExtResource("2_style")
@@ -1736,13 +1784,13 @@ name = &"ResultTrackPanel"
 base_type = &"Panel"
 slots = PackedStringArray("panel")
 template = SubResource("Box_95")
-bg_token = &"track"
+bg_token = &"result_track"
 
 [sub_resource type="StyleBoxFlat" id="Box_96"]
-corner_radius_top_left = 25
-corner_radius_top_right = 25
-corner_radius_bottom_right = 25
-corner_radius_bottom_left = 25
+corner_radius_top_left = 19
+corner_radius_top_right = 19
+corner_radius_bottom_right = 19
+corner_radius_bottom_left = 19
 
 [sub_resource type="Resource" id="Style_96"]
 script = ExtResource("2_style")
@@ -1750,7 +1798,7 @@ name = &"ResultFillPanel"
 base_type = &"Panel"
 slots = PackedStringArray("panel")
 template = SubResource("Box_96")
-bg_token = &"info"
+bg_token = &"result_fill"
 
 [sub_resource type="StyleBoxFlat" id="Box_97"]
 corner_radius_top_left = 14
@@ -1865,7 +1913,7 @@ content_margin_top = 0.0
 content_margin_right = 20.0
 content_margin_bottom = 0.0
 corner_radius_top_right = 24
-corner_radius_bottom_left = 30
+corner_radius_bottom_left = 36
 
 [sub_resource type="Resource" id="Style_104"]
 script = ExtResource("2_style")
@@ -1876,14 +1924,18 @@ template = SubResource("Box_104")
 bg_token = &"claim_line"
 
 [sub_resource type="StyleBoxFlat" id="Box_105"]
-content_margin_left = 23.0
-content_margin_top = 23.0
-content_margin_right = 20.0
-content_margin_bottom = 23.0
-corner_radius_top_left = 29
-corner_radius_top_right = 29
-corner_radius_bottom_right = 29
-corner_radius_bottom_left = 29
+content_margin_left = 21.0
+content_margin_top = 21.0
+content_margin_right = 24.0
+content_margin_bottom = 21.0
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
 
 [sub_resource type="Resource" id="Style_105"]
 script = ExtResource("2_style")
@@ -1891,21 +1943,22 @@ name = &"LevelRowPanel"
 base_type = &"PanelContainer"
 slots = PackedStringArray("panel")
 template = SubResource("Box_105")
-bg_token = &"paper"
+bg_token = &"locked_row"
+border_token = &"paper_edge"
 
 [sub_resource type="StyleBoxFlat" id="Box_106"]
-content_margin_left = 23.0
-content_margin_top = 23.0
-content_margin_right = 20.0
-content_margin_bottom = 23.0
-border_width_left = 7
-border_width_top = 7
-border_width_right = 7
-border_width_bottom = 7
-corner_radius_top_left = 29
-corner_radius_top_right = 29
-corner_radius_bottom_right = 29
-corner_radius_bottom_left = 29
+content_margin_left = 21.0
+content_margin_top = 21.0
+content_margin_right = 24.0
+content_margin_bottom = 21.0
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
 
 [sub_resource type="Resource" id="Style_106"]
 script = ExtResource("2_style")
@@ -1914,21 +1967,21 @@ base_type = &"PanelContainer"
 slots = PackedStringArray("panel")
 template = SubResource("Box_106")
 bg_token = &"claim_row"
-border_token = &"accent"
+border_token = &"claim_row_edge"
 
 [sub_resource type="StyleBoxFlat" id="Box_107"]
-content_margin_left = 23.0
-content_margin_top = 23.0
-content_margin_right = 20.0
-content_margin_bottom = 23.0
-border_width_left = 7
-border_width_top = 7
-border_width_right = 7
-border_width_bottom = 7
-corner_radius_top_left = 29
-corner_radius_top_right = 29
-corner_radius_bottom_right = 29
-corner_radius_bottom_left = 29
+content_margin_left = 21.0
+content_margin_top = 21.0
+content_margin_right = 24.0
+content_margin_bottom = 21.0
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
 
 [sub_resource type="Resource" id="Style_107"]
 script = ExtResource("2_style")
@@ -1936,14 +1989,14 @@ name = &"LevelDoneRowPanel"
 base_type = &"PanelContainer"
 slots = PackedStringArray("panel")
 template = SubResource("Box_107")
-bg_token = &"done_row"
-border_token = &"done_line"
+bg_token = &"received_row"
+border_token = &"paper_edge"
 
 [sub_resource type="StyleBoxFlat" id="Box_108"]
-corner_radius_top_left = 29
-corner_radius_top_right = 29
-corner_radius_bottom_right = 29
-corner_radius_bottom_left = 29
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
 
 [sub_resource type="Resource" id="Style_108"]
 script = ExtResource("2_style")
@@ -1952,12 +2005,14 @@ base_type = &"Panel"
 slots = PackedStringArray("panel")
 template = SubResource("Box_108")
 bg_token = &"panel_raised"
+texture = ExtResource("x_panels_level_tile")
+texture_margins = Vector4(24, 24, 24, 24)
 
 [sub_resource type="StyleBoxFlat" id="Box_109"]
-corner_radius_top_left = 29
-corner_radius_top_right = 29
-corner_radius_bottom_right = 29
-corner_radius_bottom_left = 29
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
 
 [sub_resource type="Resource" id="Style_109"]
 script = ExtResource("2_style")
@@ -1968,10 +2023,10 @@ template = SubResource("Box_109")
 bg_token = &"claim_tile"
 
 [sub_resource type="StyleBoxFlat" id="Box_110"]
-corner_radius_top_left = 29
-corner_radius_top_right = 29
-corner_radius_bottom_right = 29
-corner_radius_bottom_left = 29
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
 
 [sub_resource type="Resource" id="Style_110"]
 script = ExtResource("2_style")
@@ -2010,14 +2065,14 @@ template = SubResource("Box_112")
 bg_token = &"selected"
 
 [sub_resource type="StyleBoxFlat" id="Box_113"]
-content_margin_left = 32.0
-content_margin_top = 22.0
-content_margin_right = 32.0
+content_margin_left = 33.0
+content_margin_top = 18.0
+content_margin_right = 33.0
 content_margin_bottom = 30.0
-corner_radius_top_left = 26
-corner_radius_top_right = 26
-corner_radius_bottom_right = 26
-corner_radius_bottom_left = 26
+corner_radius_top_left = 30
+corner_radius_top_right = 30
+corner_radius_bottom_right = 30
+corner_radius_bottom_left = 30
 
 [sub_resource type="Resource" id="Style_113"]
 script = ExtResource("2_style")
@@ -2028,10 +2083,10 @@ template = SubResource("Box_113")
 bg_token = &"ink"
 
 [sub_resource type="StyleBoxFlat" id="Box_114"]
-content_margin_left = 8.0
-content_margin_top = 13.0
-content_margin_right = 8.0
-content_margin_bottom = 14.0
+content_margin_left = 9.0
+content_margin_top = 14.0
+content_margin_right = 9.0
+content_margin_bottom = 16.0
 corner_radius_top_left = 29
 corner_radius_top_right = 29
 corner_radius_bottom_right = 29
@@ -2044,16 +2099,18 @@ base_type = &"PanelContainer"
 slots = PackedStringArray("panel")
 template = SubResource("Box_114")
 bg_token = &"paper"
+texture = ExtResource("x_panels_card")
+texture_margins = Vector4(40, 40, 40, 40)
 
 [sub_resource type="StyleBoxFlat" id="Box_115"]
-content_margin_left = 8.0
-content_margin_top = 13.0
-content_margin_right = 8.0
-content_margin_bottom = 14.0
-border_width_left = 8
-border_width_top = 8
-border_width_right = 8
-border_width_bottom = 8
+content_margin_left = 9.0
+content_margin_top = 14.0
+content_margin_right = 9.0
+content_margin_bottom = 16.0
+border_width_left = 7
+border_width_top = 7
+border_width_right = 7
+border_width_bottom = 7
 corner_radius_top_left = 29
 corner_radius_top_right = 29
 corner_radius_bottom_right = 29
@@ -2073,10 +2130,10 @@ content_margin_left = 16.0
 content_margin_top = 0.0
 content_margin_right = 16.0
 content_margin_bottom = 2.0
-corner_radius_top_left = 28
-corner_radius_top_right = 28
-corner_radius_bottom_right = 28
-corner_radius_bottom_left = 28
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
 
 [sub_resource type="Resource" id="Style_116"]
 script = ExtResource("2_style")
@@ -2088,33 +2145,15 @@ bg_token = &"fuse"
 font_token = &"text_fuse"
 font = ExtResource("r3")
 
-[sub_resource type="StyleBoxFlat" id="Box_117"]
-content_margin_left = 30.0
-content_margin_top = 6.0
-content_margin_right = 30.0
-content_margin_bottom = 17.0
-
-[sub_resource type="Resource" id="Style_117"]
-script = ExtResource("2_style")
-name = &"BusyButton"
-base_type = &"Button"
-slots = PackedStringArray("normal", "hover", "pressed", "hover_pressed", "disabled")
-template = SubResource("Box_117")
-bg_token = &"paper"
-font_token = &"text_on_dark"
-font = ExtResource("r3")
-texture = ExtResource("r13")
-texture_margins = Vector4(40, 36, 40, 46)
-
 [sub_resource type="StyleBoxFlat" id="Box_118"]
-content_margin_left = 24.0
-content_margin_top = 8.0
-content_margin_right = 15.0
-content_margin_bottom = 8.0
-corner_radius_top_left = 29
-corner_radius_top_right = 29
-corner_radius_bottom_right = 29
-corner_radius_bottom_left = 29
+content_margin_left = 23.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+corner_radius_top_left = 26
+corner_radius_top_right = 26
+corner_radius_bottom_right = 26
+corner_radius_bottom_left = 26
 
 [sub_resource type="Resource" id="Style_118"]
 script = ExtResource("2_style")
@@ -2135,14 +2174,18 @@ template = SubResource("Box_119")
 bg_token = &"clear"
 
 [sub_resource type="StyleBoxFlat" id="Box_120"]
-content_margin_left = 34.0
+content_margin_left = 26.0
 content_margin_top = 0.0
-content_margin_right = 34.0
+content_margin_right = 26.0
 content_margin_bottom = 0.0
-corner_radius_top_left = 31
-corner_radius_top_right = 31
-corner_radius_bottom_right = 31
-corner_radius_bottom_left = 31
+corner_radius_top_left = 25
+corner_radius_top_right = 25
+corner_radius_bottom_right = 25
+corner_radius_bottom_left = 25
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
 
 [sub_resource type="Resource" id="Style_120"]
 script = ExtResource("2_style")
@@ -2150,17 +2193,18 @@ name = &"BoostStripPanel"
 base_type = &"PanelContainer"
 slots = PackedStringArray("panel")
 template = SubResource("Box_120")
-bg_token = &"record_strip"
+bg_token = &"boost_strip"
+border_token = &"boost_strip_edge"
 
 [sub_resource type="StyleBoxFlat" id="Box_121"]
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-corner_radius_top_left = 11
-corner_radius_top_right = 11
-corner_radius_bottom_right = 11
-corner_radius_bottom_left = 11
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [sub_resource type="Resource" id="Style_121"]
 script = ExtResource("2_style")
@@ -2168,8 +2212,8 @@ name = &"BoostCellPanel"
 base_type = &"Panel"
 slots = PackedStringArray("panel")
 template = SubResource("Box_121")
-bg_token = &"tip_panel"
-border_token = &"selected"
+bg_token = &"boost_cell"
+border_token = &"boost_cell_edge"
 
 [sub_resource type="StyleBoxFlat" id="Box_122"]
 corner_radius_top_left = 11
@@ -2184,6 +2228,8 @@ base_type = &"Panel"
 slots = PackedStringArray("panel")
 template = SubResource("Box_122")
 bg_token = &"accent"
+texture = ExtResource("x_panels_boost_cell_full")
+texture_margins = Vector4(16, 16, 16, 16)
 
 [sub_resource type="StyleBoxFlat" id="Box_123"]
 border_width_left = 5
@@ -2281,13 +2327,13 @@ border_token = &"outline"
 
 [sub_resource type="StyleBoxFlat" id="Box_127"]
 content_margin_left = 0.0
-content_margin_top = 15.0
+content_margin_top = 12.0
 content_margin_right = 0.0
-content_margin_bottom = 15.0
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
+content_margin_bottom = 12.0
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 
 [sub_resource type="Resource" id="Style_127"]
 script = ExtResource("2_style")
@@ -2299,13 +2345,13 @@ bg_token = &"control_track"
 
 [sub_resource type="StyleBoxFlat" id="Box_128"]
 content_margin_left = 0.0
-content_margin_top = 15.0
+content_margin_top = 12.0
 content_margin_right = 0.0
-content_margin_bottom = 15.0
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
+content_margin_bottom = 12.0
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 
 [sub_resource type="Resource" id="Style_128"]
 script = ExtResource("2_style")
@@ -2314,6 +2360,537 @@ base_type = &"HSlider"
 slots = PackedStringArray("grabber_area", "grabber_area_highlight")
 template = SubResource("Box_128")
 bg_token = &"selected"
+
+[sub_resource type="StyleBoxFlat" id="Box_TitleStripShopPanel"]
+corner_detail = 12
+content_margin_left = 36.0
+content_margin_top = 0.0
+content_margin_right = 26.0
+content_margin_bottom = 0.0
+
+[sub_resource type="Resource" id="Style_TitleStripShopPanel"]
+script = ExtResource("2_style")
+name = &"TitleStripShopPanel"
+base_type = &"PanelContainer"
+slots = PackedStringArray("panel")
+template = SubResource("Box_TitleStripShopPanel")
+bg_token = &"paper"
+texture = ExtResource("x_panels_title_shop")
+texture_margins = Vector4(40, 40, 330, 40)
+
+[sub_resource type="StyleBoxFlat" id="Box_TitleStripCharacterPanel"]
+corner_detail = 12
+content_margin_left = 36.0
+content_margin_top = 0.0
+content_margin_right = 26.0
+content_margin_bottom = 0.0
+
+[sub_resource type="Resource" id="Style_TitleStripCharacterPanel"]
+script = ExtResource("2_style")
+name = &"TitleStripCharacterPanel"
+base_type = &"PanelContainer"
+slots = PackedStringArray("panel")
+template = SubResource("Box_TitleStripCharacterPanel")
+bg_token = &"paper"
+texture = ExtResource("x_panels_title_character")
+texture_margins = Vector4(40, 40, 330, 40)
+
+[sub_resource type="StyleBoxFlat" id="Box_TitleStripAchievementPanel"]
+corner_detail = 12
+content_margin_left = 36.0
+content_margin_top = 0.0
+content_margin_right = 26.0
+content_margin_bottom = 0.0
+
+[sub_resource type="Resource" id="Style_TitleStripAchievementPanel"]
+script = ExtResource("2_style")
+name = &"TitleStripAchievementPanel"
+base_type = &"PanelContainer"
+slots = PackedStringArray("panel")
+template = SubResource("Box_TitleStripAchievementPanel")
+bg_token = &"paper"
+texture = ExtResource("x_panels_title_achievement")
+texture_margins = Vector4(40, 40, 330, 40)
+
+[sub_resource type="StyleBoxFlat" id="Box_TitleStripPuzzlePanel"]
+corner_detail = 12
+content_margin_left = 36.0
+content_margin_top = 0.0
+content_margin_right = 26.0
+content_margin_bottom = 0.0
+
+[sub_resource type="Resource" id="Style_TitleStripPuzzlePanel"]
+script = ExtResource("2_style")
+name = &"TitleStripPuzzlePanel"
+base_type = &"PanelContainer"
+slots = PackedStringArray("panel")
+template = SubResource("Box_TitleStripPuzzlePanel")
+bg_token = &"paper"
+texture = ExtResource("x_panels_title_puzzle")
+texture_margins = Vector4(40, 40, 330, 40)
+
+[sub_resource type="StyleBoxFlat" id="Box_TitlePlainPanel"]
+corner_detail = 12
+content_margin_left = 29.0
+content_margin_top = 0.0
+content_margin_right = 24.0
+content_margin_bottom = 0.0
+
+[sub_resource type="Resource" id="Style_TitlePlainPanel"]
+script = ExtResource("2_style")
+name = &"TitlePlainPanel"
+base_type = &"PanelContainer"
+slots = PackedStringArray("panel")
+template = SubResource("Box_TitlePlainPanel")
+bg_token = &"paper"
+texture = ExtResource("x_panels_title_plain")
+texture_margins = Vector4(40, 40, 40, 40)
+
+[sub_resource type="StyleBoxFlat" id="Box_LevelWindowPanel"]
+corner_detail = 12
+content_margin_left = 54.0
+content_margin_top = 29.0
+content_margin_right = 54.0
+content_margin_bottom = 29.0
+
+[sub_resource type="Resource" id="Style_LevelWindowPanel"]
+script = ExtResource("2_style")
+name = &"LevelWindowPanel"
+base_type = &"PanelContainer"
+slots = PackedStringArray("panel")
+template = SubResource("Box_LevelWindowPanel")
+bg_token = &"paper"
+texture = ExtResource("x_panels_level")
+texture_margins = Vector4(60, 60, 60, 60)
+
+[sub_resource type="StyleBoxFlat" id="Box_PillReceivedLabel"]
+corner_detail = 12
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+content_margin_left = 18.0
+content_margin_top = 6.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+
+[sub_resource type="Resource" id="Style_PillReceivedLabel"]
+script = ExtResource("2_style")
+name = &"PillReceivedLabel"
+base_type = &"Label"
+slots = PackedStringArray("normal")
+template = SubResource("Box_PillReceivedLabel")
+bg_token = &"done_chip"
+
+[sub_resource type="StyleBoxFlat" id="Box_CaptionChipLabel"]
+corner_detail = 12
+corner_radius_top_left = 13
+corner_radius_top_right = 13
+corner_radius_bottom_right = 13
+corner_radius_bottom_left = 13
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
+
+[sub_resource type="Resource" id="Style_CaptionChipLabel"]
+script = ExtResource("2_style")
+name = &"CaptionChipLabel"
+base_type = &"Label"
+slots = PackedStringArray("normal")
+template = SubResource("Box_CaptionChipLabel")
+bg_token = &"caption_chip"
+
+[sub_resource type="StyleBoxFlat" id="Box_AchievementWindowPanel"]
+corner_detail = 12
+corner_radius_top_left = 54
+corner_radius_top_right = 54
+corner_radius_bottom_right = 54
+corner_radius_bottom_left = 54
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+content_margin_left = 17.0
+content_margin_top = 17.0
+content_margin_right = 17.0
+content_margin_bottom = 17.0
+
+[sub_resource type="Resource" id="Style_AchievementWindowPanel"]
+script = ExtResource("2_style")
+name = &"AchievementWindowPanel"
+base_type = &"PanelContainer"
+slots = PackedStringArray("panel")
+template = SubResource("Box_AchievementWindowPanel")
+bg_token = &"achievement_frame"
+border_token = &"achievement_frame_edge"
+
+[sub_resource type="StyleBoxFlat" id="Box_AchievementListPanel"]
+corner_detail = 12
+corner_radius_top_left = 41
+corner_radius_top_right = 41
+corner_radius_bottom_right = 41
+corner_radius_bottom_left = 41
+content_margin_left = 21.0
+content_margin_top = 12.0
+content_margin_right = 21.0
+content_margin_bottom = 0.0
+
+[sub_resource type="Resource" id="Style_AchievementListPanel"]
+script = ExtResource("2_style")
+name = &"AchievementListPanel"
+base_type = &"PanelContainer"
+slots = PackedStringArray("panel")
+template = SubResource("Box_AchievementListPanel")
+bg_token = &"achievement_list"
+
+[sub_resource type="StyleBoxFlat" id="Box_ReceivedTabPanel"]
+corner_detail = 12
+corner_radius_top_right = 24
+corner_radius_bottom_left = 30
+content_margin_left = 20.0
+content_margin_top = 0.0
+content_margin_right = 20.0
+content_margin_bottom = 0.0
+
+[sub_resource type="Resource" id="Style_ReceivedTabPanel"]
+script = ExtResource("2_style")
+name = &"ReceivedTabPanel"
+base_type = &"PanelContainer"
+slots = PackedStringArray("panel")
+template = SubResource("Box_ReceivedTabPanel")
+bg_token = &"received_tab"
+
+[sub_resource type="StyleBoxFlat" id="Box_PopupInnerPanel"]
+corner_detail = 12
+content_margin_left = 10.0
+content_margin_top = 0.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+
+[sub_resource type="Resource" id="Style_PopupInnerPanel"]
+script = ExtResource("2_style")
+name = &"PopupInnerPanel"
+base_type = &"PanelContainer"
+slots = PackedStringArray("panel")
+template = SubResource("Box_PopupInnerPanel")
+bg_token = &"clear"
+
+[sub_resource type="StyleBoxFlat" id="Box_PopupHeadPanel"]
+corner_detail = 12
+content_margin_left = 40.0
+content_margin_top = 0.0
+content_margin_right = 8.0
+content_margin_bottom = 0.0
+
+[sub_resource type="Resource" id="Style_PopupHeadPanel"]
+script = ExtResource("2_style")
+name = &"PopupHeadPanel"
+base_type = &"PanelContainer"
+slots = PackedStringArray("panel")
+template = SubResource("Box_PopupHeadPanel")
+bg_token = &"clear"
+
+[sub_resource type="StyleBoxFlat" id="Box_PauseBarPanel"]
+corner_detail = 12
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+
+[sub_resource type="Resource" id="Style_PauseBarPanel"]
+script = ExtResource("2_style")
+name = &"PauseBarPanel"
+base_type = &"Panel"
+slots = PackedStringArray("panel")
+template = SubResource("Box_PauseBarPanel")
+bg_token = &"pause_bar"
+
+[sub_resource type="StyleBoxFlat" id="Box_ClearPanel"]
+corner_detail = 12
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+
+[sub_resource type="Resource" id="Style_ClearPanel"]
+script = ExtResource("2_style")
+name = &"ClearPanel"
+base_type = &"PanelContainer"
+slots = PackedStringArray("panel")
+template = SubResource("Box_ClearPanel")
+bg_token = &"clear"
+
+[sub_resource type="StyleBoxFlat" id="Box_SettingsWindowPanel"]
+corner_detail = 12
+corner_radius_top_left = 42
+corner_radius_top_right = 42
+corner_radius_bottom_right = 42
+corner_radius_bottom_left = 42
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 24.0
+
+[sub_resource type="Resource" id="Style_SettingsWindowPanel"]
+script = ExtResource("2_style")
+name = &"SettingsWindowPanel"
+base_type = &"PanelContainer"
+slots = PackedStringArray("panel")
+template = SubResource("Box_SettingsWindowPanel")
+bg_token = &"settings_frame"
+border_token = &"text_ink"
+
+[sub_resource type="StyleBoxFlat" id="Box_SettingsCardPanel"]
+corner_detail = 12
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+content_margin_left = 29.0
+content_margin_top = 18.0
+content_margin_right = 29.0
+content_margin_bottom = 22.0
+
+[sub_resource type="Resource" id="Style_SettingsCardPanel"]
+script = ExtResource("2_style")
+name = &"SettingsCardPanel"
+base_type = &"PanelContainer"
+slots = PackedStringArray("panel")
+template = SubResource("Box_SettingsCardPanel")
+bg_token = &"paper_bright"
+
+[sub_resource type="StyleBoxFlat" id="Box_PopupHeaderPanel"]
+corner_detail = 12
+content_margin_left = 30.0
+content_margin_top = 0.0
+content_margin_right = 14.0
+content_margin_bottom = 0.0
+
+[sub_resource type="Resource" id="Style_PopupHeaderPanel"]
+script = ExtResource("2_style")
+name = &"PopupHeaderPanel"
+base_type = &"PanelContainer"
+slots = PackedStringArray("panel")
+template = SubResource("Box_PopupHeaderPanel")
+bg_token = &"paper"
+texture = ExtResource("x_panels_popup_header")
+texture_margins = Vector4(40, 40, 480, 40)
+
+[sub_resource type="StyleBoxFlat" id="Box_ConfirmPanel"]
+corner_detail = 12
+corner_radius_top_left = 48
+corner_radius_top_right = 48
+corner_radius_bottom_right = 48
+corner_radius_bottom_left = 48
+border_width_left = 9
+border_width_top = 9
+border_width_right = 9
+border_width_bottom = 9
+content_margin_left = 38.0
+content_margin_top = 40.0
+content_margin_right = 38.0
+content_margin_bottom = 42.0
+
+[sub_resource type="Resource" id="Style_ConfirmPanel"]
+script = ExtResource("2_style")
+name = &"ConfirmPanel"
+base_type = &"PanelContainer"
+slots = PackedStringArray("panel")
+template = SubResource("Box_ConfirmPanel")
+bg_token = &"paper"
+border_token = &"text_ink"
+
+[sub_resource type="StyleBoxFlat" id="Box_LevelChipLabel"]
+corner_detail = 12
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
+
+[sub_resource type="Resource" id="Style_LevelChipLabel"]
+script = ExtResource("2_style")
+name = &"LevelChipLabel"
+base_type = &"Label"
+slots = PackedStringArray("normal")
+template = SubResource("Box_LevelChipLabel")
+bg_token = &"result_level_chip"
+
+[sub_resource type="StyleBoxFlat" id="Box_BoostCountLabel"]
+corner_detail = 12
+corner_radius_top_left = 25
+corner_radius_top_right = 25
+corner_radius_bottom_right = 25
+corner_radius_bottom_left = 25
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+
+[sub_resource type="Resource" id="Style_BoostCountLabel"]
+script = ExtResource("2_style")
+name = &"BoostCountLabel"
+base_type = &"Label"
+slots = PackedStringArray("normal")
+template = SubResource("Box_BoostCountLabel")
+bg_token = &"boost_count"
+
+[sub_resource type="StyleBoxFlat" id="Box_ResultRewardPanel"]
+corner_detail = 12
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+content_margin_left = 28.0
+content_margin_top = 0.0
+content_margin_right = 20.0
+content_margin_bottom = 0.0
+
+[sub_resource type="Resource" id="Style_ResultRewardPanel"]
+script = ExtResource("2_style")
+name = &"ResultRewardPanel"
+base_type = &"PanelContainer"
+slots = PackedStringArray("panel")
+template = SubResource("Box_ResultRewardPanel")
+bg_token = &"result_reward"
+
+[sub_resource type="StyleBoxFlat" id="Box_ScorePaperPanel"]
+corner_detail = 12
+corner_radius_top_left = 33
+corner_radius_top_right = 33
+corner_radius_bottom_right = 33
+corner_radius_bottom_left = 33
+content_margin_left = 24.0
+content_margin_top = 18.0
+content_margin_right = 24.0
+content_margin_bottom = 24.0
+
+[sub_resource type="Resource" id="Style_ScorePaperPanel"]
+script = ExtResource("2_style")
+name = &"ScorePaperPanel"
+base_type = &"PanelContainer"
+slots = PackedStringArray("panel")
+template = SubResource("Box_ScorePaperPanel")
+bg_token = &"paper"
+
+[sub_resource type="StyleBoxFlat" id="Box_PuzzleRewardLabel"]
+corner_detail = 12
+corner_radius_top_left = 25
+corner_radius_top_right = 25
+corner_radius_bottom_right = 25
+corner_radius_bottom_left = 25
+content_margin_left = 24.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
+
+[sub_resource type="Resource" id="Style_PuzzleRewardLabel"]
+script = ExtResource("2_style")
+name = &"PuzzleRewardLabel"
+base_type = &"Label"
+slots = PackedStringArray("normal")
+template = SubResource("Box_PuzzleRewardLabel")
+bg_token = &"ink"
+
+[sub_resource type="StyleBoxFlat" id="Box_PrizeTilePanel"]
+corner_detail = 12
+corner_radius_top_left = 76
+corner_radius_top_right = 76
+corner_radius_bottom_right = 76
+corner_radius_bottom_left = 76
+border_width_left = 13
+border_width_top = 13
+border_width_right = 13
+border_width_bottom = 13
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+
+[sub_resource type="Resource" id="Style_PrizeTilePanel"]
+script = ExtResource("2_style")
+name = &"PrizeTilePanel"
+base_type = &"Panel"
+slots = PackedStringArray("panel")
+template = SubResource("Box_PrizeTilePanel")
+bg_token = &"prize_tile"
+border_token = &"prize_tile_edge"
+
+[sub_resource type="StyleBoxFlat" id="Box_CancelPillButton"]
+corner_detail = 12
+corner_radius_top_left = 34
+corner_radius_top_right = 34
+corner_radius_bottom_right = 34
+corner_radius_bottom_left = 34
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+content_margin_left = 20.0
+content_margin_top = 0.0
+content_margin_right = 20.0
+content_margin_bottom = 2.0
+
+[sub_resource type="Resource" id="Style_CancelPillButton"]
+script = ExtResource("2_style")
+name = &"CancelPillButton"
+base_type = &"Button"
+slots = PackedStringArray("normal", "hover", "pressed", "hover_pressed", "disabled")
+template = SubResource("Box_CancelPillButton")
+bg_token = &"cancel_pill"
+font = ExtResource("r3")
+border_token = &"cancel_pill_edge"
+font_token = &"text_on_dark"
+
+[sub_resource type="StyleBoxFlat" id="Box_MultiplierChipPanel"]
+corner_detail = 12
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+content_margin_left = 16.0
+content_margin_top = 0.0
+content_margin_right = 16.0
+content_margin_bottom = 0.0
+
+[sub_resource type="Resource" id="Style_MultiplierChipPanel"]
+script = ExtResource("2_style")
+name = &"MultiplierChipPanel"
+base_type = &"PanelContainer"
+slots = PackedStringArray("panel")
+template = SubResource("Box_MultiplierChipPanel")
+bg_token = &"multiplier_chip"
+
+[sub_resource type="StyleBoxFlat" id="Box_GuidePaperPanel"]
+corner_detail = 12
+corner_radius_top_left = 25
+corner_radius_top_right = 25
+corner_radius_bottom_right = 25
+corner_radius_bottom_left = 25
+content_margin_left = 26.0
+content_margin_top = 44.0
+content_margin_right = 26.0
+content_margin_bottom = 36.0
+
+[sub_resource type="Resource" id="Style_GuidePaperPanel"]
+script = ExtResource("2_style")
+name = &"GuidePaperPanel"
+base_type = &"PanelContainer"
+slots = PackedStringArray("panel")
+template = SubResource("Box_GuidePaperPanel")
+bg_token = &"paper"
 
 [resource]
 script = ExtResource("1_spec")
@@ -2331,20 +2908,20 @@ label_variations = Dictionary[StringName, StringName]({
 &"OnInkLabel": &"text_on_ink",
 &"NavyLabel": &"text_navy",
 &"PaperMutedLabel": &"text_paper_muted",
-&"RecordCaptionLabel": &"text_on_paper",
+&"RecordCaptionLabel": &"text_best_box",
 &"HintLabel": &"text_hint",
 &"HintCaptionLabel": &"text_hint_caption",
 &"HeadingLabel": &"text",
 &"AccentHeadingLabel": &"accent",
 &"InkHeadingLabel": &"text_ink",
 &"OnInkHeadingLabel": &"text_on_dark",
-&"TileNumberLabel": &"text_on_dark",
+&"TileNumberLabel": &"text_strip",
 &"StripTitleLabel": &"text_strip",
 &"InkBodyLabel": &"text_body",
 &"OnPaperBoldLabel": &"text_on_paper",
 &"OnInkBoldLabel": &"text_on_ink",
 &"ClaimNoteLabel": &"text_claim",
-&"DoneNoteLabel": &"done",
+&"DoneNoteLabel": &"text_done",
 &"WalletLabel": &"text_wallet",
 &"GainLabel": &"gain",
 &"GoalLabel": &"text_goal",
@@ -2358,10 +2935,29 @@ label_variations = Dictionary[StringName, StringName]({
 &"PillMutedLabel": &"text_on_paper",
 &"PillDoneLabel": &"text_on_dark",
 &"PillInkLabel": &"text",
-&"PillAccentLabel": &"accent",
+&"PillAccentLabel": &"text_price",
 &"PillSlateLabel": &"text_on_dark",
 &"GradePillLabel": &"text_on_dark",
-&"NewPillLabel": &"text_on_accent"
+&"NewPillLabel": &"text_ink",
+&"HomeScoreLabel": &"home_score",
+&"HomeNameLabel": &"home_text",
+&"HomeHintLabel": &"home_hint",
+&"PillReceivedLabel": &"text_done",
+&"CaptionChipLabel": &"text_caption_chip",
+&"ReceivedTabLabel": &"text_on_dark",
+&"ClaimTabLabel": &"text_claim_tab",
+&"SectionTitleLabel": &"text_section",
+&"PuzzleSmallLabel": &"text_puzzle",
+&"PuzzleAccentLabel": &"text_puzzle_accent",
+&"LevelChipLabel": &"text_on_dark",
+&"BoostCountLabel": &"text_on_dark",
+&"PuzzleRewardLabel": &"text_puzzle_accent",
+&"NewLabel": &"text_new",
+&"AbilityLineLabel": &"text_ability",
+&"PuzzleNoteLabel": &"text_note",
+&"PlateTitleLabel": &"plate_title",
+&"ScoreTitleLabel": &"score_title",
+&"MultiplierLabel": &"text_multiplier"
 })
 label_fonts = Dictionary[StringName, Font]({
 &"RecordCaptionLabel": ExtResource("r25"),
@@ -2369,7 +2965,7 @@ label_fonts = Dictionary[StringName, Font]({
 &"AccentHeadingLabel": ExtResource("r3"),
 &"InkHeadingLabel": ExtResource("r3"),
 &"OnInkHeadingLabel": ExtResource("r3"),
-&"TileNumberLabel": ExtResource("r26"),
+&"TileNumberLabel": ExtResource("r3"),
 &"StripTitleLabel": ExtResource("r3"),
 &"OnPaperBoldLabel": ExtResource("r25"),
 &"OnInkBoldLabel": ExtResource("r25"),
@@ -2381,17 +2977,34 @@ label_fonts = Dictionary[StringName, Font]({
 &"AmountLabel": ExtResource("r27"),
 &"ShadeLabel": ExtResource("r3"),
 &"ClaimMarkLabelPlain": ExtResource("r3"),
-&"LevelLabel": ExtResource("r26"),
+&"LevelLabel": ExtResource("r3"),
 &"ClaimMarkLabel": ExtResource("r3"),
-&"DockLabel": ExtResource("r3"),
-&"DockActiveLabel": ExtResource("r3"),
+&"DockLabel": ExtResource("r25"),
+&"DockActiveLabel": ExtResource("r25"),
 &"PillMutedLabel": ExtResource("r3"),
 &"PillDoneLabel": ExtResource("r3"),
 &"PillInkLabel": ExtResource("r3"),
 &"PillAccentLabel": ExtResource("r3"),
 &"PillSlateLabel": ExtResource("r3"),
 &"GradePillLabel": ExtResource("r3"),
-&"NewPillLabel": ExtResource("r3")
+&"NewPillLabel": ExtResource("r3"),
+&"HomeScoreLabel": ExtResource("r3"),
+&"HomeNameLabel": ExtResource("r3"),
+&"HomeHintLabel": ExtResource("r3"),
+&"PillReceivedLabel": ExtResource("r3"),
+&"CaptionChipLabel": ExtResource("r25"),
+&"ReceivedTabLabel": ExtResource("r3"),
+&"ClaimTabLabel": ExtResource("r3"),
+&"SectionTitleLabel": ExtResource("r3"),
+&"PuzzleSmallLabel": ExtResource("r3"),
+&"PuzzleAccentLabel": ExtResource("r3"),
+&"LevelChipLabel": ExtResource("r3"),
+&"BoostCountLabel": ExtResource("r3"),
+&"PuzzleRewardLabel": ExtResource("r3"),
+&"NewLabel": ExtResource("r3"),
+&"AbilityLineLabel": ExtResource("r25"),
+&"PuzzleNoteLabel": ExtResource("3_font"),
+&"MultiplierLabel": ExtResource("r26")
 })
-styles = Array[ExtResource("2_style")]([SubResource("Style_1"), SubResource("Style_2"), SubResource("Style_3"), SubResource("Style_4"), SubResource("Style_5"), SubResource("Style_6"), SubResource("Style_7"), SubResource("Style_8"), SubResource("Style_9"), SubResource("Style_10"), SubResource("Style_11"), SubResource("Style_12"), SubResource("Style_13"), SubResource("Style_14"), SubResource("Style_15"), SubResource("Style_16"), SubResource("Style_17"), SubResource("Style_18"), SubResource("Style_19"), SubResource("Style_20"), SubResource("Style_21"), SubResource("Style_22"), SubResource("Style_23"), SubResource("Style_24"), SubResource("Style_25"), SubResource("Style_26"), SubResource("Style_27"), SubResource("Style_28"), SubResource("Style_mid_off"), SubResource("Style_mid_on"), SubResource("Style_29"), SubResource("Style_30"), SubResource("Style_31"), SubResource("Style_32"), SubResource("Style_33"), SubResource("Style_34"), SubResource("Style_35"), SubResource("Style_36"), SubResource("Style_37"), SubResource("Style_38"), SubResource("Style_39"), SubResource("Style_40"), SubResource("Style_41"), SubResource("Style_42"), SubResource("Style_43"), SubResource("Style_44"), SubResource("Style_45"), SubResource("Style_46"), SubResource("Style_47"), SubResource("Style_48"), SubResource("Style_49"), SubResource("Style_50"), SubResource("Style_51"), SubResource("Style_52"), SubResource("Style_53"), SubResource("Style_54"), SubResource("Style_55"), SubResource("Style_56"), SubResource("Style_57"), SubResource("Style_58"), SubResource("Style_59"), SubResource("Style_60"), SubResource("Style_61"), SubResource("Style_62"), SubResource("Style_63"), SubResource("Style_64"), SubResource("Style_65"), SubResource("Style_66"), SubResource("Style_67"), SubResource("Style_68"), SubResource("Style_69"), SubResource("Style_70"), SubResource("Style_71"), SubResource("Style_72"), SubResource("Style_73"), SubResource("Style_74"), SubResource("Style_76"), SubResource("Style_77"), SubResource("Style_78"), SubResource("Style_79"), SubResource("Style_80"), SubResource("Style_81"), SubResource("Style_82"), SubResource("Style_83"), SubResource("Style_84"), SubResource("Style_85"), SubResource("Style_86"), SubResource("Style_87"), SubResource("Style_88"), SubResource("Style_89"), SubResource("Style_90"), SubResource("Style_91"), SubResource("Style_92"), SubResource("Style_93"), SubResource("Style_94"), SubResource("Style_95"), SubResource("Style_96"), SubResource("Style_97"), SubResource("Style_98"), SubResource("Style_99"), SubResource("Style_100"), SubResource("Style_101"), SubResource("Style_102"), SubResource("Style_103"), SubResource("Style_104"), SubResource("Style_105"), SubResource("Style_106"), SubResource("Style_107"), SubResource("Style_108"), SubResource("Style_109"), SubResource("Style_110"), SubResource("Style_111"), SubResource("Style_112"), SubResource("Style_113"), SubResource("Style_114"), SubResource("Style_115"), SubResource("Style_116"), SubResource("Style_117"), SubResource("Style_118"), SubResource("Style_119"), SubResource("Style_120"), SubResource("Style_121"), SubResource("Style_122"), SubResource("Style_123"), SubResource("Style_124"), SubResource("Style_125"), SubResource("Style_126"), SubResource("Style_127"), SubResource("Style_128")])
+styles = Array[ExtResource("2_style")]([SubResource("Style_1"), SubResource("Style_2"), SubResource("Style_3"), SubResource("Style_4"), SubResource("Style_5"), SubResource("Style_6"), SubResource("Style_7"), SubResource("Style_8"), SubResource("Style_9"), SubResource("Style_10"), SubResource("Style_11"), SubResource("Style_12"), SubResource("Style_13"), SubResource("Style_14"), SubResource("Style_15"), SubResource("Style_16"), SubResource("Style_17"), SubResource("Style_18"), SubResource("Style_19"), SubResource("Style_20"), SubResource("Style_21"), SubResource("Style_22"), SubResource("Style_23"), SubResource("Style_24"), SubResource("Style_25"), SubResource("Style_26"), SubResource("Style_27"), SubResource("Style_28"), SubResource("Style_mid_off"), SubResource("Style_mid_on"), SubResource("Style_29"), SubResource("Style_30"), SubResource("Style_31"), SubResource("Style_32"), SubResource("Style_33"), SubResource("Style_34"), SubResource("Style_35"), SubResource("Style_36"), SubResource("Style_37"), SubResource("Style_38"), SubResource("Style_39"), SubResource("Style_40"), SubResource("Style_41"), SubResource("Style_42"), SubResource("Style_43"), SubResource("Style_44"), SubResource("Style_45"), SubResource("Style_46"), SubResource("Style_47"), SubResource("Style_48"), SubResource("Style_49"), SubResource("Style_50"), SubResource("Style_51"), SubResource("Style_52"), SubResource("Style_53"), SubResource("Style_54"), SubResource("Style_55"), SubResource("Style_56"), SubResource("Style_57"), SubResource("Style_58"), SubResource("Style_59"), SubResource("Style_60"), SubResource("Style_61"), SubResource("Style_62"), SubResource("Style_63"), SubResource("Style_64"), SubResource("Style_65"), SubResource("Style_66"), SubResource("Style_67"), SubResource("Style_68"), SubResource("Style_69"), SubResource("Style_70"), SubResource("Style_71"), SubResource("Style_72"), SubResource("Style_73"), SubResource("Style_74"), SubResource("Style_76"), SubResource("Style_77"), SubResource("Style_78"), SubResource("Style_79"), SubResource("Style_80"), SubResource("Style_81"), SubResource("Style_82"), SubResource("Style_83"), SubResource("Style_84"), SubResource("Style_85"), SubResource("Style_86"), SubResource("Style_87"), SubResource("Style_88"), SubResource("Style_89"), SubResource("Style_90"), SubResource("Style_91"), SubResource("Style_92"), SubResource("Style_93"), SubResource("Style_94"), SubResource("Style_95"), SubResource("Style_96"), SubResource("Style_97"), SubResource("Style_98"), SubResource("Style_99"), SubResource("Style_100"), SubResource("Style_101"), SubResource("Style_102"), SubResource("Style_103"), SubResource("Style_104"), SubResource("Style_105"), SubResource("Style_106"), SubResource("Style_107"), SubResource("Style_108"), SubResource("Style_109"), SubResource("Style_110"), SubResource("Style_111"), SubResource("Style_112"), SubResource("Style_113"), SubResource("Style_114"), SubResource("Style_115"), SubResource("Style_116"), SubResource("Style_118"), SubResource("Style_119"), SubResource("Style_120"), SubResource("Style_121"), SubResource("Style_122"), SubResource("Style_123"), SubResource("Style_124"), SubResource("Style_125"), SubResource("Style_126"), SubResource("Style_127"), SubResource("Style_128"), SubResource("Style_TitleStripShopPanel"), SubResource("Style_TitleStripCharacterPanel"), SubResource("Style_TitleStripAchievementPanel"), SubResource("Style_TitleStripPuzzlePanel"), SubResource("Style_TitlePlainPanel"), SubResource("Style_LevelWindowPanel"), SubResource("Style_PillReceivedLabel"), SubResource("Style_CaptionChipLabel"), SubResource("Style_AchievementWindowPanel"), SubResource("Style_AchievementListPanel"), SubResource("Style_ReceivedTabPanel"), SubResource("Style_PopupInnerPanel"), SubResource("Style_PopupHeadPanel"), SubResource("Style_PauseBarPanel"), SubResource("Style_ClearPanel"), SubResource("Style_SettingsWindowPanel"), SubResource("Style_SettingsCardPanel"), SubResource("Style_PopupHeaderPanel"), SubResource("Style_ConfirmPanel"), SubResource("Style_LevelChipLabel"), SubResource("Style_BoostCountLabel"), SubResource("Style_ResultRewardPanel"), SubResource("Style_ScorePaperPanel"), SubResource("Style_PuzzleRewardLabel"), SubResource("Style_PrizeTilePanel"), SubResource("Style_CancelPillButton"), SubResource("Style_MultiplierChipPanel"), SubResource("Style_GuidePaperPanel")])
 default_font = ExtResource("3_font")

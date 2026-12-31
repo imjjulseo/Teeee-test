@@ -22,6 +22,20 @@ grow_vertical = 2
 script = ExtResource("2_tokenrect")
 token = &"overlay"
 
+[node name="BackgroundImage" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+script = ExtResource("6_uiimage")
+assets = ExtResource("7_uiassets")
+slot = &"bg_popup"
+
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -34,25 +48,25 @@ mouse_filter = 2
 [node name="Card" type="PanelContainer" parent="Center"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(920,0)
+custom_minimum_size = Vector2(914,0)
 mouse_filter = 2
 theme_type_variation = &"PopupWindowPanel"
 
 [node name="Inner" type="PanelContainer" parent="Center/Card"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"WindowInnerPanel"
+theme_type_variation = &"PopupInnerPanel"
 
 [node name="Box" type="VBoxContainer" parent="Center/Card/Inner"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 26
+theme_override_constants/separation = 22
 
 [node name="TitleStrip" type="PanelContainer" parent="Center/Card/Inner/Box"]
 layout_mode = 2
-custom_minimum_size = Vector2(0,168)
+custom_minimum_size = Vector2(0,150)
 mouse_filter = 2
-theme_type_variation = &"TitleStripPanel"
+theme_type_variation = &"PopupHeadPanel"
 
 [node name="Line" type="HBoxContainer" parent="Center/Card/Inner/Box/TitleStrip"]
 layout_mode = 2
@@ -62,13 +76,14 @@ theme_override_constants/separation = 30
 [node name="Tiles" parent="Center/Card/Inner/Box/TitleStrip/Line" instance=ExtResource("3_colortiles")]
 layout_mode = 2
 size_flags_vertical = 4
+custom_minimum_size = Vector2(167,35)
 
 [node name="Title" type="Label" parent="Center/Card/Inner/Box/TitleStrip/Line"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
-theme_type_variation = &"OnInkHeadingLabel"
-theme_override_font_sizes/font_size = 70
+theme_type_variation = &"StripTitleLabel"
+theme_override_font_sizes/font_size = 60
 text = "시간 종료"
 
 [node name="Paper" type="PanelContainer" parent="Center/Card/Inner/Box"]
@@ -84,15 +99,14 @@ theme_override_constants/separation = 30
 [node name="ReviveScoreLabel" type="Label" parent="Center/Card/Inner/Box/Paper/PaperBox"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0,230)
+custom_minimum_size = Vector2(0,210)
 theme_type_variation = &"InkHeadingLabel"
-theme_override_fonts/font = ExtResource("4_numberfont")
-theme_override_font_sizes/font_size = 170
+theme_override_font_sizes/font_size = 166
 text = "0"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("5_fitlabel")
-full_size = 170
+full_size = 166
 
 [node name="ReviveGauge" type="Panel" parent="Center/Card/Inner/Box/Paper/PaperBox"]
 layout_mode = 2

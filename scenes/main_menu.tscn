@@ -17,6 +17,8 @@
 [ext_resource type="Script" path="res://scripts/audio_options_loader.gd" id="17_audiooptio"]
 [ext_resource type="PackedScene" path="res://scenes/spotlight_overlay.tscn" id="18_spotlight"]
 [ext_resource type="Script" path="res://scripts/fit_label.gd" id="19_fitlabel"]
+[ext_resource type="Texture2D" path="res://assets/ui/best_line.png" id="n_best_line"]
+[ext_resource type="PackedScene" path="res://scenes/character_block.tscn" id="n_character_block"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -38,6 +40,20 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("4_tokenrect")
 token = &"background"
+
+[node name="BackgroundImage" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+script = ExtResource("11_uiimage")
+assets = ExtResource("12_uiassets")
+slot = &"bg_home"
 
 [node name="SafeArea" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -71,9 +87,9 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/margin_left = 47
-theme_override_constants/margin_top = 36
+theme_override_constants/margin_top = 25
 theme_override_constants/margin_right = 47
-theme_override_constants/margin_bottom = 60
+theme_override_constants/margin_bottom = 10
 mouse_filter = 2
 script = ExtResource("7_pagecolumn")
 max_width = 986.0
@@ -85,62 +101,56 @@ theme_override_constants/separation = 0
 
 [node name="BoostStrip" type="PanelContainer" parent="SafeArea/Content/Layout/Page/Column"]
 layout_mode = 2
-custom_minimum_size = Vector2(0,112)
+custom_minimum_size = Vector2(0,110)
 mouse_filter = 2
 theme_type_variation = &"BoostStripPanel"
 
 [node name="BoostRow" type="HBoxContainer" parent="SafeArea/Content/Layout/Page/Column/BoostStrip"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 22
+theme_override_constants/separation = 24
 
 [node name="BoostLabel" type="Label" parent="SafeArea/Content/Layout/Page/Column/BoostStrip/BoostRow"]
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"AccentHeadingLabel"
-theme_override_font_sizes/font_size = 38
+theme_override_font_sizes/font_size = 37
 text = "경험치 2배"
 
 [node name="BoostCells" type="HBoxContainer" parent="SafeArea/Content/Layout/Page/Column/BoostStrip/BoostRow"]
 layout_mode = 2
 unique_name_in_owner = true
-size_flags_horizontal = 3
 size_flags_vertical = 4
 mouse_filter = 2
-theme_override_constants/separation = 9
+theme_override_constants/separation = 11
 
 [node name="Cell0" type="Panel" parent="SafeArea/Content/Layout/Page/Column/BoostStrip/BoostRow/BoostCells"]
 layout_mode = 2
-custom_minimum_size = Vector2(0,40)
-size_flags_horizontal = 3
+custom_minimum_size = Vector2(82,45)
 mouse_filter = 2
 theme_type_variation = &"BoostCellPanel"
 
 [node name="Cell1" type="Panel" parent="SafeArea/Content/Layout/Page/Column/BoostStrip/BoostRow/BoostCells"]
 layout_mode = 2
-custom_minimum_size = Vector2(0,40)
-size_flags_horizontal = 3
+custom_minimum_size = Vector2(82,45)
 mouse_filter = 2
 theme_type_variation = &"BoostCellPanel"
 
 [node name="Cell2" type="Panel" parent="SafeArea/Content/Layout/Page/Column/BoostStrip/BoostRow/BoostCells"]
 layout_mode = 2
-custom_minimum_size = Vector2(0,40)
-size_flags_horizontal = 3
+custom_minimum_size = Vector2(82,45)
 mouse_filter = 2
 theme_type_variation = &"BoostCellPanel"
 
 [node name="Cell3" type="Panel" parent="SafeArea/Content/Layout/Page/Column/BoostStrip/BoostRow/BoostCells"]
 layout_mode = 2
-custom_minimum_size = Vector2(0,40)
-size_flags_horizontal = 3
+custom_minimum_size = Vector2(82,45)
 mouse_filter = 2
 theme_type_variation = &"BoostCellPanel"
 
 [node name="Cell4" type="Panel" parent="SafeArea/Content/Layout/Page/Column/BoostStrip/BoostRow/BoostCells"]
 layout_mode = 2
-custom_minimum_size = Vector2(0,40)
-size_flags_horizontal = 3
+custom_minimum_size = Vector2(82,45)
 mouse_filter = 2
 theme_type_variation = &"BoostCellPanel"
 
@@ -148,23 +158,37 @@ theme_type_variation = &"BoostCellPanel"
 layout_mode = 2
 unique_name_in_owner = true
 size_flags_vertical = 4
-theme_type_variation = &"MutedLabel"
+theme_type_variation = &"HomeNameLabel"
 theme_override_fonts/font = ExtResource("8_namefont")
-theme_override_font_sizes/font_size = 33
+theme_override_font_sizes/font_size = 30
 text = "다음 충전 5:00:00"
+size_flags_horizontal = 3
+horizontal_alignment = 1
+
+[node name="BoostFull" type="Label" parent="SafeArea/Content/Layout/Page/Column/BoostStrip/BoostRow"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"HomeNameLabel"
+theme_override_font_sizes/font_size = 33
+text = "충전 완료"
+horizontal_alignment = 1
 
 [node name="Center" type="VBoxContainer" parent="SafeArea/Content/Layout/Page/Column"]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
-theme_override_constants/separation = 36
-alignment = 1
+theme_override_constants/separation = 0
 
 [node name="LogoBox" type="Control" parent="SafeArea/Content/Layout/Page/Column/Center"]
 layout_mode = 2
-custom_minimum_size = Vector2(900,390)
+custom_minimum_size = Vector2(900,250)
 size_flags_horizontal = 4
 mouse_filter = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 1.5
 
 [node name="Title" type="VBoxContainer" parent="SafeArea/Content/Layout/Page/Column/Center/LogoBox"]
 layout_mode = 1
@@ -206,68 +230,106 @@ assets = ExtResource("12_uiassets")
 slot = &"logo"
 fallback = NodePath("../Title")
 
-[node name="StartSlot" type="Panel" parent="SafeArea/Content/Layout/Page/Column/Center"]
+[node name="Best" type="VBoxContainer" parent="SafeArea/Content/Layout/Page/Column/Center"]
 layout_mode = 2
-unique_name_in_owner = true
-custom_minimum_size = Vector2(420,420)
-size_flags_horizontal = 4
 mouse_filter = 2
-theme_type_variation = &"StartSlotPanel"
+theme_override_constants/separation = -14
 
-[node name="BestCaption" type="Label" parent="SafeArea/Content/Layout/Page/Column/Center/StartSlot"]
-layout_mode = 1
-anchors_preset = -1
-anchor_right = 1.0
-offset_top = 104.0
-offset_bottom = 164.0
-grow_horizontal = 2
-theme_type_variation = &"MutedLabel"
-theme_override_fonts/font = ExtResource("13_pointsfont")
-theme_override_font_sizes/font_size = 48
+[node name="CaptionRow" type="HBoxContainer" parent="SafeArea/Content/Layout/Page/Column/Center/Best"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 34
+alignment = 1
+
+[node name="LineLeft" type="TextureRect" parent="SafeArea/Content/Layout/Page/Column/Center/Best/CaptionRow"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("n_best_line")
+
+[node name="BestCaption" type="Label" parent="SafeArea/Content/Layout/Page/Column/Center/Best/CaptionRow"]
+layout_mode = 2
+theme_type_variation = &"HomeNameLabel"
+theme_override_font_sizes/font_size = 43
 text = "BEST"
 horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="BestLabel" type="Label" parent="SafeArea/Content/Layout/Page/Column/Center/StartSlot"]
+[node name="LineRight" type="TextureRect" parent="SafeArea/Content/Layout/Page/Column/Center/Best/CaptionRow"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("n_best_line")
+flip_h = true
+
+[node name="BestLabel" type="Label" parent="SafeArea/Content/Layout/Page/Column/Center/Best"]
 unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = -1
-anchor_right = 1.0
-offset_left = 30.0
-offset_top = 168.0
-offset_right = -30.0
-offset_bottom = 308.0
-grow_horizontal = 2
-theme_type_variation = &"AccentLabel"
-theme_override_fonts/font = ExtResource("10_numberfont")
-theme_override_font_sizes/font_size = 112
+layout_mode = 2
+theme_type_variation = &"HomeScoreLabel"
+theme_override_font_sizes/font_size = 102
 text = "0"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("19_fitlabel")
-full_size = 112
+full_size = 102
 
-[node name="SwipeHint" type="Control" parent="SafeArea/Content/Layout/Page/Column/Center"]
+[node name="Gap" type="Control" parent="SafeArea/Content/Layout/Page/Column/Center"]
 layout_mode = 2
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0,80)
+size_flags_vertical = 3
+mouse_filter = 2
+size_flags_stretch_ratio = 0.3
+
+[node name="Stage" type="Control" parent="SafeArea/Content/Layout/Page/Column/Center"]
+layout_mode = 2
+custom_minimum_size = Vector2(700,502)
+size_flags_horizontal = 4
 mouse_filter = 2
 
-[node name="HintLabel" type="Label" parent="SafeArea/Content/Layout/Page/Column/Center/SwipeHint"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_type_variation = &"AccentHeadingLabel"
-theme_override_font_sizes/font_size = 42
-text = "▲ 캐릭터를 위로 밀어 시작해 보세요"
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="StageImage" type="TextureRect" parent="SafeArea/Content/Layout/Page/Column/Center/Stage"]
+layout_mode = 0
+offset_right = 700.0
+offset_bottom = 560.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("11_uiimage")
+assets = ExtResource("12_uiassets")
+slot = &"stage_home"
 
-[node name="HintImage" type="TextureRect" parent="SafeArea/Content/Layout/Page/Column/Center/SwipeHint" node_paths=PackedStringArray("fallback")]
-visible = false
+[node name="StartSlot" parent="SafeArea/Content/Layout/Page/Column/Center/Stage" instance=ExtResource("n_character_block")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 0
+offset_left = 173.0
+offset_top = 66.0
+offset_right = 527.0
+offset_bottom = 420.0
+
+[node name="CharacterName" type="Label" parent="SafeArea/Content/Layout/Page/Column/Center"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HomeNameLabel"
+theme_override_font_sizes/font_size = 39
+text = "빈 냄비"
+horizontal_alignment = 1
+
+[node name="GapBelow" type="Control" parent="SafeArea/Content/Layout/Page/Column/Center"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+size_flags_stretch_ratio = 0.15
+
+[node name="SwipeHint" type="VBoxContainer" parent="SafeArea/Content/Layout/Page/Column/Center"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -6
+
+[node name="HintSpot" type="Control" parent="SafeArea/Content/Layout/Page/Column/Center/SwipeHint"]
+layout_mode = 2
+custom_minimum_size = Vector2(0,128)
+mouse_filter = 2
+
+[node name="HintImage" type="TextureRect" parent="SafeArea/Content/Layout/Page/Column/Center/SwipeHint/HintSpot"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -280,7 +342,13 @@ stretch_mode = 5
 script = ExtResource("11_uiimage")
 assets = ExtResource("12_uiassets")
 slot = &"swipe_hint"
-fallback = NodePath("../HintLabel")
+
+[node name="HintLabel" type="Label" parent="SafeArea/Content/Layout/Page/Column/Center/SwipeHint"]
+layout_mode = 2
+theme_type_variation = &"HomeHintLabel"
+theme_override_font_sizes/font_size = 46
+text = "홈 버튼을 위로 밀어 시작"
+horizontal_alignment = 1
 
 [node name="BottomNav" parent="SafeArea/Content/Layout" node_paths=PackedStringArray("top_bar") instance=ExtResource("15_bottomnav")]
 layout_mode = 2

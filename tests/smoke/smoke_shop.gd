@@ -9,6 +9,8 @@ extends "res://tests/smoke/smoke_base.gd"
 const Grade = CharacterData.Grade
 
 var _scrolled: bool = false
+## 커터를 덜 밀어 본 뒤.
+var _pushed_short: bool = false
 
 
 func _setup() -> void:
@@ -60,7 +62,11 @@ func _reveal() -> GachaReveal:
 	return node("%Reveal") as GachaReveal
 
 
-## 결과 카드가 다 뒤집혀 확인 버튼을 누를 수 있다 (등급이 높을수록 상자 연출이 길다).
+func _opening() -> BoxOpening:
+	return node("%BoxOpening") as BoxOpening
+
+
+## 결과 카드의 확인 버튼을 누를 수 있다.
 func _ok_ready() -> bool:
 	return not (node("%Reveal/%OkButton") as Button).disabled
 
@@ -85,17 +91,38 @@ func _tick_gacha() -> void:
 				expect((node("%TierLabel") as Label).text == "뽑기 머신 1단계", "tier (%s)" % (node("%TierLabel") as Label).text)
 				expect(not (node("%AdButton") as Control).visible, "ad hidden for now")
 				shot("gacha")
-				click_control(node("%Chest"))
+				click_control(node("%DeliveryBox"))
 				next_step()
 		2:
+			if step_time < 0.3:
+				return
+			if _opening().phase == BoxOpening.Phase.READY and not _pushed_short:
+				_pushed_short = true
+				shot("box_ready")
+				push_cutter(0.6)
+				step_time = 0.0
+			elif _opening().phase == BoxOpening.Phase.READY:
+				expect(ProgressStore.new().coins == 1000, "a short push spends nothing")
+				click_control(node("%BoxOpening/%CancelButton"))
+				next_step()
+		3:
+			if step_time > 0.2:
+				expect(not _opening().visible and ProgressStore.new().coins == 1000, "cancel spends nothing")
+				click_control(node("%PullButton"))
+				next_step()
+		4:
+			if step_time > 0.2:
+				push_cutter()
+				next_step()
+		5:
 			if step_time < 0.05:
 				return
-			if _screen().busy and not _reveal().visible and step_time < 0.3:
-				expect(ProgressStore.new().coins == 500, "500 spent at once")
+			if _screen().busy and not _reveal().visible and step_time < 0.9:
+				expect(ProgressStore.new().coins == 500, "500 spent when the box is cut")
 				expect((node("%PullButton") as Button).disabled, "no second pull while opening")
-				shot("chest_opening")
-				step_time = 0.3
-			elif _reveal().visible and step_time > 2.5 and _ok_ready():  # 높은 등급은 상자 연출이 길다
+				shot("box_opening")
+				step_time = 0.9
+			elif _reveal().visible and step_time > 2.5 and _ok_ready():
 				var result: CharacterShop.PullResult = _screen().last_result()
 				expect(result.is_new and _reveal().tag() == "NEW", "first pull is new (%s)" % _reveal().tag())
 				expect(ProgressStore.new().is_unlocked(result.character.id), "unlocked %s" % result.character.id)
@@ -103,31 +130,38 @@ func _tick_gacha() -> void:
 				click_control(node("%Reveal/%OkButton"))
 				next_step()
 			elif step_time > 8.0:
-				fail("chest did not open")
+				fail("box did not open")
 				finish()
-		3:
+		6:
 			if step_time > 0.3:
 				expect(not _reveal().visible and not _screen().busy, "result closed (%s: reveal %s, busy %s)" % [_screen().last_result().character.id, _reveal().visible, _screen().busy])
 				click_control(node("%PullButton"))
 				next_step()
-		4:
-			if _reveal().visible and step_time > 2.5 and _ok_ready():
+		7:
+			if step_time > 0.2:
+				push_cutter()
+				next_step()
+		8:
+			if _reveal().visible and step_time > 2.2 and _ok_ready():
 				click_control(node("%Reveal/%OkButton"))
 				next_step()
 			elif step_time > 8.0:
 				fail("second pull did not open")
 				finish()
-		5:
+		9:
 			if step_time > 0.3:
 				var progress: ProgressStore = ProgressStore.new()
 				expect(progress.coins == 0, "two pulls")
-				expect((node("%PullButton") as Button).disabled, "pull disabled without coins")
-				click_control(node("%Chest"))
+				expect(not (node("%PullButton") as Button).disabled, "pull can be pressed without coins (E71)")
+				click_control(node("%DeliveryBox"))
 				next_step()
-		6:
+		10:
 			if step_time > 0.2:
-				expect((node("%TapLabel") as Label).text == "코인이 부족해요", "tapping the chest without coins")
-				expect(not _reveal().visible, "nothing pulled")
+				var notice: ConfirmDialog = node("%ConfirmDialog") as ConfirmDialog
+				expect(notice.visible and notice.message() == "코인이 부족해요", "tapping the box without coins")
+				expect(not (notice.get_node("%CancelButton") as Control).visible, "only a confirm button")
+				expect(not _opening().visible and not _reveal().visible, "nothing pulled")
+				shot("no_coins")
 				finish()
 
 
@@ -149,34 +183,44 @@ func _tick_charge() -> void:
 			if in_scene("Shop", 0.4):
 				var page: ChargePage = node("%ChargePage") as ChargePage
 				expect(page.visible and (node("%ChargeTab") as Button).button_pressed, "the wallet opens the charge tab")
-				expect(not page.cards(true)[0].price_button().disabled and page.cards(true)[1].price_button().disabled, "only what 45 diamonds can pay")
 				shot("charge")
-				click_control(page.cards(true)[0].price_button())
+				click_control(page.cards(true)[1].price_button())
 				next_step()
 		2:
+			if step_time > 0.3:
+				expect(_confirm().visible and _confirm().message() == "다이아가 부족해요", "45 diamonds cannot pay 110 (%s)" % _confirm().message())
+				shot("no_diamonds")
+				click_control(node("%ConfirmDialog/%AcceptButton"))
+				next_step()
+		3:
+			if step_time > 0.3:
+				expect(not _confirm().visible and ProgressStore.new().diamonds == 45, "the notice only tells")
+				click_control((node("%ChargePage") as ChargePage).cards(true)[0].price_button())
+				next_step()
+		4:
 			if step_time > 0.3:
 				expect(_confirm().visible and _confirm().message() == "다이아 40개로\n코인 500개를 살까요?", "asks first (%s)" % _confirm().message())
 				expect(ProgressStore.new().diamonds == 45, "nothing paid yet")
 				click_control(node("%ConfirmDialog/%AcceptButton"))
 				next_step()
-		3:
+		5:
 			if step_time > 0.3:
 				var progress: ProgressStore = ProgressStore.new()
 				expect([progress.coins, progress.diamonds] == [500, 5], "coins bought (%d, %d)" % [progress.coins, progress.diamonds])
 				expect((node("%TopBar/%WalletLabel") as WalletView).text == "500  5", "wallet updated")
 				click_control((node("%ChargePage") as ChargePage).cards(false)[0].price_button())
 				next_step()
-		4:
+		6:
 			if step_time > 0.3:
 				expect(_confirm().message().contains("테스트 결제"), "says no money is charged")
 				click_control(node("%ConfirmDialog/%AcceptButton"))
 				next_step()
-		5:
+		7:
 			if step_time > 0.3:
 				expect(ProgressStore.new().diamonds == 85, "80 diamonds added")
 				click_control(node("%GachaTab"))
 				next_step()
-		6:
+		8:
 			if step_time > 0.2:
 				expect((node("%GachaPage") as Control).visible and not (node("%PullButton") as Button).disabled, "one pull with the coins")
 				finish()
@@ -343,9 +387,13 @@ func _tick_reduce() -> void:
 	match step:
 		0:
 			if in_scene("Shop", 0.4):
-				click_control(node("%Chest"))
+				click_control(node("%DeliveryBox"))
 				next_step()
 		1:
+			if step_time > 0.2:
+				push_cutter()
+				next_step()
+		2:
 			if step_time > 0.1:
 				expect(_reveal().visible, "reduce motion → result right away")
 				expect(not (node("%Reveal/%OkButton") as Button).disabled, "no flip wait")

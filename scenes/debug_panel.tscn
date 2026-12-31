@@ -7,7 +7,7 @@
 
 [node name="DebugPanel" type="PanelContainer"]
 mouse_filter = 2
-theme_type_variation = &"WindowInnerPanel"
+theme_type_variation = &"ClearPanel"
 script = ExtResource("1_debugpanel")
 roster = ExtResource("2_characterr")
 
@@ -19,11 +19,11 @@ theme_override_constants/separation = 17
 [node name="DebugToggle" type="Button" parent="Body"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0,108)
+custom_minimum_size = Vector2(0,135)
 mouse_filter = 1
 toggle_mode = true
 theme_type_variation = &"SlateButton"
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 39
 text = "디버그"
 focus_mode = 0
 

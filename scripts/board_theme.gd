@@ -152,8 +152,8 @@ extends Resource
 @export var card_burst_size: float = 16.0
 ## 튜토리얼 칭찬 (HTML tutCheer: Good · Great! · Awesome!): 등급별 크기·색, 플레이어 칸 위로 띄우는 거리,
 ## 등급별 파편(Great! 이상) 개수·속도와 크기, 등급 없는 칭찬 글의 크기·색.
-@export var cheer_sizes: PackedFloat32Array = PackedFloat32Array([58.7, 69.3, 80.0])
-@export var cheer_colors: Array[Color] = [Color("9fe3c9"), Color("8fd3ff"), Color("ffd23f")]
+@export var cheer_sizes: PackedFloat32Array = PackedFloat32Array([71.0, 73.0, 80.0])
+@export var cheer_colors: Array[Color] = [Color("fff6cd"), Color("d8f3ff"), Color("fff7c7")]
 @export var cheer_offset: float = 80.0
 @export var cheer_burst_counts: PackedInt32Array = PackedInt32Array([0, 9, 18])
 @export var cheer_burst_speeds: PackedFloat32Array = PackedFloat32Array([0.0, 587.0, 800.0])
@@ -213,6 +213,10 @@ extends Resource
 @export var ability_banner_duration: float = 1.0
 ## 배경 효과: 가장 진할 때 불투명도, 켜고 끌 때 따라가는 속도(초당 비율).
 @export_range(0.0, 1.0) var effect_alpha: float = 0.3
+## 배경으로 칠할 때의 밝기와 가장 옅은 채도 (피그마의 발동 배경처럼 짙은 색, E71). 색이 거의 없는 캐릭터는 effect_neutral 쪽으로.
+@export_range(0.0, 1.0) var effect_value: float = 0.52
+@export_range(0.0, 1.0) var effect_saturation: float = 0.62
+@export var effect_neutral: Color = Color("2a6483")
 @export var effect_fade_speed: float = 10.0
 ## 맥박치는 배경 효과(뱀파이어)가 가장 진할 때 더하는 비율.
 @export var effect_pulse_boost: float = 0.8
@@ -239,6 +243,12 @@ extends Resource
 @export var mark_warn_color: Color = Color("ffb04a")
 ## 불 번짐 예고 칸이 번갈아 바뀌는 색 (HTML emberWarn #FF4A2A).
 @export var mark_warn_hot_color: Color = Color("ff4a2a")
+## 불 번짐 예고 칸의 바탕과 테두리, 불씨 (피그마, E71).
+@export var mark_warn_fill: Color = Color("f5593540")
+@export var mark_warn_edge: Color = Color("7e283b")
+@export var mark_ember_color: Color = Color("fdb03d")
+## 구역 모서리 점의 테두리.
+@export var mark_zone_edge: Color = Color("66491fb8")
 
 @export_group("Puzzle")
 ## 블록 모으기 안내: 모을 블록 테두리, 목표 가운데·빈 자리·모인 자리, 설 칸, 당길 블록, 화살표.
@@ -248,10 +258,12 @@ extends Resource
 @export var puzzle_stand_color: Color = Color("8fe3ff")
 @export var puzzle_pull_color: Color = Color("ffd23f")
 @export var puzzle_arrow_color: Color = Color(1, 1, 1, 1)
-## 퍼즐 안내 빛 (HTML tuthl · tpull · tarr): 맥박 주기(초), 모을 블록 빛·밝히기, 당길 블록 빛 진하기, 화살표 깜빡임 주기.
+## 퍼즐 안내 빛 (HTML tuthl · tpull · tarr): 맥박 주기(초), 모을 블록 빛, 당길 블록 빛 진하기, 화살표 깜빡임 주기.
 @export var glow_period: float = 1.2
-@export var target_glow_color: Color = Color(1, 1, 1, 0.45)
-@export var glow_brighten: Color = Color(1, 1, 1, 0.12)
+@export var target_glow_color: Color = Color(1, 0.960784, 0.458824, 0.5)
+## 모을 블록의 테두리 색과 두께 (칸 크기에 대한 비율, 피그마 E71).
+@export var target_edge_color: Color = Color("fff7bc")
+@export var target_edge_ratio: float = 0.05
 @export var pull_glow_alpha: float = 0.6
 @export var arrow_period: float = 0.9
 ## 튜토리얼 첫 판 손가락 안내 (HTML tswipe): 한 번(초), 칸 대비 크기, 원·테두리 색.
@@ -285,10 +297,7 @@ extends Resource
 @export var grade_colors: Array[Color] = [Color("454c69"), Color("2858a1"), Color("7046a6"), Color("996018"), Color("ad354f"), Color("1f7f74")]
 ## 등급 빛 색 (어두운 배경 위: 뽑기 상자의 빛줄기·반짝임).
 @export var grade_glows: Array[Color] = [Color("8faab2"), Color("5b8def"), Color("b07cd6"), Color("ffd23f"), Color("ff5c8a"), Color("3fe0c5")]
-## 뽑기 상자 흔들림 시간(초): 결과의 최고 등급별 (Grade 순서). 효과 줄이기면 0.
-@export var chest_charge_times: PackedFloat32Array = PackedFloat32Array([0.45, 0.6, 0.85, 1.15, 1.15, 1.15])
-## 상자가 열린 뒤 카드가 나오기까지(초), 카드 뒤집기(초).
-@export var chest_open_time: float = 0.7
+## 획득 카드 뒤집기(초, 선택권 · 구매 · 히든 업적. 뽑기 상자의 시간표는 BoxOpening).
 @export var card_flip_time: float = 0.3
 ## 결과 화면: 보유 코인이 차오르는 시간, 경험치 바 한 칸을 다 채우는 시간 (E36).
 ## 점수가 0부터 차오르는 시간 (E38).
@@ -320,6 +329,8 @@ extends Resource
 @export var recipe_card_colors: PackedColorArray = PackedColorArray()
 ## 씨앗(자라는 칸): 가운데서 자람 진행도만큼 커진다.
 @export var seed_texture: Texture2D
+## 씨앗 그림의 크기 (칸 비율): 막 심었을 때 → 다 자라기 직전.
+@export var seed_scale: Vector2 = Vector2(0.3, 0.84)
 ## 금화 (블록 오른쪽 위).
 @export var coin_texture: Texture2D
 ## 플레이어 (캐릭터 이미지 CharacterData.portrait가 없을 때).
@@ -330,9 +341,6 @@ extends Resource
 @export var ability_flash_texture: Texture2D
 ## 능력 지속 효과 배경 (판 뒤 화면 전체, 효과 색으로 물든다).
 @export var effect_background_texture: Texture2D
-## 뽑기 상자: 닫힌 모습 / 열린 모습.
-@export var chest_closed_texture: Texture2D
-@export var chest_open_texture: Texture2D
 
 
 ## 지금 판의 캐릭터 모습 (주방 컨셉, E65). BoardView가 캐릭터가 정해질 때 입히고, 판을 떠날 때 벗긴다.
@@ -425,3 +433,9 @@ static func filter_modulate(base: Color, brightness: float, saturation: float = 
 
 static func _ratio(target: float, base: float, fallback: float) -> float:
 	return target / base if base > 0.02 else fallback
+
+
+## 지속 효과 배경에 칠할 색: 캐릭터 색의 색조를 살린 짙은 색.
+func effect_tone(color: Color) -> Color:
+	var tone: Color = Color.from_hsv(color.h, maxf(color.s, effect_saturation), effect_value)
+	return effect_neutral.lerp(tone, clampf(color.s / 0.35, 0.0, 1.0))

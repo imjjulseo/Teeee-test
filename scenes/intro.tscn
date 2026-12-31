@@ -9,6 +9,8 @@
 [ext_resource type="FontVariation" path="res://resources/heading_font.tres" id="7_headingfon"]
 [ext_resource type="Script" path="res://scripts/scene_navigator.gd" id="8_scenenavig"]
 [ext_resource type="Script" path="res://scripts/audio_options_loader.gd" id="9_audiooptio"]
+[ext_resource type="Script" path="res://scripts/ui_image.gd" id="n_ui_image"]
+[ext_resource type="Script" path="res://scripts/tile_scatter.gd" id="n_tile_scatter"]
 
 [node name="Intro" type="Control"]
 layout_mode = 3
@@ -31,7 +33,7 @@ mouse_filter = 2
 script = ExtResource("3_tokenrect")
 token = &"background"
 
-[node name="Stage" type="Control" parent="."]
+[node name="BackgroundImage" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -39,8 +41,21 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("4_stagebackd")
-corner_radius = 0.0
+expand_mode = 1
+stretch_mode = 6
+script = ExtResource("n_ui_image")
+assets = ExtResource("2_uiassets")
+slot = &"bg_home"
+
+[node name="Tiles" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("n_tile_scatter")
 
 [node name="Center" type="VBoxContainer" parent="."]
 layout_mode = 1

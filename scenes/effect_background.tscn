@@ -4,14 +4,13 @@
 [ext_resource type="Resource" path="res://resources/board_theme.tres" id="2_theme"]
 
 [sub_resource type="Gradient" id="Gradient_glow"]
-offsets = PackedFloat32Array(0, 0.45, 1)
-colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0.3)
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(1, 1, 1, 0.48, 1, 1, 1, 0.88, 0.4, 0.4, 0.5, 0.82)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_glow"]
 gradient = SubResource("Gradient_glow")
-fill = 1
-fill_from = Vector2(0.5, 0.45)
-fill_to = Vector2(1.15, 0.45)
+fill_from = Vector2(0, 0)
+fill_to = Vector2(0, 1)
 
 [node name="EffectBackground" type="CanvasLayer"]
 layer = -2

@@ -16,7 +16,6 @@ func _theme_with_art() -> BoardTheme:
 	theme.coin_texture = art
 	theme.player_texture = art
 	theme.mark_textures = {BoardMark.Kind.FLAG: art} as Dictionary[int, Texture2D]
-	theme.chest_closed_texture = art
 	return theme
 
 
@@ -233,16 +232,11 @@ func test_star_row_uses_art_when_given() -> void:
 	stars.free()
 
 
-func test_chest_image() -> void:
-	var chest: GachaChest = (load("res://scenes/gacha_chest.tscn") as PackedScene).instantiate() as GachaChest
-	chest.theme_data = chest.theme_data.duplicate() as BoardTheme
-	chest.theme_data.chest_closed_texture = null
-	chest.theme_data.chest_open_texture = null
-	chest.notification(Node.NOTIFICATION_READY)
-	assert_false(chest.uses_art(), "no image → drawn chest")
-	chest.free()
-	var art_chest: GachaChest = (load("res://scenes/gacha_chest.tscn") as PackedScene).instantiate() as GachaChest
-	art_chest.theme_data = _theme_with_art()
-	art_chest.notification(Node.NOTIFICATION_READY)
-	assert_true(art_chest.uses_art(), "closed chest image")
-	art_chest.free()
+func test_delivery_box_image() -> void:
+	var box: DeliveryBox = (load("res://scenes/delivery_box.tscn") as PackedScene).instantiate() as DeliveryBox
+	box.notification(Node.NOTIFICATION_READY)
+	assert_true(box.uses_art(), "box image")
+	(box.get_node("%BoxArt") as BoxArt).assets = null
+	assert_false(box.uses_art(), "no image → drawn box")
+	box.free()
+

@@ -3,7 +3,7 @@ extends "res://tests/framework/test_case.gd"
 ## 씬에 팔레트 색이 직접 남지 않았는지, 씬이 쓰는 변형·토큰이 테마에 있는지, TokenRect가 토큰 색을 칠하는지.
 
 ## 팔레트가 아닌 색으로 남겨 두는 것: 판 칸 테두리(BoardTheme 영역), 상자 그림, 처음 투명한 연출 시작값, 검은 글자 외곽선.
-const ALLOWED_FILES: PackedStringArray = ["cell_view.tscn", "gacha_chest.tscn"]
+const ALLOWED_FILES: PackedStringArray = ["cell_view.tscn"]
 const ALLOWED_PROPERTIES: PackedStringArray = ["theme_override_colors/font_outline_color", "modulate"]
 const ALLOWED_VALUES: PackedStringArray = ["Color(1, 1, 1, 0)"]
 const COLOR_PROPERTIES: PackedStringArray = ["color", "bg_color", "border_color", "shadow_color", "modulate",

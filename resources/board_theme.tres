@@ -11,9 +11,8 @@
 [ext_resource type="Texture2D" path="res://assets/blocks/recipe_green.png" id="art_recipe_green"]
 [ext_resource type="Texture2D" path="res://assets/blocks/player_slot.png" id="art_player_slot"]
 [ext_resource type="Texture2D" path="res://assets/ui/recipe_ticket.png" id="art_ticket"]
-[ext_resource type="Texture2D" path="res://assets/ui/coin.png" id="art_coin"]
-[ext_resource type="Texture2D" path="res://assets/ui/chest_closed.png" id="art_chest_closed"]
-[ext_resource type="Texture2D" path="res://assets/ui/chest_open.png" id="art_chest_open"]
+[ext_resource type="Texture2D" path="res://assets/blocks/coin_mark.png" id="art_coin"]
+[ext_resource type="Texture2D" path="res://assets/blocks/seed.png" id="art_seed"]
 [ext_resource type="Script" path="res://scripts/theme/grade_look.gd" id="grade_look"]
 [ext_resource type="Texture2D" path="res://assets/ui/marks/table_wait.png" id="art_table_wait"]
 [ext_resource type="Texture2D" path="res://assets/ui/marks/table_ready.png" id="art_table_ready"]
@@ -74,7 +73,7 @@ block_glyphs = PackedInt32Array(0, 2, 3, 1)
 glyph_color = Color(0, 0, 0, 0.35)
 player_fill = Color(0.113725, 0.121569, 0.14902, 1)
 player_border = Color(1, 1, 1, 1)
-seed_base_color = Color(1, 1, 1, 0.06)
+seed_base_color = Color(0.066667, 0.109804, 0.203922, 1)
 seed_fill_color = Color(1, 1, 1, 0.3)
 empty_color = Color(0, 0, 0, 0)
 coin_color = Color(1, 0.823529, 0.247059, 1)
@@ -105,14 +104,14 @@ ability_flash_alpha = 0.35
 ability_flash_duration = 0.6
 ability_banner_start_scale = 2.3
 ability_banner_duration = 1.0
-effect_alpha = 0.5
+effect_alpha = 1.0
 effect_fade_speed = 10.0
 effect_blink_window = 3.0
 effect_blink_start_hz = 2.0
 effect_blink_end_hz = 8.0
-mark_line_width = 6.0
+mark_line_width = 7.0
 mark_dash_length = 15.0
-mark_zone_color = Color(1, 1, 1, 0.75)
+mark_zone_color = Color(1, 0.956863, 0.764706, 1)
 mark_flag_color = Color(1, 1, 1, 0.7)
 mark_flag_ready_color = Color(1, 0.823529, 0.247059, 1)
 mark_flag_next_color = Color(1, 1, 1, 0.25)
@@ -121,7 +120,7 @@ seed_reveal_alpha = 0.35
 trail_width = 9.0
 trail_color = Color(0.184314, 0.811765, 0.454902, 1)
 trail_start_radius = 0.32
-mark_warn_color = Color(1, 0.690196, 0.290196, 1)
+mark_warn_color = Color(1, 0.921569, 0.607843, 1)
 board_frame_padding = 22.0
 recipe_row_width = 280.0
 slot_step_size = 72.0
@@ -137,8 +136,6 @@ pip_size = 28.0
 pip_track_width = 360.0
 block_textures = Array[Texture2D]([ExtResource("art_block_yellow"), ExtResource("art_block_red"), ExtResource("art_block_blue"), ExtResource("art_block_green")])
 recipe_textures = Array[Texture2D]([ExtResource("art_recipe_yellow"), ExtResource("art_recipe_red"), ExtResource("art_recipe_blue"), ExtResource("art_recipe_green")])
-chest_closed_texture = ExtResource("art_chest_closed")
-chest_open_texture = ExtResource("art_chest_open")
 recipe_card_texture = ExtResource("art_ticket")
 recipe_card_margins = Vector4(20, 76, 20, 20)
 recipe_card_colors = PackedColorArray(0.905882, 0.635294, 0.0352941, 1, 0.937255, 0.160784, 0.262745, 1, 0.141176, 0.423529, 0.960784, 1, 0.215686, 0.603922, 0.262745, 1)
@@ -150,5 +147,6 @@ mark_textures = Dictionary[int, Texture2D]({
 2: ExtResource("art_table_next")
 })
 coin_texture = ExtResource("art_coin")
+seed_texture = ExtResource("art_seed")
 float_time_color = Color(0.215686, 0.603922, 0.262745, 1)
 float_recipe_color = Color(1, 1, 1, 1)

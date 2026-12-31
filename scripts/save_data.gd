@@ -6,8 +6,8 @@ extends RefCounted
 ## - 쓸 때는 항상 파일을 새로 읽은 뒤 바꿔 저장하므로(읽고-수정-쓰기) 다른 항목의 값을 지우지 않는다.
 ## - 테스트·스모크는 path_override로 사용자 저장 파일과 다른 파일을 쓴다.
 ##
-## 저장 형식 (version 6):
-##   [meta]    version = 6
+## 저장 형식 (version 7):
+##   [meta]    version = 7
 ##   [score]   best = int, characters = Dictionary (캐릭터 id → 그 캐릭터 최고 점수)
 ##   [player]  character = String (캐릭터 id, HTML 프로토타입 id)
 ##             master_volume = int 0~100 (없으면 100)
@@ -19,7 +19,7 @@ extends RefCounted
 ##   [achievements] [stats] [tutorial] [puzzle] — 각 Store 참고
 
 const DEFAULT_PATH: String = "user://save.cfg"
-const CURRENT_VERSION: int = 6
+const CURRENT_VERSION: int = 7
 const META_SECTION: String = "meta"
 const KEY_VERSION: String = "version"
 ## version 6 미만 저장에서 남기는 항목 (E38: UI 수정안과 함께 옛 저장을 초기화한다, 설정만 남김).
@@ -98,3 +98,22 @@ func _migrate() -> void:
 		for section: String in _file.get_sections():
 			if not KEPT_ON_RESET.has(section):
 				_file.erase_section(section)
+		return
+	if _loaded_version < 7:
+		_reopen_common_achievements()
+
+
+## version 6 → 7 (업적 사양 12/09, E70): 보상 없이 기록만 하던 공통 업적(id "g_…")에 보상이 생겼다. 이미 달성한 단계는 받을 수 있게
+## "받음"을 지우고, 조건이 바뀐 히든 업적(id "h_…")은 옛 조건으로 쌓은 진행 값을 지운다 (달성한 것은 그대로).
+func _reopen_common_achievements() -> void:
+	var section: String = AchievementStore.SECTION
+	var claimed: PackedStringArray = PackedStringArray()
+	for id: String in PackedStringArray(_file.get_value(section, AchievementStore.KEY_CLAIMED, PackedStringArray())):
+		if not id.begins_with("g_"):
+			claimed.append(id)
+	_file.set_value(section, AchievementStore.KEY_CLAIMED, claimed)
+	var progress: Dictionary = (_file.get_value(section, AchievementStore.KEY_PROGRESS, {}) as Dictionary).duplicate()
+	for id: Variant in progress.keys():
+		if String(id).begins_with("h_"):
+			progress.erase(id)
+	_file.set_value(section, AchievementStore.KEY_PROGRESS, progress)

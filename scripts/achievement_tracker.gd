@@ -3,8 +3,8 @@ extends RefCounted
 ## 업적 판정과 보상 (기획서 8.6 · 8.7장). 목록·목표·보상은 AchievementBook, 진행·달성·누적 통계는 AchievementStore,
 ## 보상 재화는 ProgressStore. 판이 결과로 끝나면 record_game이 한 번에 평가한다
 ## (메뉴로 나간 판·체험 판은 부르지 않는다 → 업적 진행 없음). 달성한 업적의 보상은 업적 화면에서 claim으로 받는다 (E38).
-## - 공통 업적: 진행도형은 누적 통계·최고 점수·모은 캐릭터 수·능력을 발동한 캐릭터 수, 실력형(12/06)은 그 판의 지표가
-##   단계 목표를 넘을 때마다 달성. 보상이 없으면(E50) 달성과 함께 받은 것으로.
+## - 공통 업적: 진행도형은 누적 통계·최고 점수·모은 캐릭터 수, 실력형(실력 업적, 12/09)은 그 판의 지표가
+##   단계 목표를 넘을 때마다 달성 (단계 잠금 없음). 보상이 없으면 달성과 함께 받은 것으로.
 ## - 캐릭터 업적: 그 캐릭터로 한 판의 지표(RunMetrics)가 목표 이상이면 달성. 앞 단계를 깨야 다음 단계가 열린다.
 ## - 히든 업적: 한 판의 지표가 목표 이상이면 달성. 업적 화면에서 받으면 히든 캐릭터를 해금한다 (E63, E39의 "바로 해금"을 대체).
 
@@ -67,8 +67,6 @@ func record_game(session: GameSession, best: int) -> Array[Completion]:
 	store.add_stat("blocks", session.stats.blocks_cleared)
 	store.add_stat("recipes", session.stats.recipes_completed)
 	store.add_stat("coins", session.collected_coins())
-	if session.character != null and session.stats.ability_triggers > 0:
-		store.add_ability_character(String(session.character.id))
 	var completions: Array[Completion] = []
 	if session.character != null:
 		var chain: CharacterAchievementChain = book.chain_for(session.character.id)
@@ -218,9 +216,9 @@ func hidden_status(item: HiddenAchievement) -> TierStatus:
 	var status: TierStatus = TierStatus.new()
 	status.id = item.id()
 	status.name = item.name
-	status.text = item.text
 	status.goal = item.goal
 	status.done = store.is_done(status.id)
+	status.text = item.hint if book.hidden_shows_hint and not status.done and not item.hint.is_empty() else item.text
 	status.character_id = item.character_id
 	status.claimed = status.done and (store.is_claimed(status.id) or progress.is_unlocked(item.character_id))
 	status.value = status.goal if status.done else mini(store.progress_of(status.id), status.goal)
@@ -235,8 +233,6 @@ func common_value(stat: StringName, best: int) -> int:
 			return best
 		&"owned":
 			return maxi(progress.unlocked.size() - 1, 0)  # 기본 캐릭터 제외
-		&"ability_characters":
-			return store.ability_character_count()
 	return store.stat(String(stat))
 
 
@@ -291,7 +287,7 @@ func _check_common(best: int, metrics: RunMetrics = null) -> Array[Completion]:
 				continue
 			var name: String = "%s %s" % [item.name, book.common_tier_names[tier]]
 			var reward: String = book.common_reward_text(tier)
-			if reward.is_empty():  # 보상 없이 기록만 (E50): 받을 것이 없으니 바로 받은 것으로
+			if reward.is_empty():  # 보상 없이 기록만: 받을 것이 없으니 바로 받은 것으로
 				store.mark_done(id)
 				store.mark_claimed(id)
 				out.append(Completion.new(name, book.no_reward_text, false))

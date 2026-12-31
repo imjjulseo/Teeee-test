@@ -195,7 +195,7 @@ func _tick_boost() -> void:
 		1:
 			if flow().state == S.RESULT and step_time > 1.5:
 				var button: Button = _result().get_node("%BoostButton")
-				expect(button.visible and not button.disabled and button.text == "경험치 2배 (2)", "boost button ready (%s)" % button.text)
+				expect(button.visible and not button.disabled and _result().boost_text() == "경험치 2배 2", "boost button ready (%s)" % _result().boost_text())
 				expect((button as Control).get_global_rect().position.x > (_result().get_node("%CoinLabel") as Control).get_global_rect().end.x, "right of the held coins")
 				_score_before = _total_exp(ProgressStore.new())  # 이 판 경험치 (새 저장)
 				shot("boost_ready")
@@ -208,7 +208,7 @@ func _tick_boost() -> void:
 				expect(gained > 0 and _total_exp(store) == gained * 2, "the run experience once more (%d, run %d)" % [_total_exp(store), gained])
 				expect(store.boost.count == 1, "one charge used (%d)" % store.boost.count)
 				var button: Button = _result().get_node("%BoostButton")
-				expect(button.disabled and button.text == "경험치 2배 적용", "once per game (%s)" % button.text)
+				expect(button.disabled and _result().boost_text() == "경험치 2배 적용", "once per game (%s)" % _result().boost_text())
 				expect((_result().get_node("%LevelLabel") as Label).text.begins_with("Lv %d" % store.level), "level shown after the bonus")
 				shot("boost_used")
 				click_control(button)
@@ -310,7 +310,7 @@ func _tick_debug() -> void:
 			if in_scene("OptionsMenu"):
 				var panel: DebugPanel = node("%DebugPanel") as DebugPanel
 				expect(panel.visible, "debug panel in a dev build")
-				(node("SafeArea/Content/Page/Window/Box/Clip/Scroll") as ScrollContainer).ensure_control_visible(panel.get_node("%GrantButton"))  # 스크롤 아래쪽
+				(node("SafeArea/Content/Page/Scroll") as ScrollContainer).ensure_control_visible(panel.get_node("%GrantButton"))  # 스크롤 아래쪽
 				next_step()
 		1:
 			if step_time > 0.3:

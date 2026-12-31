@@ -5,30 +5,33 @@
 
 [node name="AchievementGradeSection" type="VBoxContainer"]
 mouse_filter = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 6
 script = ExtResource("1_achievemen")
 
-[node name="SectionTitle" type="Label" parent="."]
+[node name="Head" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SectionTitle" type="Label" parent="Head"]
 layout_mode = 2
 unique_name_in_owner = true
 theme_type_variation = &"HeadingLabel"
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 47
 text = "희귀"
+size_flags_horizontal = 3
 
-[node name="PreparingLabel" type="Label" parent="."]
+[node name="PreparingLabel" type="Label" parent="Head"]
 layout_mode = 2
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0,120)
 theme_type_variation = &"MutedLabel"
 theme_override_fonts/font = ExtResource("2_namefont")
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 34
 text = "준비 중"
-horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Groups" type="VBoxContainer" parent="."]
 layout_mode = 2
 unique_name_in_owner = true
 mouse_filter = 2
-theme_override_constants/separation = 36
+theme_override_constants/separation = 16
