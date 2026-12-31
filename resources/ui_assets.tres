@@ -14,6 +14,22 @@
 [ext_resource type="Texture2D" path="res://assets/ui/download_icon.png" id="13_download"]
 [ext_resource type="Texture2D" path="res://assets/ui/close_icon.png" id="14_close"]
 [ext_resource type="Texture2D" path="res://assets/ui/logo.png" id="15_logo"]
+[ext_resource type="Texture2D" path="res://assets/ui/bg/home.png" id="u_bg_home"]
+[ext_resource type="Texture2D" path="res://assets/ui/bg/menu.png" id="u_bg_menu"]
+[ext_resource type="Texture2D" path="res://assets/ui/bg/play.png" id="u_bg_play"]
+[ext_resource type="Texture2D" path="res://assets/ui/bg/popup.png" id="u_bg_popup"]
+[ext_resource type="Texture2D" path="res://assets/ui/bg/box_opening.png" id="u_bg_box"]
+[ext_resource type="Texture2D" path="res://assets/ui/bg/stage_character.png" id="u_stage_character"]
+[ext_resource type="Texture2D" path="res://assets/ui/bg/stage_box.png" id="u_stage_box"]
+[ext_resource type="Texture2D" path="res://assets/ui/bg/stage_puzzle.png" id="u_stage_puzzle"]
+[ext_resource type="Texture2D" path="res://assets/ui/bg/home_stage.png" id="u_stage_home"]
+[ext_resource type="Texture2D" path="res://assets/ui/swipe_hint.png" id="u_swipe_hint"]
+[ext_resource type="Texture2D" path="res://assets/ui/box/box.png" id="box_box"]
+[ext_resource type="Texture2D" path="res://assets/ui/box/inside.png" id="box_inside"]
+[ext_resource type="Texture2D" path="res://assets/ui/box/glow.png" id="box_glow"]
+[ext_resource type="Texture2D" path="res://assets/ui/box/brand.png" id="box_brand"]
+[ext_resource type="Texture2D" path="res://assets/ui/box/cutter.png" id="box_cutter"]
+[ext_resource type="Texture2D" path="res://assets/ui/box/arrow.png" id="box_arrow"]
 
 [resource]
 script = ExtResource("1_assets")
@@ -30,3 +46,19 @@ lock_icon = ExtResource("10_lock")
 download_icon = ExtResource("13_download")
 star_on = ExtResource("11_star")
 star_off = ExtResource("12_star")
+bg_home = ExtResource("u_bg_home")
+bg_menu = ExtResource("u_bg_menu")
+bg_play = ExtResource("u_bg_play")
+bg_popup = ExtResource("u_bg_popup")
+bg_box = ExtResource("u_bg_box")
+stage_character = ExtResource("u_stage_character")
+stage_box = ExtResource("u_stage_box")
+stage_puzzle = ExtResource("u_stage_puzzle")
+stage_home = ExtResource("u_stage_home")
+swipe_hint = ExtResource("u_swipe_hint")
+box = ExtResource("box_box")
+box_inside = ExtResource("box_inside")
+box_glow = ExtResource("box_glow")
+box_brand = ExtResource("box_brand")
+cutter = ExtResource("box_cutter")
+box_arrow = ExtResource("box_arrow")

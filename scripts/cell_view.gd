@@ -4,6 +4,9 @@ extends Control
 ## 디자인 이미지가 있으면(BoardTheme Art 그룹, CharacterData.portrait) 그 이미지(Art · GrowthArt · CoinArt)를 쓰고 그림은 숨긴다.
 ## 씨앗 칸은 자랄 색을 드러내지 않고, 중앙에서 바깥으로 차오르는 중립색 사각형으로 자람 진행도를 보여준다.
 
+## 씨앗 그림의 처음 · 마지막 크기 (칸 비율).
+var _seed_scale: Vector2 = Vector2(0.0, 1.0)
+
 @onready var _fill: ColorRect = $Fill
 @onready var _growth: ColorRect = $Growth
 @onready var _glyph: GlyphView = $Glyph
@@ -29,6 +32,7 @@ func display(type: Board.CellType, color_id: int, theme_data: BoardTheme, charac
 	_border.border_width = theme_data.player_border_width
 	_growth.visible = type == Board.CellType.SEED
 	_growth_art.visible = false
+	_seed_scale = Vector2(0.0, 1.0)
 	_show_art(null)
 	_art.self_modulate = Color.WHITE
 	_wear_skin(theme_data.skin if type == Board.CellType.PLAYER else null, character, theme_data)
@@ -65,8 +69,8 @@ func display(type: Board.CellType, color_id: int, theme_data: BoardTheme, charac
 				_fill.color = Color(next, theme_data.seed_reveal_alpha)
 				_growth.color = next
 				_glyph.set_glyph(theme_data.glyph_for(color_id), Color(theme_data.glyph_color, theme_data.glyph_color.a * theme_data.seed_reveal_alpha))
-			elif theme_data.seed_texture != null:  # 씨앗 이미지 (자랄 색을 보여 줄 때는 그림 그대로)
-				_fill.color = Color.TRANSPARENT
+			elif theme_data.seed_texture != null:  # 씨앗 이미지: 어두운 칸 안에서 커진다 (자랄 색을 보여 줄 때는 그림 그대로)
+				_seed_scale = theme_data.seed_scale
 				_growth.visible = false
 				_growth_art.texture = theme_data.seed_texture
 				_growth_art.visible = true
@@ -116,7 +120,7 @@ func has_coin_marker() -> bool:
 ## 씨앗 자람 진행도(0~1)만큼 중앙에서 바깥으로 채운다.
 func set_growth(progress: float) -> void:
 	_growth.scale = Vector2.ONE * clampf(progress, 0.0, 1.0)
-	_growth_art.scale = _growth.scale
+	_growth_art.scale = Vector2.ONE * lerpf(_seed_scale.x, _seed_scale.y, _growth.scale.x)
 
 
 func growth_progress() -> float:

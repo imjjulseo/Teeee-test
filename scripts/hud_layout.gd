@@ -13,18 +13,21 @@ signal bottom_space_changed(height: float)
 enum Shape { NORMAL, COMPACT, WIDE }
 
 ## 안전 영역 높이가 이보다 낮으면 낮은 화면 배치.
-@export var compact_below: float = 2080.0
+@export var compact_below: float = 2120.0
 ## 안전 영역 너비가 이보다 넓으면 넓은 화면 배치.
 @export var wide_from: float = 1250.0
 ## 디자인의 정보 판 너비.
 @export var plate_width: float = 986.0
 @export var top_margin: float = 20.0
 ## 판 아래 안내 칸이 쓰는 높이.
-@export var bottom_space: float = 300.0
+@export var bottom_space: float = 333.0
+## 안내 칸의 위 끝 (안전 영역 아래에서부터)과 높이.
+@export var hint_top: float = 295.0
+@export var hint_height: float = 176.0
 @export_group("Normal")
 @export var plate_height: float = 573.0
 @export var row_gap: float = 35.0
-@export var bottom_gap: float = 32.0
+@export var bottom_gap: float = 37.0
 @export_group("Compact")
 @export var compact_plate_height: float = 354.0
 @export var compact_row_gap: float = 16.0
@@ -50,6 +53,7 @@ var _covered: bool = false
 
 @onready var _plate: Control = %InfoPlate
 @onready var _title: Control = %TitleLabel
+@onready var _title_tiles: Control = %TitleTiles
 @onready var _rule: Control = %TitleRule
 @onready var _pause: Control = %PauseButton
 @onready var _records: Control = %Records
@@ -109,6 +113,7 @@ func _apply() -> void:
 func _place_plate(now: Shape) -> void:
 	var titled: bool = now == Shape.NORMAL
 	_title.visible = titled
+	_title_tiles.visible = titled
 	_rule.visible = titled
 	_set_width(_plate, _wide_width() if now == Shape.WIDE else plate_width)
 	_place(_plate, top_margin, plate_height if titled else compact_plate_height)
@@ -125,11 +130,11 @@ func _place_phone(now: Shape) -> void:
 	_set_width(_row, plate_width)
 	_place(_row, _plate.offset_bottom + (row_gap if titled else compact_row_gap), _row_height())
 	_set_width(_hint, plate_width)
-	_place(_hint, -269.0, 176.0)
+	_place(_hint, -hint_top, hint_height)
 	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_message.offset_left = -270.0
 	_message.offset_right = 230.0
-	_place(_message, -269.0, 176.0)
+	_place(_message, -hint_top, hint_height)
 	space_changed.emit(_row.offset_bottom + (bottom_gap if titled else compact_bottom_gap))
 	bottom_space_changed.emit(bottom_space)
 

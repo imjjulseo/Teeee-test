@@ -10,6 +10,8 @@
 [ext_resource type="FontVariation" path="res://resources/name_font.tres" id="8_namefont"]
 [ext_resource type="PackedScene" path="res://scenes/spotlight_overlay.tscn" id="9_spotlighto"]
 [ext_resource type="Script" path="res://scripts/scene_navigator.gd" id="10_scenenavig"]
+[ext_resource type="Script" path="res://scripts/ui_image.gd" id="n_ui_image"]
+[ext_resource type="Resource" path="res://resources/ui_assets.tres" id="n_ui_assets"]
 
 [node name="LevelRewards" type="Control" node_paths=PackedStringArray("spotlight")]
 layout_mode = 3
@@ -33,6 +35,20 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("4_tokenrect")
 token = &"background"
+
+[node name="BackgroundImage" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+script = ExtResource("n_ui_image")
+assets = ExtResource("n_ui_assets")
+slot = &"bg_menu"
 
 [node name="SafeArea" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -66,9 +82,9 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/margin_left = 47
-theme_override_constants/margin_top = 36
+theme_override_constants/margin_top = 19
 theme_override_constants/margin_right = 47
-theme_override_constants/margin_bottom = 30
+theme_override_constants/margin_bottom = 16
 mouse_filter = 2
 script = ExtResource("7_pagecolumn")
 
@@ -81,11 +97,12 @@ theme_override_constants/separation = 0
 layout_mode = 2
 custom_minimum_size = Vector2(0,134)
 mouse_filter = 2
-theme_type_variation = &"TitleStripPanel"
+theme_type_variation = &"TitlePlainPanel"
 
 [node name="Line" type="HBoxContainer" parent="SafeArea/Content/Layout/Page/Box/TitleStrip"]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 36
 
 [node name="Title" type="Label" parent="SafeArea/Content/Layout/Page/Box/TitleStrip/Line"]
 layout_mode = 2
@@ -95,43 +112,44 @@ theme_type_variation = &"StripTitleLabel"
 theme_override_font_sizes/font_size = 58
 text = "레벨 보상"
 
-[node name="BackButton" type="Button" parent="SafeArea/Content/Layout/Page/Box/TitleStrip/Line"]
+[node name="CaptionLabel" type="Label" parent="SafeArea/Content/Layout/Page/Box/TitleStrip/Line"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(147,108)
-size_flags_vertical = 4
-theme_override_font_sizes/font_size = 42
-text = "닫기"
-focus_mode = 0
-
-[node name="CaptionLabel" type="Label" parent="SafeArea/Content/Layout/Page/Box"]
-layout_mode = 2
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0,92)
-theme_type_variation = &"MutedLabel"
-theme_override_fonts/font = ExtResource("8_namefont")
+custom_minimum_size = Vector2(268,80)
+theme_type_variation = &"CaptionChipLabel"
 theme_override_font_sizes/font_size = 35
 vertical_alignment = 1
 text = "받을 보상 0개"
+size_flags_vertical = 4
+horizontal_alignment = 1
+
+[node name="BackButton" type="Button" parent="SafeArea/Content/Layout/Page/Box/TitleStrip/Line"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(143,104)
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 41
+text = "닫기"
+focus_mode = 0
+
+[node name="GapTop" type="Control" parent="SafeArea/Content/Layout/Page/Box"]
+custom_minimum_size = Vector2(0,17)
+layout_mode = 2
+mouse_filter = 2
 
 [node name="Window" type="PanelContainer" parent="SafeArea/Content/Layout/Page/Box"]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
-theme_type_variation = &"WindowPanel"
+theme_type_variation = &"LevelWindowPanel"
 
-[node name="Inner" type="PanelContainer" parent="SafeArea/Content/Layout/Page/Box/Window"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"WindowInnerPanel"
-
-[node name="Scroll" type="ScrollContainer" parent="SafeArea/Content/Layout/Page/Box/Window/Inner"]
+[node name="Scroll" type="ScrollContainer" parent="SafeArea/Content/Layout/Page/Box/Window"]
 layout_mode = 2
 unique_name_in_owner = true
 horizontal_scroll_mode = 0
 vertical_scroll_mode = 3
 
-[node name="Rows" type="VBoxContainer" parent="SafeArea/Content/Layout/Page/Box/Window/Inner/Scroll"]
+[node name="Rows" type="VBoxContainer" parent="SafeArea/Content/Layout/Page/Box/Window/Scroll"]
 layout_mode = 2
 unique_name_in_owner = true
 size_flags_horizontal = 3
@@ -140,12 +158,12 @@ theme_override_constants/separation = 0
 
 [node name="Gap" type="Control" parent="SafeArea/Content/Layout/Page/Box"]
 layout_mode = 2
-custom_minimum_size = Vector2(0,30)
+custom_minimum_size = Vector2(0,24)
 mouse_filter = 2
 
 [node name="LevelHud" type="PanelContainer" parent="SafeArea/Content/Layout/Page/Box"]
 layout_mode = 2
-custom_minimum_size = Vector2(0,161)
+custom_minimum_size = Vector2(0,164)
 mouse_filter = 2
 theme_type_variation = &"LevelHudPanel"
 
@@ -176,7 +194,7 @@ text = "다음 레벨까지 0"
 [node name="ExpBar" type="Panel" parent="SafeArea/Content/Layout/Page/Box/LevelHud/VBox"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0,27)
+custom_minimum_size = Vector2(0,29)
 mouse_filter = 2
 clip_children = 2
 theme_type_variation = &"LevelHudTrackPanel"

@@ -7,7 +7,7 @@
 
 [node name="ShopGradeSection" type="VBoxContainer"]
 mouse_filter = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 12
 script = ExtResource("1_shopgrades")
 card_scene = ExtResource("2_shopcard")
 
@@ -24,8 +24,8 @@ layout_mode = 2
 unique_name_in_owner = true
 mouse_filter = 2
 columns = 4
-theme_override_constants/h_separation = 17
-theme_override_constants/v_separation = 22
+theme_override_constants/h_separation = 15
+theme_override_constants/v_separation = 16
 
 [connection signal="use_toggled" from="TicketRow" to="." method="_on_ticket_row_use_toggled"]
 [connection signal="fuse_requested" from="TicketRow" to="." method="_on_ticket_row_fuse_requested"]

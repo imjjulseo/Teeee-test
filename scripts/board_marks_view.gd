@@ -81,11 +81,10 @@ func _draw() -> void:
 			BoardMark.Kind.WARN:  # HTML emberWarn: 점선 #FFB04A ↔ #FF4A2A, 0.35초 왕복
 				var k: float = 0.0 if reduce_motion else 0.5 - 0.5 * cos(_pulse_time / 0.35 * PI)
 				var warn: Color = theme_data.mark_warn_color.lerp(theme_data.mark_warn_hot_color, k)
-				_draw_soft_fill(rect, Color(warn, 0.15 * k))
-				_draw_dashed_rect(rect.grow(-theme_data.mark_line_width), warn)
-			BoardMark.Kind.TARGET:  # HTML .tuthl: 밝게 + 흰 빛 (0 0 16px 6px rgba(255,255,255,.45)), 1.2초 맥박
+				_draw_warning(rect, warn)
+			BoardMark.Kind.TARGET:  # HTML .tuthl: 옅은 노란 테두리 + 노란 빛 (피그마, E71), 1.2초 맥박
 				var k: float = _pulse(theme_data.glow_period, 0.2)
-				_draw_soft_fill(rect, theme_data.glow_brighten)
+				_draw_edge(rect, theme_data.target_edge_color, rect.size.x * theme_data.target_edge_ratio, rect.size.x * 0.14)
 				_draw_glow(rect.grow(-rect.size.x * 0.06), Color(theme_data.target_glow_color, theme_data.target_glow_color.a * k), 0.15, 0.39)
 			BoardMark.Kind.PULL:  # HTML .tpull: 노란 빛 (0 0 18px 7px rgba(255,210,63,.6))
 				var k: float = _pulse(theme_data.glow_period, 0.2)
@@ -150,8 +149,21 @@ func _draw_zone(mark: BoardMark, rect: Rect2) -> void:
 	var grown: Rect2 = rect.grow(-theme_data.mark_line_width / 2.0)
 	var scaled: Rect2 = Rect2(grown.get_center() - grown.size * lerpf(0.6, 1.0, e) / 2.0, grown.size * lerpf(0.6, 1.0, e))
 	var color: Color = Color(theme_data.mark_zone_color, theme_data.mark_zone_color.a * clampf(e, 0.0, 1.0))
-	_draw_soft_fill(scaled, Color(color, 0.16 * color.a))
-	_draw_dashed_rect(scaled, color)
+	_draw_soft_fill(scaled, Color(color, 0.26 * color.a), 17.0)
+	_draw_edge(scaled, color, theme_data.mark_line_width, 17.0)
+	for corner: Vector2 in [scaled.position, Vector2(scaled.end.x, scaled.position.y), scaled.end, Vector2(scaled.position.x, scaled.end.y)]:
+		draw_circle(corner, 14.5, Color(theme_data.mark_zone_edge, theme_data.mark_zone_edge.a * color.a))
+		draw_circle(corner, 11.0, color)
+
+
+## 불 번짐 예고: 붉은 막과 테두리, 안쪽 점선, 오른쪽 위 불씨 (피그마, E71).
+func _draw_warning(rect: Rect2, line: Color) -> void:
+	_draw_soft_fill(rect, theme_data.mark_warn_fill, 9.0)
+	_draw_edge(rect, theme_data.mark_warn_edge, theme_data.mark_line_width, 9.0)
+	_draw_dashed_rect(rect.grow(-theme_data.mark_line_width - 1.0), line)
+	var ember: Vector2 = Vector2(rect.end.x - 19.0, rect.position.y + 19.0)
+	draw_circle(ember, 11.0, theme_data.mark_ember_color)
+	draw_circle(ember, 5.5, theme_data.mark_warn_color)
 
 
 func _draw_dashed_rect(rect: Rect2, color: Color) -> void:
@@ -202,11 +214,21 @@ func _draw_glow(rect: Rect2, color: Color, spread: float, blur: float) -> void:
 		draw_style_box(box, rect.grow(grow))
 
 
-## 블록을 밝게 (HTML filter: brightness(1.15)) — 둥근 흰 막을 얇게 덮는다.
-func _draw_soft_fill(rect: Rect2, color: Color) -> void:
+## 블록 위에 둥근 막을 얇게 덮는다.
+func _draw_soft_fill(rect: Rect2, color: Color, radius: float) -> void:
 	var box: StyleBoxFlat = StyleBoxFlat.new()
 	box.bg_color = color
-	box.set_corner_radius_all(int(rect.size.x * 0.2))
+	box.set_corner_radius_all(roundi(radius))
+	draw_style_box(box, rect)
+
+
+## 블록 둘레의 둥근 테두리.
+func _draw_edge(rect: Rect2, color: Color, width: float, radius: float) -> void:
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.draw_center = false
+	box.border_color = color
+	box.set_border_width_all(roundi(width))
+	box.set_corner_radius_all(roundi(radius))
 	draw_style_box(box, rect)
 
 

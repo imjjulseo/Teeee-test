@@ -1,7 +1,7 @@
 class_name LevelRewardRow
 extends VBoxContainer
 ## 레벨 보상 화면의 한 줄 (기획서 8.1장, E38 · E61): 왼쪽 레벨 칸, 보상(코인 · 등급 색 선택권), 그 아래 한 줄(열리는 것 또는 상태), 오른쪽 상태 알약 또는 "받기".
-## 줄 아래 기둥이 다음 줄(아래 레벨)로 이어지고 경험치만큼 찬다. 받을 수 있는 줄은 노랑, 받은 줄은 초록.
+## 줄 아래 기둥이 다음 줄(아래 레벨)로 이어지고 경험치만큼 찬다. 받을 수 있는 줄은 노랑, 받은 줄은 칸만 초록 (E71).
 ## "받기"를 누르면 claim_requested (E36). 보상 종류와 문구는 ProgressionConfig가 정한다.
 
 signal claim_requested(level: int)
@@ -63,7 +63,7 @@ func show_claim(claimable: bool) -> void:
 	_claim_button.visible = claimable
 	_state_label.visible = not claimable
 	_state_label.text = LevelRewardRow.state_text(state, level)
-	_state_label.theme_type_variation = &"PillDoneLabel" if reached else &"PillMutedLabel"
+	_state_label.theme_type_variation = &"PillReceivedLabel" if reached else &"PillMutedLabel"
 	_note_label.text = _note()
 	_note_label.theme_type_variation = &"ClaimNoteLabel" if claimable else (&"DoneNoteLabel" if reached else &"OnPaperBoldLabel")
 

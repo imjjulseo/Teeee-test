@@ -62,7 +62,7 @@ func _pick() -> void:
 			_target = (current_scene as PuzzleMenuScreen).cards()[0].start_button()
 			_axis = Vector2.LEFT
 		"options":
-			_scroll = node("SafeArea/Content/Page/Window/Box/Clip/Scroll")
+			_scroll = node("SafeArea/Content/Page/Scroll")
 			_target = node("%QuickOptions/%ReduceMotionToggle")  # 끌어도 옵션이 바뀌면 안 된다
 		"achievements":  # 공통 업적이 없어(1128j) 일반 탭은 짧다 → 긴 캐릭터 탭에서 본다
 			_scroll = node("%CharacterScroll")

@@ -12,8 +12,8 @@ const SHOP_SCENE: String = "res://scenes/shop.tscn"
 
 @export var progression: ProgressionConfig
 ## 내용 높이, 노치가 있을 때의 위 여백, 화면 맨 위에서 내용까지 가장 좁은 거리 (판넬 테두리에 닿지 않게).
-@export var content_height: float = 160.0
-@export var top_padding: float = 12.0
+@export var content_height: float = 153.0
+@export var top_padding: float = 14.0
 @export var min_top_distance: float = 40.0
 
 var _save_path: String = ""

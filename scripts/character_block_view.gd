@@ -7,7 +7,7 @@ extends Control
 const BASE: float = 180.0
 
 @export var theme_data: BoardTheme
-@export var veiled_color: Color = Color("404656")
+@export var veiled_color: Color = Color("414f69")
 ## 글자 폰트, 아이콘·글자의 색 (바탕이 아주 밝으면 dark_letter).
 @export var letter_font: Font
 @export var dark_letter: Color = Color("222329")

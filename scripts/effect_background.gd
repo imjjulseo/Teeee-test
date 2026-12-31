@@ -12,6 +12,8 @@ var _remaining: float = -1.0
 var _blink_window: float = -1.0
 ## 지난 프레임에 본 남은 시간 (바뀌었으면 시간이 흐르는 중).
 var _seen_remaining: float = -1.0
+## 지금 효과의 색 (캐릭터 색 또는 블록 색).
+var _color: Color = Color.WHITE
 ## 지금 진하기 0~1 (× effect_alpha).
 var _level: float = 0.0
 var _phase: float = 0.0
@@ -36,8 +38,8 @@ func _on_effect_updated(accent: Color, block_color: int, remaining: float, blink
 	_blink_window = blink_window
 	if remaining < 0.0:
 		return
-	var color: Color = theme_data.color_for(block_color) if block_color != Board.NO_COLOR else accent
-	_glow.modulate = Color(color.r, color.g, color.b, _glow.modulate.a)
+	_color = theme_data.color_for(block_color) if block_color != Board.NO_COLOR else accent
+	_glow.modulate = Color(theme_data.effect_tone(_color), _glow.modulate.a)
 
 
 func _on_effect_pulse_changed(period: float) -> void:
@@ -71,7 +73,7 @@ func is_effect_on() -> bool:
 
 ## 지금 효과 색 (테스트/디버그용).
 func effect_color() -> Color:
-	return Color(_glow.modulate.r, _glow.modulate.g, _glow.modulate.b)
+	return _color
 
 
 func _apply_level() -> void:

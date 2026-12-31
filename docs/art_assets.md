@@ -19,13 +19,12 @@
 | `block_textures` | 블록 4장 (**문양까지 그린 완성 이미지**). 배열 순서 = 색 ID: **0 노랑 · 1 빨강 · 2 파랑 · 3 초록** | 정사각형 100px (판 칸 크기, 지금 200px로 넣음) | 판 칸 (`recipe_textures`가 비면 족보 카드의 색 점도) |
 | `recipe_textures` | 족보 칸 4장 (바탕까지 그린 완성 이미지, 배열 순서 = 색 ID) | 정사각형 60px (지금 128px) | 족보 카드 · 캐릭터 줄의 족보 칸 |
 | `recipe_card_texture` | 족보 카드 바탕 **흰색 한 장** — 다음에 깰 색(`recipe_card_colors`, 배열 순서 = 색 ID)으로 물들인다 | 306×142 | 족보 카드. `recipe_card_margins`(왼쪽·위·오른쪽·아래)는 늘어나지 않는 가장자리 |
-| `seed_texture` | 씨앗(깨진 자리에서 자라는 칸) | 정사각형 | 가운데서 자람 진행도만큼 커진다 |
-| `coin_texture` | 금화 | 정사각형 (칸 오른쪽 위 약 1/3 크기로 보임) | 금화가 붙은 블록 |
+| `seed_texture` | 씨앗(깨진 자리에서 자라는 칸) | 정사각형 (지금 120px) | 어두운 칸 안에서 `seed_scale`(처음 · 마지막 크기)만큼 커진다 |
+| `coin_texture` | 금화 | 정사각형 (칸 오른쪽 위 약 절반 크기로 보임, 지금은 검은 원 안의 코인) | 금화가 붙은 블록 |
 | `player_texture` | 기본 플레이어 | 정사각형 | 캐릭터 이미지가 없는 캐릭터의 판 위 모습 |
 | `mark_textures` | 판 위 표시: "키 추가"로 종류 번호 → 이미지 | 칸 크기 비율 (구역은 3×3칸) | 아래 번호표 |
 | `ability_flash_texture` | 능력 발동 섬광 (화면 전체) | 세로 화면 비율 | 캐릭터 색으로 물들어 잠깐 보였다 사라진다 |
 | `effect_background_texture` | 능력 지속 효과 배경 (판 뒤 화면 전체) | 세로 화면 비율, 흰색 계열 | 효과 색으로 물들어 은은하게·끝날 때 깜빡임 |
-| `chest_closed_texture` / `chest_open_texture` | 뽑기 상자 닫힘 / 열림 | 360×330 | 상점 뽑기. 열리는 순간 열림 이미지로 바뀐다 (뒤 빛은 그대로) |
 
 `mark_textures` 종류 번호 (BoardMark.Kind):
 `0` 깃발(갈 곳) · `1` 깃발(준비됨) · `2` 다음 깃발 (셋 다 서빙 로봇의 테이블, 지금 `assets/ui/marks/table_*.png`) · `3` 탐험 구역(3×3) · `5` 불 번짐 예고 ·
@@ -75,7 +74,11 @@ id는 기획서 5.2장 표 (`clock` = 전자레인지 등).
 | `swipe_hint` | 메인의 밀어서 시작 안내 (가로로 넓게, 96 높이) |
 | `close_icon` | 창 닫기 × |
 | `download_icon` | 업적 "모두 받기" 버튼의 화살표 |
-| `lock_icon` | 잠긴 퍼즐 카드 자물쇠 |
+| `lock_icon` | 잠긴 퍼즐 카드 · 잠긴 아래 줄 버튼의 자물쇠 |
+| `bg_*` · `stage_*` | 화면 배경, 무대와 받침 (`assets/ui/bg/`) |
+| `box` · `box_inside` · `box_glow` | 뽑기 택배 상자의 겉, 열린 안쪽, 빛 (`assets/ui/box/`) |
+| `box_brand` | 상자 송장의 제목 자리. **게임 제목이 정해지면 `assets/ui/box/brand.png`만 바꾸면 된다** (지금은 네 색 조각) |
+| `cutter` · `box_arrow` | 커터, 위로 밀기 화살표 |
 | `star_on` · `star_off` | 퍼즐 별점, 기록만 하는 업적의 별 (둘 다 넣어야 바뀐다) |
 
 씬에서는 `UiImage` 노드가 `slot` 이름으로 이 칸을 읽고, 이미지가 있으면 글자(`fallback`)를 숨긴다. 새 자리는 `UiAssets`에 칸 하나 + 씬에 `UiImage` 하나로 늘린다.

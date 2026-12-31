@@ -71,7 +71,7 @@ func next() -> void:
 		if _current != guide:
 			return
 	var rects: Array[Rect2] = _current.holes.call() if _current.holes.is_valid() else ([] as Array[Rect2])
-	spotlight.open(SpotlightOverlay.Mode.TAP, _current.head, _current.text, rects, "", false, _current.top)
+	spotlight.open_card(_current.head, _current.text, rects, _current.top)
 
 
 ## 지금 떠 있는 안내 키 (없으면 빈 값).

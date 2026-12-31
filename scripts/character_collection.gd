@@ -122,7 +122,7 @@ func purchase_action(character: CharacterData, use_ticket: bool) -> PurchaseActi
 		action.kind = Purchase.DIAMOND
 		action.text = "◆ %d" % offer.diamond_price
 		action.card_text = action.text
-		action.enabled = offer.affordable
+		action.enabled = true  # 모자라면 눌렀을 때 알린다 (E71)
 	else:
 		action.kind = Purchase.CLOSED
 		action.text = "Lv %d에 열림" % offer.shop_level

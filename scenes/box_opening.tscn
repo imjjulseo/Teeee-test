@@ -1,0 +1,225 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/box_opening.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/theme/token_rect.gd" id="n_token_rect"]
+[ext_resource type="Script" path="res://scripts/safe_area.gd" id="n_safe_area"]
+[ext_resource type="Script" path="res://scripts/fit_box.gd" id="n_fit_box"]
+[ext_resource type="Script" path="res://scripts/box_art.gd" id="n_box_art"]
+[ext_resource type="Script" path="res://scripts/box_burst.gd" id="n_box_burst"]
+[ext_resource type="Resource" path="res://resources/ui_assets.tres" id="n_ui_assets"]
+[ext_resource type="PackedScene" path="res://scenes/color_tiles.tscn" id="n_color_tiles"]
+[ext_resource type="PackedScene" path="res://scenes/character_block.tscn" id="n_character_block"]
+[ext_resource type="Script" path="res://scripts/ui_image.gd" id="n_ui_image"]
+
+[node name="BoxOpening" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+visible = false
+z_index = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("n_token_rect")
+token = &"background_settings"
+
+[node name="BackgroundImage" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+script = ExtResource("n_ui_image")
+assets = ExtResource("n_ui_assets")
+slot = &"bg_box"
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("n_safe_area")
+
+[node name="Fit" type="Control" parent="SafeArea"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("n_fit_box")
+max_scale = 1.2
+design_size = Vector2(1080, 2174)
+
+[node name="Canvas" type="Control" parent="SafeArea/Fit"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1080.0
+offset_bottom = 2090.0
+mouse_filter = 2
+
+[node name="Box" type="Control" parent="SafeArea/Fit/Canvas"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 100.0
+offset_top = 246.0
+offset_right = 980.0
+offset_bottom = 1654.0
+mouse_filter = 2
+script = ExtResource("n_box_art")
+assets = ExtResource("n_ui_assets")
+
+[node name="Burst" type="Control" parent="SafeArea/Fit/Canvas"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 440.0
+offset_top = 796.0
+offset_right = 640.0
+offset_bottom = 996.0
+mouse_filter = 2
+script = ExtResource("n_box_burst")
+
+[node name="Prize" type="Control" parent="SafeArea/Fit/Canvas"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 335.0
+offset_top = 1019.0
+offset_right = 745.0
+offset_bottom = 1429.0
+pivot_offset = Vector2(205, 205)
+mouse_filter = 2
+
+[node name="Tile" type="Panel" parent="SafeArea/Fit/Canvas/Prize"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+clip_children = 2
+mouse_filter = 2
+theme_type_variation = &"PrizeTilePanel"
+
+[node name="PrizeBlock" parent="SafeArea/Fit/Canvas/Prize/Tile" instance=ExtResource("n_character_block")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 0
+offset_left = 45.0
+offset_top = 45.0
+offset_right = 365.0
+offset_bottom = 365.0
+
+[node name="Sheen" type="ColorRect" parent="SafeArea/Fit/Canvas/Prize/Tile"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.35)
+layout_mode = 0
+offset_left = -250.0
+offset_top = -120.0
+offset_right = -160.0
+offset_bottom = 530.0
+rotation = 0.35
+mouse_filter = 2
+script = ExtResource("n_token_rect")
+token = &"text_on_dark"
+
+[node name="Arrow" type="TextureRect" parent="SafeArea/Fit/Canvas"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 480.0
+offset_top = 1190.0
+offset_right = 600.0
+offset_bottom = 1545.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("n_ui_image")
+assets = ExtResource("n_ui_assets")
+slot = &"box_arrow"
+
+[node name="Cutter" type="TextureRect" parent="SafeArea/Fit/Canvas"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 534.0
+offset_top = 1538.0
+offset_right = 886.0
+offset_bottom = 1898.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("n_ui_image")
+assets = ExtResource("n_ui_assets")
+slot = &"cutter"
+
+[node name="Tiles" parent="SafeArea/Fit/Canvas" instance=ExtResource("n_color_tiles")]
+layout_mode = 0
+offset_left = 84.0
+offset_top = 58.0
+offset_right = 230.0
+offset_bottom = 89.0
+custom_minimum_size = Vector2(146, 31)
+
+[node name="Title" type="Label" parent="SafeArea/Fit/Canvas"]
+layout_mode = 0
+offset_left = 250.0
+offset_top = 40.0
+offset_right = 650.0
+offset_bottom = 108.0
+theme_type_variation = &"StripTitleLabel"
+theme_override_font_sizes/font_size = 48
+text = "캐릭터 뽑기"
+vertical_alignment = 1
+
+[node name="CancelButton" type="Button" parent="SafeArea/Fit/Canvas"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 824.0
+offset_top = 22.0
+offset_right = 1002.0
+offset_bottom = 126.0
+focus_mode = 0
+theme_type_variation = &"CancelPillButton"
+theme_override_font_sizes/font_size = 40
+text = "취소"
+
+[node name="Guide" type="VBoxContainer" parent="SafeArea/Fit/Canvas"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 40.0
+offset_top = 1914.0
+offset_right = 1040.0
+offset_bottom = 2100.0
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="GuideLabel" type="Label" parent="SafeArea/Fit/Canvas/Guide"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+theme_override_font_sizes/font_size = 64
+text = "커터를 위로 밀어 주세요"
+horizontal_alignment = 1
+
+[node name="CostLabel" type="Label" parent="SafeArea/Fit/Canvas/Guide"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PuzzleNoteLabel"
+theme_override_font_sizes/font_size = 40
+text = "상자를 열 때 500 코인을 써요"
+horizontal_alignment = 1
+
+[connection signal="pressed" from="SafeArea/Fit/Canvas/CancelButton" to="." method="_on_cancel_button_pressed"]

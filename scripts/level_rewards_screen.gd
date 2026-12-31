@@ -70,10 +70,11 @@ func _on_claim_requested(level: int) -> void:
 	_show_caption()
 
 
-## 제목 아래 한 줄: 받을 보상 수.
+## 제목 띠의 받을 보상 수 (없으면 숨긴다).
 func _show_caption() -> void:
 	var count: int = _progress.claimable_levels().size()
-	(%CaptionLabel as Label).text = "받을 보상 %d개" % count if count > 0 else "보상을 모두 받았어요"
+	(%CaptionLabel as Label).text = "받을 보상 %d개" % count
+	(%CaptionLabel as Control).visible = count > 0
 
 
 ## level 아래로 이어지는 기둥이 찬 비율: 지금 레벨 이하 = 가득, 다음 레벨 = 지금 경험치 비율, 그 위 = 0.
@@ -101,7 +102,7 @@ func _show_guide() -> void:
 	var holes: Array[Rect2] = []
 	if target != null:
 		holes.append(target.get_global_rect())
-	spotlight.open(SpotlightOverlay.Mode.TAP, guide_head, guide_text, holes, "", false, true)
+	spotlight.open_card(guide_head, guide_text, holes)
 
 
 func _on_spotlight_tapped() -> void:

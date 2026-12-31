@@ -13,6 +13,8 @@ signal trial_started
 
 enum Tab { GACHA, SHOP, CHARGE }
 
+const SHORT_OF_DIAMONDS: String = "다이아가 부족해요"
+
 @export var roster: CharacterRoster
 @export var progression: ProgressionConfig
 @export var theme_data: BoardTheme
@@ -51,11 +53,10 @@ var _first_pull: bool = false
 @onready var _gacha_page: Control = %GachaPage
 @onready var _shop_page: Control = %ShopPage
 @onready var _charge_page: ChargePage = %ChargePage
-@onready var _chest: GachaChest = %Chest
+@onready var _opening: BoxOpening = %BoxOpening
 @onready var _tap_label: Label = %TapLabel
 @onready var _pull_button: Button = %PullButton
 @onready var _title: Label = %Title
-@onready var _opening_dots: Control = %OpeningDots
 @onready var _tier_label: Label = %TierLabel
 @onready var _ad_button: Button = %AdButton
 @onready var _sections_box: VBoxContainer = %Sections
@@ -168,19 +169,16 @@ func _refresh() -> void:
 		other.mouse_filter = Control.MOUSE_FILTER_IGNORE if _flow.is_first_pull() else Control.MOUSE_FILTER_STOP
 	_refresh_gacha(progress)
 	_refresh_shop(progress)
-	_charge_page.refresh(currency, payments)
+	_charge_page.refresh(payments)
 
 
 func _refresh_gacha(progress: ProgressStore) -> void:
 	var gacha: GachaConfig = progression.gacha
 	var tier: GachaTier = gacha.tier_for(progress.level)
 	var price: int = shop.pull_price()
-	_pull_button.text = "상자 여는 중…" if busy else "1회 뽑기  %d 코인" % price
-	_opening_dots.visible = busy
-	_pull_button.disabled = busy or not shop.can_pull()
-	_pull_button.theme_type_variation = &"BusyButton" if busy else &"HotButton"
-	if not busy:
-		_tap_label.text = "상자를 눌러 뽑기" if shop.can_pull() else "코인이 부족해요"
+	_pull_button.text = "1회 뽑기  %d 코인" % price
+	_pull_button.disabled = busy
+	_tap_label.text = "상자를 누른 뒤 커터를 위로 밀어 보세요"
 	_show_rates(tier)
 	_tier_label.text = ShopScreen.tier_text(gacha, progress.level)
 	var left: int = shop.ads_left(CharacterShop.today())
@@ -219,52 +217,64 @@ static func tier_text(gacha: GachaConfig, level: int) -> String:
 
 # --- 입력 ----------------------------------------------------------------------
 
-## 상자나 "열기" 버튼 (shop.tscn에서 연결).
+## 상자나 "뽑기" 버튼 (shop.tscn에서 연결): 상자를 여는 화면을 띄운다. 코인은 커터를 끝까지 밀었을 때 쓴다 (E71).
 func _on_pull_requested() -> void:
-	if busy:
+	if busy or _opening.visible:
 		return
 	if not shop.can_pull():
-		_tap_label.text = "코인이 부족해요"
+		_confirm.notice("코인이 부족해요")
 		return
+	if spotlight != null:
+		spotlight.close()
+	_opening.begin(shop.pull_price())
+
+
+## 커터를 끝까지 밀었다: 코인을 쓰고 결과를 정한 뒤 상자를 연다.
+func _on_box_cut() -> void:
 	_first_pull = tutorial != null and _flow.is_first_pull()
 	_last = shop.pull(tutorial.first_pull if _first_pull else ([] as Array[StringName]))
 	if _last == null:
+		_opening.close()
+		_refresh()
 		return
 	if _first_pull:  # 첫 캐릭터: 바로 장착하고 흐름을 넘긴다
 		collection.equip(_last.character)
 		_tutorial_store.got_first_character(_last.character.id)
 		_flow = TutorialFlow.new(_tutorial_store, _flow.games_played)
-	if spotlight != null:
-		spotlight.close()
 	busy = true
-	_tap_label.text = ""
 	_refresh()
-	var charge: float = 0.0 if _reduce_motion else theme_data.chest_charge_times[_last.grade]
-	_chest.play_open(theme_data.grade_glow(_last.grade), charge, 0.0 if _reduce_motion else theme_data.chest_open_time)
+	_opening.play(_last.character, _reduce_motion)
 
 
-func _on_chest_opened() -> void:
-	_show_reveal(_last)
+## 열지 않고 돌아왔다: 첫 뽑기 안내 중이었으면 다시 안내한다.
+func _on_box_cancelled() -> void:
+	if _flow.is_first_pull():
+		_show_pull_guide()
+
+
+## 다 열렸다: 획득 화면으로 (캐릭터가 이미 튀어나왔으니 카드를 뒤집지 않는다).
+func _on_box_opened() -> void:
+	_opening.close()
+	_show_reveal(_last, 0.0)
 
 
 ## 획득 화면: 위 줄만 남기고 상점 내용 자리에 결과를 보인다 (뽑기 · 선택권 · 다이아 구매).
-func _show_reveal(result: CharacterShop.PullResult) -> void:
+func _show_reveal(result: CharacterShop.PullResult, flip_time: float) -> void:
 	_page.visible = false
 	_nav.visible = false
-	_reveal.show_result(result, 0.0 if _reduce_motion else theme_data.card_flip_time)
+	_reveal.show_result(result, 0.0 if _reduce_motion else flip_time)
 
 
 func _on_reveal_closed() -> void:
 	busy = false
 	_page.visible = true
 	_nav.visible = true
-	_chest.reset()
 	_refresh()
 	_nav.refresh()
 	if _first_pull and spotlight != null:
 		_first_pull = false
-		spotlight.open(SpotlightOverlay.Mode.TAP, "%s 획득!" % _last.character.display_name,
-			"%s\n장착했어요. 캐릭터 화면에서 능력을 확인해 보세요" % _last.character.player_summary(), [] as Array[Rect2], "", false, true)
+		spotlight.open_card("%s 획득!" % _last.character.display_name,
+			"%s\n장착했어요. 캐릭터 화면에서 능력을 확인해 보세요" % _last.character.player_summary(), [] as Array[Rect2])
 
 
 func _on_gacha_tab_pressed() -> void:
@@ -283,7 +293,9 @@ func _on_charge_tab_pressed() -> void:
 
 
 func _on_coins_chosen(pack: CurrencyPack) -> void:
-	if currency.can_buy_coins(pack):
+	if not currency.can_buy_coins(pack):
+		_confirm.notice(SHORT_OF_DIAMONDS)
+	else:
 		_ask("다이아 %s개로\n코인 %s개를 살까요?" % [NumberText.with_commas(pack.price), NumberText.with_commas(pack.amount)], "구매", _buy_coins.bind(pack))
 
 
@@ -341,6 +353,8 @@ func _open_sheet(character: CharacterData) -> void:
 func _on_purchase_requested(character: CharacterData) -> void:
 	var action: CharacterCollection.PurchaseAction = collection.purchase_action(character, _ticket_use.is_on(character.grade))
 	match action.kind:
+		CharacterCollection.Purchase.DIAMOND when not collection.offer_for(character).affordable:
+			_confirm.notice(SHORT_OF_DIAMONDS)
 		CharacterCollection.Purchase.DIAMOND:
 			_ask("%s 캐릭터를\n%s에 해금할까요?" % [character.display_name, action.text], "해금", _buy.bind(character))
 		CharacterCollection.Purchase.TICKET:
@@ -363,7 +377,7 @@ func _use_ticket(character: CharacterData) -> void:
 func _after_purchase(character: CharacterData) -> void:
 	_refresh()
 	_sheet.close()
-	_show_reveal(CharacterShop.PullResult.unlocked(character))
+	_show_reveal(CharacterShop.PullResult.unlocked(character), theme_data.card_flip_time)
 
 
 func _ask(message: String, accept_text: String, on_accept: Callable) -> void:

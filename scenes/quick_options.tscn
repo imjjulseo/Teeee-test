@@ -6,7 +6,7 @@
 
 [node name="QuickOptions" type="VBoxContainer"]
 mouse_filter = 2
-theme_override_constants/separation = 22
+theme_override_constants/separation = 26
 script = ExtResource("1_quickoptio")
 grabber = ExtResource("2_sliderknob")
 
@@ -18,17 +18,17 @@ mouse_filter = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"InkHeadingLabel"
-theme_override_font_sizes/font_size = 50
+theme_override_font_sizes/font_size = 42
 text = "소리"
 
 [node name="MuteButton" type="Button" parent="VolumeRow"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(237,100)
+custom_minimum_size = Vector2(249,92)
 mouse_filter = 1
 toggle_mode = true
 theme_type_variation = &"ChoiceButton"
-theme_override_font_sizes/font_size = 39
+theme_override_font_sizes/font_size = 40
 text = "100%"
 focus_mode = 0
 
@@ -57,13 +57,13 @@ mouse_filter = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"InkHeadingLabel"
-theme_override_font_sizes/font_size = 49
+theme_override_font_sizes/font_size = 42
 text = "효과 줄이기"
 
 [node name="ReduceMotionToggle" type="Button" parent="EffectRow"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(237,118)
+custom_minimum_size = Vector2(250,115)
 mouse_filter = 1
 toggle_mode = true
 theme_type_variation = &"ChoiceButton"

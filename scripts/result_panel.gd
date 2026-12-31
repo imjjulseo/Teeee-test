@@ -161,7 +161,7 @@ func _finish_tally() -> void:
 func _on_exp_boost_ready(charges: int) -> void:
 	_boost_button.visible = true
 	_boost_button.disabled = charges <= 0
-	_boost_button.text = ResultPanel.boost_text(charges)
+	_show_boost("경험치 2배" if charges > 0 else "충전 중", charges)
 
 
 ## 경험치 2배를 썼다: 한 번 더 얻은 경험치만큼 바가 다시 차오르고, 버튼은 꺼진다 (한 판에 한 번).
@@ -170,7 +170,7 @@ func _on_exp_boost_applied(bonus: RunRewards.Result, _charges_left: int) -> void
 	_leveled_before_boost = _level_up_label.visible
 	_rewards = bonus
 	_boost_button.disabled = true
-	_boost_button.text = "경험치 2배 적용"
+	_show_boost("경험치 2배 적용")
 	_set_exp_fill(bonus.bar_steps[0].from)
 	if not is_inside_tree() or theme_data == null or OptionsStore.new(save_path).reduce_motion:
 		_finish_exp()
@@ -178,9 +178,17 @@ func _on_exp_boost_applied(bonus: RunRewards.Result, _charges_left: int) -> void
 		_play_exp()
 
 
-## 버튼 글: "경험치 2배 (3)".
-static func boost_text(charges: int) -> String:
-	return "경험치 2배 (%d)" % charges
+## 버튼 글과 그 옆의 남은 충전 수 칸 (0이면 숨김).
+func _show_boost(caption: String, charges: int = 0) -> void:
+	(%BoostCaption as Label).text = caption
+	(%BoostCount as Label).text = str(charges)
+	(%BoostCount as Control).visible = charges > 0
+
+
+## 버튼에 보이는 글: "경험치 2배 3" (테스트/디버그용).
+func boost_text() -> String:
+	var count: Label = %BoostCount as Label
+	return "%s %s" % [(%BoostCaption as Label).text, count.text] if count.visible else (%BoostCaption as Label).text
 
 
 func _on_boost_button_pressed() -> void:

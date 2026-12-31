@@ -15,6 +15,8 @@
 [ext_resource type="PackedScene" path="res://scenes/character_block.tscn" id="13_characterb"]
 [ext_resource type="Script" path="res://scripts/scene_navigator.gd" id="14_scenenavig"]
 [ext_resource type="PackedScene" path="res://scenes/spotlight_overlay.tscn" id="15_spotlighto"]
+[ext_resource type="Script" path="res://scripts/ui_image.gd" id="n_ui_image"]
+[ext_resource type="Resource" path="res://resources/ui_assets.tres" id="n_ui_assets"]
 
 [node name="CharacterSelect" type="Control" node_paths=PackedStringArray("spotlight")]
 layout_mode = 3
@@ -39,6 +41,20 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("5_tokenrect")
 token = &"background"
+
+[node name="BackgroundImage" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+script = ExtResource("n_ui_image")
+assets = ExtResource("n_ui_assets")
+slot = &"bg_menu"
 
 [node name="SafeArea" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -72,22 +88,22 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/margin_left = 47
-theme_override_constants/margin_top = 36
+theme_override_constants/margin_top = 19
 theme_override_constants/margin_right = 47
-theme_override_constants/margin_bottom = 42
+theme_override_constants/margin_bottom = 0
 mouse_filter = 2
 script = ExtResource("8_pagecolumn")
 
 [node name="Box" type="VBoxContainer" parent="SafeArea/Content/Layout/Page"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 36
+theme_override_constants/separation = 18
 
 [node name="TitleStrip" type="PanelContainer" parent="SafeArea/Content/Layout/Page/Box"]
 layout_mode = 2
 custom_minimum_size = Vector2(0,134)
 mouse_filter = 2
-theme_type_variation = &"TitleStripPanel"
+theme_type_variation = &"TitleStripCharacterPanel"
 
 [node name="Title" type="Label" parent="SafeArea/Content/Layout/Page/Box/TitleStrip"]
 layout_mode = 2
@@ -138,16 +154,16 @@ mouse_filter = 2
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
-anchor_top = 0.54
-anchor_bottom = 0.54
-offset_left = 20.0
-offset_top = -73.0
-offset_right = 206.0
-offset_bottom = 72.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 26.0
+offset_top = -14.0
+offset_right = 198.0
+offset_bottom = 118.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 1
-theme_override_font_sizes/font_size = 43
+theme_override_font_sizes/font_size = 41
 text = "이전"
 focus_mode = 0
 
@@ -156,17 +172,17 @@ unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 1.0
-anchor_top = 0.54
+anchor_top = 0.5
 anchor_right = 1.0
-anchor_bottom = 0.54
-offset_left = -206.0
-offset_top = -73.0
-offset_right = -20.0
-offset_bottom = 72.0
+anchor_bottom = 0.5
+offset_left = -198.0
+offset_top = -14.0
+offset_right = -26.0
+offset_bottom = 118.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 1
-theme_override_font_sizes/font_size = 43
+theme_override_font_sizes/font_size = 41
 text = "다음"
 focus_mode = 0
 
@@ -177,8 +193,8 @@ anchors_preset = -1
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -104.0
-offset_bottom = -34.0
+offset_top = -94.0
+offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 2
 

@@ -41,9 +41,9 @@ script = ExtResource("2_safearea")
 [node name="Page" type="MarginContainer" parent="SafeArea"]
 layout_mode = 2
 theme_override_constants/margin_left = 47
-theme_override_constants/margin_top = 60
+theme_override_constants/margin_top = 40
 theme_override_constants/margin_right = 47
-theme_override_constants/margin_bottom = 60
+theme_override_constants/margin_bottom = 40
 mouse_filter = 2
 script = ExtResource("3_pagecolumn")
 max_width = 986.0
@@ -51,7 +51,7 @@ max_width = 986.0
 [node name="Window" type="PanelContainer" parent="SafeArea/Page"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0,1500)
+custom_minimum_size = Vector2(0,1742)
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"PopupWindowPanel"
@@ -59,13 +59,13 @@ theme_type_variation = &"PopupWindowPanel"
 [node name="Box" type="VBoxContainer" parent="SafeArea/Page/Window"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 8
 
 [node name="TitleStrip" type="PanelContainer" parent="SafeArea/Page/Window/Box"]
 layout_mode = 2
 custom_minimum_size = Vector2(0,150)
 mouse_filter = 2
-theme_type_variation = &"TitleStripPanel"
+theme_type_variation = &"PopupHeadPanel"
 
 [node name="Line" type="HBoxContainer" parent="SafeArea/Page/Window/Box/TitleStrip"]
 layout_mode = 2
@@ -75,19 +75,20 @@ theme_override_constants/separation = 26
 [node name="Tiles" parent="SafeArea/Page/Window/Box/TitleStrip/Line" instance=ExtResource("4_colortiles")]
 layout_mode = 2
 size_flags_vertical = 4
+custom_minimum_size = Vector2(167,35)
 
 [node name="Title" type="Label" parent="SafeArea/Page/Window/Box/TitleStrip/Line"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
-theme_type_variation = &"OnInkHeadingLabel"
-theme_override_font_sizes/font_size = 58
+theme_type_variation = &"StripTitleLabel"
+theme_override_font_sizes/font_size = 60
 text = "캐릭터 정보"
 
 [node name="CloseButton" type="Button" parent="SafeArea/Page/Window/Box/TitleStrip/Line"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(112,116)
+custom_minimum_size = Vector2(123,123)
 size_flags_vertical = 4
 focus_mode = 0
 
@@ -111,10 +112,10 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 20.0
-offset_top = 16.0
-offset_right = -20.0
-offset_bottom = -28.0
+offset_left = 24.0
+offset_top = 20.0
+offset_right = -24.0
+offset_bottom = -32.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -129,7 +130,7 @@ fallback = NodePath("../CloseLabel")
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
-theme_type_variation = &"WindowInnerPanel"
+theme_type_variation = &"PopupInnerPanel"
 
 [node name="Info" parent="SafeArea/Page/Window/Box/Inner" instance=ExtResource("7_characteri")]
 layout_mode = 2

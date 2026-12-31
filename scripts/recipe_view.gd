@@ -156,7 +156,7 @@ func show_multiplier(multiplier: int) -> void:
 
 ## 지금 둘째 줄에 보이는 문구 (테스트/디버그용).
 func caption_text() -> String:
-	return _points_label.text
+	return "%s %s" % [_points_label.text, (%MultiplierLabel as Label).text] if (%MultiplierChip as Control).visible else _points_label.text
 
 
 ## 효과 줄이기 (칸 번쩍임·카드 깨짐·등장 연출을 끈다).
@@ -342,12 +342,15 @@ func _stop_card_tween() -> void:
 
 
 func _refresh_caption() -> void:
+	var plain: bool = _status.is_empty() and _caption.is_empty()
+	(%MultiplierChip as Control).visible = plain and _multiplier > 1
+	(%MultiplierLabel as Label).text = "×%d" % _multiplier
 	if not _status.is_empty():
 		_points_label.text = _status
 	elif not _caption.is_empty():
 		_points_label.text = _caption
 	else:
-		_points_label.text = "+%d" % _points if _multiplier <= 1 else "+%d ×%d" % [_points, _multiplier]
+		_points_label.text = "+%d" % _points
 
 
 ## 족보 길이만큼 칸을 보인다. 씬의 칸보다 길면 (설정 오류) 알리고 있는 칸까지만.

@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://scenes/character_block.tscn" id="4_characterb"]
 [ext_resource type="Script" path="res://scripts/grade_pill.gd" id="5_gradepill"]
 [ext_resource type="FontVariation" path="res://resources/name_font.tres" id="6_namefont"]
+[ext_resource type="Resource" path="res://resources/ui_assets.tres" id="n_ui_assets"]
+[ext_resource type="Script" path="res://scripts/fit_label.gd" id="n_fit_label"]
 
 [node name="GachaReveal" type="Control"]
 visible = false
@@ -30,19 +32,19 @@ anchors_preset = -1
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -493.0
-offset_top = 36.0
+offset_top = 19.0
 offset_right = 493.0
-offset_bottom = 1576.0
+offset_bottom = 1615.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = 45
+theme_override_constants/separation = 26
 
 [node name="TitleStrip" type="PanelContainer" parent="Center"]
 layout_mode = 2
 custom_minimum_size = Vector2(0,134)
 mouse_filter = 2
-theme_type_variation = &"TitleStripPanel"
+theme_type_variation = &"TitleStripShopPanel"
 
 [node name="Title" type="Label" parent="Center/TitleStrip"]
 layout_mode = 2
@@ -56,7 +58,7 @@ layout_mode = 2
 unique_name_in_owner = true
 size_flags_vertical = 3
 mouse_filter = 2
-theme_type_variation = &"PopupWindowPanel"
+theme_type_variation = &"WindowPanel"
 
 [node name="Inner" type="PanelContainer" parent="Center/Card"]
 layout_mode = 2
@@ -70,9 +72,11 @@ theme_override_constants/separation = 16
 
 [node name="Stage" type="Control" parent="Center/Card/Inner/VBox"]
 layout_mode = 2
-custom_minimum_size = Vector2(0,722)
+custom_minimum_size = Vector2(0,820)
 mouse_filter = 2
 script = ExtResource("3_stagebackd")
+assets = ExtResource("n_ui_assets")
+slot = &"stage_box"
 
 [node name="RevealBlock" parent="Center/Card/Inner/VBox/Stage" instance=ExtResource("4_characterb")]
 unique_name_in_owner = true
@@ -80,50 +84,57 @@ layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -192.0
-offset_top = 166.0
-offset_right = 192.0
-offset_bottom = 550.0
+offset_left = -190.0
+offset_top = 220.0
+offset_right = 190.0
+offset_bottom = 600.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="RevealGrade" type="Label" parent="Center/Card/Inner/VBox/Stage"]
+[node name="NameRow" type="HBoxContainer" parent="Center/Card/Inner/VBox"]
+custom_minimum_size = Vector2(0,120)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="RevealGrade" type="Label" parent="Center/Card/Inner/VBox/NameRow"]
 unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -104.0
-offset_top = 591.0
-offset_right = 104.0
-offset_bottom = 679.0
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 2
 theme_type_variation = &"GradePillLabel"
-theme_override_font_sizes/font_size = 43
+theme_override_font_sizes/font_size = 41
 text = "희귀"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("5_gradepill")
 theme_data = ExtResource("2_boardtheme")
+custom_minimum_size = Vector2(156,82)
+size_flags_vertical = 4
 
-[node name="RevealName" type="Label" parent="Center/Card/Inner/VBox"]
+[node name="RevealName" type="Label" parent="Center/Card/Inner/VBox/NameRow"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0,140)
 theme_type_variation = &"HeadingLabel"
-theme_override_font_sizes/font_size = 88
+theme_override_font_sizes/font_size = 78
 text = "이름"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="RevealTag" type="Label" parent="Center/Card/Inner/VBox"]
+[node name="RevealTag" type="Label" parent="Center/Card/Inner/VBox/NameRow"]
 layout_mode = 2
 unique_name_in_owner = true
-theme_type_variation = &"MutedLabel"
-theme_override_fonts/font = ExtResource("6_namefont")
-theme_override_font_sizes/font_size = 46
+theme_type_variation = &"NewLabel"
+theme_override_font_sizes/font_size = 42
 text = "NEW"
+horizontal_alignment = 1
+size_flags_vertical = 4
+
+[node name="RevealAbility" type="Label" parent="Center/Card/Inner/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AbilityLineLabel"
+theme_override_font_sizes/font_size = 41
+text = "능력 / 상시형"
 horizontal_alignment = 1
 
 [node name="Space" type="Control" parent="Center/Card/Inner/VBox"]
@@ -134,17 +145,17 @@ mouse_filter = 2
 [node name="OkBox" type="MarginContainer" parent="Center/Card/Inner/VBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 30
+theme_override_constants/margin_left = 26
 theme_override_constants/margin_top = 0
-theme_override_constants/margin_right = 30
-theme_override_constants/margin_bottom = 50
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 30
 
 [node name="OkButton" type="Button" parent="Center/Card/Inner/VBox/OkBox"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0,165)
+custom_minimum_size = Vector2(0,161)
 theme_type_variation = &"HotButton"
-theme_override_font_sizes/font_size = 59
+theme_override_font_sizes/font_size = 55
 text = "확인"
 focus_mode = 0
 

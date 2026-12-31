@@ -107,8 +107,7 @@ func _drive(director: TutorialDirector) -> void:
 		return
 	if _spot().is_blocking():
 		_shot_once("say_%d" % director.step_index)
-		var button: Button = _spot().get_node("%CaptionButton")
-		click_control(button if button.visible else _spot().get_node("%Caption"))
+		click_control(_spot().next_control())
 		_cooldown = 0.25
 		return
 	var runner: PuzzleRunner = director.runner()
@@ -232,7 +231,7 @@ func _tick_flow() -> void:
 			if result_panel != null and result_panel.is_guiding() and step_time > 0.4:
 				expect((result_panel.get_node("%Spotlight") as SpotlightOverlay).caption_head() == "경험치", "first result → experience guide")
 				shot("flow_experience_guide")
-				click_control(result_panel.get_node("%Spotlight").get_node("%Caption"))
+				click_control((result_panel.get_node("%Spotlight") as SpotlightOverlay).next_control())
 				step_time = 0.0
 			elif flow() != null and flow().state == S.RESULT and step_time > 0.4 and not result_panel.is_guiding() \
 					and TutorialStore.new().has_seen(TutorialStore.SEEN_EXPERIENCE):  # 경험치 안내를 보고 닫은 뒤
@@ -258,7 +257,7 @@ func _tick_flow() -> void:
 				expect(screen.is_guiding(), "level rewards guide")
 				expect(TutorialStore.new().has_seen(TutorialStore.SEEN_LEVEL_SCREEN), "level screen seen")
 				shot("flow_level_guide")
-				click_control(node("SpotlightOverlay").get_node("%Caption"))
+				click_control((node("SpotlightOverlay") as SpotlightOverlay).next_control())
 				next_step()
 		5:
 			if step_time > 0.3:
@@ -280,10 +279,16 @@ func _tick_flow() -> void:
 				expect(shop.tab == ShopScreen.Tab.GACHA, "only the pull works during the first pull (E62)")
 				expect(ProgressStore.new().coins >= 500, "one pull of coins gifted (%d)" % ProgressStore.new().coins)
 				shot("flow_gacha_guide")
-				click_control(node("%Chest"))
+				click_control(node("%DeliveryBox"))
 				next_step()
 		8:
 			var reveal: GachaReveal = node("%Reveal")
+			var opening: BoxOpening = node("%BoxOpening")
+			if opening.phase == BoxOpening.Phase.READY and step_time > 0.4:
+				expect(not shop_guiding(), "guide closed while the box is open")
+				push_cutter()
+				step_time = 0.0
+				return
 			if reveal.visible and step_time > 2.5:
 				var id: StringName = (current_scene as ShopScreen).last_result().character.id
 				expect(id == &"gardener", "first pull fixed to the gardener (%s)" % id)
@@ -300,7 +305,7 @@ func _tick_flow() -> void:
 				expect(CharacterStore.new().selected_id == got, "equipped right away")
 				expect(TutorialStore.new().flow == TutorialStore.Flow.FIRST_CHARACTER, "flow: first character")
 				shot("flow_got")
-				click_control(spot.get_node("%Caption"))
+				click_control((spot as SpotlightOverlay).next_control())
 				next_step()
 		10:
 			if step_time > 0.3:
@@ -314,7 +319,7 @@ func _tick_flow() -> void:
 		12:
 			if in_scene("CharacterSelect", 0.4) and (current_scene as CharacterSelect).is_guiding():
 				shot("flow_characters_guide")
-				click_control(node("Spotlight").get_node("%Caption"))
+				click_control((node("Spotlight") as SpotlightOverlay).next_control())
 				step_time = 0.0
 			elif in_scene("CharacterSelect", 0.4):
 				expect(TutorialStore.new().has_seen(TutorialStore.SEEN_CHARACTERS), "characters seen")
@@ -349,7 +354,7 @@ func _tick_flow() -> void:
 		17:
 			if in_scene("Achievements", 0.4) and (current_scene as AchievementsScreen).guide_key() != "":
 				shot("flow_%s_guide" % (current_scene as AchievementsScreen).guide_key())
-				click_control(node("Spotlight").get_node("%Caption"))
+				click_control((node("Spotlight") as SpotlightOverlay).next_control())
 				step_time = 0.0
 			elif in_scene("Achievements", 0.4):
 				expect(TutorialStore.new().has_seen(TutorialStore.SEEN_HIDDEN_ACHIEVEMENTS), "hidden achievements guide seen")
@@ -364,7 +369,7 @@ func _tick_flow() -> void:
 			if in_scene("PuzzleMenu", 0.4) and (current_scene as PuzzleMenuScreen).guide_key() != "":
 				expect((node("Spotlight") as SpotlightOverlay).caption_head() == "퍼즐", "puzzle guide")
 				shot("flow_puzzles_guide")
-				click_control(node("Spotlight").get_node("%Caption"))
+				click_control((node("Spotlight") as SpotlightOverlay).next_control())
 				step_time = 0.0
 			elif in_scene("PuzzleMenu", 0.4):
 				expect(TutorialStore.new().has_seen(TutorialStore.SEEN_PUZZLES), "puzzle guide seen")
@@ -382,3 +387,7 @@ func _shot_once(shot_name: String) -> void:
 	if not _shots.has(shot_name):
 		_shots[shot_name] = true
 		shot(shot_name)
+
+
+func shop_guiding() -> bool:
+	return (current_scene as ShopScreen).is_guiding()

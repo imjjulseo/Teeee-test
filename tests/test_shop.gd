@@ -175,7 +175,7 @@ func _action(collection: CharacterCollection, id: StringName, use_ticket: bool =
 func test_purchase_action_on_the_sheet() -> void:
 	const P = CharacterCollection.Purchase
 	var collection: CharacterCollection = _collection()
-	assert_eq(_action(collection, &"gardener"), [P.DIAMOND, "◆ 80", false], "not enough diamonds")
+	assert_eq(_action(collection, &"gardener"), [P.DIAMOND, "◆ 80", true], "pressable without enough diamonds: tells what is missing (E71)")
 	collection.progress.add_currency(0, 80)
 	assert_eq(_action(collection, &"gardener"), [P.DIAMOND, "◆ 80", true])
 	assert_eq(_action(collection, &"twins"), [P.CLOSED, "Lv 8에 열림", false], "hero shop opens at Lv8")

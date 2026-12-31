@@ -16,6 +16,8 @@
 [ext_resource type="PackedScene" path="res://scenes/puzzle_result_panel.tscn" id="14_puzzleresu"]
 [ext_resource type="Script" path="res://scripts/scene_navigator.gd" id="15_scenenavig"]
 [ext_resource type="Resource" path="res://resources/character_roster.tres" id="20_roster"]
+[ext_resource type="Script" path="res://scripts/ui_image.gd" id="n_ui_image"]
+[ext_resource type="Resource" path="res://resources/ui_assets.tres" id="n_ui_assets"]
 
 [node name="PuzzlePlay" type="Node2D" node_paths=PackedStringArray("board_channel")]
 script = ExtResource("1_puzzleplay")
@@ -45,6 +47,20 @@ mouse_filter = 2
 script = ExtResource("7_tokenrect")
 token = &"background"
 
+[node name="BackgroundImage" type="TextureRect" parent="LayoutLayer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+script = ExtResource("n_ui_image")
+assets = ExtResource("n_ui_assets")
+slot = &"bg_play"
+
 [node name="SafeArea" type="MarginContainer" parent="LayoutLayer"]
 layout_mode = 1
 anchors_preset = 15
@@ -62,7 +78,7 @@ theme_override_constants/separation = 0
 
 [node name="TopSpace" type="Control" parent="LayoutLayer/SafeArea/Column"]
 layout_mode = 2
-custom_minimum_size = Vector2(0,452)
+custom_minimum_size = Vector2(0, 444)
 mouse_filter = 2
 
 [node name="BoardArea" type="Control" parent="LayoutLayer/SafeArea/Column"]
@@ -72,7 +88,7 @@ mouse_filter = 2
 
 [node name="BottomSpace" type="Control" parent="LayoutLayer/SafeArea/Column"]
 layout_mode = 2
-custom_minimum_size = Vector2(0,640)
+custom_minimum_size = Vector2(0,660)
 mouse_filter = 2
 
 [node name="BoardView" parent="." node_paths=PackedStringArray("board_area") instance=ExtResource("9_boardview")]
@@ -119,7 +135,7 @@ theme_override_constants/separation = 28
 
 [node name="Info" type="PanelContainer" parent="UI/SafeArea/Content/Top/TopBox"]
 layout_mode = 2
-custom_minimum_size = Vector2(0,242)
+custom_minimum_size = Vector2(0,206)
 mouse_filter = 2
 theme_type_variation = &"PuzzleInfoPanel"
 
@@ -138,9 +154,8 @@ theme_override_constants/separation = 2
 [node name="PuzzleNumber" type="Label" parent="UI/SafeArea/Content/Top/TopBox/Info/InfoLine/InfoTexts"]
 layout_mode = 2
 unique_name_in_owner = true
-theme_type_variation = &"MutedLabel"
-theme_override_fonts/font = ExtResource("11_numberfont")
-theme_override_font_sizes/font_size = 42
+theme_type_variation = &"PuzzleSmallLabel"
+theme_override_font_sizes/font_size = 38
 text = "PUZZLE 01"
 
 [node name="PuzzleName" type="Label" parent="UI/SafeArea/Content/Top/TopBox/Info/InfoLine/InfoTexts"]
@@ -148,31 +163,30 @@ layout_mode = 2
 unique_name_in_owner = true
 size_flags_horizontal = 3
 theme_type_variation = &"HeadingLabel"
-theme_override_font_sizes/font_size = 70
+theme_override_font_sizes/font_size = 58
 text = "퍼즐"
 script = ExtResource("12_fitlabel")
-full_size = 70
+full_size = 58
 
 [node name="PuzzleIndex" type="Label" parent="UI/SafeArea/Content/Top/TopBox/Info/InfoLine"]
 layout_mode = 2
 unique_name_in_owner = true
 size_flags_vertical = 4
-theme_type_variation = &"AccentHeadingLabel"
-theme_override_font_sizes/font_size = 58
+theme_type_variation = &"PuzzleAccentLabel"
+theme_override_font_sizes/font_size = 62
 text = "1"
 
 [node name="PuzzleTotal" type="Label" parent="UI/SafeArea/Content/Top/TopBox/Info/InfoLine"]
 layout_mode = 2
 unique_name_in_owner = true
 size_flags_vertical = 4
-theme_type_variation = &"MutedLabel"
-theme_override_fonts/font = ExtResource("13_headingfon")
-theme_override_font_sizes/font_size = 58
+theme_type_variation = &"PuzzleSmallLabel"
+theme_override_font_sizes/font_size = 55
 text = "/ 11"
 
 [node name="Record" type="PanelContainer" parent="UI/SafeArea/Content/Top/TopBox"]
 layout_mode = 2
-custom_minimum_size = Vector2(0,127)
+custom_minimum_size = Vector2(0,128)
 mouse_filter = 2
 theme_type_variation = &"PuzzleRecordPanel"
 
@@ -186,7 +200,7 @@ layout_mode = 2
 unique_name_in_owner = true
 size_flags_horizontal = 3
 size_flags_vertical = 4
-theme_type_variation = &"AccentHeadingLabel"
+theme_type_variation = &"PuzzleAccentLabel"
 theme_override_font_sizes/font_size = 43
 text = "이동"
 
@@ -195,7 +209,7 @@ layout_mode = 2
 unique_name_in_owner = true
 size_flags_vertical = 4
 theme_type_variation = &"HeadingLabel"
-theme_override_font_sizes/font_size = 50
+theme_override_font_sizes/font_size = 46
 text = "0수 / 최소 0수"
 
 [node name="Bottom" type="MarginContainer" parent="UI/SafeArea/Content"]
@@ -218,12 +232,12 @@ script = ExtResource("10_pagecolumn")
 [node name="BottomBox" type="VBoxContainer" parent="UI/SafeArea/Content/Bottom"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 32
+theme_override_constants/separation = 38
 alignment = 2
 
 [node name="Tip" type="PanelContainer" parent="UI/SafeArea/Content/Bottom/BottomBox"]
 layout_mode = 2
-custom_minimum_size = Vector2(0,151)
+custom_minimum_size = Vector2(0,149)
 mouse_filter = 2
 theme_type_variation = &"PuzzleTipPanel"
 
@@ -231,7 +245,7 @@ theme_type_variation = &"PuzzleTipPanel"
 layout_mode = 2
 unique_name_in_owner = true
 theme_type_variation = &"OnInkBoldLabel"
-theme_override_font_sizes/font_size = 42
+theme_override_font_sizes/font_size = 40
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -244,37 +258,37 @@ theme_override_constants/separation = 16
 [node name="UndoButton" type="Button" parent="UI/SafeArea/Content/Bottom/BottomBox/Row1"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0,176)
+custom_minimum_size = Vector2(0,170)
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 46
+theme_override_font_sizes/font_size = 44
 text = "되돌리기"
 focus_mode = 0
 
 [node name="ResetButton" type="Button" parent="UI/SafeArea/Content/Bottom/BottomBox/Row1"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0,176)
+custom_minimum_size = Vector2(0,170)
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 46
+theme_override_font_sizes/font_size = 44
 text = "처음부터"
 focus_mode = 0
 
 [node name="HintButton" type="Button" parent="UI/SafeArea/Content/Bottom/BottomBox/Row1"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0,176)
+custom_minimum_size = Vector2(0,170)
 size_flags_horizontal = 3
 theme_type_variation = &"AccentButton"
-theme_override_font_sizes/font_size = 46
+theme_override_font_sizes/font_size = 44
 text = "힌트"
 focus_mode = 0
 
 [node name="ExitButton" type="Button" parent="UI/SafeArea/Content/Bottom/BottomBox"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0,156)
+custom_minimum_size = Vector2(0,170)
 theme_type_variation = &"SlateButton"
-theme_override_font_sizes/font_size = 49
+theme_override_font_sizes/font_size = 48
 text = "퍼즐 선택으로"
 focus_mode = 0
 

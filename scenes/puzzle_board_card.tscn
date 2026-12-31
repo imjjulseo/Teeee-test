@@ -12,7 +12,7 @@
 
 [node name="PuzzleBoardCard" type="VBoxContainer"]
 mouse_filter = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 20
 script = ExtResource("1_puzzleboar")
 
 [node name="Stage" type="Control" parent="."]
@@ -22,6 +22,8 @@ size_flags_vertical = 3
 mouse_filter = 2
 script = ExtResource("2_stagebackd")
 confetti = false
+assets = ExtResource("8_uiassets")
+slot = &"stage_puzzle"
 
 [node name="Number" type="Label" parent="Stage"]
 unique_name_in_owner = true
@@ -29,15 +31,14 @@ layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -182.0
+offset_left = -187.0
 offset_top = 34.0
-offset_right = 182.0
-offset_bottom = 130.0
+offset_right = 187.0
+offset_bottom = 135.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_type_variation = &"PillInkLabel"
-theme_override_fonts/font = ExtResource("3_numberfont")
 theme_override_font_sizes/font_size = 44
 text = "PUZZLE 01"
 horizontal_alignment = 1
@@ -49,19 +50,19 @@ layout_mode = 1
 anchors_preset = -1
 anchor_right = 1.0
 offset_left = 20.0
-offset_top = 140.0
+offset_top = 150.0
 offset_right = -20.0
 offset_bottom = 240.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_type_variation = &"HeadingLabel"
-theme_override_font_sizes/font_size = 63
+theme_override_font_sizes/font_size = 55
 text = "이름"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("4_fitlabel")
-full_size = 63
+full_size = 55
 
 [node name="Mini" type="Control" parent="Stage"]
 unique_name_in_owner = true
@@ -70,7 +71,7 @@ anchors_preset = -1
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 40.0
-offset_top = 250.0
+offset_top = 262.0
 offset_right = -40.0
 offset_bottom = -28.0
 grow_horizontal = 2
@@ -130,14 +131,14 @@ layout_mode = 2
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0,72)
 theme_type_variation = &"HeadingLabel"
-theme_override_font_sizes/font_size = 52
+theme_override_font_sizes/font_size = 49
 text = "최소 이동 횟수 9수"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Status" type="Control" parent="."]
 layout_mode = 2
-custom_minimum_size = Vector2(0,104)
+custom_minimum_size = Vector2(0,113)
 mouse_filter = 2
 
 [node name="RewardRow" type="PanelContainer" parent="Status"]
@@ -156,7 +157,7 @@ theme_type_variation = &"RewardStripPanel"
 [node name="RewardLine" type="HBoxContainer" parent="Status/RewardRow"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 26
+theme_override_constants/separation = 16
 alignment = 1
 
 [node name="RewardStars" parent="Status/RewardRow/RewardLine" instance=ExtResource("9_starrow")]
@@ -170,7 +171,7 @@ star_size = 60.0
 [node name="RewardIcon" type="TextureRect" parent="Status/RewardRow/RewardLine"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(56,56)
+custom_minimum_size = Vector2(76,76)
 size_flags_vertical = 4
 mouse_filter = 2
 expand_mode = 1
@@ -183,8 +184,8 @@ slot = &"coin_icon"
 layout_mode = 2
 unique_name_in_owner = true
 size_flags_vertical = 4
-theme_type_variation = &"AccentHeadingLabel"
-theme_override_font_sizes/font_size = 43
+theme_type_variation = &"PuzzleAccentLabel"
+theme_override_font_sizes/font_size = 44
 text = "★ 5   ★★ 10   ★★★ 20 코인"
 
 [node name="Stars" parent="Status" instance=ExtResource("9_starrow")]
@@ -200,18 +201,18 @@ grow_vertical = 2
 [node name="StartBox" type="MarginContainer" parent="."]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 24
+theme_override_constants/margin_left = 20
 theme_override_constants/margin_top = 0
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 22
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
 
 [node name="StartButton" type="Button" parent="StartBox"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0,170)
+custom_minimum_size = Vector2(0,175)
 mouse_filter = 1
 theme_type_variation = &"HotButton"
-theme_override_font_sizes/font_size = 62
+theme_override_font_sizes/font_size = 57
 text = "퍼즐 시작"
 focus_mode = 0
 

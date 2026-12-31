@@ -1,12 +1,10 @@
 class_name AchievementRow
 extends PanelContainer
 ## 업적 한 단계 줄 (업적 화면, E38 · E42 · E61): 왼쪽 보상 타일(재화 그림 + 수), 이름, 조건, 진행 "3 / 8", 진행 막대.
-## 달성해서 받을 수 있으면 노란 테두리 + "달성" 탭이 붙고 줄을 누르면 받는다 (claim_requested). 끝난 줄은 어둡게 덮고 "완 료".
-## 잠긴 단계(앞 단계 전, 미보유 캐릭터)는 줄 전체가 흐리다. 보상 없이 기록만 하는 업적(E50)은 타일에 별. 히든 업적도 같은 줄로 조건을 보여 준다.
+## 달성해서 받을 수 있으면 노란 테두리 + "보상 받기" 탭이 붙고 줄을 누르면 받는다 (claim_requested). 끝난 줄은 어둡게 덮고 "수령 완료" 탭 (E71).
+## 잠긴 단계(앞 단계 전, 미보유 캐릭터)는 줄 전체가 어둡다. 보상 없이 기록만 하는 업적(E50)은 타일에 별. 히든 업적도 같은 줄로 조건을 보여 준다.
 
 signal claim_requested(status: AchievementTracker.TierStatus)
-
-@export var locked_alpha: float = 0.45
 
 var status: AchievementTracker.TierStatus
 
@@ -31,15 +29,21 @@ func show_status(p_status: AchievementTracker.TierStatus) -> void:
 	theme_type_variation = &"AchievementClaimPanel" if waiting else &"AchievementRowPanel"
 	(%DoneTab as Control).visible = waiting
 	(%Shade as Control).visible = finished
+	(%ReceivedTab as Control).visible = finished
 	_claim_button.disabled = not waiting
-	modulate.a = 1.0 if status.open or status.done else locked_alpha
+	modulate = get_theme_color(&"locked_tint", DesignTokens.THEME_TYPE) if is_locked() else Color.WHITE
 
 
-## 진행 "3 / 8"과 막대. 받을 수 있으면 숫자 대신 "달성" 탭이 붙는다.
+## 아직 도전할 수 없는 단계 (어둡게 보인다).
+func is_locked() -> bool:
+	return not (status.open or status.done)
+
+
+## 진행 "3 / 8"과 막대. 받을 수 있으면 숫자 대신 "보상 받기" 탭이, 받았으면 "수령 완료" 탭이 붙는다.
 func _show_progress(waiting: bool) -> void:
 	_value_label.text = AchievementTracker.format_count(status.value)
 	_goal_label.text = "/ %s" % AchievementTracker.format_count(status.goal)
-	var shows_number: bool = not waiting and (status.open or status.done)
+	var shows_number: bool = not waiting and not status.claimed and not is_locked()
 	_value_label.visible = shows_number
 	_goal_label.visible = shows_number
 	var ratio: float = clampf(float(status.value) / maxi(status.goal, 1), 0.0, 1.0)

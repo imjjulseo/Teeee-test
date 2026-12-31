@@ -151,14 +151,14 @@ func _tick_character_tab() -> void:
 				if rows.size() == 3:
 					expect(rows[0].can_claim(), "입문 done")
 					expect(rows[1].shown_value() == "6 / 15", "숙련 progress (%s)" % rows[1].shown_value())
-					expect(rows[2].shown_value() == "" and rows[2].modulate.a < 1.0, "극한 locked (dimmed, no text)")
+					expect(rows[2].shown_value() == "" and rows[2].is_locked(), "극한 locked (dimmed, no text)")
 					expect(rows[1].shown_reward() == "● 75" and not rows[1].can_claim(), "reward chip waits dimmed")
 				expect(not groups[0].shows_unowned(), "owned character")
 				expect(groups[1].shows_unowned(), "unowned characters are shown and marked")
 				expect(rows[0].can_claim(), "입문 can be claimed")
 				expect(screen.section_for(CharacterData.Grade.BASIC).is_preparing() and not screen.section_for(CharacterData.Grade.HIDDEN).is_preparing(), "only 일반 is empty (E70)")
 				var unowned: Array[AchievementRow] = groups[1].rows()
-				expect(unowned[0].modulate.a < 1.0 and not unowned[0].can_claim(), "unowned character: even 입문 is locked")
+				expect(unowned[0].is_locked() and not unowned[0].can_claim(), "unowned character: even 입문 is locked")
 				expect(not screen.section_for(CharacterData.Grade.RARE).is_preparing(), "희귀 has characters")
 				shot("character_tab")
 				click_control(node("%Chips").get_child(3))  # 전설

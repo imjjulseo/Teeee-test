@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/ticket_row.gd" id="1_ticketrow"]
 
 [node name="TicketRow" type="PanelContainer"]
-custom_minimum_size = Vector2(0,128)
+custom_minimum_size = Vector2(0,130)
 mouse_filter = 2
 theme_type_variation = &"TicketRowPanel"
 script = ExtResource("1_ticketrow")
@@ -18,26 +18,26 @@ layout_mode = 2
 unique_name_in_owner = true
 size_flags_vertical = 4
 theme_type_variation = &"OnInkHeadingLabel"
-theme_override_font_sizes/font_size = 38
+theme_override_font_sizes/font_size = 40
 text = "희귀 선택권"
+size_flags_horizontal = 3
 
 [node name="TicketCount" type="Label" parent="Line"]
 layout_mode = 2
 unique_name_in_owner = true
-size_flags_horizontal = 3
 size_flags_vertical = 4
 theme_type_variation = &"OnInkHeadingLabel"
-theme_override_font_sizes/font_size = 38
+theme_override_font_sizes/font_size = 40
 text = "0장"
 
 [node name="FuseButton" type="Button" parent="Line"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(220,89)
+custom_minimum_size = Vector2(222,100)
 size_flags_vertical = 4
 mouse_filter = 1
 theme_type_variation = &"FuseButton"
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 36
 disabled = true
 text = "합성 0/5"
 focus_mode = 0
@@ -45,7 +45,7 @@ focus_mode = 0
 [node name="UseButton" type="Button" parent="Line"]
 layout_mode = 2
 unique_name_in_owner = true
-custom_minimum_size = Vector2(290,112)
+custom_minimum_size = Vector2(291,112)
 size_flags_vertical = 4
 mouse_filter = 1
 toggle_mode = true

@@ -18,11 +18,11 @@ func setup(store: StoreConfig) -> void:
 
 
 ## 지갑과 결제 상태에 맞춰 살 수 있는 것만 켠다.
-func refresh(shop: CurrencyShop, payments: PaymentProvider) -> void:
+func refresh(payments: PaymentProvider) -> void:
 	for card: CurrencyCard in _diamond_cards:
 		card.show_pack(card.pack, false, payments.is_available(), "" if payments.is_available() else "준비 중")
 	for card: CurrencyCard in _coin_cards:
-		card.show_pack(card.pack, true, shop.can_buy_coins(card.pack))
+		card.show_pack(card.pack, true, true)  # 모자라면 눌렀을 때 알린다
 
 
 ## 카드 (테스트/디버그용).
