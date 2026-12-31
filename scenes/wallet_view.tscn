@@ -69,12 +69,3 @@ theme_type_variation = &"WalletLabel"
 text = "◆ 0"
 horizontal_alignment = 1
 vertical_alignment = 1
-
-[node name="PlusMark" type="Label" parent="Diamonds/Box"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_type_variation = &"WalletLabel"
-theme_override_font_sizes/font_size = 40
-text = "+"
-vertical_alignment = 1

@@ -6,7 +6,7 @@
 | | Android | iOS |
 |---|---|---|
 | 빌드할 수 있는 PC | Windows · macOS · Linux | **macOS + Xcode만** (Apple 정책) |
-| 빌드 스크립트 | `tools/build_android.ps1` (Windows PowerShell) | `tools/build_ios.sh` (Mac 터미널) |
+| 빌드 스크립트 | `tools/build_android.ps1` (Windows PowerShell) · `tools/build_android.sh` (리눅스, 1-5) | `tools/build_ios.sh` (Mac 터미널) |
 | 결과 | `build/android/swap_match.apk` | `build/ios/swap_match.xcodeproj` (+ 서명되면 `.ipa`) |
 | 앱 이름 / 식별자 | Slide Dish / `com.swapmatch.game` | Slide Dish / `com.swapmatch.game` |
 | 버전 | 1.0 (코드 1) | 1.0 (빌드 1) |
@@ -78,6 +78,21 @@ x86_64 에뮬레이터를 쓰려면 프리셋에서 `architectures/x86_64`를 �
 - 실시간 로그: `adb logcat -s godot` (또는 B 방법의 에디터 출력 창)
 - 플레이 기록: `adb shell run-as com.swapmatch.game cat files/playtest_log.csv > playtest_log.csv`
   → `godot --headless --path . -s tools/playtest_summary.gd -- playtest_log.csv`
+
+### 1-5. 클라우드 세션(리눅스)에서 만들기
+
+안드로이드 스튜디오 없이 테스트용 APK를 만든다 (12/31에 이 방법으로 만듦). 지금 커밋의 깨끗한 사본을 내보내고 날짜와 커밋을 새긴다(설정의 "디버그" 버튼에 보임).
+
+```
+apt-get install -y apksigner adb zipalign
+# 내보내기 템플릿: Godot_v4.7.2-stable_export_templates.tpz의 templates/android_release.apk · version.txt를
+# ~/.local/share/godot/export_templates/4.7.2.stable/ 에 푼다
+GODOT_BIN=<경로> KEYSTORE=<slidedish-test.keystore> bash tools/build_android.sh build/android/slide_dish.apk
+```
+
+- **서명 파일은 늘 같은 것을 쓴다.** 다른 파일로 서명한 APK는 덮어 설치되지 않아 앱을 지워야 하고, 저장이 함께 지워진다. 파일은 팀이 보관하고 공개 저장소에 올리지 않는다.
+- 릴리스 템플릿이라 실제 출시판과 같은 속도로 돈다. 대신 개발 빌드에서만 쌓이는 플레이 기록(`playtest_log.csv`)은 남지 않는다.
+- 스토어에 올릴 때는 AAB와 출시용 서명이 따로 필요하다 (4장).
 
 ---
 

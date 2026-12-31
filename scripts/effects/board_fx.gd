@@ -111,6 +111,14 @@ func perform(from: Vector2i) -> void:
 		effect.on_ability(self, from)
 
 
+## 판 없이 캐릭터만 서 있을 때의 능력 움직임 (캐릭터 화면, E72). 판을 읽는 연출은 빼고 캐릭터 자리에서 터지는 것만 보인다.
+func show_off() -> void:
+	if calm or effect == null or actor() == null:
+		return
+	actor().play_ability()
+	effect.play_bursts(self)
+
+
 ## 이 지표가 오르면 능력 움직임을 하는 캐릭터인지 (상시형).
 func is_cue(metric: StringName) -> bool:
 	return effect != null and effect.cue_metrics.has(metric)
@@ -123,12 +131,20 @@ func moved(from: Vector2i, to: Vector2i) -> void:
 
 ## 매치한 블록들을 캐릭터가 받아먹는다.
 func swallow(cells: Array[Vector2i], texture: Texture2D, color: Color, life: float) -> void:
+	var centers: PackedVector2Array = PackedVector2Array()
+	for cell: Vector2i in cells:
+		centers.append(at(cell))
+	swallow_from(centers, theme_data.cell_size, texture, color, life)
+
+
+## 칸이 아닌 자리(centers)에 놓인 한 변 side짜리 블록들을 받아먹는다.
+func swallow_from(centers: PackedVector2Array, side: float, texture: Texture2D, color: Color, life: float) -> void:
 	if calm:
 		return
 	var mouth: Vector2 = here() - Vector2(0.0, theme_data.eat_height)
-	for cell: Vector2i in cells:
-		eat_block(cell, texture, mouth, life)
-		crumbs(cell, color)
+	for center: Vector2 in centers:
+		_eat(center, side, texture, mouth, life)
+		_crumbs(center, color, side / theme_data.cell_size)
 	if actor() != null:
 		actor().play_match()
 
@@ -261,13 +277,7 @@ func later(seconds: float, what: Callable) -> void:
 
 ## 캐릭터가 받아먹는 블록: 제자리에서 mouth로 빨려 들어간다. hold초 동안은 제자리에 있다.
 func eat_block(cell: Vector2i, texture: Texture2D, mouth: Vector2, life: float, hold: float = 0.0) -> void:
-	var b: FxBits.Bit = bit(FxBits.Kind.CRUMB, at(cell), life, theme_data.cell_size, theme_data.cell_size * 0.26, Color.WHITE, hold, true)
-	b.texture = texture
-	b.waits = hold > 0.0
-	b.to = mouth
-	b.lift = theme_data.eat_lift
-	b.spin = 1.6 * signf(mouth.x - at(cell).x + 0.1) / life
-	b.fade = 0.98
+	_eat(at(cell), theme_data.cell_size, texture, mouth, life, hold)
 
 
 ## 깨지는 블록: 제자리에서 커지며 사라진다.
@@ -280,7 +290,7 @@ func break_block(cell: Vector2i, texture: Texture2D, life: float, hold: float = 
 
 ## 블록 색 부스러기.
 func crumbs(cell: Vector2i, color: Color) -> void:
-	toss(FxBits.Kind.CRUMB, at(cell), 4, 300.0, 22.0, color, 0.5, 1500.0, 0.5)
+	_crumbs(at(cell), color)
 
 
 ## 칸이 튀어나온다 / 위에서 떨어진다.
@@ -302,6 +312,21 @@ func stamp(canvas: CanvasItem, kind: FxBits.Kind, center: Vector2, size: float, 
 ## 떠 있는 조각 수 (테스트/디버그용).
 func bit_count() -> int:
 	return _bits.count()
+
+
+func _eat(center: Vector2, side: float, texture: Texture2D, mouth: Vector2, life: float, hold: float = 0.0) -> void:
+	var b: FxBits.Bit = bit(FxBits.Kind.CRUMB, center, life, side, side * 0.26, Color.WHITE, hold, true)
+	b.texture = texture
+	b.waits = hold > 0.0
+	b.to = mouth
+	b.lift = theme_data.eat_lift
+	b.spin = 1.6 * signf(mouth.x - center.x + 0.1) / life
+	b.fade = 0.98
+
+
+## scale_by = 칸보다 작은 블록이면 그만큼 작고 가깝게.
+func _crumbs(center: Vector2, color: Color, scale_by: float = 1.0) -> void:
+	toss(FxBits.Kind.CRUMB, center, 4, 300.0 * scale_by, 22.0 * scale_by, color, 0.5, 1500.0 * scale_by, 0.5)
 
 
 func _size() -> float:

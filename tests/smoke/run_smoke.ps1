@@ -103,7 +103,7 @@ $runs = @(
     @{ Script = "smoke_menu.gd"; Args = @("swipe") },
     @{ Script = "smoke_menu.gd"; Args = @("tap") },
     @{ Script = "smoke_menu.gd"; Args = @("sheet") },
-    @{ Script = "smoke_menu.gd"; Args = @("preview") },
+    @{ Script = "smoke_menu.gd"; Args = @("show") },
     @{ Script = "smoke_menu.gd"; Args = @("trial_quit") },
     @{ Script = "smoke_shop.gd"; Args = @("gacha") },
     @{ Script = "smoke_shop.gd"; Args = @("store") },

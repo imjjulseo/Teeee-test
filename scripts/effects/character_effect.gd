@@ -132,6 +132,11 @@ func draw_orbit_item(fx: BoardFx, canvas: CanvasItem, _index: int, center: Vecto
 
 # --- 공용 그림 ------------------------------------------------------------------
 
+## 능력 이펙트 가운데 캐릭터 자리에서 터지는 것만 (판 없이 캐릭터만 보일 때).
+func play_bursts(fx: BoardFx) -> void:
+	_play(fx, ability_bursts)
+
+
 func _play(fx: BoardFx, bursts: Array[FxBurst]) -> void:
 	for burst: FxBurst in bursts:
 		burst.play(fx, fx.here())
