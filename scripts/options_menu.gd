@@ -37,7 +37,9 @@ func _on_reset_button_pressed() -> void:
 ## 확인창에서 초기화를 골랐다 (options.tscn에서 연결).
 func _on_reset_accepted() -> void:
 	_quick.save_pending()
+	Records.event("진행 초기화")
 	SaveData.reset_progress(save_path)
+	Records.note_level(ProgressStore.new(save_path).level)
 	progress_reset.emit()
 
 
@@ -52,5 +54,6 @@ func reduce_motion() -> bool:
 ## 규칙 튜토리얼 다시 보기: 다음 게임 씬을 튜토리얼 판으로 연다 (기록·보상 없음, 끝나면 메뉴로).
 func _on_tutorial_button_pressed() -> void:
 	_quick.save_pending()
+	Records.event("튜토리얼 다시 보기")
 	PlayRequest.replay_tutorial = true
 	tutorial_replay_requested.emit()

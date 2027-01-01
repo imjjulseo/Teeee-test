@@ -77,7 +77,7 @@ func claim(id: String, progress: ProgressStore) -> int:
 	var coins: int = reward_of(id, stars) - reward_of(id, store.paid_stars_of(id))
 	if coins <= 0:
 		return 0
-	progress.add_currency(coins, 0)
+	progress.add_currency(coins, 0, WalletLedger.PUZZLE, "%02d" % number_of(id))
 	store.mark_paid(id, stars)
 	return coins
 

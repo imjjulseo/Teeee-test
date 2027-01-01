@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="RecordConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/records/record_config.gd" id="1_records"]
+
+[resource]
+script = ExtResource("1_records")
+send_interval = 60.0
+batch_rows = 200
+batch_chars = 400000
+retry_start = 30.0
+retry_max = 600.0
+request_timeout = 40.0
+refuse_limit = 3
+queue_max_rows = 5000
+session_gap = 300.0
+screen_names = Dictionary[String, String]({
+"achievements": "업적",
+"character_select": "캐릭터",
+"intro": "인트로",
+"level_rewards": "레벨",
+"main": "게임",
+"main_menu": "홈",
+"options": "설정",
+"puzzle_menu": "퍼즐 목록",
+"puzzle_play": "퍼즐",
+"shop": "상점"
+})
+sample_interval = 30.0
+burst_seconds = 10.0
+early_marks = PackedFloat32Array(10, 30, 60)
+think_gap = 0.8
+rush_gap = 1.0
+danger_seconds = 10.0
+hitch_seconds = 0.05
+cell_chars = 45000
+look_seconds = 1.0

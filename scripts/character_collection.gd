@@ -140,9 +140,10 @@ func is_veiled(character: CharacterData) -> bool:
 func unlock_with_ticket(character: CharacterData) -> bool:
 	if progress.is_unlocked(character.id) or not CharacterCollection.is_gacha(character):
 		return false
-	if not progress.spend_ticket(character.grade):
+	if not progress.spend_ticket(character.grade, WalletLedger.TICKET_USE, character.display_name):
 		return false
 	progress.unlock(character.id)
+	CollectionRecord.gained(character, CollectionRecord.BY_TICKET, progress)
 	return true
 
 
@@ -152,9 +153,10 @@ func buy_with_diamonds(character: CharacterData) -> bool:
 		return false
 	if not gacha.is_shop_open(character.grade, progress.level):
 		return false
-	if not progress.spend_diamonds(gacha.shop_price(character.grade)):
+	if not progress.spend_diamonds(gacha.shop_price(character.grade), WalletLedger.CHARACTER, character.display_name):
 		return false
 	progress.unlock(character.id)
+	CollectionRecord.gained(character, CollectionRecord.BY_DIAMONDS, progress)
 	return true
 
 
@@ -162,8 +164,24 @@ func buy_with_diamonds(character: CharacterData) -> bool:
 func equip(character: CharacterData) -> bool:
 	if not progress.is_unlocked(character.id):
 		return false
+	var before: CharacterData = equipped_character()
 	equipped.select(character.id)
+	CollectionRecord.equipped(before, character, progress)
 	return true
+
+
+## 가진 캐릭터 수 (기본 캐릭터 제외).
+func owned_count() -> int:
+	return maxi(progress.unlocked.size() - 1, 0)
+
+
+## 가진 캐릭터 중 가장 높은 등급 (히든 제외).
+func best_grade() -> CharacterData.Grade:
+	var best: CharacterData.Grade = CharacterData.Grade.BASIC
+	for character: CharacterData in roster.characters:
+		if character.grade > best and character.grade != CharacterData.Grade.HIDDEN and progress.is_unlocked(character.id):
+			best = character.grade
+	return best
 
 
 ## 등급별 [해금 수, 전체 수] (기본 캐릭터 제외).

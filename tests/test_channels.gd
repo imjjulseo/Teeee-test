@@ -6,6 +6,8 @@ const CHANNELS: Dictionary = {
 	"GameController/HudChannel": ["Hud", "SfxPlayer", "EffectBackground"],
 	"GameController/FlowChannel": ["InputRouter", "BoardView", "Hud", "PauseOverlay", "ResultPanel", "RevivePanel", "SfxPlayer", "MenuNavigator", "CharacterNavigator", "ShopNavigator", "TutorialNavigator", "EffectBackground", "RewardedAd"],
 }
+## 어느 채널이든 듣기만 하는 기록 노드 (E73): 화면도 게임 상태도 바꾸지 않는다.
+const RECORDERS: PackedStringArray = ["RunRecorder", "ResultRecorder", "TutorialRecorder"]
 
 
 func _connections() -> Array[Dictionary]:
@@ -27,7 +29,7 @@ func test_no_view_listens_to_game_controller_directly() -> void:
 
 func test_each_channel_only_feeds_its_views() -> void:
 	for c: Dictionary in _connections():
-		if CHANNELS.has(c["source"]):
+		if CHANNELS.has(c["source"]) and not RECORDERS.has(c["target"]):
 			assert_true((CHANNELS[c["source"]] as Array).has(c["target"]),
 				"%s.%s → %s is outside the channel's views" % [c["source"], c["signal"], c["target"]])
 

@@ -428,6 +428,25 @@ static func achievement_lines(completions: Array[AchievementTracker.Completion])
 	return lines
 
 
+## 이 판의 사정 (판이 끝나면 레벨과 최고 기록이 바뀌므로 시작할 때 적는다).
+func _run_info(session: GameSession) -> RunInfo:
+	var info: RunInfo = RunInfo.new()
+	info.session = session
+	info.character = _character
+	info.from_trial = _trial
+	if _tutorial:
+		info.kind = RunInfo.Kind.TUTORIAL
+	elif _lesson_pending:
+		info.kind = RunInfo.Kind.LESSON
+	elif _trial:
+		info.kind = RunInfo.Kind.TRIAL
+	info.level = _run_level
+	info.board_stage = progression.stage_number(_run_level)
+	info.best = _best_store.best
+	info.character_best = _best_store.best_of(_character.id) if _character != null else 0
+	return info
+
+
 func _on_session_started(session: GameSession) -> void:
 	session.metrics.habit.reverse_gap = achievements.reverse_gap
 	session.metrics.skill.clutch_seconds = achievements.clutch_seconds
@@ -436,6 +455,7 @@ func _on_session_started(session: GameSession) -> void:
 		tutorial_director.prepare_lesson_board(session, tutorial_director.lesson_for(_character.id))
 	board_channel.bind(session, _character)
 	hud_channel.bind(session, _character)
+	flow_channel.run_started.emit(_run_info(session))
 	if _tutorial:
 		tutorial_director.begin(session)
 	elif _lesson_pending:

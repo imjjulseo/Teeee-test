@@ -13,6 +13,9 @@ signal trial_started
 
 enum Tab { GACHA, SHOP, CHARGE }
 
+## 테스트 기록에 적는 탭 이름.
+const TAB_NAMES: Dictionary[int, String] = {Tab.GACHA: "뽑기", Tab.SHOP: "선택", Tab.CHARGE: "충전"}
+
 const SHORT_OF_DIAMONDS: String = "다이아가 부족해요"
 
 @export var roster: CharacterRoster
@@ -39,6 +42,8 @@ var _ticket_use: TicketSelection = TicketSelection.new()
 ## 확인창에서 "확인"을 누르면 할 일.
 var _pending_confirm: Callable
 var _last: CharacterShop.PullResult
+## 설명창으로 본 캐릭터 (테스트 기록).
+var _looks: CharacterLooks = CharacterLooks.new()
 var _tutorial_store: TutorialStore
 var _flow: TutorialFlow
 ## 방금 뽑은 것이 튜토리얼 흐름의 첫 뽑기였다 (결과를 닫으면 안내).
@@ -99,7 +104,7 @@ func _give_first_pull_coins() -> void:
 	if _tutorial_store.has_seen(TutorialStore.SEEN_GACHA_GIFT):
 		return
 	_tutorial_store.mark_seen(TutorialStore.SEEN_GACHA_GIFT)
-	collection.progress.add_currency(shop.pull_price(), 0)
+	collection.progress.add_currency(shop.pull_price(), 0, WalletLedger.GIFT)
 
 
 func _show_pull_guide() -> void:
@@ -128,6 +133,7 @@ func set_tab(p_tab: Tab) -> void:
 	_gacha_tab.set_pressed_no_signal(tab == Tab.GACHA)
 	_shop_tab.set_pressed_no_signal(tab == Tab.SHOP)
 	_charge_tab.set_pressed_no_signal(tab == Tab.CHARGE)
+	Records.enter("상점 탭", TAB_NAMES[tab])
 	_refresh()
 
 
@@ -222,7 +228,7 @@ func _on_pull_requested() -> void:
 	if busy or _opening.visible:
 		return
 	if not shop.can_pull():
-		_confirm.notice("코인이 부족해요")
+		_notice("코인이 부족해요", "뽑기")
 		return
 	if spotlight != null:
 		spotlight.close()
@@ -248,6 +254,7 @@ func _on_box_cut() -> void:
 
 ## 열지 않고 돌아왔다: 첫 뽑기 안내 중이었으면 다시 안내한다.
 func _on_box_cancelled() -> void:
+	Records.event("상자 취소")
 	if _flow.is_first_pull():
 		_show_pull_guide()
 
@@ -293,8 +300,9 @@ func _on_charge_tab_pressed() -> void:
 
 
 func _on_coins_chosen(pack: CurrencyPack) -> void:
+	Records.event("묶음 누름", "코인 %d" % pack.amount)
 	if not currency.can_buy_coins(pack):
-		_confirm.notice(SHORT_OF_DIAMONDS)
+		_notice(SHORT_OF_DIAMONDS, "코인 %d" % pack.amount)
 	else:
 		_ask("다이아 %s개로\n코인 %s개를 살까요?" % [NumberText.with_commas(pack.price), NumberText.with_commas(pack.amount)], "구매", _buy_coins.bind(pack))
 
@@ -304,7 +312,9 @@ func _buy_coins(pack: CurrencyPack) -> void:
 		_refresh()
 
 
+## 아직 팔지 않는 묶음("준비 중")을 눌러도 알려 온다: 어떤 묶음에 관심이 있는지만 적는다.
 func _on_diamonds_chosen(pack: CurrencyPack) -> void:
+	Records.event("묶음 누름", "다이아 %d" % pack.amount)
 	if payments.is_available():
 		_ask(payments.question(pack), "받기", _pay_for.bind(pack))
 
@@ -345,6 +355,7 @@ func _on_character_chosen(character: CharacterData) -> void:
 
 
 func _open_sheet(character: CharacterData) -> void:
+	_looks.look_at(character, collection.progress.is_unlocked(character.id))
 	_sheet.open_for_shop(character, collection.purchase_action(character, _ticket_use.is_on(character.grade)),
 		BestScoreStore.new(save_path).best_of(character.id), lessons != null and lessons.find(character.id) != null)
 
@@ -354,7 +365,7 @@ func _on_purchase_requested(character: CharacterData) -> void:
 	var action: CharacterCollection.PurchaseAction = collection.purchase_action(character, _ticket_use.is_on(character.grade))
 	match action.kind:
 		CharacterCollection.Purchase.DIAMOND when not collection.offer_for(character).affordable:
-			_confirm.notice(SHORT_OF_DIAMONDS)
+			_notice(SHORT_OF_DIAMONDS, character.display_name)
 		CharacterCollection.Purchase.DIAMOND:
 			_ask("%s 캐릭터를\n%s에 해금할까요?" % [character.display_name, action.text], "해금", _buy.bind(character))
 		CharacterCollection.Purchase.TICKET:
@@ -385,10 +396,33 @@ func _ask(message: String, accept_text: String, on_accept: Callable) -> void:
 	_confirm.ask(message, accept_text)
 
 
+func _notice(message: String, wanted: String) -> void:
+	Records.event("부족 알림", wanted)
+	_confirm.notice(message)
+
+
 func _on_confirm_accepted() -> void:
 	if _pending_confirm.is_valid():
 		_pending_confirm.call()
 	_pending_confirm = Callable()
+
+
+## 확인창에서 그만뒀다.
+func _on_confirm_declined() -> void:
+	Records.event("확인창에서 그만둠", _confirm.message().replace("\n", " "))
+
+
+## 설명창이 닫혔다 / 안의 캐릭터를 눌러 봤다.
+func _on_sheet_closed() -> void:
+	_looks.look_away()
+
+
+func _on_sheet_character_touched() -> void:
+	_looks.touch()
+
+
+func _exit_tree() -> void:
+	_looks.write()
 
 
 ## 설명창의 튜토리얼 · 체험: 끝나면 상점으로 돌아온다.

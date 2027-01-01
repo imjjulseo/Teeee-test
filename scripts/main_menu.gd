@@ -173,6 +173,13 @@ func _show_hint() -> void:
 		tween.tween_property(_hint, "modulate:a", 1.0, hint_period / 2.0).set_trans(Tween.TRANS_SINE)
 
 
+## 받침 위 캐릭터는 보기만 하는 그림이다. 게임이 시작될 줄 알고 누르는지를 적는다 (입력은 그대로 흘려보낸다).
+func _input(event: InputEvent) -> void:
+	var click: InputEventMouseButton = event as InputEventMouseButton
+	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and _start_slot.get_global_rect().has_point(click.position):
+		Records.event("가운데 캐릭터 누름")
+
+
 ## 홈 버튼을 위로 밀었다 놓았다 (main_menu.tscn에서 BottomNav.start_swiped에 연결).
 func _on_start_swiped() -> void:
 	if _starting:

@@ -62,6 +62,7 @@ func _on_sound_button_pressed() -> void:
 	var store: OptionsStore = OptionsStore.new()
 	store.toggle_mute()
 	store.save_master_volume()
+	Records.event("설정", "소리", -1.0, store.master_volume)
 	store.apply_audio()
 	_show_sound()
 

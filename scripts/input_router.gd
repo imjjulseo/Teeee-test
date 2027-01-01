@@ -15,6 +15,8 @@ extends Node
 signal move_requested(dir: Vector2i, hand: int)
 ## 터치가 스와이프로 판정됐다 (move_requested 직전). 그 터치로 버튼이 눌리지 않게 한다.
 signal swiped
+## 밀었지만 swipe_threshold에 닿지 않아 이동이 되지 않았다 (꾹 누르기로 볼 만큼 가만히 있던 것은 빼고).
+signal swipe_fell_short
 ## 방향 입력을 누르고 있기 시작했다 (이동은 move_requested로 따로 온다).
 signal hold_started(dir: Vector2i, hand: int)
 ## 누르고 있던 방향 입력을 뗐다.
@@ -116,12 +118,15 @@ func _handle_touch(event: InputEvent) -> bool:
 		gesture.press(touch.index, touch.position)
 		return false
 	var held: bool = gesture.has_fired()
+	var dragged: float = touch.position.distance_to(gesture.start_position())
 	var tap: bool = gesture.release(touch.index, touch.canceled)
 	if gesture.is_tracking():
 		return false  # 다른 손가락
 	_long_press_left = -1.0
 	if held:
 		hold_released.emit()
+	if tap and dragged > _long_press_slop():
+		swipe_fell_short.emit()
 	if tap and not _long_press_fired:
 		tap_requested.emit(touch.position)
 		return true

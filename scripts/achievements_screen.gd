@@ -84,6 +84,7 @@ func set_tab(p_tab: Tab) -> void:
 	(%GradeRow as Control).visible = tab == Tab.CHARACTER
 	_common_tab.set_pressed_no_signal(tab == Tab.COMMON)
 	_character_tab.set_pressed_no_signal(tab == Tab.CHARACTER)
+	Records.enter("업적 탭", "캐릭터" if tab == Tab.CHARACTER else "일반")
 
 
 ## 캐릭터 탭에 보이는 캐릭터: 업적이 있는 캐릭터 (미보유·히든 포함, 받은 순서 유지).
@@ -160,6 +161,7 @@ func _after_claim(claimed: Array[AchievementTracker.TierStatus]) -> void:
 	for status: AchievementTracker.TierStatus in claimed:
 		if not status.character_id.is_empty():
 			_reveals.append(status.character_id)
+			CollectionRecord.gained(roster.find(status.character_id), CollectionRecord.BY_ACHIEVEMENT, _progress)
 	if not _reveals.is_empty():
 		tracker.check_common(BestScoreStore.new(save_path).best)  # 모은 캐릭터 수가 늘었다
 	_refresh_rows()

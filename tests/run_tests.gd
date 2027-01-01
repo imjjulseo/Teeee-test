@@ -73,6 +73,10 @@ func _reset_global_state() -> PackedStringArray:
 	if not PlaytestLog.path_override.is_empty():
 		leaks.append("leaked global state: PlaytestLog.path_override = \"%s\" (reset)" % PlaytestLog.path_override)
 		PlaytestLog.path_override = ""
+	if not (Records.url_override + Records.folder_override).is_empty():
+		leaks.append("leaked global state: Records.url_override / folder_override (reset)")
+		Records.url_override = ""
+		Records.folder_override = ""
 	if SafeArea.debug_insets != Vector4.ZERO:
 		leaks.append("leaked global state: SafeArea.debug_insets = %s (reset)" % SafeArea.debug_insets)
 		SafeArea.debug_insets = Vector4.ZERO

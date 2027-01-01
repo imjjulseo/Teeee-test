@@ -27,6 +27,9 @@ var _label: String = ""
 var _recorded_for: BlockPuzzle
 ## 결과 카드에서 "다음 퍼즐"로 이어 풀 판 (마지막 판이면 null → 목록으로).
 var _next: PuzzleDef
+## 테스트 기록: 지금 판을 시작한 때와 처음부터 다시 한 수.
+var _started_at: float = 0.0
+var _resets: int = 0
 
 @onready var _name_label: FitLabel = %PuzzleName
 @onready var _sub_label: Label = %PuzzleSub
@@ -82,6 +85,8 @@ func _start(def: PuzzleDef) -> void:
 	(%PuzzleIndex as Label).text = str(number) if number > 0 else ""
 	(%PuzzleTotal as Label).text = "/ %d" % menu.boards().size() if number > 0 else ""
 	_next = null
+	_started_at = Records.now()
+	_resets = 0
 	runner.begin(puzzle_now)
 
 
@@ -107,6 +112,7 @@ func _on_undo_pressed() -> void:
 
 func _on_reset_pressed() -> void:
 	if puzzle() != null:
+		_resets += 1
 		runner.reset()
 
 
@@ -116,7 +122,17 @@ func _on_hint_pressed() -> void:
 
 
 func _on_exit_pressed() -> void:
+	if puzzle() != null and _recorded_for != runner.puzzle:
+		_note("그만둠", 0)
 	exit_requested.emit()
+
+
+## 테스트 기록 한 줄: 걸린 시간 · 둔 수, 최소 수와 힌트 · 되돌리기 · 처음부터.
+func _note(end: String, stars: int) -> void:
+	var puzzle_now: BlockPuzzle = runner.puzzle
+	Records.event("퍼즐", "%02d %s" % [menu.number_of(puzzle_now.def.id), puzzle_now.def.title], Records.now() - _started_at, puzzle_now.moves.size(), {
+		"끝": end, "별": stars, "최소": puzzle_now.min_moves, "힌트": puzzle_now.hint, "되돌리기": puzzle_now.undos, "처음부터": _resets,
+		"그전 별": _store.stars_of(puzzle_now.def.id)})
 
 
 ## 풀린 순간: 매치한 네 칸을 비우고 매치 연출. 퍼즐은 여기서 끝나므로 씨앗을 심지 않는다 (다시 자라지 않음, E43).
@@ -142,6 +158,7 @@ func _record(stars: int) -> int:
 	if _recorded_for == runner.puzzle:
 		return 0
 	_recorded_for = runner.puzzle
+	_note("풂", stars)
 	_store.record_board(runner.puzzle.def.id, stars)
 	return menu.claim(runner.puzzle.def.id, ProgressStore.new(save_path))
 

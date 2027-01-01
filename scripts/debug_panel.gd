@@ -74,7 +74,7 @@ func _show_body(on: bool) -> void:
 
 
 func _on_grant_button_pressed() -> void:
-	ProgressStore.new().add_currency(grant_coins, grant_diamonds)
+	ProgressStore.new().add_currency(grant_coins, grant_diamonds, WalletLedger.DEBUG)
 	_changed()
 
 

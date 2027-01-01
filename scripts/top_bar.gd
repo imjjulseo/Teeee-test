@@ -67,6 +67,7 @@ func _host_scene() -> String:
 
 
 func _on_wallet_pressed() -> void:
+	Records.event("지갑 누름")
 	if _host_scene() == SHOP_SCENE:
 		charge_requested.emit()
 	elif TutorialFlow.current(_save_path).allows(MenuUnlocks.Entry.SHOP):

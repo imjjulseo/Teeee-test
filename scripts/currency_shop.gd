@@ -14,12 +14,12 @@ func can_buy_coins(pack: CurrencyPack) -> bool:
 
 
 func buy_coins(pack: CurrencyPack) -> bool:
-	if not can_buy_coins(pack) or not progress.spend_diamonds(pack.price):
+	if not can_buy_coins(pack) or not progress.spend_diamonds(pack.price, WalletLedger.CHARGE, "코인 %d" % pack.amount):
 		return false
-	progress.add_currency(pack.amount, 0)
+	progress.add_currency(pack.amount, 0, WalletLedger.CHARGE, "코인 %d" % pack.amount)
 	return true
 
 
 ## 결제가 끝난 다이아 묶음을 준다.
 func grant_diamonds(pack: CurrencyPack) -> void:
-	progress.add_currency(0, pack.amount)
+	progress.add_currency(0, pack.amount, WalletLedger.CHARGE, "다이아 %d" % pack.amount)

@@ -19,6 +19,12 @@ signal finished
 signal lesson_finished
 ## 처음 쓰는 캐릭터의 "튜토리얼"을 골랐다 — 그 캐릭터의 시작 판으로 다시 깔고 튜토리얼을 시작한다 (GameController).
 signal lesson_requested
+## 단계가 시작됐다 (index = 0부터).
+signal step_started(index: int, step: TutorialStep)
+## 막혀서 안내를 띄웠다.
+signal stuck_guided
+## 처음 쓰는 캐릭터의 질문에 답했다 (true = 튜토리얼, false = 바로 시작).
+signal offer_answered(wants_lesson: bool)
 ## 마지막 튜토리얼이 건너뛰기로 끝났는지 (체험 판은 건너뛰면 바로 나간다).
 var skipped: bool = false
 
@@ -418,6 +424,7 @@ func _start_next() -> void:
 	_progress = Vector2i.ZERO
 	_step = _steps[step_index]
 	session.ability_paused = false
+	step_started.emit(step_index, _step)
 	_step.start(self)
 
 
@@ -933,6 +940,7 @@ func show_match_path(filter: Callable = Callable()) -> bool:
 ## 연습 중 막혔을 때: 판을 멈추고 설명 한 장 + 매치까지 갈 길 (E55).
 ## with_path가 아니면 길 없이 설명만 (벽 넘기·끈처럼 매치가 목표가 아닐 때, 밝힐 곳은 판).
 func guide_notice(text: String, filter: Callable = Callable(), holes: PackedStringArray = PackedStringArray(), with_path: bool = true) -> void:
+	stuck_guided.emit()
 	var shown: bool = with_path and show_match_path(filter)
 	var default_holes: PackedStringArray = PackedStringArray(["hint"]) if shown else PackedStringArray(["board"])
 	show_notice("", fill(text), holes if not holes.is_empty() else default_holes)
@@ -1205,6 +1213,7 @@ func _on_spotlight_tapped() -> void:
 	if _offer != null:
 		_offer = null
 		spotlight.close()
+		offer_answered.emit(true)
 		lesson_requested.emit()
 		return
 	if _moment_open:
@@ -1231,6 +1240,7 @@ func _on_spotlight_alt() -> void:
 	if _offer != null:
 		_offer = null
 		spotlight.close()
+		offer_answered.emit(false)
 
 
 func _on_spotlight_skip() -> void:

@@ -3,6 +3,8 @@ extends Control
 ## 정말 할지 묻는 창 (상점의 합성·구매·선택권 사용, E37 · 설정의 진행 초기화, E71). 무엇을 물을지는 부르는 쪽이 정하고, 받아들이면 accepted로만 알린다.
 
 signal accepted
+## 묻는 창에서 그만뒀다 (알리는 창은 보내지 않는다).
+signal declined
 
 ## 알리기만 하는 창인지.
 var _is_notice: bool = false
@@ -51,3 +53,4 @@ func _on_accept_button_pressed() -> void:
 
 func _on_cancel_button_pressed() -> void:
 	visible = false
+	declined.emit()

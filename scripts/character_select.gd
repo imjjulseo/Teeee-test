@@ -21,6 +21,8 @@ var collection: CharacterCollection
 var _characters: Array[CharacterData] = []
 var _best: BestScoreStore
 var _guides: GuideQueue
+## 넘겨 본 캐릭터 (테스트 기록).
+var _looks: CharacterLooks = CharacterLooks.new()
 
 @onready var _top_bar: TopBar = %TopBar
 @onready var _nav: BottomNav = %BottomNav
@@ -128,6 +130,21 @@ func _play_block_rise() -> void:
 	tween.chain().tween_callback(func() -> void:
 		_flying.visible = false
 		to.modulate.a = 1.0)
+
+
+## 넘기는 판이 움직였다: 가까운 판의 캐릭터를 보고 있는 것으로 센다.
+func _on_carousel_scrolled(position: float, _count: int) -> void:
+	if not _characters.is_empty():
+		var seen: CharacterData = _characters[clampi(roundi(position), 0, _characters.size() - 1)]
+		_looks.look_at(seen, collection.progress.is_unlocked(seen.id))
+
+
+func _on_character_touched() -> void:
+	_looks.touch()
+
+
+func _exit_tree() -> void:
+	_looks.write()
 
 
 ## 판의 장착하기 (character_select.tscn에서 연결).

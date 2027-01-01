@@ -87,7 +87,7 @@ func complete_tutorial() -> Completion:
 	if store.is_done(TUTORIAL_ID):
 		return null
 	store.mark_done(TUTORIAL_ID)
-	progress.add_currency(book.tutorial_coins, 0)
+	progress.add_currency(book.tutorial_coins, 0, WalletLedger.ACHIEVEMENT, book.tutorial_name)
 	store.save()
 	return Completion.new(book.tutorial_name, "● %d" % book.tutorial_coins)
 
@@ -131,7 +131,7 @@ func claim_all() -> Array[TierStatus]:
 ## 보상 지급: 재화, 히든 업적이면 캐릭터 해금.
 func _pay(status: TierStatus) -> void:
 	store.mark_claimed(status.id)
-	progress.add_currency(status.coins, status.diamonds)
+	progress.add_currency(status.coins, status.diamonds, WalletLedger.ACHIEVEMENT, status.id)
 	if not status.character_id.is_empty():
 		progress.unlock(status.character_id)
 
@@ -298,4 +298,5 @@ func _check_common(best: int, metrics: RunMetrics = null) -> Array[Completion]:
 
 func _complete(id: String, name: String, reward: String, out: Array[Completion]) -> void:
 	store.mark_done(id)  # 보상은 업적 화면에서 눌러서 받는다 (claim, E38)
+	Records.event("업적 달성", name)
 	out.append(Completion.new(name, reward))

@@ -5,6 +5,8 @@
 # Needs: JDK 17+, apksigner + adb + zipalign (Ubuntu: apt-get install apksigner adb zipalign) and the Android export templates of the same Godot version.
 # KEYSTORE: always use the same file. An APK signed with another key does not install over the old one, and removing the app deletes the save.
 #   alias androiddebugkey, password android (KEYSTORE_USER / KEYSTORE_PASS to change). docs/mobile_build.md 1-5.
+# RECORDS_URL: where the build sends its play records (the Apps Script web app of the sheet, docs/records_setup.md). Empty = records are off.
+#   It is never written into the repository, which is public. RECORDS_GROUP: the group written on every row (테스터 / 팀원 / 개발).
 # The working copy is not touched: it exports a clean copy of HEAD, stamped with the date and commit (shown on the settings debug button).
 set -euo pipefail
 
@@ -35,6 +37,10 @@ git -C "$ROOT" archive HEAD | tar -x -C "$WORK" --one-top-level=src
 STAMP="$(TZ=Asia/Seoul date +%m%d-%H%M) $(git -C "$ROOT" rev-parse --short=7 HEAD)"
 sed -i.bak "s|^config/name=|config/version=\"$STAMP\"\nconfig/name=|" "$WORK/src/project.godot"
 rm "$WORK/src/project.godot.bak"
+if [[ -n "${RECORDS_URL:-}" ]]; then
+  [[ "$RECORDS_URL" =~ ^https://script\.google\.com/[A-Za-z0-9_/.-]+/exec$ ]] || { echo "RECORDS_URL must be the web app link that ends with /exec"; exit 1; }
+  printf '\n[records]\n\nurl="%s"\ngroup="%s"\n' "$RECORDS_URL" "${RECORDS_GROUP:-테스터}" >> "$WORK/src/project.godot"
+fi
 
 export XDG_CONFIG_HOME="$WORK/config"
 export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$KEYSTORE"
@@ -48,4 +54,4 @@ if [[ ! -f "$OUTPUT" ]] || ! apksigner verify "$OUTPUT" 2>/dev/null; then
   echo "Export failed"
   exit 1
 fi
-echo "Built: $OUTPUT ($STAMP, $(du -h "$OUTPUT" | cut -f1))"
+echo "Built: $OUTPUT ($STAMP, $(du -h "$OUTPUT" | cut -f1), records: $([[ -n "${RECORDS_URL:-}" ]] && echo "on, ${RECORDS_GROUP:-테스터}" || echo off))"

@@ -4,6 +4,8 @@ extends Node
 ## 오버레이(일시정지·결과), 입력, 보드·HUD 연출, 씬 전환이 구독한다 (연결은 main.tscn에 명시).
 
 signal state_changed(state: GameFlow.GameState)
+## 새 판이 깔렸다 (첫 이동 전, 튜토리얼이 시작되기 전).
+signal run_started(info: RunInfo)
 ## 남은 시간이 0이 됐다 (부활 확인·결과 전에 한 번).
 signal time_up
 ## RESULT 진입 시 최종 점수, (갱신 후) 최고 점수, 판에서 주운 코인.

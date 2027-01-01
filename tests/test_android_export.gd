@@ -17,7 +17,7 @@ func test_android_preset_values() -> void:
 	assert_eq(config.get_value(options, "package/unique_name"), "com.swapmatch.game")
 	assert_eq(config.get_value(options, "package/name"), "Slide Dish")
 	assert_eq([config.get_value(options, "architectures/arm64-v8a"), config.get_value(options, "architectures/armeabi-v7a")], [true, false])
-	assert_false(config.get_value(options, "permissions/internet"), "no permissions")
+	assert_true(config.get_value(options, "permissions/internet"), "test builds send their play records (E73)")
 
 
 func test_project_settings_for_android() -> void:

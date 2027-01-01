@@ -2,6 +2,7 @@ class_name CurrencyCard
 extends PanelContainer
 ## 충전 탭의 묶음 카드 하나: 묶음 그림 · 수 · 값 버튼.
 
+## 묶음을 골랐다. 버튼이 잠겨 있어도("준비 중") 누르면 보낸다: 살 수 있는지는 받는 쪽이 정한다.
 signal chosen(pack: CurrencyPack)
 
 @export var assets: UiAssets
@@ -32,3 +33,11 @@ static func price_text(p_pack: CurrencyPack, for_coins: bool) -> String:
 
 func _on_price_button_pressed() -> void:
 	chosen.emit(pack)
+
+
+## 잠긴 버튼은 pressed를 보내지 않아 직접 본다.
+func _on_price_button_gui_input(event: InputEvent) -> void:
+	var click: InputEventMouseButton = event as InputEventMouseButton
+	if price_button().disabled and click != null and click.button_index == MOUSE_BUTTON_LEFT and not click.pressed \
+			and Rect2(Vector2.ZERO, price_button().size).has_point(click.position):
+		chosen.emit(pack)

@@ -7,6 +7,8 @@ extends VBoxContainer
 signal equip_requested(character: CharacterData)
 signal purchase_requested(character: CharacterData)
 signal lesson_requested(character: CharacterData)
+## 무대의 캐릭터를 눌렀다.
+signal touched
 
 @export var theme_data: BoardTheme
 
@@ -138,6 +140,7 @@ func show_stage() -> CharacterShow:
 
 ## 무대를 누름.
 func _on_show_button_pressed() -> void:
+	touched.emit()
 	_show.play(character)
 
 

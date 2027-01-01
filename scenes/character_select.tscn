@@ -232,3 +232,7 @@ transition = 2
 [connection signal="lesson_requested" from="SafeArea/Content/Layout/Page/Box/Window/Inner/Carousel/Page2" to="." method="_on_lesson_requested"]
 [connection signal="trial_started" from="." to="GameNavigator" method="go"]
 [connection signal="tapped" from="Spotlight" to="." method="_on_spotlight_tapped"]
+[connection signal="scrolled" from="SafeArea/Content/Layout/Page/Box/Window/Inner/Carousel" to="." method="_on_carousel_scrolled"]
+[connection signal="touched" from="SafeArea/Content/Layout/Page/Box/Window/Inner/Carousel/Page0" to="." method="_on_character_touched"]
+[connection signal="touched" from="SafeArea/Content/Layout/Page/Box/Window/Inner/Carousel/Page1" to="." method="_on_character_touched"]
+[connection signal="touched" from="SafeArea/Content/Layout/Page/Box/Window/Inner/Carousel/Page2" to="." method="_on_character_touched"]
