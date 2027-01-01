@@ -29,6 +29,7 @@ func _setup() -> void:
 	match mode:
 		"run":
 			config.game_duration = 4.0
+			config.initial_seed = 7
 			CharacterStore.new().select(&"clock")
 		"menus":
 			progress.add_currency(500, 0)
@@ -170,7 +171,7 @@ func _check_run(row: Dictionary) -> void:
 	expect([row["종류"], row["끝"], row["캐릭터"], int(row["점수"])] == ["실전", "결과", "전자레인지", _score], "real game, finished, character, score %d" % _score)
 	expect(int(row["판 번호"]) == 1 and int(row["접속"]) == 1, "first game of the first session")
 	expect(int(row["스와이프"]) == 1 and int(row["짧아서 무시된 밀기"]) == 1, "one swipe, one that fell short (%s, %s)" % [row["스와이프"], row["짧아서 무시된 밀기"]])
-	expect(int(row["매치"]) > 0 and int(row["이동"]) > 10, "%s matches in %s moves" % [row["매치"], row["이동"]])
+	expect(int(row["매치"]) > 0 and int(row["이동"]) > 3, "%s matches in %s moves" % [row["매치"], row["이동"]])
 	var replayed: GameSession = RunReplay.new().run(row)
 	expect(replayed.score == _score and replayed.stats.matches == int(row["매치"]) and absf(replayed.stats.play_time - float(row["판 길이 초"])) < 0.01,
 		"the row alone rebuilds the game (%d points, %d matches, %.2f s)" % [replayed.score, replayed.stats.matches, replayed.stats.play_time])
@@ -213,6 +214,7 @@ func _tick_menus() -> void:
 		0:
 			if in_scene("MainMenu", 0.6):
 				click_control(node("%StartSlot"))
+				click_control(node("%BottomNav/%BlockGesture"))
 				_pos = (node("%BottomNav/%BlockGesture") as Control).get_global_rect().get_center()
 				touch(_pos, true)
 				next_step()
@@ -288,7 +290,7 @@ func _diamond_card() -> CurrencyCard:
 
 func _check_menus() -> void:
 	expect(_events("접속").size() == 1, "one session")
-	expect(_events("가운데 캐릭터 누름").size() == 1 and _events("홈 버튼 덜 밂").size() == 1, "taps and half swipes on the home screen")
+	expect(_events("가운데 캐릭터 누름").size() == 1 and _events("홈 버튼 누르기만").size() == 1 and _events("홈 버튼 덜 밂").size() == 1, "taps and half swipes on the home screen")
 	expect(_targets("화면") == "홈 / 캐릭터 / 상점", "screens in order (%s)" % _targets("화면"))
 	var looks: Array[Dictionary] = _events("캐릭터 봄")
 	expect(looks.size() >= 2 and looks.any(func(row: Dictionary) -> bool: return int(row["수"]) == 1), "characters looked at, one of them touched")

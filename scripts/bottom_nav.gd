@@ -240,8 +240,8 @@ func _on_puzzles_button_pressed() -> void:
 
 
 ## 메인에서 홈 버튼을 덜 밀고 놓았다 (게임이 시작되지 않는다).
-func _on_block_fell_back() -> void:
-	Records.event("홈 버튼 덜 밂")
+func _on_block_fell_back(lifted: bool) -> void:
+	Records.event("홈 버튼 덜 밂" if lifted else "홈 버튼 누르기만")
 
 
 ## 홈: 메인으로.

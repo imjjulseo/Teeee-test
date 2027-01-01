@@ -298,5 +298,5 @@ func _check_common(best: int, metrics: RunMetrics = null) -> Array[Completion]:
 
 func _complete(id: String, name: String, reward: String, out: Array[Completion]) -> void:
 	store.mark_done(id)  # 보상은 업적 화면에서 눌러서 받는다 (claim, E38)
-	Records.event("업적 달성", name)
+	Records.event("업적 달성", name, -1.0, -1, {"번호": id})  # 장부의 "대상"과 같은 번호 (받기까지 걸린 시간을 잇는다)
 	out.append(Completion.new(name, reward))
