@@ -21,6 +21,7 @@ const ACHIEVEMENT: String = "업적"
 const PUZZLE: String = "퍼즐"
 const AD: String = "광고"
 const GIFT: String = "첫 뽑기 선물"
+const TEST_GIFT: String = "테스트 선물"
 const DEBUG: String = "디버그"
 
 var _last: Dictionary[String, int] = {}
@@ -44,6 +45,8 @@ func settle(progress: ProgressStore, reason: String, target: String) -> void:
 				"대상": target,
 				"남은 양": next[currency],
 			})
+		if currency == DIAMONDS and change < 0 and Records.is_on():
+			Records.my_diary().note_diamonds(reason)
 	_last = next
 
 

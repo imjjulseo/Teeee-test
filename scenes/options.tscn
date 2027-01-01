@@ -12,6 +12,8 @@
 [ext_resource type="PackedScene" path="res://scenes/debug_panel.tscn" id="10_debugpanel"]
 [ext_resource type="Script" path="res://scripts/scene_navigator.gd" id="11_scenenavig"]
 [ext_resource type="PackedScene" path="res://scenes/confirm_dialog.tscn" id="n_confirm_dialog"]
+[ext_resource type="Script" path="res://scripts/feedback_button.gd" id="n_feedback_button"]
+[ext_resource type="PackedScene" path="res://scenes/feedback_window.tscn" id="n_feedback_window"]
 
 [node name="OptionsMenu" type="Control"]
 layout_mode = 3
@@ -214,11 +216,34 @@ theme_override_font_sizes/font_size = 41
 text = "진행 초기화"
 focus_mode = 0
 
+[node name="FeedbackButton" type="Button" parent="SafeArea/Content/Page/Scroll/Stack/Window/Box/Side/Rows"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0,140)
+mouse_filter = 1
+theme_override_font_sizes/font_size = 41
+text = "의견 보내기"
+focus_mode = 0
+script = ExtResource("n_feedback_button")
+
+[node name="TesterLabel" type="Label" parent="SafeArea/Content/Page/Scroll/Stack/Window/Box/Side/Rows"]
+layout_mode = 2
+unique_name_in_owner = true
+visible = false
+theme_type_variation = &"OnPaperLabel"
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+
 [node name="DebugPanel" parent="SafeArea/Content/Page/Scroll/Stack" instance=ExtResource("10_debugpanel")]
 layout_mode = 2
 unique_name_in_owner = true
 
 [node name="ConfirmDialog" parent="." instance=ExtResource("n_confirm_dialog")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="FeedbackWindow" parent="." instance=ExtResource("n_feedback_window")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -243,3 +268,4 @@ target_scene = "res://scenes/main_menu.tscn"
 [connection signal="pressed" from="SafeArea/Content/Page/Scroll/Stack/Window/Box/Side/Rows/ProgressRow/TutorialButton" to="." method="_on_tutorial_button_pressed"]
 [connection signal="accepted" from="ConfirmDialog" to="." method="_on_reset_accepted"]
 [connection signal="tutorial_replay_requested" from="." to="GameNavigator" method="go"]
+[connection signal="pressed" from="SafeArea/Content/Page/Scroll/Stack/Window/Box/Side/Rows/FeedbackButton" to="FeedbackWindow" method="open"]

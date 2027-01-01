@@ -1,0 +1,276 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/survey/survey_window.gd" id="1_surveywindo"]
+[ext_resource type="Script" path="res://scripts/safe_area.gd" id="2_safearea"]
+[ext_resource type="Script" path="res://scripts/keyboard_room.gd" id="3_keyboardroo"]
+[ext_resource type="Script" path="res://scripts/page_column.gd" id="4_pagecolumn"]
+[ext_resource type="Script" path="res://scripts/ui_image.gd" id="5_uiimage"]
+[ext_resource type="Resource" path="res://resources/ui_assets.tres" id="6_uiassets"]
+[ext_resource type="Script" path="res://scripts/segment_bar.gd" id="7_segmentbar"]
+[ext_resource type="Script" path="res://scripts/fit_scroll.gd" id="8_fitscroll"]
+[ext_resource type="PackedScene" path="res://scenes/survey_fact_card.tscn" id="9_surveyfact"]
+[ext_resource type="PackedScene" path="res://scenes/survey_choice_view.tscn" id="10_surveychoic"]
+[ext_resource type="PackedScene" path="res://scenes/survey_score_view.tscn" id="11_surveyscore"]
+[ext_resource type="PackedScene" path="res://scenes/survey_character_view.tscn" id="12_surveychara"]
+[ext_resource type="PackedScene" path="res://scenes/survey_spot_view.tscn" id="13_surveyspot"]
+[ext_resource type="PackedScene" path="res://scenes/survey_text_view.tscn" id="14_surveytext"]
+
+[node name="SurveyWindow" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+z_index = 2
+script = ExtResource("1_surveywindo")
+
+[node name="Dim" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"DimPanel"
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_safearea")
+
+[node name="Room" type="MarginContainer" parent="SafeArea"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_keyboardroo")
+
+[node name="Space" type="Control" parent="SafeArea/Room"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Page" type="MarginContainer" parent="SafeArea/Room/Space"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_pagecolumn")
+max_width = 998.0
+side_margin = 41.0
+
+[node name="Window" type="PanelContainer" parent="SafeArea/Room/Space/Page"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"SettingsWindowPanel"
+
+[node name="Box" type="VBoxContainer" parent="SafeArea/Room/Space/Page/Window"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="TitleStrip" type="PanelContainer" parent="SafeArea/Room/Space/Page/Window/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 137)
+mouse_filter = 2
+theme_type_variation = &"PopupHeaderPanel"
+
+[node name="Line" type="HBoxContainer" parent="SafeArea/Room/Space/Page/Window/Box/TitleStrip"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="SafeArea/Room/Space/Page/Window/Box/TitleStrip/Line"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"StripTitleLabel"
+theme_override_font_sizes/font_size = 50
+text = "설문"
+size_flags_horizontal = 3
+size_flags_vertical = 4
+
+[node name="CloseButton" type="Button" parent="SafeArea/Room/Space/Page/Window/Box/TitleStrip/Line"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(116, 112)
+size_flags_vertical = 4
+focus_mode = 0
+
+[node name="CloseLabel" type="Label" parent="SafeArea/Room/Space/Page/Window/Box/TitleStrip/Line/CloseButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"InkHeadingLabel"
+theme_override_font_sizes/font_size = 69
+text = "×"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CloseIcon" type="TextureRect" parent="SafeArea/Room/Space/Page/Window/Box/TitleStrip/Line/CloseButton" node_paths=PackedStringArray("fallback")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 22.0
+offset_top = 16.0
+offset_right = -22.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("5_uiimage")
+assets = ExtResource("6_uiassets")
+slot = &"close_icon"
+fallback = NodePath("../CloseLabel")
+
+[node name="Side" type="MarginContainer" parent="SafeArea/Room/Space/Page/Window/Box"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_right = 14
+
+[node name="Rows" type="VBoxContainer" parent="SafeArea/Room/Space/Page/Window/Box/Side"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 22
+
+[node name="Card" type="PanelContainer" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SettingsCardPanel"
+
+[node name="Body" type="VBoxContainer" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 22
+
+[node name="Progress" type="Control" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("7_segmentbar")
+
+[node name="Scroll" type="ScrollContainer" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body" node_paths=PackedStringArray("bounds", "frame")]
+unique_name_in_owner = true
+layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+script = ExtResource("8_fitscroll")
+bounds = NodePath("../../../../../../../..")
+frame = NodePath("../../../../../..")
+
+[node name="Content" type="VBoxContainer" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+size_flags_horizontal = 3
+
+[node name="Lead" type="Label" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkBodyLabel"
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="FactCard" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content" instance=ExtResource("9_surveyfact")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Picture" type="TextureRect" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Question" type="Label" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkHeadingLabel"
+theme_override_font_sizes/font_size = 46
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Note" type="Label" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"OnPaperLabel"
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+
+[node name="Answers" type="VBoxContainer" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Choice" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content/Answers" instance=ExtResource("10_surveychoic")]
+layout_mode = 2
+visible = false
+
+[node name="Score" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content/Answers" instance=ExtResource("11_surveyscore")]
+layout_mode = 2
+visible = false
+
+[node name="Character" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content/Answers" instance=ExtResource("12_surveychara")]
+layout_mode = 2
+visible = false
+
+[node name="Spot" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content/Answers" instance=ExtResource("13_surveyspot")]
+layout_mode = 2
+visible = false
+
+[node name="Text" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content/Answers" instance=ExtResource("14_surveytext")]
+layout_mode = 2
+visible = false
+
+[node name="Buttons" type="HBoxContainer" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+
+[node name="SkipButton" type="Button" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 150)
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 46
+text = "넘어가기"
+
+[node name="NextButton" type="Button" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 150)
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"HotButton"
+theme_override_font_sizes/font_size = 46
+text = "다음"
+
+[connection signal="pressed" from="SafeArea/Room/Space/Page/Window/Box/TitleStrip/Line/CloseButton" to="." method="_on_close_button_pressed"]
+[connection signal="changed" from="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content/Answers/Choice" to="." method="_on_answer_changed"]
+[connection signal="changed" from="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content/Answers/Score" to="." method="_on_answer_changed"]
+[connection signal="changed" from="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content/Answers/Character" to="." method="_on_answer_changed"]
+[connection signal="changed" from="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content/Answers/Spot" to="." method="_on_answer_changed"]
+[connection signal="changed" from="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content/Answers/Text" to="." method="_on_answer_changed"]
+[connection signal="pressed" from="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Buttons/SkipButton" to="." method="_on_skip_button_pressed"]
+[connection signal="pressed" from="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Buttons/NextButton" to="." method="_on_next_button_pressed"]

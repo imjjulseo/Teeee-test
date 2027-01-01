@@ -4,6 +4,7 @@ extends Node
 ## (테스터 · 빌드 · 시각 · 접속 · 판 번호 · 레벨 …)을 붙여 RecordQueue에 쌓고, RecordSender가 모아서 시트로 보낸다.
 ## - 씬이 바뀌어도 남아야 해서 오토로드(records.tscn)로 둔다. 쓰는 쪽은 오토로드 이름이 아니라 이 클래스의 정적 함수만 부른다.
 ## - 받는 주소가 없으면(개발 · 웹 배포 · 테스트) 꺼져 있다: 정적 함수는 아무 일도 하지 않고 파일도 만들지 않는다.
+## - 그 사람의 일지(PlayDiary)와 팀이 시트에 적은 것(SheetNotes)도 여기서 연다: 설문(scripts/survey/)이 읽는다.
 ## - 화면 이동과 접속(켬 · 뒤로 · 돌아옴)은 여기서 직접 적는다. 판은 RunRecorder, 튜토리얼은 TutorialRecorder, 재화는 WalletLedger.
 
 ## 시트의 탭.
@@ -15,11 +16,14 @@ const EVENTS: String = "사건"
 ## 프로젝트 설정 이름 (빌드할 때 넣는다): 받는 주소, 테스트 묶음(테스터 / 팀원 / 개발).
 const URL_SETTING: String = "records/url"
 const GROUP_SETTING: String = "records/group"
+const TESTER_GROUP: String = "테스터"
 const DEFAULT_FOLDER: String = "user://records"
 
 ## 비어 있지 않으면 프로젝트 설정 대신 쓴다 (테스트·스모크용, 러너가 되돌리지 않은 값을 실패로 센다).
 static var url_override: String = ""
 static var folder_override: String = ""
+static var today_override: String = ""
+static var group_override: String = ""
 static var _current: Records
 
 
@@ -39,6 +43,9 @@ class Stay:
 
 var identity: RecordIdentity
 var queue: RecordQueue
+var diary: PlayDiary
+var survey_log: SurveyLog
+var notes: SheetNotes
 var _level: int = 1
 ## 지금 씬 · 화면 이름 · 연 시각(초), 그 안의 자리, 이름 붙인 때.
 var _scene: Node
@@ -58,6 +65,7 @@ var _refusals: int = 0
 
 @onready var _sender: RecordSender = %Sender
 @onready var _timer: Timer = %SendTimer
+@onready var _reader: SheetReader = %Reader
 
 
 ## 받는 주소가 있을 때만 켠다.
@@ -68,8 +76,12 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 	identity = RecordIdentity.new(folder)
 	queue = RecordQueue.new(folder, config.queue_max_rows)
+	diary = PlayDiary.new(folder)
+	survey_log = SurveyLog.new(folder)
+	notes = SheetNotes.new(folder)
 	_batch_limit = config.batch_rows
 	_sender.setup(config.request_timeout)
+	_reader.setup(config.request_timeout)
 	_level = ProgressStore.new().level
 	_counted_until = Records.now()
 	_current = self
@@ -133,9 +145,40 @@ static func since(name: String) -> float:
 	return Records.now() - _current._marks[name] if _current != null and _current._marks.has(name) else -1.0
 
 
+## 지금 화면의 이름.
+static func screen() -> String:
+	if _current == null:
+		return ""
+	_current._sync_screen()
+	return _current._screen
+
+
 ## 지금까지 센 수 (꺼져 있으면 null).
 static func me() -> RecordIdentity:
 	return _current.identity if _current != null else null
+
+
+## 그 사람의 일지, 설문을 어디까지 물었는지, 팀이 시트에 적은 것 (모두 꺼져 있으면 null).
+static func my_diary() -> PlayDiary:
+	return _current.diary if _current != null else null
+
+
+static func my_surveys() -> SurveyLog:
+	return _current.survey_log if _current != null else null
+
+
+static func sheet_notes() -> SheetNotes:
+	return _current.notes if _current != null else null
+
+
+## 오늘 ("YYYY-MM-DD").
+static func today() -> String:
+	return today_override if not today_override.is_empty() else Time.get_date_string_from_system()
+
+
+## 테스트 묶음 (테스터 / 팀원 / 개발).
+static func group() -> String:
+	return group_override if not group_override.is_empty() else str(ProjectSettings.get_setting(GROUP_SETTING, "개발"))
 
 
 ## 판을 하는 동안은 보내지 않는다: 보내기를 시작하는 프레임이 끊겨 보일 수 있다. 쌓기는 그대로 한다.
@@ -205,7 +248,7 @@ func _common() -> Dictionary:
 	return {
 		"테스터": identity.tester,
 		"줄": identity.next_row(),
-		"묶음": str(ProjectSettings.get_setting(GROUP_SETTING, "개발")),
+		"묶음": Records.group(),
 		"빌드": str(ProjectSettings.get_setting("application/config/version", "")),
 		"환경": OS.get_name(),
 		"기기": OS.get_model_name(),
@@ -252,6 +295,10 @@ func _narrow_down(count: int) -> void:
 		_refusals = 0
 
 
+func _on_reader_answered(answer: Variant) -> void:
+	notes.update(answer)
+
+
 func _rest(seconds: float) -> void:
 	if is_inside_tree():
 		_timer.start(seconds)
@@ -279,7 +326,9 @@ func _notification(what: int) -> void:
 
 
 func _begin_session() -> void:
-	identity.begin_session(Time.get_date_string_from_system())
+	identity.begin_session(Records.today())
+	diary.note_day(Records.today())
+	_reader.read(Records.destination())
 	var options: OptionsStore = OptionsStore.new()
 	var progress: ProgressStore = ProgressStore.new()
 	Records.event("접속", "", -1.0, identity.sessions, {

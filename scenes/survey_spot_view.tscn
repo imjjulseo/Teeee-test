@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/survey/survey_spot_view.gd" id="1_surveyspot"]
+[ext_resource type="PackedScene" path="res://scenes/survey_spot.tscn" id="2_surveyspot"]
+[ext_resource type="PackedScene" path="res://scenes/survey_choice.tscn" id="3_surveychoic"]
+
+[node name="SurveySpotView" type="VBoxContainer"]
+mouse_filter = 2
+theme_override_constants/separation = 16
+script = ExtResource("1_surveyspot")
+spot_scene = ExtResource("2_surveyspot")
+choice_scene = ExtResource("3_surveychoic")
+
+[node name="SpotPicture" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SpotOptions" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14

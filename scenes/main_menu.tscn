@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://scripts/fit_label.gd" id="19_fitlabel"]
 [ext_resource type="Texture2D" path="res://assets/ui/best_line.png" id="n_best_line"]
 [ext_resource type="PackedScene" path="res://scenes/character_block.tscn" id="n_character_block"]
+[ext_resource type="PackedScene" path="res://scenes/survey_host.tscn" id="n_survey_host"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -211,7 +212,7 @@ layout_mode = 2
 theme_type_variation = &"HeadingLabel"
 theme_override_fonts/font = ExtResource("10_numberfont")
 theme_override_font_sizes/font_size = 150
-text = "Slide Dish"
+text = "Appetiles"
 horizontal_alignment = 1
 
 [node name="LogoImage" type="TextureRect" parent="SafeArea/Content/Layout/Page/Column/Center/LogoBox" node_paths=PackedStringArray("fallback")]
@@ -358,6 +359,10 @@ top_bar = NodePath("../TopBar")
 [node name="GuideSpotlight" parent="." instance=ExtResource("18_spotlight")]
 unique_name_in_owner = true
 
+[node name="SurveyHost" parent="." instance=ExtResource("n_survey_host")]
+unique_name_in_owner = true
+layout_mode = 1
+
 [node name="GameNavigator" type="Node" parent="."]
 script = ExtResource("16_scenenavig")
 target_scene = "res://scenes/main.tscn"
@@ -373,3 +378,4 @@ script = ExtResource("17_audiooptio")
 [connection signal="start_swiped" from="SafeArea/Content/Layout/BottomNav" to="." method="_on_start_swiped"]
 [connection signal="start_game_requested" from="." to="GameNavigator" method="go"]
 [connection signal="shop_requested" from="." to="ShopNavigator" method="go"]
+[connection signal="settled" from="." to="SurveyHost" method="open_due"]

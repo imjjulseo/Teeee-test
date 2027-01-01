@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/survey/survey_character_choice.gd" id="1_surveychara"]
+[ext_resource type="Script" path="res://scripts/portrait_rect.gd" id="2_portraitrec"]
+[ext_resource type="Script" path="res://scripts/fit_label.gd" id="3_fitlabel"]
+
+[node name="SurveyCharacterChoice" type="Button"]
+custom_minimum_size = Vector2(0, 216)
+size_flags_horizontal = 3
+focus_mode = 0
+mouse_filter = 1
+theme_type_variation = &"ChoiceButton"
+toggle_mode = true
+script = ExtResource("1_surveychara")
+
+[node name="Face" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 22.0
+offset_top = 16.0
+offset_right = -22.0
+offset_bottom = 146.0
+grow_horizontal = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("2_portraitrec")
+
+[node name="CharacterName" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = -66.0
+offset_right = -14.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"InkHeadingLabel"
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+script = ExtResource("3_fitlabel")
+full_size = 30

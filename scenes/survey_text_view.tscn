@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/survey/survey_text_view.gd" id="1_surveytext"]
+
+[node name="SurveyTextView" type="VBoxContainer"]
+mouse_filter = 2
+theme_override_constants/separation = 16
+script = ExtResource("1_surveytext")
+
+[node name="AnswerText" type="TextEdit" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 420)
+mouse_filter = 1
+theme_override_font_sizes/font_size = 38
+placeholder_text = "여기에 써 주세요"
+wrap_mode = 1
+
+[connection signal="text_changed" from="AnswerText" to="." method="_on_answer_text_changed"]

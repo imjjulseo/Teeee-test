@@ -13,6 +13,9 @@ const FONT_COLOR_KEYS: Dictionary[String, StringName] = {
 	"normal": &"font_color", "hover": &"font_hover_color", "pressed": &"font_pressed_color",
 	"hover_pressed": &"font_hover_pressed_color", "disabled": &"font_disabled_color", "focus": &"font_focus_color",
 }
+## 글을 쓰는 칸: 안내 글과 커서 색도 정한다.
+const WRITING_TYPES: Array[StringName] = [&"LineEdit", &"TextEdit"]
+const WRITING_HINT_TOKEN: StringName = &"text_paper_muted"
 
 
 ## theme을 비우고 다시 채운다 (저장된 테마의 uid를 지키려고 새로 만들지 않는다).
@@ -39,6 +42,9 @@ static func build_into(theme: Theme, spec: UiThemeSpec, tokens: DesignTokens) ->
 					theme.set_color(FONT_COLOR_KEYS[slot], style.name, tokens.color_of(style.font_token))
 		if style.font != null:
 			theme.set_font(&"font", style.name, style.font)
+		if WRITING_TYPES.has(style.base_type):
+			theme.set_color(&"font_placeholder_color", style.name, tokens.color_of(WRITING_HINT_TOKEN))
+			theme.set_color(&"caret_color", style.name, tokens.color_of(style.font_token if style.font_token != &"" else WRITING_HINT_TOKEN))
 
 
 ## 모양 하나: 이미지가 있으면 9분할 이미지 판넬, 없으면 template 복사 + 토큰 색.

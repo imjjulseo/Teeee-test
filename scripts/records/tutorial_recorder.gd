@@ -70,6 +70,8 @@ func _on_tutorial_finished() -> void:
 	var last: String = _step
 	_close_step("건너뜀" if skipped else "")
 	Records.event("튜토리얼 건너뜀" if skipped else "튜토리얼 끝", _tutorial_name(), Records.now() - _began_at, -1, {"마지막 단계": last})
+	if Records.is_on() and _tutorial_name() == RULES:
+		Records.my_diary().note_tutorial(Records.now() - _began_at, skipped)
 
 
 func _close_step(how: String) -> void:

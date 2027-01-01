@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/survey/survey_host.gd" id="1_surveyhost"]
+[ext_resource type="Resource" path="res://resources/survey.tres" id="2_survey"]
+[ext_resource type="Resource" path="res://resources/character_roster.tres" id="3_characterro"]
+[ext_resource type="Resource" path="res://resources/gacha.tres" id="4_gacha"]
+[ext_resource type="Resource" path="res://resources/puzzles.tres" id="5_puzzles"]
+[ext_resource type="PackedScene" path="res://scenes/survey_window.tscn" id="6_surveywindo"]
+
+[node name="SurveyHost" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+z_index = 2
+mouse_filter = 2
+script = ExtResource("1_surveyhost")
+book = ExtResource("2_survey")
+roster = ExtResource("3_characterro")
+gacha = ExtResource("4_gacha")
+puzzles = ExtResource("5_puzzles")
+
+[node name="Window" parent="." instance=ExtResource("6_surveywindo")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[connection signal="finished" from="Window" to="." method="_on_window_finished"]
+[connection signal="closed" from="Window" to="." method="_on_window_closed"]

@@ -142,8 +142,21 @@ func _write(end: String) -> void:
 	row.merge(_outside_columns())
 	row.merge(_replay_columns())
 	Records.add(Records.RUNS, row)
+	if _info.kind == RunInfo.Kind.REAL and end == FINISHED:
+		_note_in_diary(row)
 	Records.mark(RUN_END)
 	Records.send_now()
+
+
+## 설문이 나중에 보여 줄 수 있게 일지에도 적는다.
+func _note_in_diary(row: Dictionary) -> void:
+	var run: PlayDiary.Run = PlayDiary.Run.new()
+	run.day = Records.today()
+	run.character = _info.character.id if _info.character != null else ProgressStore.BASIC_ID
+	run.score = _info.session.score
+	run.seconds = _info.session.stats.play_time
+	run.reversed = int(row.get(MoveTrace.REVERSED, 0))
+	Records.my_diary().note_run(run)
 
 
 ## 세션 밖에서 본 것: 손가락 · 멈춤 · 부활 · 프레임.

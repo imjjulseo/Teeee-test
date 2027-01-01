@@ -11,10 +11,10 @@ func _preset() -> ConfigFile:
 func test_ios_preset_values() -> void:
 	var config: ConfigFile = _preset()
 	assert_eq([config.get_value("preset.1", "name"), config.get_value("preset.1", "platform")], ["iOS", "iOS"])
-	assert_eq(config.get_value("preset.1", "export_path"), "build/ios/swap_match.ipa")
+	assert_eq(config.get_value("preset.1", "export_path"), "build/ios/appetiles.ipa")
 	assert_true(String(config.get_value("preset.1", "exclude_filter")).contains("tests/*"), "tests are not shipped")
 	var options: String = "preset.1.options"
-	assert_eq(config.get_value(options, "application/bundle_identifier"), "com.swapmatch.game", "same id as Android")
+	assert_eq(config.get_value(options, "application/bundle_identifier"), "com.appetiles.game", "same id as Android")
 	assert_eq(config.get_value(options, "application/short_version"), "1.0")
 	assert_true(config.get_value(options, "architectures/arm64"))
 	assert_eq(config.get_value(options, "application/targeted_device_family"), 2, "iPhone and iPad")

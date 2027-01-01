@@ -7,8 +7,8 @@
 |---|---|---|
 | 빌드할 수 있는 PC | Windows · macOS · Linux | **macOS + Xcode만** (Apple 정책) |
 | 빌드 스크립트 | `tools/build_android.ps1` (Windows PowerShell) · `tools/build_android.sh` (리눅스, 1-5) | `tools/build_ios.sh` (Mac 터미널) |
-| 결과 | `build/android/swap_match.apk` | `build/ios/swap_match.xcodeproj` (+ 서명되면 `.ipa`) |
-| 앱 이름 / 식별자 | Slide Dish / `com.swapmatch.game` | Slide Dish / `com.swapmatch.game` |
+| 결과 | `build/android/appetiles.apk` | `build/ios/appetiles.xcodeproj` (+ 서명되면 `.ipa`) |
+| 앱 이름 / 식별자 | Appetiles / `com.appetiles.game` | Appetiles / `com.appetiles.game` |
 | 버전 | 1.0 (코드 1) | 1.0 (빌드 1) |
 | 아키텍처 | arm64-v8a | arm64 |
 | 서명 | 디버그 키 | Apple 개발 인증서 (Team ID 필요) |
@@ -64,7 +64,7 @@ APK를 만들고 연결된 폰에 설치한 뒤 바로 실행한다. 다시 빌�
 
 **C. APK 파일을 폰에 옮겨 설치 (케이블·adb 없이, 팀원에게 전달)**
 
-`tools/build_android.ps1`로 만든 `build/android/swap_match.apk`를 메신저·구글 드라이브 등으로 폰에 보내 연다.
+`tools/build_android.ps1`로 만든 `build/android/appetiles.apk`를 메신저·구글 드라이브 등으로 폰에 보내 연다.
 처음엔 "출처를 알 수 없는 앱 설치 허용"을 그 앱(파일 관리자·메신저)에 켜야 한다.
 
 **D. 에뮬레이터 (폰이 없을 때)**
@@ -76,7 +76,7 @@ x86_64 에뮬레이터를 쓰려면 프리셋에서 `architectures/x86_64`를 �
 ### 1-4. 로그·기록 꺼내기
 
 - 실시간 로그: `adb logcat -s godot` (또는 B 방법의 에디터 출력 창)
-- 플레이 기록: `adb shell run-as com.swapmatch.game cat files/playtest_log.csv > playtest_log.csv`
+- 플레이 기록: `adb shell run-as com.appetiles.game cat files/playtest_log.csv > playtest_log.csv`
   → `godot --headless --path . -s tools/playtest_summary.gd -- playtest_log.csv`
 
 ### 1-5. 클라우드 세션(리눅스)에서 만들기
@@ -120,8 +120,8 @@ bash tools/build_ios.sh --open                   # 다음부터 (Team ID는 프�
 
 Team ID는 에디터의 프로젝트 → 내보내기 → iOS → App Store Team ID에 직접 넣어도 된다 (`export_presets.cfg`에 저장).
 팀이 유료 계정 하나를 같이 쓰면 그 Team ID를 커밋해 두면 되고, 각자 무료 Apple ID를 쓰면 커밋하지 않는다.
-번들 ID `com.swapmatch.game`이 다른 계정에서 이미 쓰이고 있다고 나오면 프리셋의 Bundle Identifier를 바꾼다
-(예: `com.<이름>.swapmatch`).
+번들 ID `com.appetiles.game`이 다른 계정에서 이미 쓰이고 있다고 나오면 프리셋의 Bundle Identifier를 바꾼다
+(예: `com.<이름>.appetiles`).
 
 ### 2-3. 폰 준비
 
@@ -135,7 +135,7 @@ Team ID는 에디터의 프로젝트 → 내보내기 → iOS → App Store Team
 
 **A. Xcode에서 실행 (추천)**
 
-`--open`으로 열린 `build/ios/swap_match.xcodeproj`에서:
+`--open`으로 열린 `build/ios/appetiles.xcodeproj`에서:
 1. 왼쪽 프로젝트 → TARGETS → Signing & Capabilities → **Team**이 내 계정인지 확인 ("Automatically manage signing" 켜기).
 2. 위쪽 실행 대상에서 연결된 **내 iPhone**을 고른다.
 3. **▶ (⌘R)**. 빌드·설치·실행되고 Xcode 아래 콘솔에 로그가 보인다.
@@ -155,7 +155,7 @@ Godot 템플릿에 시뮬레이터 라이브러리가 없어 빌드가 실패하
 ### 2-5. 로그·기록 꺼내기
 
 - 실시간 로그: Xcode 콘솔 (A 방법) 또는 Mac의 콘솔 앱에서 기기 선택
-- 플레이 기록: Xcode → Window → Devices and Simulators → 내 iPhone → 설치된 앱의 Slide Dish → ⋯ → **Download Container**
+- 플레이 기록: Xcode → Window → Devices and Simulators → 내 iPhone → 설치된 앱의 Appetiles → ⋯ → **Download Container**
   → 받은 컨테이너의 `AppData/Documents/` 아래 `playtest_log.csv` → `tools/playtest_summary.gd`로 요약
 
 ---

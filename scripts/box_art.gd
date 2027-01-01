@@ -9,7 +9,7 @@ const FLAP_HEIGHT: float = 1300.0
 const INSIDE: Rect2 = Rect2(0, 0, 880, 1310)
 
 @export var assets: UiAssets
-## 이름표 안의 상표 자리 (게임 제목이 정해지면 box_brand 이미지만 바꾼다).
+## 이름표 안의 상표 자리 (게임 로고를 줄인 그림).
 @export var brand_rect: Rect2 = Rect2(66, 158, 318, 146)
 @export var slit_width: float = 6.0
 ## 빛이 다 커졌을 때의 지름 (px).

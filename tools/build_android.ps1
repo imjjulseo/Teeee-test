@@ -16,8 +16,8 @@ param(
 $DefaultGodot = "C:\Users\JP\Desktop\Godot\Godot_v4.7.2-stable_win64_console.exe"
 $TemplateVersion = "4.7.2.stable"
 $Preset = "Android"
-$Output = "build/android/swap_match.apk"
-$Package = "com.swapmatch.game"
+$Output = "build/android/appetiles.apk"
+$Package = "com.appetiles.game"
 
 if ($Godot -eq "") { $Godot = $env:GODOT_BIN }
 if ([string]::IsNullOrEmpty($Godot)) { $Godot = $DefaultGodot }

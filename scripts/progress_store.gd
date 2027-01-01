@@ -17,6 +17,7 @@ const KEY_AD_COUNT: String = "ad_count"
 const KEY_REWARD_CLAIMS: String = "reward_claims"
 const KEY_BOOSTS: String = "boosts"
 const KEY_BOOST_SINCE: String = "boost_since"
+const KEY_TEST_GIFT: String = "test_gift"
 ## 레벨 보상이 있는 첫 레벨 (Lv1은 보상이 없다).
 const FIRST_REWARD_LEVEL: int = 2
 const BASIC_ID: StringName = &"basic"
@@ -37,6 +38,8 @@ var ad_count: int = 0
 var reward_claims: Array[int] = []
 ## 경험치 2배 충전 (E44). 지금 값은 boost_charges로 읽는다 (시간이 지난 만큼 채운 뒤).
 var boost: ExpBoost = ExpBoost.new()
+## 테스트 시작 선물(다이아)을 받았는지. 진행 초기화로 지워지므로 그 뒤에 다시 받는다.
+var has_test_gift: bool = false
 ## 지갑 장부 (기록을 모으는 빌드에서만).
 var _ledger: WalletLedger
 
@@ -68,6 +71,7 @@ func _init(p_path: String = "") -> void:
 			if typeof(value) == TYPE_INT:
 				reward_claims.append(value)
 	boost = ExpBoost.new(_int(data, KEY_BOOSTS, 0), _int(data, KEY_BOOST_SINCE, 0))
+	has_test_gift = data.get_value(SECTION, KEY_TEST_GIFT, false) == true
 	if Records.is_on():
 		_ledger = WalletLedger.new(self)
 
@@ -163,6 +167,15 @@ func add_currency(add_coins: int, add_diamonds: int, reason: String = "", target
 	save(reason, target)
 
 
+## 테스트 시작 선물을 한 번만 준다. 받았으면 true.
+func take_test_gift(amount: int) -> bool:
+	if has_test_gift:
+		return false
+	has_test_gift = true
+	add_currency(0, amount, WalletLedger.TEST_GIFT)
+	return true
+
+
 func ticket_count(grade: int) -> int:
 	return tickets.get(grade, 0)
 
@@ -217,6 +230,7 @@ func save(reason: String = "", target: String = "") -> void:
 	data.set_value(SECTION, KEY_REWARD_CLAIMS, PackedInt32Array(reward_claims))
 	data.set_value(SECTION, KEY_BOOSTS, boost.count)
 	data.set_value(SECTION, KEY_BOOST_SINCE, boost.since)
+	data.set_value(SECTION, KEY_TEST_GIFT, has_test_gift)
 	data.save()
 	if _ledger != null:
 		_ledger.settle(self, reason, target)

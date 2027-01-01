@@ -130,6 +130,8 @@ func _on_exit_pressed() -> void:
 ## 테스트 기록 한 줄: 걸린 시간 · 둔 수, 최소 수와 힌트 · 되돌리기 · 처음부터.
 func _note(end: String, stars: int) -> void:
 	var puzzle_now: BlockPuzzle = runner.puzzle
+	if Records.is_on():
+		Records.my_diary().note_puzzle(puzzle_now.def.id)
 	Records.event("퍼즐", "%02d %s" % [menu.number_of(puzzle_now.def.id), puzzle_now.def.title], Records.now() - _started_at, puzzle_now.moves.size(), {
 		"끝": end, "별": stars, "최소": puzzle_now.min_moves, "힌트": puzzle_now.hint, "되돌리기": puzzle_now.undos, "처음부터": _resets,
 		"그전 별": _store.stars_of(puzzle_now.def.id)})

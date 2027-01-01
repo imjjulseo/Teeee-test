@@ -84,4 +84,5 @@ func _on_level_button_pressed() -> void:
 
 func _on_options_button_pressed() -> void:
 	OptionsMenu.return_scene = _host_scene()
+	ScreenSnap.take(get_viewport())  # 설정에서 의견을 보내면 이 화면이 함께 간다
 	(%OptionsNavigator as SceneNavigator).go()

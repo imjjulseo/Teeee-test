@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/survey/survey_score_row.gd" id="1_surveyscore"]
+
+[node name="SurveyScoreRow" type="VBoxContainer"]
+mouse_filter = 2
+theme_override_constants/separation = 12
+script = ExtResource("1_surveyscore")
+
+[node name="RowName" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkHeadingLabel"
+theme_override_font_sizes/font_size = 38
+
+[node name="Scores" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Score1" type="Button" parent="Scores"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 124)
+size_flags_horizontal = 3
+focus_mode = 0
+mouse_filter = 1
+theme_type_variation = &"ChoiceButton"
+theme_override_font_sizes/font_size = 50
+toggle_mode = true
+text = "1"
+
+[node name="Score2" type="Button" parent="Scores"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 124)
+size_flags_horizontal = 3
+focus_mode = 0
+mouse_filter = 1
+theme_type_variation = &"ChoiceButton"
+theme_override_font_sizes/font_size = 50
+toggle_mode = true
+text = "2"
+
+[node name="Score3" type="Button" parent="Scores"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 124)
+size_flags_horizontal = 3
+focus_mode = 0
+mouse_filter = 1
+theme_type_variation = &"ChoiceButton"
+theme_override_font_sizes/font_size = 50
+toggle_mode = true
+text = "3"
+
+[node name="Score4" type="Button" parent="Scores"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 124)
+size_flags_horizontal = 3
+focus_mode = 0
+mouse_filter = 1
+theme_type_variation = &"ChoiceButton"
+theme_override_font_sizes/font_size = 50
+toggle_mode = true
+text = "4"
+
+[node name="Score5" type="Button" parent="Scores"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 124)
+size_flags_horizontal = 3
+focus_mode = 0
+mouse_filter = 1
+theme_type_variation = &"ChoiceButton"
+theme_override_font_sizes/font_size = 50
+toggle_mode = true
+text = "5"
+
+[node name="Ends" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+
+[node name="Low" type="Label" parent="Ends"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkBodyLabel"
+theme_override_font_sizes/font_size = 34
+size_flags_horizontal = 3
+autowrap_mode = 3
+
+[node name="High" type="Label" parent="Ends"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkBodyLabel"
+theme_override_font_sizes/font_size = 34
+size_flags_horizontal = 3
+horizontal_alignment = 2
+autowrap_mode = 3

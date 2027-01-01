@@ -1,4 +1,4 @@
-# Slide Dish (전 이름 Flipover · Swap match) 시스템 기획서
+# Appetiles (전 이름 Slide Dish · Flipover · Swap match) 시스템 기획서
 
 핵심 규칙 · 판정 순서 · 예외처리 · 캐릭터 · 진행·재화 · UI/UX · 밸런스 · QA
 

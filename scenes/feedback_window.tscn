@@ -1,0 +1,260 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" path="res://resources/survey.tres" id="1_survey"]
+[ext_resource type="Script" path="res://scripts/feedback_window.gd" id="2_feedbackwin"]
+[ext_resource type="Script" path="res://scripts/safe_area.gd" id="3_safearea"]
+[ext_resource type="Script" path="res://scripts/keyboard_room.gd" id="4_keyboardroo"]
+[ext_resource type="Script" path="res://scripts/page_column.gd" id="5_pagecolumn"]
+[ext_resource type="Script" path="res://scripts/ui_image.gd" id="6_uiimage"]
+[ext_resource type="Resource" path="res://resources/ui_assets.tres" id="7_uiassets"]
+[ext_resource type="Script" path="res://scripts/fit_scroll.gd" id="8_fitscroll"]
+[ext_resource type="PackedScene" path="res://scenes/survey_choice.tscn" id="9_surveychoic"]
+
+[node name="FeedbackWindow" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+z_index = 2
+script = ExtResource("2_feedbackwin")
+book = ExtResource("1_survey")
+
+[node name="Dim" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"DimPanel"
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_safearea")
+
+[node name="Room" type="MarginContainer" parent="SafeArea"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("4_keyboardroo")
+
+[node name="Space" type="Control" parent="SafeArea/Room"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Page" type="MarginContainer" parent="SafeArea/Room/Space"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_pagecolumn")
+max_width = 998.0
+side_margin = 41.0
+
+[node name="Window" type="PanelContainer" parent="SafeArea/Room/Space/Page"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"SettingsWindowPanel"
+
+[node name="Box" type="VBoxContainer" parent="SafeArea/Room/Space/Page/Window"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="TitleStrip" type="PanelContainer" parent="SafeArea/Room/Space/Page/Window/Box"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 137)
+mouse_filter = 2
+theme_type_variation = &"PopupHeaderPanel"
+
+[node name="Line" type="HBoxContainer" parent="SafeArea/Room/Space/Page/Window/Box/TitleStrip"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="SafeArea/Room/Space/Page/Window/Box/TitleStrip/Line"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"StripTitleLabel"
+theme_override_font_sizes/font_size = 50
+text = "의견 보내기"
+size_flags_horizontal = 3
+size_flags_vertical = 4
+
+[node name="CloseButton" type="Button" parent="SafeArea/Room/Space/Page/Window/Box/TitleStrip/Line"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(116, 112)
+size_flags_vertical = 4
+focus_mode = 0
+
+[node name="CloseLabel" type="Label" parent="SafeArea/Room/Space/Page/Window/Box/TitleStrip/Line/CloseButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"InkHeadingLabel"
+theme_override_font_sizes/font_size = 69
+text = "×"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CloseIcon" type="TextureRect" parent="SafeArea/Room/Space/Page/Window/Box/TitleStrip/Line/CloseButton" node_paths=PackedStringArray("fallback")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 22.0
+offset_top = 16.0
+offset_right = -22.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("6_uiimage")
+assets = ExtResource("7_uiassets")
+slot = &"close_icon"
+fallback = NodePath("../CloseLabel")
+
+[node name="Side" type="MarginContainer" parent="SafeArea/Room/Space/Page/Window/Box"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_right = 14
+
+[node name="Rows" type="VBoxContainer" parent="SafeArea/Room/Space/Page/Window/Box/Side"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 22
+
+[node name="Card" type="PanelContainer" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"SettingsCardPanel"
+
+[node name="Body" type="VBoxContainer" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 22
+
+[node name="Scroll" type="ScrollContainer" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body" node_paths=PackedStringArray("bounds", "frame")]
+unique_name_in_owner = true
+layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+script = ExtResource("8_fitscroll")
+bounds = NodePath("../../../../../../../..")
+frame = NodePath("../../../../../..")
+
+[node name="Content" type="VBoxContainer" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+size_flags_horizontal = 3
+
+[node name="Form" type="VBoxContainer" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="Kinds" type="GridContainer" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content/Form"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
+columns = 2
+
+[node name="Kind1" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content/Form/Kinds" instance=ExtResource("9_surveychoic")]
+layout_mode = 2
+
+[node name="Kind2" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content/Form/Kinds" instance=ExtResource("9_surveychoic")]
+layout_mode = 2
+
+[node name="Kind3" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content/Form/Kinds" instance=ExtResource("9_surveychoic")]
+layout_mode = 2
+
+[node name="Kind4" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content/Form/Kinds" instance=ExtResource("9_surveychoic")]
+layout_mode = 2
+
+[node name="Prompt" type="Label" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content/Form"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkHeadingLabel"
+theme_override_font_sizes/font_size = 42
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="FeedbackText" type="TextEdit" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content/Form"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 360)
+mouse_filter = 1
+theme_override_font_sizes/font_size = 38
+placeholder_text = "여기에 써 주세요"
+wrap_mode = 1
+
+[node name="PictureToggle" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content/Form" instance=ExtResource("9_surveychoic")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "화면 그림도 보내기: 켬"
+
+[node name="SendButton" type="Button" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content/Form"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 150)
+focus_mode = 0
+mouse_filter = 1
+theme_type_variation = &"HotButton"
+theme_override_font_sizes/font_size = 46
+text = "보내기"
+
+[node name="Thanks" type="VBoxContainer" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 36
+visible = false
+
+[node name="ThanksLabel" type="Label" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content/Thanks"]
+layout_mode = 2
+theme_type_variation = &"InkHeadingLabel"
+theme_override_font_sizes/font_size = 48
+text = "고마워요! 잘 읽어 볼게요"
+horizontal_alignment = 1
+vertical_alignment = 1
+custom_minimum_size = Vector2(0, 220)
+
+[node name="DoneButton" type="Button" parent="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content/Thanks"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 150)
+focus_mode = 0
+mouse_filter = 1
+theme_override_font_sizes/font_size = 46
+text = "닫기"
+
+[connection signal="pressed" from="SafeArea/Room/Space/Page/Window/Box/TitleStrip/Line/CloseButton" to="." method="_on_close_button_pressed"]
+[connection signal="text_changed" from="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content/Form/FeedbackText" to="." method="_on_feedback_text_changed"]
+[connection signal="toggled" from="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content/Form/PictureToggle" to="." method="_on_picture_toggled"]
+[connection signal="pressed" from="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content/Form/SendButton" to="." method="_on_send_button_pressed"]
+[connection signal="pressed" from="SafeArea/Room/Space/Page/Window/Box/Side/Rows/Card/Body/Scroll/Content/Thanks/DoneButton" to="." method="_on_close_button_pressed"]

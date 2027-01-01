@@ -100,7 +100,7 @@
 
 | 그림 | 파일 | 크기 |
 |---|---|---|
-| 로고 (제목 미정) | `assets/ui/logo.png` | 900×390 |
+| 로고 (Appetiles, 1/1 확정. 지금은 임시 그림) | `assets/ui/logo.png` | 900×390 |
 | 앱 아이콘 | `assets/ui/app_icon.png` · `app_icon_192.png` · `app_icon_fg_432.png` · `app_icon_bg_432.png` | 512 · 192 · 432 |
 | 코인 묶음 3장 · 다이아 묶음 4장 | `assets/ui/packs/coin_1~3.png` · `gem_1~4.png` (원본 `docs/character_drafts/charge/*.svg`) | 240×180 |
 | 택배 송장의 제목 자리 | `assets/ui/box/brand.png` | 318×146 |

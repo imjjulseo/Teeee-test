@@ -11,11 +11,11 @@ func _preset() -> ConfigFile:
 func test_android_preset_values() -> void:
 	var config: ConfigFile = _preset()
 	assert_eq([config.get_value("preset.0", "name"), config.get_value("preset.0", "platform")], ["Android", "Android"])
-	assert_eq(config.get_value("preset.0", "export_path"), "build/android/swap_match.apk")
+	assert_eq(config.get_value("preset.0", "export_path"), "build/android/appetiles.apk")
 	assert_true(String(config.get_value("preset.0", "exclude_filter")).contains("tests/*"), "tests are not shipped")
 	var options: String = "preset.0.options"
-	assert_eq(config.get_value(options, "package/unique_name"), "com.swapmatch.game")
-	assert_eq(config.get_value(options, "package/name"), "Slide Dish")
+	assert_eq(config.get_value(options, "package/unique_name"), "com.appetiles.game")
+	assert_eq(config.get_value(options, "package/name"), "Appetiles")
 	assert_eq([config.get_value(options, "architectures/arm64-v8a"), config.get_value(options, "architectures/armeabi-v7a")], [true, false])
 	assert_true(config.get_value(options, "permissions/internet"), "test builds send their play records (E73)")
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds a test APK (release template, signed with a test key) from the "Android" export preset. Linux (cloud session) or macOS.
 # Usage (from the project root):
-#   KEYSTORE=/path/slidedish-test.keystore bash tools/build_android.sh [output.apk]
+#   KEYSTORE=/path/appetiles-test.keystore bash tools/build_android.sh [output.apk]
 # Needs: JDK 17+, apksigner + adb + zipalign (Ubuntu: apt-get install apksigner adb zipalign) and the Android export templates of the same Godot version.
 # KEYSTORE: always use the same file. An APK signed with another key does not install over the old one, and removing the app deletes the save.
 #   alias androiddebugkey, password android (KEYSTORE_USER / KEYSTORE_PASS to change). docs/mobile_build.md 1-5.
@@ -13,7 +13,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GODOT="${GODOT_BIN:?set GODOT_BIN to the Godot binary}"
 KEYSTORE="${KEYSTORE:?set KEYSTORE to the test keystore}"
-OUTPUT="$(realpath -m "${1:-$ROOT/build/android/slide_dish.apk}")"
+OUTPUT="$(realpath -m "${1:-$ROOT/build/android/appetiles.apk}")"
 JAVA_HOME="${JAVA_HOME:-$(dirname "$(dirname "$(readlink -f "$(command -v javac || command -v java)")")")}"
 for tool in apksigner adb zipalign; do
   command -v "$tool" >/dev/null || { echo "missing: $tool"; exit 1; }

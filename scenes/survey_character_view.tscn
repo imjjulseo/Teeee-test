@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/survey/survey_character_view.gd" id="1_surveychara"]
+[ext_resource type="PackedScene" path="res://scenes/survey_character_choice.tscn" id="2_surveychara"]
+[ext_resource type="PackedScene" path="res://scenes/survey_choice.tscn" id="3_surveychoic"]
+
+[node name="SurveyCharacterView" type="VBoxContainer"]
+mouse_filter = 2
+theme_override_constants/separation = 16
+script = ExtResource("1_surveychara")
+face_scene = ExtResource("2_surveychara")
+choice_scene = ExtResource("3_surveychoic")
+
+[node name="Faces" type="GridContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 14
+columns = 4
+
+[node name="Options" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14

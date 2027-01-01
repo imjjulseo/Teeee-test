@@ -1,4 +1,4 @@
-# Slide Dish (전 이름 Flipover · Swap match)
+# Appetiles (전 이름 Slide Dish · Flipover · Swap match)
 
 N×N 그리드 위에서 플레이어 블록을 한 칸씩 움직여 색 블록과 자리를 바꾸고, 플레이어 상·하·좌·우 4칸을 같은 색으로 맞춰 깨서 시간을 얻고, 족보를 완성해 점수를 모으는 1인 시간제 스코어어택 퍼즐. 캐릭터(주방 도구와 요리)마다 능력이 플레이를 바꾸고, 계정 레벨·뽑기·업적으로 캐릭터를 모은다.
 
@@ -159,7 +159,7 @@ Godot 실행 파일은 PATH에 없다. 스크립트는 `-Godot <경로>` 인자 
   - 설정값을 메모리에서 바꿀 때는 기반의 `config` 멤버를 쓴다 (참조를 쥐고 있어야 게임 씬이 같은 인스턴스를 쓴다). 스크린샷은 `user://smoke_shots/`.
 - **프로젝트 로드**: `godot --headless --path . --quit` 가 오류 없이 끝나야 한다.
 - `class_name`을 추가하거나 바꿨다면 `godot --headless --path . --import`로 전역 클래스 캐시를 갱신한다 (run_tests.ps1은 자동).
-- **모바일** (7c): 프리셋 `export_presets.cfg`의 `Android`(`com.swapmatch.game`, arm64, 디버그 서명)와 `iOS`(같은 번들 ID, arm64, iPhone·iPad, Team ID는 각자 설정), 둘 다 `tests/`·`tools/`·`docs/` 제외. Android 빌드: `powershell -ExecutionPolicy Bypass -File tools/build_android.ps1`(`-CheckOnly` 설치 점검, `-Install` adb 설치·실행), 리눅스·클라우드는 `GODOT_BIN=… KEYSTORE=… bash tools/build_android.sh`(테스트용 릴리스 APK, 서명 파일은 늘 같은 것). iOS 빌드는 Mac에서만: `bash tools/build_ios.sh`(`--check`, `--team <ID>`, `--open` Xcode). 설치·실행 방법·기기 확인 목록은 `docs/mobile_build.md`. 안드로이드에 필요한 프로젝트 설정(세로·뒤로 가기는 일시정지·ETC2/ASTC)은 `test_android_export.gd`가 지킨다. 서명 비밀번호는 `export_credentials.cfg`(git 제외)에만.
+- **모바일** (7c): 프리셋 `export_presets.cfg`의 `Android`(`com.appetiles.game`, arm64, 디버그 서명)와 `iOS`(같은 번들 ID, arm64, iPhone·iPad, Team ID는 각자 설정), 둘 다 `tests/`·`tools/`·`docs/` 제외. Android 빌드: `powershell -ExecutionPolicy Bypass -File tools/build_android.ps1`(`-CheckOnly` 설치 점검, `-Install` adb 설치·실행), 리눅스·클라우드는 `GODOT_BIN=… KEYSTORE=… bash tools/build_android.sh`(테스트용 릴리스 APK, 서명 파일은 늘 같은 것). iOS 빌드는 Mac에서만: `bash tools/build_ios.sh`(`--check`, `--team <ID>`, `--open` Xcode). 설치·실행 방법·기기 확인 목록은 `docs/mobile_build.md`. 안드로이드에 필요한 프로젝트 설정(세로·뒤로 가기는 일시정지·ETC2/ASTC)은 `test_android_export.gd`가 지킨다. 서명 비밀번호는 `export_credentials.cfg`(git 제외)에만.
 - CI: `.github/workflows/tests.yml` (Linux 헤드리스 단위 테스트).
 - **웹 빌드·배포**: 프리셋 `Web`(단일 스레드 `variant/thread_support=false` — GitHub Pages는 COOP/COEP 헤더를 못 붙인다, `tests/`·`tools/`·`docs/` 제외, `build/web/index.html`). `main`에 push하면 `.github/workflows/pages.yml`이 Godot·웹 템플릿을 받아 내보내고 GitHub Pages에 올린다 (저장소 Settings → Pages → Source = GitHub Actions 한 번). 로컬: `godot --headless --path . --export-release "Web" build/web/index.html` 뒤 `build/web`을 HTTP로 띄워 연다(파일 직접 열기는 안 됨). 웹에는 시스템 폰트 폴백이 없어 UI 폰트(`assets/fonts/Pretendard-SemiBold.otf`)에 없는 글자는 네모로 보인다 — 문구에 폰트에 없는 그림 문자를 쓰지 않는다 (`docs/copy_guide.md`).
 - **스모크를 Linux에서**: `GODOT_BIN=<경로> tools/run_smoke.sh [필터]` (run_smoke.ps1과 같은 목록을 Xvfb + `--rendering-driver opengl3`로).

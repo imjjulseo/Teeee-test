@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/survey/survey_choice_view.gd" id="1_surveychoic"]
+[ext_resource type="PackedScene" path="res://scenes/survey_choice.tscn" id="2_surveychoic"]
+
+[node name="SurveyChoiceView" type="VBoxContainer"]
+mouse_filter = 2
+theme_override_constants/separation = 16
+script = ExtResource("1_surveychoic")
+choice_scene = ExtResource("2_surveychoic")
+
+[node name="Pictures" type="GridContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
+
+[node name="Rows" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="OtherLine" type="LineEdit" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+visible = false
+custom_minimum_size = Vector2(0, 104)
+mouse_filter = 1
+theme_override_font_sizes/font_size = 38
+placeholder_text = "직접 써 주세요"
+max_length = 200
+
+[connection signal="text_changed" from="OtherLine" to="." method="_on_other_line_text_changed"]

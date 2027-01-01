@@ -2,6 +2,9 @@ class_name MoveTrace
 extends RunTrace
 ## 이동 지표: 되돌림 · 이어 움직임 · 멈춰 생각함 · 밟은 칸.
 
+## 일지(PlayDiary)도 읽는 칸.
+const REVERSED: String = "바로 되돌린 이동"
+
 var _last_dir: Vector2i = Vector2i.ZERO
 var _last_at: float = -1.0
 var _reversed: int = 0
@@ -77,7 +80,7 @@ func _on_matched(_center: Vector2i, _color: int, _cells: Array[Vector2i]) -> voi
 func fill(row: Dictionary) -> void:
 	row["이동"] = session.stats.moves
 	row["막힌 이동"] = session.stats.blocked_moves
-	row["바로 되돌린 이동"] = _reversed
+	row[REVERSED] = _reversed
 	row["되돌리지 않고 이어"] = _forward_best
 	row["쉬지 않고 이어"] = _rush_best
 	row["한 방향으로 이어"] = _straight_best
