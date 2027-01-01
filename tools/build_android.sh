@@ -14,6 +14,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GODOT="${GODOT_BIN:?set GODOT_BIN to the Godot binary}"
 KEYSTORE="${KEYSTORE:?set KEYSTORE to the test keystore}"
 OUTPUT="$(realpath -m "${1:-$ROOT/build/android/appetiles.apk}")"
+# The signing tool cannot read a path with Korean letters in it: the export fails at the last step.
+LC_ALL=C grep -q '[^ -~]' <<< "$OUTPUT" && { echo "use an English path and file name for the APK: $OUTPUT"; exit 1; }
 JAVA_HOME="${JAVA_HOME:-$(dirname "$(dirname "$(readlink -f "$(command -v javac || command -v java)")")")}"
 for tool in apksigner adb zipalign; do
   command -v "$tool" >/dev/null || { echo "missing: $tool"; exit 1; }
