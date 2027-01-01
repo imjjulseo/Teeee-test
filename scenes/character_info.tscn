@@ -8,7 +8,7 @@
 [ext_resource type="FontVariation" path="res://resources/name_font.tres" id="6_namefont"]
 [ext_resource type="PackedScene" path="res://scenes/character_block.tscn" id="7_characterb"]
 [ext_resource type="PackedScene" path="res://scenes/recipe_view.tscn" id="8_recipeview"]
-[ext_resource type="PackedScene" path="res://scenes/skill_preview.tscn" id="9_skillpreview"]
+[ext_resource type="PackedScene" path="res://scenes/character_show.tscn" id="9_charactershow"]
 [ext_resource type="Resource" path="res://resources/ui_assets.tres" id="n_ui_assets"]
 
 [node name="CharacterInfo" type="VBoxContainer"]
@@ -119,7 +119,7 @@ grow_horizontal = 2
 grow_vertical = 2
 anchor_top = 0.25
 
-[node name="PreviewHint" type="Label" parent="Stage"]
+[node name="ShowHint" type="Label" parent="Stage"]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
@@ -134,13 +134,13 @@ grow_vertical = 2
 mouse_filter = 2
 theme_type_variation = &"MutedLabel"
 theme_override_font_sizes/font_size = 32
-text = "눌러서 능력 보기"
+text = "캐릭터를 눌러 보세요"
 horizontal_alignment = 1
 vertical_alignment = 1
 anchor_top = 1.0
 anchor_bottom = 1.0
 
-[node name="PreviewButton" type="Button" parent="Stage"]
+[node name="ShowButton" type="Button" parent="Stage"]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
@@ -157,9 +157,10 @@ focus_mode = 0
 mouse_filter = 1
 theme_type_variation = &"ClearButton"
 
-[node name="SkillPreview" parent="Stage" instance=ExtResource("9_skillpreview")]
+[node name="CharacterShow" parent="Stage" node_paths=PackedStringArray("still") instance=ExtResource("9_charactershow")]
 unique_name_in_owner = true
 layout_mode = 1
+still = NodePath("../InfoBlock")
 
 [node name="Card" type="PanelContainer" parent="."]
 layout_mode = 2
@@ -298,9 +299,9 @@ theme_override_font_sizes/font_size = 50
 text = "◆ 80"
 focus_mode = 0
 
-[connection signal="pressed" from="Stage/PreviewButton" to="." method="_on_preview_button_pressed"]
-[connection signal="started" from="Stage/SkillPreview" to="." method="_on_preview_changed"]
-[connection signal="finished" from="Stage/SkillPreview" to="." method="_on_preview_changed"]
+[connection signal="pressed" from="Stage/ShowButton" to="." method="_on_show_button_pressed"]
+[connection signal="appeared" from="Stage/CharacterShow" to="." method="_on_show_changed"]
+[connection signal="vanished" from="Stage/CharacterShow" to="." method="_on_show_changed"]
 [connection signal="pressed" from="Actions/EquipButton" to="." method="_on_equip_button_pressed"]
 [connection signal="pressed" from="Actions/PurchaseButton" to="." method="_on_purchase_button_pressed"]
 [connection signal="pressed" from="Actions/LessonButton" to="." method="_on_lesson_button_pressed"]

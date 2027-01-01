@@ -5,6 +5,8 @@ extends Control
 
 signal tapped
 signal swiped_up
+## 위로 밀어야 하는 곳에서 덜 밀고 놓았다 (lifted = 조금이라도 끌었는지, false면 누르기만 했다).
+signal fell_back(lifted: bool)
 
 ## 손을 뗄 때 이만큼 위로 끌려 있으면 게임 시작 (px, 1080 기준).
 @export var swipe_distance: float = 120.0
@@ -48,6 +50,8 @@ func _on_button(down: bool, pos: Vector2) -> void:
 	_lift_block(0.0)
 	if not _moved and tap_enabled:
 		tapped.emit()
+	elif swipe_enabled:
+		fell_back.emit(_lift > 0.0)
 
 
 func _on_drag(pos: Vector2) -> void:

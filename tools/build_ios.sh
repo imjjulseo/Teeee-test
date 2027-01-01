@@ -10,7 +10,7 @@ set -euo pipefail
 
 TEMPLATE_VERSION="4.7.2.stable"
 PRESET="iOS"
-OUTPUT="build/ios/swap_match.ipa"
+OUTPUT="build/ios/appetiles.ipa"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GODOT="${GODOT_BIN:-/Applications/Godot.app/Contents/MacOS/Godot}"
 TEAM=""
@@ -56,7 +56,7 @@ mkdir -p "$ROOT/build/ios"
 echo
 echo "Exporting '$PRESET' (debug) -> $OUTPUT"
 "$GODOT" --headless --path "$ROOT" --export-debug "$PRESET" "$OUTPUT"
-PROJECT="$ROOT/build/ios/swap_match.xcodeproj"
+PROJECT="$ROOT/build/ios/appetiles.xcodeproj"
 if [[ ! -d "$PROJECT" ]]; then echo "Export failed (no Xcode project at $PROJECT)"; exit 1; fi
 echo "Xcode project: $PROJECT"
 [[ -f "$ROOT/$OUTPUT" ]] && echo "Signed app: $ROOT/$OUTPUT"

@@ -439,3 +439,4 @@ target_scene = "res://scenes/puzzle_menu.tscn"
 [connection signal="pressed" from="Dock/CharactersButton" to="." method="_on_characters_button_pressed"]
 [connection signal="tapped" from="Dock/BlockGesture" to="." method="_on_block_tapped"]
 [connection signal="swiped_up" from="Dock/BlockGesture" to="." method="_on_block_swiped_up"]
+[connection signal="fell_back" from="Dock/BlockGesture" to="." method="_on_block_fell_back"]

@@ -32,6 +32,9 @@
 [ext_resource type="PackedScene" path="res://scenes/rewarded_ad.tscn" id="40_ad"]
 [ext_resource type="Script" path="res://scripts/ui_image.gd" id="n_ui_image"]
 [ext_resource type="Resource" path="res://resources/ui_assets.tres" id="n_ui_assets"]
+[ext_resource type="Script" path="res://scripts/records/run_recorder.gd" id="50_run_recorder"]
+[ext_resource type="Script" path="res://scripts/records/result_recorder.gd" id="51_result_recorder"]
+[ext_resource type="Script" path="res://scripts/records/tutorial_recorder.gd" id="52_tutorial_recorder"]
 
 [node name="Main" type="Node2D" unique_id=1779116694]
 
@@ -191,6 +194,55 @@ target_scene = "res://scenes/main.tscn"
 [node name="AudioOptionsLoader" type="Node" parent="." unique_id=1846192573]
 script = ExtResource("16_audio_options")
 
+[node name="RunRecorder" type="Node" parent="."]
+script = ExtResource("50_run_recorder")
+
+[node name="ResultRecorder" type="Node" parent="."]
+script = ExtResource("51_result_recorder")
+roster = ExtResource("10_roster")
+
+[node name="TutorialRecorder" type="Node" parent="." node_paths=PackedStringArray("director")]
+script = ExtResource("52_tutorial_recorder")
+director = NodePath("../Tutorial")
+step_names = Dictionary[String, String]({
+"BoardStep": "판 준비",
+"CharacterLessonStep": "활용 연습",
+"CharacterPrepStep": "볼 곳 준비",
+"CharacterSettleStep": "효과가 끝날 때까지",
+"CharacterTriggerStep": "발동해 보기",
+"CoinPuzzleStep": "코인 퍼즐",
+"MatchStep": "매치",
+"MoveStep": "움직이기",
+"PuzzleLevelStep": "블록 모으기",
+"SayStep": "설명",
+"TimeStep": "시간",
+"WaitStep": "씨앗 기다리기"
+})
+
+[connection signal="finished" from="Tutorial" to="TutorialRecorder" method="_on_tutorial_finished"]
+[connection signal="lesson_finished" from="Tutorial" to="TutorialRecorder" method="_on_tutorial_finished"]
+[connection signal="step_started" from="Tutorial" to="TutorialRecorder" method="_on_step_started"]
+[connection signal="stuck_guided" from="Tutorial" to="TutorialRecorder" method="_on_stuck_guided"]
+[connection signal="offer_answered" from="Tutorial" to="TutorialRecorder" method="_on_offer_answered"]
+[connection signal="run_started" from="GameController/FlowChannel" to="TutorialRecorder" method="_on_run_started"]
+[connection signal="state_changed" from="GameController/FlowChannel" to="TutorialRecorder" method="_on_state_changed"]
+[connection signal="back_to_characters" from="GameController/FlowChannel" to="TutorialRecorder" method="_on_trial_left"]
+[connection signal="back_to_shop" from="GameController/FlowChannel" to="TutorialRecorder" method="_on_trial_left"]
+[connection signal="move_started" from="GameController/BoardChannel" to="TutorialRecorder" method="_on_move_started"]
+[connection signal="run_started" from="GameController/FlowChannel" to="RunRecorder" method="_on_run_started"]
+[connection signal="state_changed" from="GameController/FlowChannel" to="RunRecorder" method="_on_state_changed"]
+[connection signal="revive_offered" from="GameController/FlowChannel" to="RunRecorder" method="_on_revive_offered"]
+[connection signal="revive_accepted" from="RevivePanel" to="RunRecorder" method="_on_revive_accepted"]
+[connection signal="ad_revive_requested" from="RevivePanel" to="RunRecorder" method="_on_ad_revive_requested"]
+[connection signal="revive_declined" from="RevivePanel" to="RunRecorder" method="_on_revive_declined"]
+[connection signal="swiped" from="InputRouter" to="RunRecorder" method="_on_swiped"]
+[connection signal="swipe_fell_short" from="InputRouter" to="RunRecorder" method="_on_swipe_fell_short"]
+[connection signal="cell_tapped" from="BoardView" to="RunRecorder" method="_on_cell_tapped"]
+[connection signal="state_changed" from="GameController/FlowChannel" to="ResultRecorder" method="_on_state_changed"]
+[connection signal="rewards_ready" from="GameController/FlowChannel" to="ResultRecorder" method="_on_rewards_ready"]
+[connection signal="exp_boost_applied" from="GameController/FlowChannel" to="ResultRecorder" method="_on_exp_boost_applied"]
+[connection signal="retry_requested" from="ResultPanel" to="ResultRecorder" method="_on_retry_requested"]
+[connection signal="main_menu_requested" from="ResultPanel" to="ResultRecorder" method="_on_main_menu_requested"]
 [connection signal="move_requested" from="InputRouter" to="GameController" method="_on_move_requested"]
 [connection signal="swiped" from="InputRouter" to="Hud" method="_on_swiped"]
 [connection signal="hold_started" from="InputRouter" to="GameController" method="_on_hold_started"]

@@ -67,6 +67,7 @@ func _host_scene() -> String:
 
 
 func _on_wallet_pressed() -> void:
+	Records.event("지갑 누름")
 	if _host_scene() == SHOP_SCENE:
 		charge_requested.emit()
 	elif TutorialFlow.current(_save_path).allows(MenuUnlocks.Entry.SHOP):
@@ -83,4 +84,5 @@ func _on_level_button_pressed() -> void:
 
 func _on_options_button_pressed() -> void:
 	OptionsMenu.return_scene = _host_scene()
+	ScreenSnap.take(get_viewport())  # 설정에서 의견을 보내면 이 화면이 함께 간다
 	(%OptionsNavigator as SceneNavigator).go()

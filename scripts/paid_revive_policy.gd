@@ -26,7 +26,7 @@ func can_pay() -> bool:
 
 
 func consume(_session: GameSession) -> void:
-	_used = by_ad or store.spend_diamonds(cost)
+	_used = by_ad or store.spend_diamonds(cost, WalletLedger.REVIVE)
 	by_ad = false
 
 

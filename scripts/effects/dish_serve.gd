@@ -7,13 +7,13 @@ extends Node2D
 const LAYER: int = 8
 
 
-## from = 요리가 나오는 자리, top = 줄이 멈추는 높이(y), extent = 판 너비(줄이 판 밖으로 나가지 않게), delay = 여러 족보를 함께 완성했을 때의 늦춤(초).
+## from = 요리가 나오는 자리, top = 줄이 멈추는 높이(y), extent = 판 너비(줄이 판 밖으로 나가지 않게, 0이면 제한 없음), delay = 여러 족보를 함께 완성했을 때의 늦춤(초).
 func serve(texture: Texture2D, count: int, from: Vector2, top: float, extent: float, theme_data: BoardTheme, delay: float = 0.0) -> void:
 	z_index = LAYER
 	var gap: float = theme_data.dish_gap
 	var half: float = (count - 1) * gap / 2.0
 	var margin: float = theme_data.dish_scale * texture.get_width() / 2.0
-	var middle: float = clampf(from.x, half + margin, maxf(half + margin, extent - half - margin))
+	var middle: float = from.x if extent <= 0.0 else clampf(from.x, half + margin, maxf(half + margin, extent - half - margin))
 	for i: int in count:
 		var side: float = i - (count - 1) / 2.0
 		var dish: Sprite2D = Sprite2D.new()

@@ -67,7 +67,7 @@ id는 기획서 5.2장 표 (`clock` = 전자레인지 등).
 
 | 칸 | 쓰이는 곳 |
 |---|---|
-| `logo` | 인트로 로고 (900×390 영역, 비율 유지). 비면 색 칸 + "Slide Dish" 글자 |
+| `logo` | 인트로 로고 (900×390 영역, 비율 유지). 비면 색 칸 + "Appetiles" 글자. 지금 로고는 최종 디자인이 오기 전의 임시 그림 |
 | `coin_icon` / `diamond_icon` | 위 줄 지갑, 게임 HUD의 코인 — "●" "◆" 글자 대신 (글자 크기 정사각형) |
 | `shop_icon` · `characters_icon` · `achievements_icon` · `puzzle_icon` | 아래 줄 버튼 그림 (글자는 아래에 그대로) |
 | `options_icon` | 위 줄의 설정 톱니바퀴 (66×66, 비면 코드로 그린 톱니바퀴) |
@@ -77,11 +77,13 @@ id는 기획서 5.2장 표 (`clock` = 전자레인지 등).
 | `lock_icon` | 잠긴 퍼즐 카드 · 잠긴 아래 줄 버튼의 자물쇠 |
 | `bg_*` · `stage_*` | 화면 배경, 무대와 받침 (`assets/ui/bg/`) |
 | `box` · `box_inside` · `box_glow` | 뽑기 택배 상자의 겉, 열린 안쪽, 빛 (`assets/ui/box/`) |
-| `box_brand` | 상자 송장의 제목 자리. **게임 제목이 정해지면 `assets/ui/box/brand.png`만 바꾸면 된다** (지금은 네 색 조각) |
+| `box_brand` | 상자 송장의 제목 (로고를 줄인 그림, 로고가 바뀌면 `assets/ui/box/brand.png`도 같이) |
 | `cutter` · `box_arrow` | 커터, 위로 밀기 화살표 |
 | `star_on` · `star_off` | 퍼즐 별점, 기록만 하는 업적의 별 (둘 다 넣어야 바뀐다) |
 
 씬에서는 `UiImage` 노드가 `slot` 이름으로 이 칸을 읽고, 이미지가 있으면 글자(`fallback`)를 숨긴다. 새 자리는 `UiAssets`에 칸 하나 + 씬에 `UiImage` 하나로 늘린다.
+
+설문에서 쓰는 그림은 `assets/survey/`에 있다: 눌러서 답하는 화면(`play.png` · `board.png`), 족보 카드 `card_*.png`, 미는 방향 `swipe_*.png`, 퍼즐 `puzzle.png`. 게임 화면을 찍은 것이라 디자인이 바뀌면 `smoke_survey_pictures.gd shoot`으로 다시 찍는다.
 
 충전 탭의 묶음 그림은 `resources/store.tres`의 묶음마다 `icon` (240×180, `assets/ui/packs/`, SVG 원본은 `docs/character_drafts/charge/`). 비면 재화 아이콘.
 

@@ -459,3 +459,6 @@ transition = 2
 [connection signal="cut" from="BoxOpening" to="." method="_on_box_cut"]
 [connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/GachaPage/Inner/VBox/Stage/DeliveryBox" to="." method="_on_pull_requested"]
 [connection signal="tapped" from="SpotlightOverlay" to="." method="_on_spotlight_tapped"]
+[connection signal="declined" from="ConfirmDialog" to="." method="_on_confirm_declined"]
+[connection signal="closed" from="CharacterSheet" to="." method="_on_sheet_closed"]
+[connection signal="touched" from="CharacterSheet/SafeArea/Page/Window/Box/Inner/Info" to="." method="_on_sheet_character_touched"]

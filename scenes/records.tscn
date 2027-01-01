@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/records/records.gd" id="1_records"]
+[ext_resource type="Script" path="res://scripts/records/record_sender.gd" id="2_sender"]
+[ext_resource type="Resource" path="res://resources/records.tres" id="3_config"]
+[ext_resource type="Resource" path="res://resources/progression.tres" id="4_progression"]
+[ext_resource type="Script" path="res://scripts/records/sheet_reader.gd" id="5_reader"]
+
+[node name="RecordService" type="Node"]
+process_mode = 3
+script = ExtResource("1_records")
+config = ExtResource("3_config")
+progression = ExtResource("4_progression")
+
+[node name="Sender" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2_sender")
+
+[node name="Request" type="HTTPRequest" parent="Sender"]
+unique_name_in_owner = true
+max_redirects = 0
+
+[node name="Reader" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("5_reader")
+
+[node name="ReadRequest" type="HTTPRequest" parent="Reader"]
+unique_name_in_owner = true
+
+[node name="SendTimer" type="Timer" parent="."]
+unique_name_in_owner = true
+one_shot = true
+
+[connection signal="finished" from="Sender" to="." method="_on_sender_finished"]
+[connection signal="request_completed" from="Sender/Request" to="Sender" method="_on_request_completed"]
+[connection signal="answered" from="Reader" to="." method="_on_reader_answered"]
+[connection signal="request_completed" from="Reader/ReadRequest" to="Reader" method="_on_read_request_completed"]
+[connection signal="timeout" from="SendTimer" to="." method="_on_send_timer_timeout"]

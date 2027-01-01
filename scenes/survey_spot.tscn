@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[node name="SurveySpot" type="Button"]
+layout_mode = 1
+focus_mode = 0
+mouse_filter = 1
+theme_type_variation = &"SpotButton"
+toggle_mode = true

@@ -4,7 +4,8 @@ extends "res://tests/framework/test_case.gd"
 
 const ROW_SCENES: Array[String] = [
 	"achievement_grade_section", "achievement_row", "character_block", "character_chain_group", "currency_card", "filter_chip", "grade_header", "level_reward_row",
-	"recipe_step", "reward_row", "shop_card", "shop_grade_section", "star_row", "ticket_row",
+	"recipe_step", "reward_row", "shop_card", "shop_grade_section", "star_row", "survey_character_choice", "survey_choice",
+	"survey_choice_view", "survey_character_view", "survey_fact_card", "survey_face", "survey_pair", "survey_score_row", "survey_spot", "survey_spot_view", "survey_text_view", "ticket_row",
 ]
 
 

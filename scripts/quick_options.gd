@@ -59,6 +59,7 @@ func reduce_motion() -> bool:
 func save_pending() -> void:
 	if _volume_dirty and _store != null:
 		_store.save_master_volume()
+		Records.event("설정", "소리", -1.0, _store.master_volume)
 		_volume_dirty = false
 
 
@@ -75,6 +76,7 @@ func _on_mute_button_pressed() -> void:
 	_store.toggle_mute()
 	_store.apply_audio()
 	_store.save_master_volume()
+	Records.event("설정", "소리", -1.0, _store.master_volume)
 	_volume_dirty = false
 	_refresh()
 	volume_changed.emit(_store.master_volume)
@@ -86,6 +88,7 @@ func _on_master_volume_drag_ended(_value_changed: bool) -> void:
 
 func _on_reduce_motion_toggled(enabled: bool) -> void:
 	_store.set_reduce_motion(enabled)
+	Records.event("설정", "효과 줄이기", -1.0, 1 if enabled else 0)
 	_refresh()
 	reduce_motion_changed.emit(enabled)
 

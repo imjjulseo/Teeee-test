@@ -4,6 +4,8 @@ extends Control
 ## 씬 전환은 intro.tscn에서 SceneNavigator에 연결한다.
 
 signal start_requested
+## 인트로가 열렸다 (처음 연 테스터에게는 이때 시작 알림이 뜬다, intro.tscn에서 SurveyHost에 연결).
+signal opened
 
 ## 로고 이미지 자리 (UiAssets.logo, 없으면 글자 로고).
 @export var ui_assets: UiAssets
@@ -26,6 +28,7 @@ func _ready() -> void:
 	(%LogoImage as TextureRect).visible = logo != null
 	(%Logo as Control).visible = logo == null
 	_reduce_motion = OptionsStore.new().reduce_motion
+	opened.emit()
 
 
 func _process(delta: float) -> void:
@@ -45,6 +48,8 @@ func _on_tap_area_pressed() -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if (%SurveyHost as SurveyHost).is_open():
+		return
 	if event.is_pressed() and not event.is_echo():
 		_start()
 

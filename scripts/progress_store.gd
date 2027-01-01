@@ -3,6 +3,7 @@ extends RefCounted
 ## 계정 진행·재화 (기획서 8.2 · 8.4 · 8.9장): 레벨·경험치, 코인·다이아, 등급별 선택권, 해금한 캐릭터, 경험치 2배 충전.
 ## 저장 파일 입출력은 SaveData가 한다 ([progress]). 바꿀 때마다 전체 항목을 한 번에 저장한다.
 ## 처음에는 기본 캐릭터만 해금되어 있다 (기본 캐릭터는 늘 해금).
+## 재화를 바꾸는 함수의 reason · target은 테스트 기록의 지갑 장부(WalletLedger)에 적힐 이유와 대상이다.
 
 const SECTION: String = "progress"
 const KEY_LEVEL: String = "level"
@@ -16,6 +17,7 @@ const KEY_AD_COUNT: String = "ad_count"
 const KEY_REWARD_CLAIMS: String = "reward_claims"
 const KEY_BOOSTS: String = "boosts"
 const KEY_BOOST_SINCE: String = "boost_since"
+const KEY_TEST_GIFT: String = "test_gift"
 ## 레벨 보상이 있는 첫 레벨 (Lv1은 보상이 없다).
 const FIRST_REWARD_LEVEL: int = 2
 const BASIC_ID: StringName = &"basic"
@@ -36,6 +38,10 @@ var ad_count: int = 0
 var reward_claims: Array[int] = []
 ## 경험치 2배 충전 (E44). 지금 값은 boost_charges로 읽는다 (시간이 지난 만큼 채운 뒤).
 var boost: ExpBoost = ExpBoost.new()
+## 테스트 시작 선물(다이아)을 받았는지. 진행 초기화로 지워지므로 그 뒤에 다시 받는다.
+var has_test_gift: bool = false
+## 지갑 장부 (기록을 모으는 빌드에서만).
+var _ledger: WalletLedger
 
 
 ## p_path가 비어 있으면 SaveData 기본 경로 (테스트·스모크는 SaveData.path_override).
@@ -65,6 +71,9 @@ func _init(p_path: String = "") -> void:
 			if typeof(value) == TYPE_INT:
 				reward_claims.append(value)
 	boost = ExpBoost.new(_int(data, KEY_BOOSTS, 0), _int(data, KEY_BOOST_SINCE, 0))
+	has_test_gift = data.get_value(SECTION, KEY_TEST_GIFT, false) == true
+	if Records.is_on():
+		_ledger = WalletLedger.new(self)
 
 
 ## 판 끝 정산을 반영한다 (코인·레벨·경험치). 레벨업 보상은 claim_level_reward로 따로 받는다.
@@ -72,7 +81,7 @@ func apply_rewards(rewards: RunRewards.Result) -> void:
 	level = rewards.level_after
 	experience = rewards.exp_after
 	coins += rewards.coins
-	save()
+	save(WalletLedger.RUN)
 
 
 ## 지금 쓸 수 있는 경험치 2배 충전 수 (now까지 찬 만큼 반영하고, 바뀌었으면 저장한다).
@@ -118,25 +127,25 @@ func claim_level_reward(reward: RunRewards.LevelUp) -> bool:
 	diamonds += reward.diamonds
 	if reward.ticket_grade >= 0:
 		tickets[reward.ticket_grade] = ticket_count(reward.ticket_grade) + 1
-	save()
+	save(WalletLedger.LEVEL, "Lv%d" % reward.level)
 	return true
 
 
 ## 다이아를 쓴다. 모자라면 쓰지 않고 false.
-func spend_diamonds(amount: int) -> bool:
+func spend_diamonds(amount: int, reason: String = "", target: String = "") -> bool:
 	if amount > diamonds:
 		return false
 	diamonds -= amount
-	save()
+	save(reason, target)
 	return true
 
 
 ## 코인을 쓴다. 모자라면 쓰지 않고 false.
-func spend_coins(amount: int) -> bool:
+func spend_coins(amount: int, reason: String = "", target: String = "") -> bool:
 	if amount > coins:
 		return false
 	coins -= amount
-	save()
+	save(reason, target)
 	return true
 
 
@@ -152,10 +161,19 @@ func record_ad(today: String) -> void:
 	save()
 
 
-func add_currency(add_coins: int, add_diamonds: int) -> void:
+func add_currency(add_coins: int, add_diamonds: int, reason: String = "", target: String = "") -> void:
 	coins = maxi(coins + add_coins, 0)
 	diamonds = maxi(diamonds + add_diamonds, 0)
-	save()
+	save(reason, target)
+
+
+## 테스트 시작 선물을 한 번만 준다. 받았으면 true.
+func take_test_gift(amount: int) -> bool:
+	if has_test_gift:
+		return false
+	has_test_gift = true
+	add_currency(0, amount, WalletLedger.TEST_GIFT)
+	return true
 
 
 func ticket_count(grade: int) -> int:
@@ -163,20 +181,20 @@ func ticket_count(grade: int) -> int:
 
 
 ## 그 등급 선택권 1장을 쓴다. 없으면 false.
-func spend_ticket(grade: int) -> bool:
+func spend_ticket(grade: int, reason: String = "", target: String = "") -> bool:
 	if ticket_count(grade) <= 0:
 		return false
 	tickets[grade] = ticket_count(grade) - 1
 	if tickets[grade] == 0:
 		tickets.erase(grade)
-	save()
+	save(reason, target)
 	return true
 
 
 ## 선택권을 1장 더한다 (뽑기 중복·합성, 개발용 디버그).
-func add_ticket(grade: int) -> void:
+func add_ticket(grade: int, reason: String = "", target: String = "") -> void:
 	tickets[grade] = ticket_count(grade) + 1
-	save()
+	save(reason, target)
 
 
 func is_unlocked(id: StringName) -> bool:
@@ -196,7 +214,7 @@ func set_level(value: int) -> void:
 	save()
 
 
-func save() -> void:
+func save(reason: String = "", target: String = "") -> void:
 	var data: SaveData = SaveData.new(path)
 	data.set_value(SECTION, KEY_LEVEL, level)
 	data.set_value(SECTION, KEY_EXP, experience)
@@ -212,7 +230,10 @@ func save() -> void:
 	data.set_value(SECTION, KEY_REWARD_CLAIMS, PackedInt32Array(reward_claims))
 	data.set_value(SECTION, KEY_BOOSTS, boost.count)
 	data.set_value(SECTION, KEY_BOOST_SINCE, boost.since)
+	data.set_value(SECTION, KEY_TEST_GIFT, has_test_gift)
 	data.save()
+	if _ledger != null:
+		_ledger.settle(self, reason, target)
 
 
 static func _int(data: SaveData, key: String, default: int) -> int:

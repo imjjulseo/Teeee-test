@@ -1,0 +1,1748 @@
+[gd_resource type="Resource" script_class="SurveyBook" format=3]
+
+[ext_resource type="Script" path="res://scripts/survey/survey_book.gd" id="1_m47ua"]
+[ext_resource type="Script" path="res://scripts/survey/survey_set.gd" id="2_ktv1h"]
+[ext_resource type="Script" path="res://scripts/survey/survey_question.gd" id="3_xdvug"]
+[ext_resource type="Script" path="res://scripts/survey/survey_follow_up.gd" id="4_sotko"]
+[ext_resource type="Script" path="res://scripts/survey/survey_option.gd" id="5_0vt3s"]
+[ext_resource type="Texture2D" path="res://assets/survey/play.png" id="6_27524"]
+[ext_resource type="Texture2D" path="res://assets/survey/card_mixed.png" id="7_y07ym"]
+[ext_resource type="Texture2D" path="res://assets/blocks/block_yellow.png" id="8_fha0l"]
+[ext_resource type="Texture2D" path="res://assets/blocks/block_red.png" id="9_qwf20"]
+[ext_resource type="Texture2D" path="res://assets/blocks/block_blue.png" id="10_wkfkc"]
+[ext_resource type="Texture2D" path="res://assets/blocks/block_green.png" id="11_nhtyn"]
+[ext_resource type="Texture2D" path="res://assets/survey/swipe_up.png" id="12_ygmyd"]
+[ext_resource type="Texture2D" path="res://assets/survey/swipe_down.png" id="13_lmmjx"]
+[ext_resource type="Texture2D" path="res://assets/survey/swipe_left.png" id="14_31l26"]
+[ext_resource type="Texture2D" path="res://assets/survey/swipe_right.png" id="15_8c8mc"]
+[ext_resource type="Texture2D" path="res://assets/survey/board.png" id="16_fpb8c"]
+[ext_resource type="Texture2D" path="res://assets/ui/app_icon.png" id="17_y52hk"]
+[ext_resource type="Texture2D" path="res://assets/survey/card_short.png" id="18_k3rjp"]
+[ext_resource type="Texture2D" path="res://assets/survey/card_long.png" id="19_jvx7i"]
+[ext_resource type="Texture2D" path="res://assets/survey/puzzle.png" id="20_8jeei"]
+
+[sub_resource type="Resource" id="Resource_ob2nb"]
+script = ExtResource("5_0vt3s")
+text = "거의 매일"
+
+[sub_resource type="Resource" id="Resource_qjd7a"]
+script = ExtResource("5_0vt3s")
+text = "일주일에 몇 번"
+
+[sub_resource type="Resource" id="Resource_nvdr5"]
+script = ExtResource("5_0vt3s")
+text = "가끔"
+
+[sub_resource type="Resource" id="Resource_a0v2x"]
+script = ExtResource("5_0vt3s")
+text = "거의 안 해요"
+
+[sub_resource type="Resource" id="Resource_2qfv3"]
+script = ExtResource("3_xdvug")
+id = "시작 1"
+text = "평소 퍼즐 게임을 얼마나 하나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_ob2nb"), SubResource("Resource_qjd7a"), SubResource("Resource_nvdr5"), SubResource("Resource_a0v2x")])
+
+[sub_resource type="Resource" id="Resource_xpkls"]
+script = ExtResource("5_0vt3s")
+text = "처음이에요"
+
+[sub_resource type="Resource" id="Resource_yo5rj"]
+script = ExtResource("5_0vt3s")
+text = "예전 버전을 해 봤어요"
+
+[sub_resource type="Resource" id="Resource_2v3v8"]
+script = ExtResource("3_xdvug")
+id = "시작 2"
+text = "이 게임을 해 본 적이 있나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_xpkls"), SubResource("Resource_yo5rj")])
+
+[sub_resource type="Resource" id="Resource_2e2wl"]
+script = ExtResource("2_ktv1h")
+name = "시작"
+title = "테스트에 와 주셔서 고마워요"
+lead = "더 좋은 게임을 만들려고 플레이 기록을 모아요. 이름이나 연락처는 모으지 않아요.
+아직 소리가 없어요."
+last_button = "시작하기"
+opening_fact = &"gift"
+questions = Array[ExtResource("3_xdvug")]([SubResource("Resource_2qfv3"), SubResource("Resource_2v3v8")])
+
+[sub_resource type="Resource" id="Resource_oclp8"]
+script = ExtResource("3_xdvug")
+id = "첫인상 1-1"
+kind = 2
+text = "시간을 보면서 얼마나 쫓기는 느낌이었나요?"
+low_label = "여유로웠어요"
+high_label = "계속 쫓겼어요"
+audience = "시간을 누른 사람"
+
+[sub_resource type="Resource" id="Resource_68etv"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(2)
+audience = "시간을 누른 사람"
+question = SubResource("Resource_oclp8")
+
+[sub_resource type="Resource" id="Resource_bahqm"]
+script = ExtResource("5_0vt3s")
+text = "코인"
+area = Rect2(0.071, 0.112, 0.278, 0.09)
+
+[sub_resource type="Resource" id="Resource_h85js"]
+script = ExtResource("5_0vt3s")
+text = "점수"
+area = Rect2(0.361, 0.112, 0.278, 0.09)
+
+[sub_resource type="Resource" id="Resource_4mnix"]
+script = ExtResource("5_0vt3s")
+text = "시간"
+area = Rect2(0.651, 0.112, 0.278, 0.09)
+
+[sub_resource type="Resource" id="Resource_lc2oq"]
+script = ExtResource("5_0vt3s")
+text = "족보"
+area = Rect2(0.062, 0.215, 0.876, 0.074)
+
+[sub_resource type="Resource" id="Resource_dxxku"]
+script = ExtResource("5_0vt3s")
+text = "캐릭터 줄"
+area = Rect2(0.044, 0.325, 0.913, 0.07)
+
+[sub_resource type="Resource" id="Resource_lwsdi"]
+script = ExtResource("5_0vt3s")
+text = "판"
+area = Rect2(0.04, 0.469, 0.921, 0.515)
+
+[sub_resource type="Resource" id="Resource_rj4c0"]
+script = ExtResource("3_xdvug")
+id = "첫인상 1"
+kind = 4
+text = "게임하는 동안 눈이 가장 많이 간 곳은 어디인가요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_bahqm"), SubResource("Resource_h85js"), SubResource("Resource_4mnix"), SubResource("Resource_lc2oq"), SubResource("Resource_dxxku"), SubResource("Resource_lwsdi")])
+picture = ExtResource("6_27524")
+follow_ups = Array[ExtResource("4_sotko")]([SubResource("Resource_68etv")])
+
+[sub_resource type="Resource" id="Resource_7nokq"]
+script = ExtResource("5_0vt3s")
+text = "흐린 칸"
+area = Rect2(0.05, 0.15, 0.21, 0.45)
+
+[sub_resource type="Resource" id="Resource_t7l0m"]
+script = ExtResource("5_0vt3s")
+text = "테두리 친 칸"
+area = Rect2(0.265, 0.13, 0.22, 0.49)
+
+[sub_resource type="Resource" id="Resource_a3pks"]
+script = ExtResource("5_0vt3s")
+text = "남은 칸"
+area = Rect2(0.49, 0.15, 0.2, 0.45)
+
+[sub_resource type="Resource" id="Resource_dqpur"]
+script = ExtResource("5_0vt3s")
+text = "아래 숫자"
+area = Rect2(0.04, 0.62, 0.32, 0.3)
+
+[sub_resource type="Resource" id="Resource_uw4or"]
+script = ExtResource("5_0vt3s")
+text = "전부 모르겠어요"
+
+[sub_resource type="Resource" id="Resource_uouwu"]
+script = ExtResource("3_xdvug")
+id = "첫인상 2-1"
+kind = 4
+text = "무슨 뜻인지 모르겠는 곳을 눌러 보세요"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_7nokq"), SubResource("Resource_t7l0m"), SubResource("Resource_a3pks"), SubResource("Resource_dqpur"), SubResource("Resource_uw4or")])
+picture = ExtResource("7_y07ym")
+audience = "틀리거나 모르는 사람"
+
+[sub_resource type="Resource" id="Resource_fs80t"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(0, 1, 2, 4)
+audience = "틀리거나 모르는 사람"
+question = SubResource("Resource_uouwu")
+
+[sub_resource type="Resource" id="Resource_7jnfg"]
+script = ExtResource("5_0vt3s")
+text = "노랑"
+picture = ExtResource("8_fha0l")
+
+[sub_resource type="Resource" id="Resource_nsn6n"]
+script = ExtResource("5_0vt3s")
+text = "빨강"
+picture = ExtResource("9_qwf20")
+
+[sub_resource type="Resource" id="Resource_lgirg"]
+script = ExtResource("5_0vt3s")
+text = "파랑"
+picture = ExtResource("10_wkfkc")
+
+[sub_resource type="Resource" id="Resource_0mpvh"]
+script = ExtResource("5_0vt3s")
+text = "초록"
+picture = ExtResource("11_nhtyn")
+
+[sub_resource type="Resource" id="Resource_wbd0v"]
+script = ExtResource("5_0vt3s")
+text = "잘 모르겠어요"
+
+[sub_resource type="Resource" id="Resource_vro62"]
+script = ExtResource("3_xdvug")
+id = "첫인상 2"
+text = "이 족보에서 이제 어떤 블록을 매치하면 될까요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_7jnfg"), SubResource("Resource_nsn6n"), SubResource("Resource_lgirg"), SubResource("Resource_0mpvh"), SubResource("Resource_wbd0v")])
+columns = 4
+picture = ExtResource("7_y07ym")
+follow_ups = Array[ExtResource("4_sotko")]([SubResource("Resource_fs80t")])
+
+[sub_resource type="Resource" id="Resource_gprbu"]
+script = ExtResource("5_0vt3s")
+text = "정신없어서 지쳤어요"
+
+[sub_resource type="Resource" id="Resource_foh17"]
+script = ExtResource("5_0vt3s")
+text = "갑자기 끝나서 김이 샜어요"
+
+[sub_resource type="Resource" id="Resource_q122y"]
+script = ExtResource("5_0vt3s")
+text = "뭘 해야 할지 모르겠어요"
+
+[sub_resource type="Resource" id="Resource_i1svn"]
+script = ExtResource("5_0vt3s")
+text = "이만하면 충분했어요"
+
+[sub_resource type="Resource" id="Resource_ugalc"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_s7v0k"]
+script = ExtResource("3_xdvug")
+id = "첫인상 3-1"
+text = "판이 끝나고 어떤 마음이었나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_gprbu"), SubResource("Resource_foh17"), SubResource("Resource_q122y"), SubResource("Resource_i1svn"), SubResource("Resource_ugalc")])
+audience = "1점이나 2점"
+
+[sub_resource type="Resource" id="Resource_u1jcj"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(1, 2)
+audience = "1점이나 2점"
+question = SubResource("Resource_s7v0k")
+
+[sub_resource type="Resource" id="Resource_uilv8"]
+script = ExtResource("3_xdvug")
+id = "첫인상 3"
+kind = 2
+text = "시간이 다 됐을 때 바로 한 판 더 하고 싶었나요?"
+low_label = "그만하고 싶었어요"
+high_label = "바로 하고 싶었어요"
+fact = &"last_run"
+needs = &"has_runs"
+follow_ups = Array[ExtResource("4_sotko")]([SubResource("Resource_u1jcj")])
+
+[sub_resource type="Resource" id="Resource_dv8xx"]
+script = ExtResource("5_0vt3s")
+text = "위"
+picture = ExtResource("12_ygmyd")
+
+[sub_resource type="Resource" id="Resource_r077w"]
+script = ExtResource("5_0vt3s")
+text = "아래"
+picture = ExtResource("13_lmmjx")
+
+[sub_resource type="Resource" id="Resource_87hm4"]
+script = ExtResource("5_0vt3s")
+text = "왼쪽"
+picture = ExtResource("14_31l26")
+
+[sub_resource type="Resource" id="Resource_slfjc"]
+script = ExtResource("5_0vt3s")
+text = "오른쪽"
+picture = ExtResource("15_8c8mc")
+
+[sub_resource type="Resource" id="Resource_w01sr"]
+script = ExtResource("5_0vt3s")
+text = "골고루 그랬어요"
+
+[sub_resource type="Resource" id="Resource_1cqwg"]
+script = ExtResource("3_xdvug")
+id = "첫인상 4-1"
+text = "어느 쪽으로 밀 때 가장 그랬나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_dv8xx"), SubResource("Resource_r077w"), SubResource("Resource_87hm4"), SubResource("Resource_slfjc"), SubResource("Resource_w01sr")])
+columns = 4
+audience = "다르게 움직인 사람"
+
+[sub_resource type="Resource" id="Resource_pgu55"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(0)
+audience = "다르게 움직인 사람"
+question = SubResource("Resource_1cqwg")
+
+[sub_resource type="Resource" id="Resource_vhkme"]
+script = ExtResource("5_0vt3s")
+text = "위쪽"
+area = Rect2(0, 0, 1, 0.333)
+
+[sub_resource type="Resource" id="Resource_46bdg"]
+script = ExtResource("5_0vt3s")
+text = "가운데"
+area = Rect2(0, 0.333, 1, 0.333)
+
+[sub_resource type="Resource" id="Resource_3paf8"]
+script = ExtResource("5_0vt3s")
+text = "아래쪽"
+area = Rect2(0, 0.666, 1, 0.334)
+
+[sub_resource type="Resource" id="Resource_w2lbq"]
+script = ExtResource("3_xdvug")
+id = "첫인상 4-2"
+kind = 4
+text = "판의 어디에서 잘 안 보였나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_vhkme"), SubResource("Resource_46bdg"), SubResource("Resource_3paf8")])
+picture = ExtResource("16_fpb8c")
+audience = "손가락에 가린 사람"
+
+[sub_resource type="Resource" id="Resource_oh4ar"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(2)
+audience = "손가락에 가린 사람"
+question = SubResource("Resource_w2lbq")
+
+[sub_resource type="Resource" id="Resource_1bpyh"]
+script = ExtResource("5_0vt3s")
+text = "민 쪽과 다르게 움직였어요"
+
+[sub_resource type="Resource" id="Resource_7j50g"]
+script = ExtResource("5_0vt3s")
+text = "가다 보니 더 좋은 길이 보였어요"
+
+[sub_resource type="Resource" id="Resource_xfnu4"]
+script = ExtResource("5_0vt3s")
+text = "손가락에 가려 잘 안 보였어요"
+
+[sub_resource type="Resource" id="Resource_ii7i1"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_hhrjq"]
+script = ExtResource("3_xdvug")
+id = "첫인상 4"
+text = "움직였다가 바로 되돌아간 적이 {되돌린 수}번 있었어요. 무슨 일이 있었나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_1bpyh"), SubResource("Resource_7j50g"), SubResource("Resource_xfnu4"), SubResource("Resource_ii7i1")])
+needs = &"many_reversed"
+audience = "바로 되돌아간 이동이 많은 사람에게만"
+follow_ups = Array[ExtResource("4_sotko")]([SubResource("Resource_pgu55"), SubResource("Resource_oh4ar")])
+
+[sub_resource type="Resource" id="Resource_s1ymt"]
+script = ExtResource("5_0vt3s")
+text = "블록 옮기기"
+
+[sub_resource type="Resource" id="Resource_6shnw"]
+script = ExtResource("5_0vt3s")
+text = "매치하기"
+
+[sub_resource type="Resource" id="Resource_mfld6"]
+script = ExtResource("5_0vt3s")
+text = "씨앗 기다리기"
+
+[sub_resource type="Resource" id="Resource_pfxos"]
+script = ExtResource("5_0vt3s")
+text = "시간 늘리기"
+
+[sub_resource type="Resource" id="Resource_3y1hc"]
+script = ExtResource("5_0vt3s")
+text = "족보 완성하기"
+
+[sub_resource type="Resource" id="Resource_lpl71"]
+script = ExtResource("5_0vt3s")
+text = "코인 얻기"
+
+[sub_resource type="Resource" id="Resource_amq37"]
+script = ExtResource("5_0vt3s")
+text = "기억나지 않아요"
+is_exclusive = true
+
+[sub_resource type="Resource" id="Resource_tw1vq"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_5wmvd"]
+script = ExtResource("3_xdvug")
+id = "첫인상 5가-1"
+kind = 1
+text = "어디에서 막혔나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_s1ymt"), SubResource("Resource_6shnw"), SubResource("Resource_mfld6"), SubResource("Resource_pfxos"), SubResource("Resource_3y1hc"), SubResource("Resource_lpl71"), SubResource("Resource_amq37"), SubResource("Resource_tw1vq")])
+audience = "튜토리얼을 끝까지 한 사람, 1점부터 3점"
+
+[sub_resource type="Resource" id="Resource_8fvip"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(1, 2, 3)
+audience = "1점부터 3점"
+question = SubResource("Resource_5wmvd")
+
+[sub_resource type="Resource" id="Resource_4movx"]
+script = ExtResource("5_0vt3s")
+text = "블록 옮기기"
+
+[sub_resource type="Resource" id="Resource_vx5s6"]
+script = ExtResource("5_0vt3s")
+text = "매치하기"
+
+[sub_resource type="Resource" id="Resource_avhbk"]
+script = ExtResource("5_0vt3s")
+text = "씨앗 기다리기"
+
+[sub_resource type="Resource" id="Resource_m2njm"]
+script = ExtResource("5_0vt3s")
+text = "시간 늘리기"
+
+[sub_resource type="Resource" id="Resource_ivsyb"]
+script = ExtResource("5_0vt3s")
+text = "족보 완성하기"
+
+[sub_resource type="Resource" id="Resource_13o7e"]
+script = ExtResource("5_0vt3s")
+text = "코인 얻기"
+
+[sub_resource type="Resource" id="Resource_x53ns"]
+script = ExtResource("5_0vt3s")
+text = "없었어요"
+is_exclusive = true
+
+[sub_resource type="Resource" id="Resource_s3ipy"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_g8ahe"]
+script = ExtResource("3_xdvug")
+id = "첫인상 5가-2"
+kind = 1
+text = "빨리 넘어가고 싶었던 부분이 있나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_4movx"), SubResource("Resource_vx5s6"), SubResource("Resource_avhbk"), SubResource("Resource_m2njm"), SubResource("Resource_ivsyb"), SubResource("Resource_13o7e"), SubResource("Resource_x53ns"), SubResource("Resource_s3ipy")])
+audience = "튜토리얼을 끝까지 한 사람, 4점이나 5점"
+
+[sub_resource type="Resource" id="Resource_upmet"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(4, 5)
+audience = "4점이나 5점"
+question = SubResource("Resource_g8ahe")
+
+[sub_resource type="Resource" id="Resource_xawwe"]
+script = ExtResource("3_xdvug")
+id = "첫인상 5가"
+kind = 2
+text = "튜토리얼을 {튜토리얼 시간} 했어요. 따라 하기 쉬웠나요?"
+low_label = "막막했어요"
+high_label = "아주 쉬웠어요"
+needs = &"tutorial_finished"
+audience = "튜토리얼을 끝까지 한 사람"
+follow_ups = Array[ExtResource("4_sotko")]([SubResource("Resource_8fvip"), SubResource("Resource_upmet")])
+
+[sub_resource type="Resource" id="Resource_oikw4"]
+script = ExtResource("5_0vt3s")
+text = "블록 옮기기"
+
+[sub_resource type="Resource" id="Resource_kpevh"]
+script = ExtResource("5_0vt3s")
+text = "매치하기"
+
+[sub_resource type="Resource" id="Resource_7u7r4"]
+script = ExtResource("5_0vt3s")
+text = "씨앗 기다리기"
+
+[sub_resource type="Resource" id="Resource_li3j6"]
+script = ExtResource("5_0vt3s")
+text = "시간 늘리기"
+
+[sub_resource type="Resource" id="Resource_v41pu"]
+script = ExtResource("5_0vt3s")
+text = "족보 완성하기"
+
+[sub_resource type="Resource" id="Resource_cf5wb"]
+script = ExtResource("5_0vt3s")
+text = "코인 얻기"
+
+[sub_resource type="Resource" id="Resource_j52v2"]
+script = ExtResource("5_0vt3s")
+text = "전부 막막했어요"
+is_exclusive = true
+
+[sub_resource type="Resource" id="Resource_x0mb7"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_lqu6s"]
+script = ExtResource("3_xdvug")
+id = "첫인상 5나-1"
+text = "무엇이 가장 막막했나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_oikw4"), SubResource("Resource_kpevh"), SubResource("Resource_7u7r4"), SubResource("Resource_li3j6"), SubResource("Resource_v41pu"), SubResource("Resource_cf5wb"), SubResource("Resource_j52v2"), SubResource("Resource_x0mb7")])
+audience = "튜토리얼을 건너뛴 사람, 1점부터 3점"
+
+[sub_resource type="Resource" id="Resource_tytii"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(1, 2, 3)
+audience = "1점부터 3점"
+question = SubResource("Resource_lqu6s")
+
+[sub_resource type="Resource" id="Resource_3f7ga"]
+script = ExtResource("3_xdvug")
+id = "첫인상 5나"
+kind = 2
+text = "튜토리얼을 건너뛰고 시작했어요. 막상 해 보니 할 만했나요?"
+low_label = "막막했어요"
+high_label = "문제없었어요"
+needs = &"tutorial_skipped"
+audience = "튜토리얼을 건너뛴 사람"
+follow_ups = Array[ExtResource("4_sotko")]([SubResource("Resource_tytii")])
+
+[sub_resource type="Resource" id="Resource_pluam"]
+script = ExtResource("5_0vt3s")
+text = "무슨 게임인지 모르겠어요"
+
+[sub_resource type="Resource" id="Resource_caa4e"]
+script = ExtResource("5_0vt3s")
+text = "어린이 게임 같아요"
+
+[sub_resource type="Resource" id="Resource_p6lvd"]
+script = ExtResource("5_0vt3s")
+text = "어디서 본 것 같아요"
+
+[sub_resource type="Resource" id="Resource_flqlg"]
+script = ExtResource("5_0vt3s")
+text = "눈에 잘 안 띄어요"
+
+[sub_resource type="Resource" id="Resource_cjkxu"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_1h05f"]
+script = ExtResource("3_xdvug")
+id = "첫인상 6-1"
+text = "이 그림을 보고 어떤 생각이 드나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_pluam"), SubResource("Resource_caa4e"), SubResource("Resource_p6lvd"), SubResource("Resource_flqlg"), SubResource("Resource_cjkxu")])
+audience = "1점이나 2점"
+
+[sub_resource type="Resource" id="Resource_vhvbn"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(1, 2)
+audience = "1점이나 2점"
+question = SubResource("Resource_1h05f")
+
+[sub_resource type="Resource" id="Resource_mblve"]
+script = ExtResource("3_xdvug")
+id = "첫인상 6"
+kind = 2
+text = "앱을 고르다가 이 그림을 봤다면 눌러 봤을까요?"
+low_label = "그냥 지나쳤을 거예요"
+high_label = "바로 눌렀을 거예요"
+picture = ExtResource("17_y52hk")
+follow_ups = Array[ExtResource("4_sotko")]([SubResource("Resource_vhvbn")])
+
+[sub_resource type="Resource" id="Resource_13bqe"]
+script = ExtResource("2_ktv1h")
+name = "첫인상"
+title = "첫 판을 마쳤어요"
+lead = "방금 해 본 판을 떠올리면서 골라 보세요."
+when = 1
+runs = 2
+runs_any = 5
+questions = Array[ExtResource("3_xdvug")]([SubResource("Resource_rj4c0"), SubResource("Resource_vro62"), SubResource("Resource_uilv8"), SubResource("Resource_hhrjq"), SubResource("Resource_xawwe"), SubResource("Resource_3f7ga"), SubResource("Resource_mblve")])
+
+[sub_resource type="Resource" id="Resource_r1q65"]
+script = ExtResource("3_xdvug")
+id = "중간 1-1"
+kind = 3
+text = "누구를 써 보고 싶었나요?"
+audience = "새 캐릭터를 고른 사람"
+
+[sub_resource type="Resource" id="Resource_vya35"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(2)
+audience = "새 캐릭터를 고른 사람"
+question = SubResource("Resource_r1q65")
+
+[sub_resource type="Resource" id="Resource_aaa61"]
+script = ExtResource("3_xdvug")
+id = "중간 1-2"
+kind = 2
+text = "부탁이 없었어도 오늘 켰을까요?"
+low_label = "안 켰을 거예요"
+high_label = "켰을 거예요"
+audience = "부탁이 생각난 사람"
+
+[sub_resource type="Resource" id="Resource_avexu"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(5)
+audience = "부탁이 생각난 사람"
+question = SubResource("Resource_aaa61")
+
+[sub_resource type="Resource" id="Resource_yfic3"]
+script = ExtResource("5_0vt3s")
+text = "기록을 깨 볼까"
+
+[sub_resource type="Resource" id="Resource_n8npy"]
+script = ExtResource("5_0vt3s")
+text = "코인 모아서 뽑자"
+
+[sub_resource type="Resource" id="Resource_bgare"]
+script = ExtResource("5_0vt3s")
+text = "새 캐릭터 써 봐야지"
+
+[sub_resource type="Resource" id="Resource_vkab2"]
+script = ExtResource("5_0vt3s")
+text = "퍼즐 이어서 풀자"
+
+[sub_resource type="Resource" id="Resource_0312e"]
+script = ExtResource("5_0vt3s")
+text = "시간이 남아서 그냥 켰어요"
+
+[sub_resource type="Resource" id="Resource_jf7db"]
+script = ExtResource("5_0vt3s")
+text = "테스트 부탁이 생각났어요"
+
+[sub_resource type="Resource" id="Resource_meaxx"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_2lnwn"]
+script = ExtResource("3_xdvug")
+id = "중간 1"
+text = "오늘 게임을 켤 때 무슨 생각이었나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_yfic3"), SubResource("Resource_n8npy"), SubResource("Resource_bgare"), SubResource("Resource_vkab2"), SubResource("Resource_0312e"), SubResource("Resource_jf7db"), SubResource("Resource_meaxx")])
+fact = &"recent_days"
+follow_ups = Array[ExtResource("4_sotko")]([SubResource("Resource_vya35"), SubResource("Resource_avexu")])
+
+[sub_resource type="Resource" id="Resource_7xpex"]
+script = ExtResource("5_0vt3s")
+text = "능력에 맞춰 다르게 움직였어요"
+
+[sub_resource type="Resource" id="Resource_xrnwy"]
+script = ExtResource("5_0vt3s")
+text = "하던 대로 했어요"
+
+[sub_resource type="Resource" id="Resource_3lush"]
+script = ExtResource("5_0vt3s")
+text = "언제 나왔는지 몰랐어요"
+
+[sub_resource type="Resource" id="Resource_nii5n"]
+script = ExtResource("3_xdvug")
+id = "중간 2-1"
+text = "능력이 나왔을 때 어떻게 했나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_7xpex"), SubResource("Resource_xrnwy"), SubResource("Resource_3lush")])
+audience = "능력을 고른 사람"
+
+[sub_resource type="Resource" id="Resource_jx8c4"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(0)
+audience = "능력을 고른 사람"
+question = SubResource("Resource_nii5n")
+
+[sub_resource type="Resource" id="Resource_3eof8"]
+script = ExtResource("5_0vt3s")
+text = "짧은 족보"
+picture = ExtResource("18_k3rjp")
+
+[sub_resource type="Resource" id="Resource_f6uuq"]
+script = ExtResource("5_0vt3s")
+text = "같은 색이 이어진 족보"
+picture = ExtResource("7_y07ym")
+
+[sub_resource type="Resource" id="Resource_djae6"]
+script = ExtResource("5_0vt3s")
+text = "점수가 큰 족보"
+picture = ExtResource("19_jvx7i")
+
+[sub_resource type="Resource" id="Resource_6gw4c"]
+script = ExtResource("3_xdvug")
+id = "중간 2-2"
+text = "어떤 족보가 나오면 반가운가요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_3eof8"), SubResource("Resource_f6uuq"), SubResource("Resource_djae6")])
+columns = 3
+audience = "족보를 고른 사람"
+
+[sub_resource type="Resource" id="Resource_2wgm5"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(1)
+audience = "족보를 고른 사람"
+question = SubResource("Resource_6gw4c")
+
+[sub_resource type="Resource" id="Resource_764nx"]
+script = ExtResource("5_0vt3s")
+text = "한두 수 앞"
+
+[sub_resource type="Resource" id="Resource_xjs7u"]
+script = ExtResource("5_0vt3s")
+text = "서너 수 앞"
+
+[sub_resource type="Resource" id="Resource_a1m61"]
+script = ExtResource("5_0vt3s")
+text = "다섯 수보다 더 앞"
+
+[sub_resource type="Resource" id="Resource_jdvu7"]
+script = ExtResource("3_xdvug")
+id = "중간 2-3"
+text = "몇 수 앞까지 보고 움직였나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_764nx"), SubResource("Resource_xjs7u"), SubResource("Resource_a1m61")])
+audience = "길이 보인 사람"
+
+[sub_resource type="Resource" id="Resource_dij8m"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(2)
+audience = "길이 보인 사람"
+question = SubResource("Resource_jdvu7")
+
+[sub_resource type="Resource" id="Resource_124q2"]
+script = ExtResource("3_xdvug")
+id = "중간 2-4"
+kind = 2
+text = "움직이면서 생각할 틈이 있었나요?"
+low_label = "전혀 없었어요"
+high_label = "충분했어요"
+audience = "손이 빨랐던 사람"
+
+[sub_resource type="Resource" id="Resource_doln0"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(3)
+audience = "손이 빨랐던 사람"
+question = SubResource("Resource_124q2")
+
+[sub_resource type="Resource" id="Resource_00nsh"]
+script = ExtResource("5_0vt3s")
+text = "능력이 잘 나왔어요"
+
+[sub_resource type="Resource" id="Resource_un6s6"]
+script = ExtResource("5_0vt3s")
+text = "쉬운 족보가 나왔어요"
+
+[sub_resource type="Resource" id="Resource_euii8"]
+script = ExtResource("5_0vt3s")
+text = "갈 길이 미리 보였어요"
+
+[sub_resource type="Resource" id="Resource_re6wj"]
+script = ExtResource("5_0vt3s")
+text = "손이 빨랐어요"
+
+[sub_resource type="Resource" id="Resource_n175p"]
+script = ExtResource("5_0vt3s")
+text = "왜 잘됐는지 모르겠어요"
+
+[sub_resource type="Resource" id="Resource_0p1eo"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_jl47t"]
+script = ExtResource("3_xdvug")
+id = "중간 2"
+text = "가장 높은 점수가 나온 판이에요. 무엇이 잘 풀렸나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_00nsh"), SubResource("Resource_un6s6"), SubResource("Resource_euii8"), SubResource("Resource_re6wj"), SubResource("Resource_n175p"), SubResource("Resource_0p1eo")])
+fact = &"best_run"
+needs = &"has_runs"
+follow_ups = Array[ExtResource("4_sotko")]([SubResource("Resource_jx8c4"), SubResource("Resource_2wgm5"), SubResource("Resource_dij8m"), SubResource("Resource_doln0")])
+
+[sub_resource type="Resource" id="Resource_g26xy"]
+script = ExtResource("5_0vt3s")
+text = "능력이 나오는 순간"
+
+[sub_resource type="Resource" id="Resource_sk5pa"]
+script = ExtResource("5_0vt3s")
+text = "능력을 부르려고 색을 맞출 때"
+
+[sub_resource type="Resource" id="Resource_d5cj3"]
+script = ExtResource("5_0vt3s")
+text = "능력으로 점수가 오를 때"
+
+[sub_resource type="Resource" id="Resource_vex73"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_r4l4u"]
+script = ExtResource("3_xdvug")
+id = "중간 3-1"
+text = "언제가 가장 신났나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_g26xy"), SubResource("Resource_sk5pa"), SubResource("Resource_d5cj3"), SubResource("Resource_vex73")])
+audience = "능력을 고른 사람"
+
+[sub_resource type="Resource" id="Resource_e6jcg"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(0)
+audience = "능력을 고른 사람"
+question = SubResource("Resource_r4l4u")
+
+[sub_resource type="Resource" id="Resource_bd7jn"]
+script = ExtResource("5_0vt3s")
+text = "딱히 없어요"
+
+[sub_resource type="Resource" id="Resource_kfguq"]
+script = ExtResource("3_xdvug")
+id = "중간 3-2"
+kind = 3
+text = "가진 캐릭터 중에 써 보고 싶은 캐릭터가 있나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_bd7jn")])
+audience = "바꿀 생각을 안 한 사람"
+
+[sub_resource type="Resource" id="Resource_is18b"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(3)
+audience = "바꿀 생각을 안 한 사람"
+question = SubResource("Resource_kfguq")
+
+[sub_resource type="Resource" id="Resource_qyg70"]
+script = ExtResource("5_0vt3s")
+text = "능력 쓰는 맛이 있어서"
+
+[sub_resource type="Resource" id="Resource_oei0u"]
+script = ExtResource("5_0vt3s")
+text = "점수가 잘 나와서"
+
+[sub_resource type="Resource" id="Resource_3v0sh"]
+script = ExtResource("5_0vt3s")
+text = "보고 있으면 귀여워서"
+
+[sub_resource type="Resource" id="Resource_imvdk"]
+script = ExtResource("5_0vt3s")
+text = "바꿀 생각을 안 해서"
+
+[sub_resource type="Resource" id="Resource_uop5b"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_b7b6d"]
+script = ExtResource("3_xdvug")
+id = "중간 3"
+text = "요즘 이 캐릭터를 자주 데려갔네요. 왜 계속 데려갔나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_qyg70"), SubResource("Resource_oei0u"), SubResource("Resource_3v0sh"), SubResource("Resource_imvdk"), SubResource("Resource_uop5b")])
+fact = &"recent_characters"
+needs = &"has_favorite"
+follow_ups = Array[ExtResource("4_sotko")]([SubResource("Resource_e6jcg"), SubResource("Resource_is18b")])
+
+[sub_resource type="Resource" id="Resource_qpolx"]
+script = ExtResource("5_0vt3s")
+text = "능력이 언제 나오는지 모르겠어요"
+
+[sub_resource type="Resource" id="Resource_s2qkn"]
+script = ExtResource("5_0vt3s")
+text = "능력이 나와도 달라진 걸 모르겠어요"
+
+[sub_resource type="Resource" id="Resource_y1ma1"]
+script = ExtResource("5_0vt3s")
+text = "생각보다 점수가 안 나왔어요"
+
+[sub_resource type="Resource" id="Resource_qeep7"]
+script = ExtResource("5_0vt3s")
+text = "움직이기 불편했어요"
+
+[sub_resource type="Resource" id="Resource_lw63o"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_msspv"]
+script = ExtResource("3_xdvug")
+id = "중간 4-1"
+text = "무엇이 아쉬웠나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_qpolx"), SubResource("Resource_s2qkn"), SubResource("Resource_y1ma1"), SubResource("Resource_qeep7"), SubResource("Resource_lw63o")])
+audience = "1점부터 3점"
+
+[sub_resource type="Resource" id="Resource_g7cwt"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(1, 2, 3)
+audience = "1점부터 3점"
+question = SubResource("Resource_msspv")
+
+[sub_resource type="Resource" id="Resource_63i6r"]
+script = ExtResource("5_0vt3s")
+text = "점수가 더 잘 나오는 캐릭터가 있어서"
+
+[sub_resource type="Resource" id="Resource_fiq7j"]
+script = ExtResource("5_0vt3s")
+text = "나중에 쓰려고 아껴 뒀어요"
+
+[sub_resource type="Resource" id="Resource_18qsc"]
+script = ExtResource("5_0vt3s")
+text = "바꾸는 걸 잊었어요"
+
+[sub_resource type="Resource" id="Resource_wncs8"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_hem7a"]
+script = ExtResource("3_xdvug")
+id = "중간 4-2"
+text = "그런데 왜 쉬고 있나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_63i6r"), SubResource("Resource_fiq7j"), SubResource("Resource_18qsc"), SubResource("Resource_wncs8")])
+audience = "4점이나 5점"
+
+[sub_resource type="Resource" id="Resource_ureqi"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(4, 5)
+audience = "4점이나 5점"
+question = SubResource("Resource_hem7a")
+
+[sub_resource type="Resource" id="Resource_gvl0m"]
+script = ExtResource("3_xdvug")
+id = "중간 4"
+kind = 2
+text = "한 판만 하고 쉬고 있는 캐릭터예요. 그 판은 재미있었나요?"
+low_label = "별로였어요"
+high_label = "재미있었어요"
+fact = &"one_run_character"
+needs = &"has_one_run_character"
+audience = "한 판만 쓴 캐릭터가 있는 사람에게만"
+follow_ups = Array[ExtResource("4_sotko")]([SubResource("Resource_g7cwt"), SubResource("Resource_ureqi")])
+
+[sub_resource type="Resource" id="Resource_y2rgf"]
+script = ExtResource("5_0vt3s")
+text = "아직 한참 남았어요"
+
+[sub_resource type="Resource" id="Resource_18fl2"]
+script = ExtResource("5_0vt3s")
+text = "나와도 잘 안 쓰게 돼요"
+
+[sub_resource type="Resource" id="Resource_f1i0b"]
+script = ExtResource("5_0vt3s")
+text = "지금 캐릭터로 충분해요"
+
+[sub_resource type="Resource" id="Resource_nq1p6"]
+script = ExtResource("5_0vt3s")
+text = "또 같은 게 나올 것 같아요"
+
+[sub_resource type="Resource" id="Resource_lxmit"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_7t746"]
+script = ExtResource("3_xdvug")
+id = "중간 5-1"
+text = "상자를 떠올리면 어떤 생각이 드나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_y2rgf"), SubResource("Resource_18fl2"), SubResource("Resource_f1i0b"), SubResource("Resource_nq1p6"), SubResource("Resource_lxmit")])
+audience = "1점이나 2점"
+
+[sub_resource type="Resource" id="Resource_mvgj7"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(1, 2)
+audience = "1점이나 2점"
+question = SubResource("Resource_7t746")
+
+[sub_resource type="Resource" id="Resource_fka75"]
+script = ExtResource("3_xdvug")
+id = "중간 5"
+kind = 2
+text = "다음 상자가 얼마나 기다려지나요?"
+low_label = "별생각 없어요"
+high_label = "빨리 열고 싶어요"
+fact = &"coins"
+follow_ups = Array[ExtResource("4_sotko")]([SubResource("Resource_mvgj7")])
+
+[sub_resource type="Resource" id="Resource_j32tu"]
+script = ExtResource("5_0vt3s")
+text = "생김새가 마음에 들어서"
+
+[sub_resource type="Resource" id="Resource_fuh4x"]
+script = ExtResource("5_0vt3s")
+text = "능력이 궁금해서"
+
+[sub_resource type="Resource" id="Resource_oq4oc"]
+script = ExtResource("5_0vt3s")
+text = "등급이 높아서"
+
+[sub_resource type="Resource" id="Resource_s047a"]
+script = ExtResource("5_0vt3s")
+text = "좋아하는 음식이라서"
+
+[sub_resource type="Resource" id="Resource_dhon1"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_2lts8"]
+script = ExtResource("3_xdvug")
+id = "중간 6-1"
+text = "어디에 끌렸나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_j32tu"), SubResource("Resource_fuh4x"), SubResource("Resource_oq4oc"), SubResource("Resource_s047a"), SubResource("Resource_dhon1")])
+audience = "캐릭터를 고른 사람"
+
+[sub_resource type="Resource" id="Resource_crgd8"]
+script = ExtResource("4_sotko")
+trigger = 1
+picks = PackedInt32Array()
+audience = "캐릭터를 고른 사람"
+question = SubResource("Resource_2lts8")
+
+[sub_resource type="Resource" id="Resource_wwlhy"]
+script = ExtResource("5_0vt3s")
+text = "누가 나와도 좋아요"
+
+[sub_resource type="Resource" id="Resource_33cpf"]
+script = ExtResource("3_xdvug")
+id = "중간 6"
+kind = 3
+text = "다음 상자에서 누가 나오면 좋겠나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_wwlhy")])
+pool = 1
+needs = &"has_missing"
+follow_ups = Array[ExtResource("4_sotko")]([SubResource("Resource_crgd8")])
+
+[sub_resource type="Resource" id="Resource_f75rh"]
+script = ExtResource("5_0vt3s")
+text = "막히면 방법이 안 떠올랐어요"
+
+[sub_resource type="Resource" id="Resource_pjv5p"]
+script = ExtResource("5_0vt3s")
+text = "같은 걸 계속 다시 해야 했어요"
+
+[sub_resource type="Resource" id="Resource_f6ske"]
+script = ExtResource("5_0vt3s")
+text = "왜 푸는지 모르겠어요"
+
+[sub_resource type="Resource" id="Resource_mac12"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_0u5o2"]
+script = ExtResource("3_xdvug")
+id = "중간 7가-1"
+text = "어떤 점이 답답했나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_f75rh"), SubResource("Resource_pjv5p"), SubResource("Resource_f6ske"), SubResource("Resource_mac12")])
+audience = "퍼즐을 해 본 사람, 1점이나 2점"
+
+[sub_resource type="Resource" id="Resource_n8ea2"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(1, 2)
+audience = "1점이나 2점"
+question = SubResource("Resource_0u5o2")
+
+[sub_resource type="Resource" id="Resource_6775q"]
+script = ExtResource("5_0vt3s")
+text = "더 어려운 퍼즐"
+
+[sub_resource type="Resource" id="Resource_0t06f"]
+script = ExtResource("5_0vt3s")
+text = "짧고 가벼운 퍼즐"
+
+[sub_resource type="Resource" id="Resource_onkjw"]
+script = ExtResource("5_0vt3s")
+text = "매일 하나씩 새로운 퍼즐"
+
+[sub_resource type="Resource" id="Resource_momvn"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_doyl2"]
+script = ExtResource("3_xdvug")
+id = "중간 7가-2"
+text = "퍼즐이 더 생긴다면 어떤 게 좋나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_6775q"), SubResource("Resource_0t06f"), SubResource("Resource_onkjw"), SubResource("Resource_momvn")])
+audience = "퍼즐을 해 본 사람, 4점이나 5점"
+
+[sub_resource type="Resource" id="Resource_mn8sr"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(4, 5)
+audience = "4점이나 5점"
+question = SubResource("Resource_doyl2")
+
+[sub_resource type="Resource" id="Resource_key1q"]
+script = ExtResource("3_xdvug")
+id = "중간 7가"
+kind = 2
+text = "이 퍼즐을 {퍼즐 수}번 해 봤어요. 하는 동안 재미있었나요?"
+low_label = "답답했어요"
+high_label = "재미있었어요"
+fact = &"favorite_puzzle"
+needs = &"puzzle_tried"
+audience = "퍼즐을 해 본 사람"
+follow_ups = Array[ExtResource("4_sotko")]([SubResource("Resource_n8ea2"), SubResource("Resource_mn8sr")])
+
+[sub_resource type="Resource" id="Resource_5k54f"]
+script = ExtResource("5_0vt3s")
+text = "처음 봤어요"
+
+[sub_resource type="Resource" id="Resource_b2i0u"]
+script = ExtResource("5_0vt3s")
+text = "봤는데 나중에 하려고 했어요"
+
+[sub_resource type="Resource" id="Resource_lphfj"]
+script = ExtResource("5_0vt3s")
+text = "판이 더 재미있어서 안 했어요"
+
+[sub_resource type="Resource" id="Resource_3yvb1"]
+script = ExtResource("3_xdvug")
+id = "중간 7나"
+text = "이런 퍼즐도 있어요. 본 적 있나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_5k54f"), SubResource("Resource_b2i0u"), SubResource("Resource_lphfj")])
+picture = ExtResource("20_8jeei")
+needs = &"puzzle_untried"
+audience = "퍼즐을 안 한 사람"
+
+[sub_resource type="Resource" id="Resource_5c3oe"]
+script = ExtResource("2_ktv1h")
+name = "중간"
+title = "그동안의 기록이에요"
+lead = "내 기록을 보면서 골라 보세요."
+when = 2
+runs = 15
+days = 3
+questions = Array[ExtResource("3_xdvug")]([SubResource("Resource_2lnwn"), SubResource("Resource_jl47t"), SubResource("Resource_b7b6d"), SubResource("Resource_gvl0m"), SubResource("Resource_fka75"), SubResource("Resource_33cpf"), SubResource("Resource_key1q"), SubResource("Resource_3yvb1")])
+
+[sub_resource type="Resource" id="Resource_fxv7p"]
+script = ExtResource("5_0vt3s")
+text = "손 빠르기"
+
+[sub_resource type="Resource" id="Resource_vt8ah"]
+script = ExtResource("5_0vt3s")
+text = "길을 보는 눈"
+
+[sub_resource type="Resource" id="Resource_pktn8"]
+script = ExtResource("5_0vt3s")
+text = "족보를 고르는 법"
+
+[sub_resource type="Resource" id="Resource_fnbd3"]
+script = ExtResource("5_0vt3s")
+text = "내 실력보다 캐릭터 덕분"
+
+[sub_resource type="Resource" id="Resource_aiah6"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_ikdn1"]
+script = ExtResource("3_xdvug")
+id = "마무리 1-1"
+text = "기록이 오를 때 무엇이 늘었다고 느꼈나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_fxv7p"), SubResource("Resource_vt8ah"), SubResource("Resource_pktn8"), SubResource("Resource_fnbd3"), SubResource("Resource_aiah6")])
+audience = "최고 기록을 고른 사람"
+
+[sub_resource type="Resource" id="Resource_4wujt"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(0)
+audience = "최고 기록을 고른 사람"
+question = SubResource("Resource_ikdn1")
+
+[sub_resource type="Resource" id="Resource_exxia"]
+script = ExtResource("5_0vt3s")
+text = "새 능력을 써 보는 것"
+
+[sub_resource type="Resource" id="Resource_kcoxw"]
+script = ExtResource("5_0vt3s")
+text = "귀여운 캐릭터가 늘어나는 것"
+
+[sub_resource type="Resource" id="Resource_uhtye"]
+script = ExtResource("5_0vt3s")
+text = "높은 등급이 나오는 것"
+
+[sub_resource type="Resource" id="Resource_d6lyc"]
+script = ExtResource("5_0vt3s")
+text = "빈 곳을 채우는 것"
+
+[sub_resource type="Resource" id="Resource_8snah"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_j4bn6"]
+script = ExtResource("3_xdvug")
+id = "마무리 1-2"
+text = "모을 때 무엇이 가장 좋았나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_exxia"), SubResource("Resource_kcoxw"), SubResource("Resource_uhtye"), SubResource("Resource_d6lyc"), SubResource("Resource_8snah")])
+audience = "캐릭터를 고른 사람"
+
+[sub_resource type="Resource" id="Resource_o68af"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(1)
+audience = "캐릭터를 고른 사람"
+question = SubResource("Resource_j4bn6")
+
+[sub_resource type="Resource" id="Resource_avelw"]
+script = ExtResource("5_0vt3s")
+text = "안 했을 거예요"
+
+[sub_resource type="Resource" id="Resource_ev2w4"]
+script = ExtResource("5_0vt3s")
+text = "하루쯤"
+
+[sub_resource type="Resource" id="Resource_trrqk"]
+script = ExtResource("5_0vt3s")
+text = "이삼일쯤"
+
+[sub_resource type="Resource" id="Resource_mc3p7"]
+script = ExtResource("5_0vt3s")
+text = "지금만큼"
+
+[sub_resource type="Resource" id="Resource_3hxnl"]
+script = ExtResource("3_xdvug")
+id = "마무리 1-3"
+text = "부탁이 없었다면 며칠쯤 했을까요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_avelw"), SubResource("Resource_ev2w4"), SubResource("Resource_trrqk"), SubResource("Resource_mc3p7")])
+audience = "부탁을 고른 사람"
+
+[sub_resource type="Resource" id="Resource_5m324"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(5)
+audience = "부탁을 고른 사람"
+question = SubResource("Resource_3hxnl")
+
+[sub_resource type="Resource" id="Resource_1vai0"]
+script = ExtResource("5_0vt3s")
+text = "최고 기록 깨기"
+
+[sub_resource type="Resource" id="Resource_y3p5e"]
+script = ExtResource("5_0vt3s")
+text = "캐릭터 모으기"
+
+[sub_resource type="Resource" id="Resource_5aqmt"]
+script = ExtResource("5_0vt3s")
+text = "업적 채우기"
+
+[sub_resource type="Resource" id="Resource_gg0h8"]
+script = ExtResource("5_0vt3s")
+text = "퍼즐 별 모으기"
+
+[sub_resource type="Resource" id="Resource_fqlh7"]
+script = ExtResource("5_0vt3s")
+text = "그냥 손이 가서"
+
+[sub_resource type="Resource" id="Resource_u7qnu"]
+script = ExtResource("5_0vt3s")
+text = "부탁을 받아서"
+
+[sub_resource type="Resource" id="Resource_xyxoi"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_d4cps"]
+script = ExtResource("3_xdvug")
+id = "마무리 1"
+kind = 1
+text = "무엇 때문에 여기까지 했나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_1vai0"), SubResource("Resource_y3p5e"), SubResource("Resource_5aqmt"), SubResource("Resource_gg0h8"), SubResource("Resource_fqlh7"), SubResource("Resource_u7qnu"), SubResource("Resource_xyxoi")])
+max_picks = 2
+fact = &"summary"
+follow_ups = Array[ExtResource("4_sotko")]([SubResource("Resource_4wujt"), SubResource("Resource_o68af"), SubResource("Resource_5m324")])
+
+[sub_resource type="Resource" id="Resource_fxepe"]
+script = ExtResource("5_0vt3s")
+text = "새 캐릭터"
+
+[sub_resource type="Resource" id="Resource_tgb3q"]
+script = ExtResource("5_0vt3s")
+text = "친구와 점수 겨루기"
+
+[sub_resource type="Resource" id="Resource_nfhjv"]
+script = ExtResource("5_0vt3s")
+text = "매일 다른 목표"
+
+[sub_resource type="Resource" id="Resource_bqpoo"]
+script = ExtResource("5_0vt3s")
+text = "새로운 판"
+
+[sub_resource type="Resource" id="Resource_vn8af"]
+script = ExtResource("5_0vt3s")
+text = "그래도 그만했을 거예요"
+
+[sub_resource type="Resource" id="Resource_n5xo7"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_p0to4"]
+script = ExtResource("3_xdvug")
+id = "마무리 2가-1"
+text = "무엇이 있었다면 계속했을까요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_fxepe"), SubResource("Resource_tgb3q"), SubResource("Resource_nfhjv"), SubResource("Resource_bqpoo"), SubResource("Resource_vn8af"), SubResource("Resource_n5xo7")])
+audience = "판 수가 줄어든 사람, 할 만큼 한 사람"
+
+[sub_resource type="Resource" id="Resource_ukj03"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(1)
+audience = "할 만큼 한 사람"
+question = SubResource("Resource_p0to4")
+
+[sub_resource type="Resource" id="Resource_7hs4r"]
+script = ExtResource("5_0vt3s")
+text = "시간이 모자라요"
+
+[sub_resource type="Resource" id="Resource_cjs3s"]
+script = ExtResource("5_0vt3s")
+text = "긴 족보가 어려워요"
+
+[sub_resource type="Resource" id="Resource_a1v0t"]
+script = ExtResource("5_0vt3s")
+text = "능력을 잘 못 써요"
+
+[sub_resource type="Resource" id="Resource_mtses"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_t2ey8"]
+script = ExtResource("3_xdvug")
+id = "마무리 2가-2"
+text = "어디에서 막힌 느낌이었나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_7hs4r"), SubResource("Resource_cjs3s"), SubResource("Resource_a1v0t"), SubResource("Resource_mtses")])
+audience = "판 수가 줄어든 사람, 점수가 막힌 사람"
+
+[sub_resource type="Resource" id="Resource_6764e"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(2)
+audience = "점수가 막힌 사람"
+question = SubResource("Resource_t2ey8")
+
+[sub_resource type="Resource" id="Resource_dyoca"]
+script = ExtResource("5_0vt3s")
+text = "다른 퍼즐"
+
+[sub_resource type="Resource" id="Resource_ph4nk"]
+script = ExtResource("5_0vt3s")
+text = "캐릭터를 모으는 게임"
+
+[sub_resource type="Resource" id="Resource_ck3at"]
+script = ExtResource("5_0vt3s")
+text = "액션이나 대전"
+
+[sub_resource type="Resource" id="Resource_2qkab"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_fllds"]
+script = ExtResource("3_xdvug")
+id = "마무리 2가-3"
+text = "어떤 게임이었나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_dyoca"), SubResource("Resource_ph4nk"), SubResource("Resource_ck3at"), SubResource("Resource_2qkab")])
+audience = "판 수가 줄어든 사람, 다른 게임을 한 사람"
+
+[sub_resource type="Resource" id="Resource_pambh"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(3)
+audience = "다른 게임을 한 사람"
+question = SubResource("Resource_fllds")
+
+[sub_resource type="Resource" id="Resource_860e3"]
+script = ExtResource("5_0vt3s")
+text = "그냥 바빴어요"
+
+[sub_resource type="Resource" id="Resource_deov8"]
+script = ExtResource("5_0vt3s")
+text = "할 만큼 했다고 느꼈어요"
+
+[sub_resource type="Resource" id="Resource_lwf2w"]
+script = ExtResource("5_0vt3s")
+text = "점수가 더 안 올랐어요"
+
+[sub_resource type="Resource" id="Resource_r6wnn"]
+script = ExtResource("5_0vt3s")
+text = "다른 게임을 했어요"
+
+[sub_resource type="Resource" id="Resource_h3acg"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_e22xs"]
+script = ExtResource("3_xdvug")
+id = "마무리 2가"
+text = "{뜸해진 날}부터 조금 뜸했네요. 그때 어땠나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_860e3"), SubResource("Resource_deov8"), SubResource("Resource_lwf2w"), SubResource("Resource_r6wnn"), SubResource("Resource_h3acg")])
+fact = &"all_days"
+needs = &"slowed_down"
+audience = "판 수가 줄어든 사람"
+follow_ups = Array[ExtResource("4_sotko")]([SubResource("Resource_ukj03"), SubResource("Resource_6764e"), SubResource("Resource_pambh")])
+
+[sub_resource type="Resource" id="Resource_5wo3n"]
+script = ExtResource("5_0vt3s")
+text = "이동하거나 기다릴 때"
+
+[sub_resource type="Resource" id="Resource_sl473"]
+script = ExtResource("5_0vt3s")
+text = "자기 전에"
+
+[sub_resource type="Resource" id="Resource_snycn"]
+script = ExtResource("5_0vt3s")
+text = "쉬는 시간에 한두 판"
+
+[sub_resource type="Resource" id="Resource_xk5d8"]
+script = ExtResource("5_0vt3s")
+text = "마음먹고 길게"
+
+[sub_resource type="Resource" id="Resource_qf6h5"]
+script = ExtResource("3_xdvug")
+id = "마무리 2나"
+text = "꾸준히 와 주셨네요. 주로 언제 했나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_5wo3n"), SubResource("Resource_sl473"), SubResource("Resource_snycn"), SubResource("Resource_xk5d8")])
+fact = &"all_days"
+needs = &"kept_playing"
+audience = "꾸준히 한 사람"
+
+[sub_resource type="Resource" id="Resource_ef17y"]
+script = ExtResource("5_0vt3s")
+text = "금방 질렸어요"
+
+[sub_resource type="Resource" id="Resource_3h6k5"]
+script = ExtResource("5_0vt3s")
+text = "어려웠어요"
+
+[sub_resource type="Resource" id="Resource_vvvor"]
+script = ExtResource("5_0vt3s")
+text = "왜 하는지 모르겠어요"
+
+[sub_resource type="Resource" id="Resource_pxed0"]
+script = ExtResource("5_0vt3s")
+text = "내 취향이 아니에요"
+
+[sub_resource type="Resource" id="Resource_cnua1"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_rx8iw"]
+script = ExtResource("3_xdvug")
+id = "마무리 3-1"
+text = "가장 낮은 점수를 준 것은 어떤 느낌이었나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_ef17y"), SubResource("Resource_3h6k5"), SubResource("Resource_vvvor"), SubResource("Resource_pxed0"), SubResource("Resource_cnua1")])
+audience = "2점 아래를 준 것이 있는 사람"
+
+[sub_resource type="Resource" id="Resource_h0c8r"]
+script = ExtResource("4_sotko")
+trigger = 2
+picks = PackedInt32Array()
+audience = "2점 아래를 준 것이 있는 사람"
+question = SubResource("Resource_rx8iw")
+
+[sub_resource type="Resource" id="Resource_op3ff"]
+script = ExtResource("5_0vt3s")
+text = "판"
+
+[sub_resource type="Resource" id="Resource_7m6ow"]
+script = ExtResource("5_0vt3s")
+text = "캐릭터 생김새"
+
+[sub_resource type="Resource" id="Resource_3vijq"]
+script = ExtResource("5_0vt3s")
+text = "캐릭터 능력"
+
+[sub_resource type="Resource" id="Resource_q5m6a"]
+script = ExtResource("5_0vt3s")
+text = "상자 열기"
+needs = &"has_pulled"
+
+[sub_resource type="Resource" id="Resource_jmse3"]
+script = ExtResource("5_0vt3s")
+text = "퍼즐"
+needs = &"puzzle_tried"
+
+[sub_resource type="Resource" id="Resource_3lp7i"]
+script = ExtResource("3_xdvug")
+id = "마무리 3"
+kind = 5
+text = "하나씩 점수를 매겨 보세요"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_op3ff"), SubResource("Resource_7m6ow"), SubResource("Resource_3vijq"), SubResource("Resource_q5m6a"), SubResource("Resource_jmse3")])
+follow_ups = Array[ExtResource("4_sotko")]([SubResource("Resource_h0c8r")])
+
+[sub_resource type="Resource" id="Resource_i4511"]
+script = ExtResource("5_0vt3s")
+text = "1분쯤"
+
+[sub_resource type="Resource" id="Resource_1tau0"]
+script = ExtResource("5_0vt3s")
+text = "2분쯤"
+
+[sub_resource type="Resource" id="Resource_nevth"]
+script = ExtResource("5_0vt3s")
+text = "3분쯤"
+
+[sub_resource type="Resource" id="Resource_xsxvx"]
+script = ExtResource("5_0vt3s")
+text = "5분이 넘어서"
+
+[sub_resource type="Resource" id="Resource_u44xb"]
+script = ExtResource("3_xdvug")
+id = "마무리 4-1"
+text = "판을 시작하고 얼마쯤 지나서였나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_i4511"), SubResource("Resource_1tau0"), SubResource("Resource_nevth"), SubResource("Resource_xsxvx")])
+audience = "판이 길 때를 고른 사람"
+
+[sub_resource type="Resource" id="Resource_in183"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(1)
+audience = "판이 길 때를 고른 사람"
+question = SubResource("Resource_u44xb")
+
+[sub_resource type="Resource" id="Resource_i45ds"]
+script = ExtResource("5_0vt3s")
+text = "블록이 자라길 기다릴 때"
+
+[sub_resource type="Resource" id="Resource_d6mbo"]
+script = ExtResource("5_0vt3s")
+text = "판이 길어질 때"
+
+[sub_resource type="Resource" id="Resource_oyk1i"]
+script = ExtResource("5_0vt3s")
+text = "코인을 모을 때"
+
+[sub_resource type="Resource" id="Resource_5hfyj"]
+script = ExtResource("5_0vt3s")
+text = "비슷한 족보가 또 나올 때"
+
+[sub_resource type="Resource" id="Resource_4tyj0"]
+script = ExtResource("5_0vt3s")
+text = "그런 적 없어요"
+is_exclusive = true
+
+[sub_resource type="Resource" id="Resource_m7nmr"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_v1ihl"]
+script = ExtResource("3_xdvug")
+id = "마무리 4"
+kind = 1
+text = "이럴 때 딴생각이 들었나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_i45ds"), SubResource("Resource_d6mbo"), SubResource("Resource_oyk1i"), SubResource("Resource_5hfyj"), SubResource("Resource_4tyj0"), SubResource("Resource_m7nmr")])
+follow_ups = Array[ExtResource("4_sotko")]([SubResource("Resource_in183")])
+
+[sub_resource type="Resource" id="Resource_y6e7w"]
+script = ExtResource("3_xdvug")
+id = "마무리 5가-1"
+kind = 3
+text = "누구를 데려오고 싶나요?"
+pool = 1
+audience = "다이아를 쓴 사람, 캐릭터를 고른 사람"
+
+[sub_resource type="Resource" id="Resource_sasd3"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(0)
+audience = "캐릭터를 고른 사람"
+question = SubResource("Resource_y6e7w")
+
+[sub_resource type="Resource" id="Resource_33owl"]
+script = ExtResource("5_0vt3s")
+text = "캐릭터 데려오기"
+
+[sub_resource type="Resource" id="Resource_dh5r3"]
+script = ExtResource("5_0vt3s")
+text = "코인으로 바꾸기"
+
+[sub_resource type="Resource" id="Resource_1oosa"]
+script = ExtResource("5_0vt3s")
+text = "판 이어서 하기"
+
+[sub_resource type="Resource" id="Resource_bbwke"]
+script = ExtResource("5_0vt3s")
+text = "일단 모아 둘래요"
+
+[sub_resource type="Resource" id="Resource_ptngh"]
+script = ExtResource("3_xdvug")
+id = "마무리 5가"
+text = "다이아 100개가 또 생기면 어디에 쓸 건가요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_33owl"), SubResource("Resource_dh5r3"), SubResource("Resource_1oosa"), SubResource("Resource_bbwke")])
+fact = &"diamonds"
+needs = &"diamonds_spent"
+audience = "다이아를 쓴 사람"
+follow_ups = Array[ExtResource("4_sotko")]([SubResource("Resource_sasd3")])
+
+[sub_resource type="Resource" id="Resource_iykf1"]
+script = ExtResource("3_xdvug")
+id = "마무리 5나-1"
+kind = 3
+text = "누구를 기다리고 있나요?"
+pool = 1
+audience = "하나도 안 쓴 사람, 모으는 사람"
+
+[sub_resource type="Resource" id="Resource_cprjg"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(0)
+audience = "모으는 사람"
+question = SubResource("Resource_iykf1")
+
+[sub_resource type="Resource" id="Resource_n2ks5"]
+script = ExtResource("5_0vt3s")
+text = "갖고 싶은 캐릭터 값을 모으는 중이에요"
+
+[sub_resource type="Resource" id="Resource_bddqe"]
+script = ExtResource("5_0vt3s")
+text = "어디에 쓰는지 몰랐어요"
+
+[sub_resource type="Resource" id="Resource_04ovf"]
+script = ExtResource("5_0vt3s")
+text = "쓸 만한 것이 없었어요"
+
+[sub_resource type="Resource" id="Resource_x78uv"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_xo68f"]
+script = ExtResource("3_xdvug")
+id = "마무리 5나"
+text = "다이아가 그대로 있네요. 어떤 생각이었나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_n2ks5"), SubResource("Resource_bddqe"), SubResource("Resource_04ovf"), SubResource("Resource_x78uv")])
+fact = &"diamonds"
+needs = &"diamonds_unspent"
+audience = "하나도 안 쓴 사람"
+follow_ups = Array[ExtResource("4_sotko")]([SubResource("Resource_cprjg")])
+
+[sub_resource type="Resource" id="Resource_8qdqa"]
+script = ExtResource("5_0vt3s")
+text = "능력이 재미있어서"
+
+[sub_resource type="Resource" id="Resource_bct86"]
+script = ExtResource("5_0vt3s")
+text = "점수가 잘 나와서"
+
+[sub_resource type="Resource" id="Resource_xkboc"]
+script = ExtResource("5_0vt3s")
+text = "생김새가 좋아서"
+
+[sub_resource type="Resource" id="Resource_wvqqq"]
+script = ExtResource("5_0vt3s")
+text = "함께한 판이 많아서"
+
+[sub_resource type="Resource" id="Resource_cogmn"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_d03g7"]
+script = ExtResource("3_xdvug")
+id = "마무리 6-1"
+text = "왜 이 캐릭터인가요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_8qdqa"), SubResource("Resource_bct86"), SubResource("Resource_xkboc"), SubResource("Resource_wvqqq"), SubResource("Resource_cogmn")])
+audience = "모두에게"
+
+[sub_resource type="Resource" id="Resource_dvnm5"]
+script = ExtResource("4_sotko")
+trigger = 1
+picks = PackedInt32Array()
+audience = "모두에게"
+question = SubResource("Resource_d03g7")
+
+[sub_resource type="Resource" id="Resource_n86m8"]
+script = ExtResource("3_xdvug")
+id = "마무리 6"
+kind = 3
+text = "딱 한 명만 계속 데려갈 수 있다면 누구인가요?"
+follow_ups = Array[ExtResource("4_sotko")]([SubResource("Resource_dvnm5")])
+
+[sub_resource type="Resource" id="Resource_5e1v8"]
+script = ExtResource("5_0vt3s")
+text = "판을 하는 것"
+
+[sub_resource type="Resource" id="Resource_7o2se"]
+script = ExtResource("5_0vt3s")
+text = "내 캐릭터들"
+
+[sub_resource type="Resource" id="Resource_gk4kh"]
+script = ExtResource("5_0vt3s")
+text = "상자를 여는 것"
+
+[sub_resource type="Resource" id="Resource_40qth"]
+script = ExtResource("5_0vt3s")
+text = "퍼즐"
+
+[sub_resource type="Resource" id="Resource_26wr3"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_fgmuq"]
+script = ExtResource("3_xdvug")
+id = "마무리 7-1"
+text = "무엇이 가장 생각날까요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_5e1v8"), SubResource("Resource_7o2se"), SubResource("Resource_gk4kh"), SubResource("Resource_40qth"), SubResource("Resource_26wr3")])
+audience = "많이 아쉬운 사람"
+
+[sub_resource type="Resource" id="Resource_bqhoq"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(0)
+audience = "많이 아쉬운 사람"
+question = SubResource("Resource_fgmuq")
+
+[sub_resource type="Resource" id="Resource_5pjil"]
+script = ExtResource("5_0vt3s")
+text = "새 캐릭터"
+
+[sub_resource type="Resource" id="Resource_wb62j"]
+script = ExtResource("5_0vt3s")
+text = "친구와 점수 겨루기"
+
+[sub_resource type="Resource" id="Resource_dubed"]
+script = ExtResource("5_0vt3s")
+text = "매일 다른 목표"
+
+[sub_resource type="Resource" id="Resource_hnjag"]
+script = ExtResource("5_0vt3s")
+text = "새로운 판"
+
+[sub_resource type="Resource" id="Resource_n7yui"]
+script = ExtResource("5_0vt3s")
+text = "잘 모르겠어요"
+
+[sub_resource type="Resource" id="Resource_fcatu"]
+script = ExtResource("5_0vt3s")
+text = "기타"
+is_other = true
+
+[sub_resource type="Resource" id="Resource_fa5il"]
+script = ExtResource("3_xdvug")
+id = "마무리 7-2"
+text = "무엇이 있었다면 달랐을까요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_5pjil"), SubResource("Resource_wb62j"), SubResource("Resource_dubed"), SubResource("Resource_hnjag"), SubResource("Resource_n7yui"), SubResource("Resource_fcatu")])
+audience = "안 아쉬운 사람"
+
+[sub_resource type="Resource" id="Resource_uuxln"]
+script = ExtResource("4_sotko")
+picks = PackedInt32Array(2)
+audience = "안 아쉬운 사람"
+question = SubResource("Resource_fa5il")
+
+[sub_resource type="Resource" id="Resource_kf1i3"]
+script = ExtResource("5_0vt3s")
+text = "많이 아쉬워요"
+
+[sub_resource type="Resource" id="Resource_ta0nc"]
+script = ExtResource("5_0vt3s")
+text = "조금 아쉬워요"
+
+[sub_resource type="Resource" id="Resource_g50bm"]
+script = ExtResource("5_0vt3s")
+text = "별로 안 아쉬워요"
+
+[sub_resource type="Resource" id="Resource_bbbvk"]
+script = ExtResource("3_xdvug")
+id = "마무리 7"
+text = "내일부터 이 게임이 열리지 않는다면 어떨 것 같나요?"
+options = Array[ExtResource("5_0vt3s")]([SubResource("Resource_kf1i3"), SubResource("Resource_ta0nc"), SubResource("Resource_g50bm")])
+picture = ExtResource("17_y52hk")
+follow_ups = Array[ExtResource("4_sotko")]([SubResource("Resource_bqhoq"), SubResource("Resource_uuxln")])
+
+[sub_resource type="Resource" id="Resource_5b813"]
+script = ExtResource("3_xdvug")
+id = "마무리 8"
+kind = 6
+text = "내가 이 게임을 만든다면 무엇부터 바꿀까요?"
+
+[sub_resource type="Resource" id="Resource_sm7ci"]
+script = ExtResource("2_ktv1h")
+name = "마무리"
+title = "끝까지 함께해 줘서 고마워요"
+when = 3
+runs = 3
+questions = Array[ExtResource("3_xdvug")]([SubResource("Resource_d4cps"), SubResource("Resource_e22xs"), SubResource("Resource_qf6h5"), SubResource("Resource_3lp7i"), SubResource("Resource_v1ihl"), SubResource("Resource_ptngh"), SubResource("Resource_xo68f"), SubResource("Resource_n86m8"), SubResource("Resource_bbbvk"), SubResource("Resource_5b813")])
+
+[resource]
+script = ExtResource("1_m47ua")
+sets = Array[ExtResource("2_ktv1h")]([SubResource("Resource_2e2wl"), SubResource("Resource_13bqe"), SubResource("Resource_5c3oe"), SubResource("Resource_sm7ci")])
+opinion_kinds = PackedStringArray("버그", "불편해요", "있으면 좋겠어요", "좋아요")
+opinion_prompts = PackedStringArray("무엇을 하다가 어떤 일이 생겼나요?", "어느 화면에서 무엇이 불편했나요?", "무엇이 있으면 좋겠나요?", "무엇이 좋았나요?")

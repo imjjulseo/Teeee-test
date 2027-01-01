@@ -5,7 +5,7 @@ extends "res://tests/smoke/smoke_base.gd"
 ## - swipe : 아래 줄 블록을 실제 터치로 위로 밀면 게임 시작
 ## - tap   : 아래 줄 블록을 그냥 누르면 캐릭터 화면, 다시 누르면 메인, 상점 → 위 줄 레벨 → 뒤로 → 상점
 ## - sheet : 캐릭터 화면 → 장착 → 화살표로 넘김 → 미보유 캐릭터의 튜토리얼 / 체험 → 건너뛰면 캐릭터 화면, 장착은 그대로
-## - preview : 캐릭터 화면의 캐릭터를 실제로 누르면 능력 미리보기가 나오고, 끝나면 돌아온다. 다시 누르면 멈춘다 (E65)
+## - show : 캐릭터 화면의 캐릭터를 실제로 누르면 둘레의 블록을 받아먹고 능력 움직임 · 요리를 이어서 보여 준다. 넘기면 멈춘 그림으로 (E72)
 ## - trial_quit : 체험 판 일시정지 → 메뉴 실제 클릭 → 캐릭터 화면, 플레이 기록 없음
 const Grade = CharacterData.Grade
 const LEVEL: int = 12
@@ -13,6 +13,8 @@ const LEVEL: int = 12
 var _pos: Vector2 = Vector2.ZERO
 ## 시작 버튼이 올라가는 동안 옆으로 벗어난 가장 큰 거리 (E62).
 var _sideways: float = 0.0
+## 캐릭터가 보여 준 움직임 (CharacterActor.Pose).
+var _seen: Dictionary = {}
 
 
 func _setup() -> void:
@@ -30,7 +32,7 @@ func _setup() -> void:
 			ProgressStore.new().add_ticket(Grade.RARE)
 			ProgressStore.new().unlock(&"gardener")
 			change_scene_to_file("res://scenes/character_select.tscn")
-		"preview":
+		"show":
 			ProgressStore.new().unlock(&"bomber")
 			CharacterStore.new().select(&"bomber")
 			change_scene_to_file("res://scenes/character_select.tscn")
@@ -52,45 +54,55 @@ func _tick() -> void:
 			_tick_tap()
 		"sheet":
 			_tick_sheet()
-		"preview":
-			_tick_preview()
+		"show":
+			_tick_show()
 		"trial_quit":
 			_tick_trial_quit()
 
 
-func _tick_preview() -> void:
+func _tick_show() -> void:
 	if not in_scene("CharacterSelect", 0.0):
 		return
-	var info: CharacterInfo = (node("%Carousel") as CharacterCarousel).current_page()
-	var preview: SkillPreview = info.preview()
+	var carousel: CharacterCarousel = node("%Carousel") as CharacterCarousel
+	var info: CharacterInfo = carousel.current_page()
+	var show: CharacterShow = info.show_stage()
+	var still: CanvasItem = info.get_node("%InfoBlock") as CanvasItem
 	match step:
 		0:
 			if step_time > 0.5:
-				expect(info.character.id == &"bomber" and not preview.is_playing(), "the equipped character first")
-				click_control(info.get_node("%PreviewButton"))
+				expect(info.character.id == &"bomber" and not show.is_on_stage(), "the equipped character first")
+				show.encore_chance = 1.0
+				show.ability_share = 1.0
+				click_control(info.get_node("%ShowButton"))
 				next_step()
 		1:
-			if step_time > 0.2 and step_time < 0.4:
-				expect(preview.is_playing(), "tapping the character starts its ability")
-			if step_time > 2.0:
-				expect(preview.session() != null and preview.session().stats.moves > 0, "it plays by itself")
-				shot("preview")
+			if step_time > 0.25 and _seen.is_empty():
+				expect(show.is_playing() and still.modulate.a == 0.0, "the moving character takes the place of the picture")
+				shot("show_blocks")
+				_seen["blocks"] = true
+			if show.pose() != CharacterActor.Pose.IDLE:
+				_seen[show.pose()] = true
+			if not show.is_playing():
+				expect(_seen.has(CharacterActor.Pose.MATCH) and _seen.has(CharacterActor.Pose.ABILITY), "eats the blocks, then its ability")
+				expect(show.is_on_stage(), "stays on the stage")
+				show.ability_share = 0.0
+				click_control(info.get_node("%ShowButton"))
 				next_step()
+			elif step_time > 8.0:
+				fail("the show does not end")
+				finish()
 		2:
-			if not preview.is_playing():
-				expect((info.get_node("%InfoBlock") as CanvasItem).visible, "back to the character")
-				click_control(info.get_node("%PreviewButton"))
+			if show.dish_rows() > 0 and step_time > 1.0:
+				shot("show_dishes")
+				expect(show.encore() == CharacterShow.Encore.RECIPE, "a finished recipe")
+				click_control(node("%RightButton"))
 				next_step()
-			elif step_time > 12.0:
-				fail("the preview does not end")
+			elif step_time > 6.0:
+				fail("no dishes")
 				finish()
 		3:
-			if step_time > 0.5:
-				click_control(info.get_node("%PreviewButton"))
-				next_step()
-		4:
-			if step_time > 0.5:
-				expect(not preview.is_playing(), "tapping again stops it")
+			if step_time > 0.8:
+				expect(info.character.id != &"bomber" and not show.is_on_stage() and still.modulate.a == 1.0, "the next character is a picture again")
 				finish()
 
 

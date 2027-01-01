@@ -62,7 +62,7 @@ func pull(forced: Array[StringName] = []) -> PullResult:
 			push_error("CharacterShop: no gacha character of grade %d" % grade)
 			return null
 		character = pool[rng.randi_range(0, pool.size() - 1)]
-	progress().spend_coins(gacha.pull_price())
+	progress().spend_coins(gacha.pull_price(), WalletLedger.PULL, character.display_name)
 	var result: PullResult = PullResult.new()
 	result.character = character
 	result.grade = grade
@@ -70,7 +70,8 @@ func pull(forced: Array[StringName] = []) -> PullResult:
 	if result.is_new:
 		progress().unlock(result.character.id)
 	else:
-		progress().add_ticket(grade)
+		progress().add_ticket(grade, WalletLedger.DUPLICATE, character.display_name)
+	CollectionRecord.pulled(result, gacha.tier_number(progress().level), progress())
 	return result
 
 
@@ -92,8 +93,8 @@ func fuse(grade: int) -> bool:
 	if not can_fuse(grade):
 		return false
 	for _i: int in gacha.fuse_count:
-		progress().spend_ticket(grade)
-	progress().add_ticket(gacha.next_grade(grade))
+		progress().spend_ticket(grade, WalletLedger.FUSE)
+	progress().add_ticket(gacha.next_grade(grade), WalletLedger.FUSE)
 	return true
 
 
@@ -107,7 +108,7 @@ func claim_ad(today: String) -> bool:
 	if ads_left(today) <= 0:
 		return false
 	progress().record_ad(today)
-	progress().add_currency(0, gacha.ad_diamonds)
+	progress().add_currency(0, gacha.ad_diamonds, WalletLedger.AD)
 	return true
 
 

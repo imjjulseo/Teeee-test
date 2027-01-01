@@ -8,6 +8,8 @@ extends RefCounted
 
 ## add / record_max 한 번: amount = 더한 값 또는 이번에 잰 값 (record_max는 최댓값이 바뀌지 않아도 보낸다).
 signal changed(key: StringName, amount: int)
+## 플레이어 자리의 매치 한 번이 족보까지 처리됐다 (테스트 기록의 MatchTrace · RecipeTrace가 듣는다).
+signal player_matched(color: int, outcome: RecipeSet.ClearOutcome)
 
 const SCORE: StringName = &"score"
 const MATCHES: StringName = &"matches"
@@ -25,6 +27,11 @@ var _values: Dictionary[StringName, int] = {}
 
 func value(key: StringName) -> int:
 	return _values.get(key, 0)
+
+
+## 지금까지 남은 지표 전부 (테스트 기록).
+func all() -> Dictionary[StringName, int]:
+	return _values.duplicate()
 
 
 func add(key: StringName, amount: int = 1) -> void:
@@ -48,6 +55,7 @@ func on_player_match(color: int, has_color: bool, remaining_before: float, gaine
 		column: int, width: int) -> void:
 	skill.on_player_match(self, color, has_color, remaining_before, gained, outcome)
 	habit.on_player_match(self, column, width)
+	player_matched.emit(color, outcome)
 
 
 ## 판이 끝날 때 판 공통 지표를 채운다.

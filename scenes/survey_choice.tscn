@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[node name="SurveyChoice" type="Button"]
+custom_minimum_size = Vector2(0, 104)
+size_flags_horizontal = 3
+focus_mode = 0
+mouse_filter = 1
+theme_type_variation = &"ChoiceButton"
+theme_override_font_sizes/font_size = 38
+toggle_mode = true
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+autowrap_mode = 3

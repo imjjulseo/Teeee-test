@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://scripts/ui_image.gd" id="4_uiimage"]
 [ext_resource type="Resource" path="res://resources/ui_assets.tres" id="5_uiassets"]
 [ext_resource type="PackedScene" path="res://scenes/quick_options.tscn" id="6_quickoptio"]
+[ext_resource type="Script" path="res://scripts/feedback_button.gd" id="n_feedback_button"]
+[ext_resource type="PackedScene" path="res://scenes/feedback_window.tscn" id="n_feedback_window"]
 
 [node name="PauseOverlay" type="CanvasLayer"]
 layer = 10
@@ -191,6 +193,16 @@ theme_override_font_sizes/font_size = 65
 text = "홈으로"
 focus_mode = 0
 
+[node name="FeedbackButton" type="Button" parent="Center/Box/Menu/List"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(840,124)
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 46
+text = "의견 보내기"
+focus_mode = 0
+script = ExtResource("n_feedback_button")
+
 [node name="Options" type="PanelContainer" parent="."]
 unique_name_in_owner = true
 visible = false
@@ -295,6 +307,11 @@ theme_type_variation = &"SettingsCardPanel"
 layout_mode = 2
 unique_name_in_owner = true
 
+[node name="FeedbackWindow" parent="." instance=ExtResource("n_feedback_window")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
 [connection signal="pressed" from="Center/Box/Tools/Line/SoundButton" to="." method="_on_sound_button_pressed"]
 [connection signal="pressed" from="Center/Box/Tools/Line/OptionsButton" to="." method="_on_options_button_pressed"]
 [connection signal="pressed" from="Center/Box/Menu/List/ResumeButton" to="." method="_on_resume_button_pressed"]
@@ -302,3 +319,4 @@ unique_name_in_owner = true
 [connection signal="pressed" from="Center/Box/Menu/List/MainMenuButton" to="." method="_on_main_menu_button_pressed"]
 [connection signal="pressed" from="Options/Box/TitleStrip/Line/BackButton" to="." method="_on_back_button_pressed"]
 [connection signal="reduce_motion_changed" from="Options/Box/Side/Card/QuickOptions" to="." method="_on_reduce_motion_changed"]
+[connection signal="pressed" from="Center/Box/Menu/List/FeedbackButton" to="FeedbackWindow" method="open"]

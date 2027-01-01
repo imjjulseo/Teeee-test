@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scripts/audio_options_loader.gd" id="9_audiooptio"]
 [ext_resource type="Script" path="res://scripts/ui_image.gd" id="n_ui_image"]
 [ext_resource type="Script" path="res://scripts/tile_scatter.gd" id="n_tile_scatter"]
+[ext_resource type="PackedScene" path="res://scenes/survey_host.tscn" id="n_survey_host"]
 
 [node name="Intro" type="Control"]
 layout_mode = 3
@@ -100,7 +101,7 @@ layout_mode = 2
 theme_type_variation = &"HeadingLabel"
 theme_override_fonts/font = ExtResource("6_numberfont")
 theme_override_font_sizes/font_size = 180
-text = "Slide Dish"
+text = "Appetiles"
 horizontal_alignment = 1
 
 [node name="TapLabel" type="Label" parent="Center"]
@@ -122,6 +123,10 @@ grow_vertical = 2
 theme_type_variation = &"ClearButton"
 focus_mode = 0
 
+[node name="SurveyHost" parent="." instance=ExtResource("n_survey_host")]
+unique_name_in_owner = true
+layout_mode = 1
+
 [node name="MenuNavigator" type="Node" parent="."]
 script = ExtResource("8_scenenavig")
 target_scene = "res://scenes/main_menu.tscn"
@@ -131,3 +136,4 @@ script = ExtResource("9_audiooptio")
 
 [connection signal="pressed" from="TapArea" to="." method="_on_tap_area_pressed"]
 [connection signal="start_requested" from="." to="MenuNavigator" method="go"]
+[connection signal="opened" from="." to="SurveyHost" method="open_first"]

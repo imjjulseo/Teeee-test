@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/survey/survey_fact_card.gd" id="1_surveyfact"]
+[ext_resource type="PackedScene" path="res://scenes/survey_face.tscn" id="2_surveyface"]
+[ext_resource type="PackedScene" path="res://scenes/survey_pair.tscn" id="3_surveypair"]
+[ext_resource type="Script" path="res://scripts/ui_image.gd" id="4_uiimage"]
+[ext_resource type="Resource" path="res://resources/ui_assets.tres" id="5_uiassets"]
+[ext_resource type="Script" path="res://scripts/puzzle_mini_view.gd" id="6_puzzlemini"]
+[ext_resource type="Texture2D" path="res://assets/blocks/block_yellow.png" id="7_blockyellow"]
+
+[node name="SurveyFactCard" type="PanelContainer"]
+mouse_filter = 2
+theme_type_variation = &"RecordTilePanel"
+script = ExtResource("1_surveyfact")
+face_scene = ExtResource("2_surveyface")
+pair_scene = ExtResource("3_surveypair")
+
+[node name="Side" type="MarginContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 22
+
+[node name="Box" type="VBoxContainer" parent="Side"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Line" type="BoxContainer" parent="Side/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 26
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Side/Box/Line"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(104, 104)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("4_uiimage")
+assets = ExtResource("5_uiassets")
+
+[node name="Puzzle" type="Control" parent="Side/Box/Line"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(300, 190)
+mouse_filter = 2
+script = ExtResource("6_puzzlemini")
+target_texture = ExtResource("7_blockyellow")
+
+[node name="Faces" type="HFlowContainer" parent="Side/Box/Line"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+alignment = 1
+
+[node name="Texts" type="VBoxContainer" parent="Side/Box/Line"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+size_flags_vertical = 4
+
+[node name="Headline" type="Label" parent="Side/Box/Line/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkHeadingLabel"
+theme_override_font_sizes/font_size = 52
+
+[node name="Caption" type="Label" parent="Side/Box/Line/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InkBodyLabel"
+theme_override_font_sizes/font_size = 34
+
+[node name="Pairs" type="HFlowContainer" parent="Side/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 18
+theme_override_constants/v_separation = 14
+alignment = 1

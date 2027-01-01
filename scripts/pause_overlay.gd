@@ -13,6 +13,7 @@ signal reduce_motion_changed(enabled: bool)
 @onready var _menu: Control = $Center
 @onready var _options: Control = %Options
 @onready var _quick: QuickOptions = %QuickOptions
+@onready var _feedback: FeedbackWindow = %FeedbackWindow
 @onready var _sound_button: Button = %SoundButton
 
 
@@ -29,9 +30,11 @@ func _on_state_changed(state: GameFlow.GameState) -> void:
 	var was_visible: bool = visible
 	visible = state == GameFlow.GameState.PAUSED
 	if visible and not was_visible:
+		ScreenSnap.take(get_viewport())  # 가리기 전의 판: 의견을 보낼 때만 쓴다
 		_show_options(false)
 		OverlayIn.play(_menu)  # 카드가 커지며 나타남 (HTML ovgIn)
 	elif was_visible and not visible:
+		_feedback.close()
 		_quick.save_pending()
 
 
@@ -62,6 +65,7 @@ func _on_sound_button_pressed() -> void:
 	var store: OptionsStore = OptionsStore.new()
 	store.toggle_mute()
 	store.save_master_volume()
+	Records.event("설정", "소리", -1.0, store.master_volume)
 	store.apply_audio()
 	_show_sound()
 

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/survey/survey_score_view.gd" id="1_surveyscore"]
+[ext_resource type="PackedScene" path="res://scenes/survey_score_row.tscn" id="2_surveyscore"]
+
+[node name="SurveyScoreView" type="VBoxContainer"]
+mouse_filter = 2
+theme_override_constants/separation = 16
+script = ExtResource("1_surveyscore")
+row_scene = ExtResource("2_surveyscore")

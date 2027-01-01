@@ -46,3 +46,4 @@ theme_override_font_sizes/font_size = 38
 text = "1,500원"
 
 [connection signal="pressed" from="VBox/PriceButton" to="." method="_on_price_button_pressed"]
+[connection signal="gui_input" from="VBox/PriceButton" to="." method="_on_price_button_gui_input"]

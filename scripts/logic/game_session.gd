@@ -82,6 +82,8 @@ var base_seed: int = 0
 var stats: SessionStats = SessionStats.new()
 ## 업적 지표 (능력이 남기고, 판이 끝나면 AchievementTracker가 평가한다).
 var metrics: RunMetrics = RunMetrics.new()
+## 이 판에 들어온 조작 전부 (시드와 함께 있으면 판을 그대로 되살릴 수 있다, E73).
+var inputs: InputLog = InputLog.new()
 ## 멈춘 시계 (튜토리얼: 남은 시간이 줄지 않음, 설명 중 씨앗이 자라지 않음). 능력 배속보다 앞선다.
 var frozen_clocks: Array[TimedSystem.Clock] = []
 ## 능력의 시간이 멈춤 (캐릭터 튜토리얼: 지속 효과가 끝나기 전에 연습을 못 마쳤으면 효과를 붙잡아 두고 안내한다).
@@ -143,6 +145,7 @@ func _init(p_config: GameConfig, rng: RandomNumberGenerator, p_board: Board = nu
 func request_move(dir: Vector2i, hand: int = 0) -> bool:
 	if phase == Phase.TIMED_OUT or is_input_locked():
 		return false
+	inputs.add(InputLog.Kind.MOVE, stats.play_time, dir, hand)
 	start()
 	board.select_player(hand)
 	if ability != null and ability.intercept_move(self, dir):
@@ -187,18 +190,21 @@ func shift_player(dir: Vector2i) -> Board.MoveResult:
 func hold_direction(dir: Vector2i, hand: int = 0) -> void:
 	if phase == Phase.TIMED_OUT or ability == null:
 		return
+	inputs.add(InputLog.Kind.HOLD, stats.play_time, dir, hand)
 	board.select_player(hand)
 	ability.on_hold(self, dir)
 
 
 func release_hold() -> void:
 	if ability != null:
+		inputs.add(InputLog.Kind.RELEASE, stats.play_time)
 		ability.on_release(self)
 
 
 func long_press() -> void:
 	if phase == Phase.TIMED_OUT or is_input_locked() or ability == null:
 		return
+	inputs.add(InputLog.Kind.LONG_PRESS, stats.play_time)
 	start()
 	ability.on_long_press(self)
 
@@ -311,6 +317,7 @@ func set_remaining_time(seconds: float) -> void:
 func revive(seconds: float) -> bool:
 	if phase != Phase.TIMED_OUT:
 		return false
+	inputs.add(InputLog.Kind.REVIVE, stats.play_time)
 	_time.set_remaining(seconds)
 	phase = Phase.RUNNING
 	stats.revives += 1

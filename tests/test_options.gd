@@ -330,7 +330,8 @@ func test_pause_overlay_opens_settings_and_forwards_changes() -> void:
 	_clean()
 	SaveData.path_override = TEST_SAVE
 	var overlay: PauseOverlay = (load("res://scenes/pause_overlay.tscn") as PackedScene).instantiate() as PauseOverlay
-	overlay.propagate_notification(Node.NOTIFICATION_READY)
+	overlay.get_node("%QuickOptions").propagate_notification(Node.NOTIFICATION_READY)
+	overlay.notification(Node.NOTIFICATION_READY)
 	var motions: Array[bool] = []
 	overlay.reduce_motion_changed.connect(func(enabled: bool) -> void: motions.append(enabled))
 	assert_false(overlay.is_options_open())

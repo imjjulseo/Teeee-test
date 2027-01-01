@@ -7,7 +7,7 @@ extends HBoxContainer
 signal pressed
 
 @export var assets: UiAssets
-## 누를 수 있다: 다이아 칸 오른쪽에 +를 보인다.
+## 누를 수 있다 (위 줄: 상점의 충전 탭으로).
 @export var chargeable: bool = false
 @export var font_size: int = 39
 ## 그림 한 변(px).
@@ -23,7 +23,6 @@ var _styled: bool = false
 
 func _ready() -> void:
 	_apply_style()
-	(%PlusMark as Control).visible = chargeable
 	mouse_filter = Control.MOUSE_FILTER_STOP if chargeable else Control.MOUSE_FILTER_IGNORE
 
 

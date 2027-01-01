@@ -7,6 +7,8 @@ extends Control
 
 signal start_game_requested
 signal shop_requested
+## 안내할 것 없이 홈이 열렸다 (차례가 된 설문은 이때 뜬다, main_menu.tscn에서 SurveyHost에 연결).
+signal settled
 
 ## 경험치 2배 충전 수치 (최대 개수 · 충전 시간).
 @export var progression: ProgressionConfig
@@ -61,6 +63,7 @@ func _show_character(data: CharacterData) -> void:
 ## 튜토리얼 안내: 지금 누를 버튼만 밝힌다. 자리가 정해진 뒤에 잰다.
 func _start_guide() -> void:
 	if flow.highlighted_entry() < 0:
+		settled.emit()
 		return
 	await get_tree().process_frame
 	if is_inside_tree() and not _starting:
@@ -171,6 +174,15 @@ func _show_hint() -> void:
 		var tween: Tween = _hint.create_tween().set_loops()
 		tween.tween_property(_hint, "modulate:a", 0.35, hint_period / 2.0).set_trans(Tween.TRANS_SINE)
 		tween.tween_property(_hint, "modulate:a", 1.0, hint_period / 2.0).set_trans(Tween.TRANS_SINE)
+
+
+## 받침 위 캐릭터는 보기만 하는 그림이다. 게임이 시작될 줄 알고 누르는지를 적는다 (입력은 그대로 흘려보낸다).
+func _input(event: InputEvent) -> void:
+	var click: InputEventMouseButton = event as InputEventMouseButton
+	if (%SurveyHost as SurveyHost).is_open():
+		return
+	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and _start_slot.get_global_rect().has_point(click.position):
+		Records.event("가운데 캐릭터 누름")
 
 
 ## 홈 버튼을 위로 밀었다 놓았다 (main_menu.tscn에서 BottomNav.start_swiped에 연결).
