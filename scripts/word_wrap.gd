@@ -15,5 +15,10 @@ static func keep_words(text: String) -> String:
 	return out
 
 
+## 이음 문자를 뺀 원래 글.
+static func plain(text: String) -> String:
+	return text.replace(JOINER, "")
+
+
 static func _is_space(letter: String) -> bool:
 	return letter == " " or letter == "\n"

@@ -28,6 +28,7 @@ var _looks: CharacterLooks = CharacterLooks.new()
 @onready var _nav: BottomNav = %BottomNav
 @onready var _carousel: CharacterCarousel = %Carousel
 @onready var _flying: CharacterBlockView = %FlyingBlock
+@onready var _gate: FlowGate = %Gate
 
 
 func _ready() -> void:
@@ -42,6 +43,8 @@ func _ready() -> void:
 	_carousel.setup(_characters.size(), _render_page, start_index)
 	_flying.visible = false
 	var guided: bool = _queue_guide(TutorialStore.new(save_path))
+	if not guided and is_inside_tree():
+		_hold_gate.call_deferred()
 	if not guided and is_inside_tree() and not OptionsStore.new(save_path).reduce_motion:
 		_play_block_rise.call_deferred()
 
@@ -95,7 +98,7 @@ func _queue_guide(tutorial: TutorialStore) -> bool:
 	_guides = GuideQueue.new(spotlight, tutorial)
 	var area: Control = _carousel
 	if not _guides.add(TutorialStore.SEEN_CHARACTERS, tips.characters_head, tips.characters_text,
-			func() -> Array[Rect2]: return [area.get_global_rect()] as Array[Rect2], true):
+			func() -> Array[Rect2]: return [area.get_global_rect()] as Array[Rect2]):
 		return false
 	_carousel.input_enabled = false
 	_guides.start(self)
@@ -107,6 +110,15 @@ func _on_spotlight_tapped() -> void:
 		_guides.next()
 	_carousel.input_enabled = not is_guiding()
 	_nav.refresh()
+	_hold_gate()
+
+
+## 첫 안내 중이면 홈 버튼만 눌린다: 넘겨 보기는 안내가 끝난 뒤에 (E75).
+func _hold_gate() -> void:
+	if is_guiding():
+		return
+	_gate.hold(_nav.guide_target(), _nav.guide_labels(), [_top_bar.options_button()] as Array[Control], false, _nav.guide_inset())
+	_carousel.input_enabled = not _gate.is_holding()
 
 
 ## 아래 줄의 캐릭터 버튼에서 타일이 올라와 정보의 타일이 된다.

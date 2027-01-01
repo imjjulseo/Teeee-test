@@ -110,7 +110,7 @@ func test_time_cell_is_the_gauge() -> void:
 func test_scene_transition_does_nothing_without_a_screen() -> void:
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
 	var theme_data: BoardTheme = BoardTheme.new()
-	assert_true(SceneTransition.begin(tree, SceneTransition.Kind.PUSH_FROM_BOTTOM, theme_data) == null)
+	assert_true(SceneTransition.begin(tree, SceneTransition.Kind.TILES_UP, theme_data) == null)
 	for kind: int in SceneTransition.Kind.values():
 		assert_true(kind == SceneTransition.Kind.NONE or SceneTransition.time_of(kind as SceneTransition.Kind, theme_data) > 0.0, "time for %d" % kind)
 

@@ -111,4 +111,5 @@
 | 택배 송장의 제목 자리 | `assets/ui/box/brand.png` | 318×146 |
 | 상점 가운데 탭 (시안은 탭이 둘) | `assets/ui/tab_mid_on.png` · `tab_mid_off.png` | 454×121 |
 | 설문에서 누르는 화면 그림과 족보 카드 · 미는 방향 그림 (화면이 바뀌면 `smoke_survey_pictures`로 다시 찍는다) | `assets/survey/*.png` | 여러 가지 |
-| 씨앗 · 코인 표시 (시안의 모양을 보고 다시 그림) | `assets/blocks/seed.png` · `coin_mark.png` | 120×120 |
+| 씨앗 (시안의 모양을 보고 다시 그림) | `assets/blocks/seed.png` | 120×120 |
+| 튜토리얼 설명 칸의 시계 · 누르고 미는 손 (1/1, 직접 그림) | `assets/ui/clock_face.png` · `guide_hand.png` (원본 `docs/art_sources/*.svg`) | 240×240 · 240×280 |

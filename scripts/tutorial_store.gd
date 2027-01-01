@@ -27,12 +27,14 @@ const SEEN_ALL_CHARACTERS: String = "all_characters"
 const SEEN_MULTI_RECIPES: String = "multi_recipes"
 const SEEN_EXPERIENCE: String = "experience"
 const SEEN_HIDDEN_ACHIEVEMENTS: String = "hidden_achievements"
+## 첫 안내가 모두 끝났다는 알림 (퍼즐 안내 바로 뒤).
+const SEEN_TOUR_END: String = "tour_end"
 ## 캐릭터 튜토리얼의 처음 설명: 캐릭터 줄, 캐릭터 족보(발동형), 늘 켜진 능력(상시형). 한 번씩만 보여 준다.
 const SEEN_CHARACTER_BAR: String = "character_bar"
 const SEEN_CHARACTER_RECIPE: String = "character_recipe"
 const SEEN_PASSIVE_ABILITY: String = "passive_ability"
 const ALL_SEEN: PackedStringArray = [SEEN_LEVEL_SCREEN, SEEN_CHARACTERS, SEEN_ACHIEVEMENTS, SEEN_PUZZLES, SEEN_GACHA_GIFT, SEEN_REAL_GAME, SEEN_ALL_CHARACTERS,
-	SEEN_MULTI_RECIPES, SEEN_EXPERIENCE, SEEN_HIDDEN_ACHIEVEMENTS]
+	SEEN_MULTI_RECIPES, SEEN_EXPERIENCE, SEEN_HIDDEN_ACHIEVEMENTS, SEEN_TOUR_END]
 
 var path: String
 var done: bool = false
@@ -116,7 +118,7 @@ func got_first_character(id: StringName) -> void:
 	save()
 
 
-## 첫 캐릭터로 판을 시작했다 (그 캐릭터면 그 판이 캐릭터 튜토리얼, GameController).
+## 첫 캐릭터의 튜토리얼을 마쳤다 (끝까지 또는 건너뛰기). 도중에 나가면 다음에 처음부터 다시 한다 (GameController, E75).
 func started_with_character() -> void:
 	if flow == Flow.FIRST_CHARACTER:
 		flow = Flow.DONE

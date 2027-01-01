@@ -46,8 +46,22 @@ func refresh() -> void:
 	(%ClaimMark as Control).visible = open and not progress.claimable_levels().is_empty()
 
 
+## 보상을 받았다: 값을 다시 읽고, 늘어난 코인이 from(누른 자리)에서 지갑으로 날아간다 (효과 줄이기면 바로).
+func collect_from(from: Rect2) -> void:
+	var wallet: WalletView = %WalletLabel as WalletView
+	var before: int = wallet.coins()
+	refresh()
+	if not OptionsStore.new(_save_path).reduce_motion:
+		wallet.collect(before, from)
+
+
 func level_button() -> Button:
 	return %LevelButton as Button
+
+
+## 첫 안내 중에도 늘 눌리는 설정 버튼.
+func options_button() -> Button:
+	return %OptionsButton as Button
 
 
 ## 판넬을 화면 맨 위까지 올리고, 노치가 없으면 내용을 테두리 아래로 조금 내린다.

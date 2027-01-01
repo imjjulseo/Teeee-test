@@ -240,7 +240,7 @@ func test_seer_without_shapes() -> void:
 	session.recipes.set_recipe_colors(1, PackedInt32Array([3, 3, 3]))
 	session.recipes.set_recipe_colors(2, PackedInt32Array([3, 3, 3, 3]))
 	_trigger(session)
-	assert_eq(messages, ["오늘의 운세: 모양 없음 / 족보 2칸 전진"] as Array[String])
+	assert_eq(messages, ["오늘의 운세: 모양 없음 / 족보 2칸 채움"] as Array[String])
 	assert_eq(session.match_count, 0)
 	assert_eq([session.recipes.recipes[1].progress, session.recipes.recipes[2].progress], [2, 2], "every recipe still advances 2 (1128j)")
 

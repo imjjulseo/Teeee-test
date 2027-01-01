@@ -65,9 +65,14 @@ func is_first_pull() -> bool:
 	return gacha_ready()
 
 
-## 결과 화면에서 다시 하기 대신 메뉴로 이끈다 (첫 실전 판 뒤).
+## 첫 안내가 아직 끝나지 않았다: 화면마다 지금 누를 곳 하나만 눌린다 (FlowGate, E75). 설정은 예외.
+func is_touring() -> bool:
+	return stage() != Stage.ALL
+
+
+## 결과 화면에서 다시 시작 대신 홈으로만 가게 한다: 첫 실전 판부터 첫 안내가 끝날 때까지.
 func guides_to_menu() -> bool:
-	return store.done and store.flow == TutorialStore.Flow.FIRST_GAMES and games_played >= games_before_gacha
+	return store.done and games_played >= games_before_gacha and is_touring()
 
 
 ## 메뉴의 게임 시작 버튼이 상점으로 간다 (첫 뽑기 유도).

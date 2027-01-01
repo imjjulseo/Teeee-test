@@ -248,11 +248,20 @@ func _draw_swipe(rect: Rect2, direction: Vector2i, step: float) -> void:
 	var scale: float = lerpf(0.8, 1.0, clampf(t / 0.15, 0.0, 1.0)) if t < 0.6 else lerpf(1.0, 0.8, clampf((t - 0.6) / 0.2, 0.0, 1.0))
 	var alpha: float = clampf(t / 0.15, 0.0, 1.0) if t < 0.6 else 1.0 - clampf((t - 0.6) / 0.2, 0.0, 1.0)
 	var center: Vector2 = rect.get_center() + Vector2(direction) * step * travel
+	if theme_data.swipe_hand != null:
+		_draw_hand(center, rect.size.x * theme_data.swipe_hand_size * lerpf(1.18, 1.0, clampf(t / 0.15, 0.0, 1.0)), alpha)
+		return
 	var radius: float = rect.size.x * theme_data.swipe_size / 2.0 * scale
 	var halo: Color = theme_data.swipe_halo
 	var fill: Color = theme_data.swipe_color
 	draw_circle(center, radius + rect.size.x * 0.06, Color(halo, halo.a * alpha))
 	draw_circle(center, radius, Color(fill, fill.a * alpha))
+
+
+## 손끝이 at에 오게 손 그림을 그린다.
+func _draw_hand(at: Vector2, width: float, alpha: float) -> void:
+	var shown: Vector2 = theme_data.swipe_hand.get_size() * width / theme_data.swipe_hand.get_width()
+	draw_texture_rect(theme_data.swipe_hand, Rect2(at - shown * theme_data.swipe_hand_tip, shown), false, Color(1, 1, 1, alpha))
 
 
 ## 칸 왼쪽 위의 작은 깃발 (준비된 깃발).

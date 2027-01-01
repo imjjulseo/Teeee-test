@@ -23,6 +23,7 @@ class AlwaysRevive:
 func _config(duration: float = 60.0) -> GameConfig:
 	var config: GameConfig = make_config()
 	config.game_duration = duration
+	config.revive_ready_time = 0.0
 	return config
 
 
@@ -134,6 +135,27 @@ func test_revive_offer_accept_continues_with_revive_time() -> void:
 	assert_eq(flow.state, S.PLAYING)
 	assert_near(flow.session.remaining_time(), 10.0)
 	assert_true(flow.request_move(Vector2i.DOWN))
+
+
+func test_revive_cannot_be_chosen_right_away() -> void:
+	var config: GameConfig = _config(1.0)
+	config.revive_ready_time = 1.0
+	var policy: AlwaysRevive = AlwaysRevive.new()
+	var flow: GameFlow = _flow(config, policy)
+	var readies: Array[bool] = []
+	flow.revive_ready.connect(func() -> void: readies.append(true))
+	_start(flow)
+	flow.advance(1.0)
+	assert_eq(flow.state, S.REVIVE)
+	flow.advance(0.9)
+	assert_false(flow.is_revive_ready() or flow.accept_revive() or flow.decline_revive(), "a press still in flight does nothing")
+	assert_near(flow.revive_ratio(), 1.0, 1e-6, "the gauge waits too")
+	assert_eq(readies.size(), 0)
+	flow.advance(0.1 + config.revive_decision_time / 2.0)
+	assert_eq(readies.size(), 1, "told once")
+	assert_near(flow.revive_ratio(), 0.5, 1e-4, "the rest of the frame counts")
+	assert_true(flow.accept_revive())
+	assert_eq(policy.consumed, 1)
 
 
 func test_revive_offer_decline_goes_to_result() -> void:

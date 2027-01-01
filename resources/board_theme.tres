@@ -11,7 +11,8 @@
 [ext_resource type="Texture2D" path="res://assets/blocks/recipe_green.png" id="art_recipe_green"]
 [ext_resource type="Texture2D" path="res://assets/blocks/player_slot.png" id="art_player_slot"]
 [ext_resource type="Texture2D" path="res://assets/ui/recipe_ticket.png" id="art_ticket"]
-[ext_resource type="Texture2D" path="res://assets/blocks/coin_mark.png" id="art_coin"]
+[ext_resource type="Texture2D" path="res://assets/ui/coin.png" id="art_coin"]
+[ext_resource type="Texture2D" path="res://assets/ui/guide_hand.png" id="n_guide_hand"]
 [ext_resource type="Texture2D" path="res://assets/blocks/seed.png" id="art_seed"]
 [ext_resource type="Script" path="res://scripts/theme/grade_look.gd" id="grade_look"]
 [ext_resource type="Texture2D" path="res://assets/ui/marks/table_wait.png" id="art_table_wait"]
@@ -147,6 +148,7 @@ mark_textures = Dictionary[int, Texture2D]({
 2: ExtResource("art_table_next")
 })
 coin_texture = ExtResource("art_coin")
+swipe_hand = ExtResource("n_guide_hand")
 seed_texture = ExtResource("art_seed")
 float_time_color = Color(0.215686, 0.603922, 0.262745, 1)
 float_recipe_color = Color(1, 1, 1, 1)

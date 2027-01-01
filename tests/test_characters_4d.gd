@@ -266,9 +266,9 @@ func test_madan_curse_name_follows_the_values() -> void:
 	madan.curse = MadanAbility.Curse.TIME
 	assert_eq(madan.curse_name(), "시간 −8초")
 	madan.curse = MadanAbility.Curse.SCORE
-	assert_eq(madan.curse_name(), "점수 −1000")
+	assert_eq(madan.curse_name(), "점수 −1,000")
 	madan.curse = MadanAbility.Curse.REGEN
-	assert_eq(madan.curse_name(), "재생 30초")
+	assert_eq(madan.curse_name(), "쏜 칸 30초 멈춤")
 
 
 # --- 방화광 -------------------------------------------------------------------

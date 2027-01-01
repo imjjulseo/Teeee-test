@@ -12,7 +12,7 @@ recipe_lengths = PackedInt32Array(2, 3)
 refill_total_start = 10.0
 refill_total_end = 4.0
 game_duration = 40.0
-description = "3색, 족보 2칸"
+description = "3색, 족보 2장"
 
 [sub_resource type="Resource" id="Stage_2"]
 script = ExtResource("2_stage")

@@ -178,3 +178,22 @@ func test_hud_channel_relays_time_gained_and_coins() -> void:
 	assert_eq(gained, [2.5] as Array[float])
 	assert_eq(coins, [[0, 0, 0], [10, 10, 1]], "initial total, then the pickup")
 	channel.free()
+
+
+## 앱으로 내보내면 한 signal을 받는 노드들이 불리는 순서가 바뀐다 (E75). 그래서 기록 노드는 게임 상태나 화면을 바꾸는 노드와 같은 signal을 받지 않는다:
+## 기록할 것은 바꾸기 전에 따로 알린다 (RevivePanel.chosen, ResultPanel.leaving, TutorialDirector.ending …). 누른 횟수만 세는 cell_tapped는 순서와 상관없다.
+func test_recorders_do_not_depend_on_who_hears_first() -> void:
+	var heard: Dictionary = {}
+	for c: Dictionary in _connections():
+		var key: String = "%s.%s" % [c["source"], c["signal"]]
+		if not heard.has(key):
+			heard[key] = PackedStringArray()
+		(heard[key] as PackedStringArray).append(c["target"])
+	for key: String in heard:
+		var targets: PackedStringArray = heard[key]
+		for recorder: String in RECORDERS:
+			if not targets.has(recorder) or key == "BoardView.cell_tapped":
+				continue
+			for target: String in targets:
+				assert_false(target in ["GameController", "Tutorial", "InputRouter"] or target.ends_with("Navigator"),
+					"%s records %s together with %s, which acts on it" % [recorder, key, target])

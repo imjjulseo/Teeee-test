@@ -129,7 +129,7 @@ func _tick_intro() -> void:
 				var rows: Array[LevelRewardRow] = screen.rows()
 				expect(rows.size() == 40, "40 levels (%d)" % rows.size())
 				expect(rows[0].level == 40 and rows[rows.size() - 1].level == 1, "Lv1 at the bottom")
-				expect(rows[rows.size() - 1].rewards_text() == "시작 보드 / 3색, 족보 2칸", "Lv1 reward (%s)" % rows[rows.size() - 1].rewards_text())
+				expect(rows[rows.size() - 1].rewards_text() == "시작 / 3색, 족보 2장", "Lv1 reward (%s)" % rows[rows.size() - 1].rewards_text())
 				expect(rows[40 - 10].rewards_text().contains("영웅 선택권") and rows[40 - 10].has_ticket(), "Lv10 hero ticket")
 				expect(not rows[40 - 9].has_ticket(), "normal level: coins")
 				var current: LevelRewardRow = screen.current_row()

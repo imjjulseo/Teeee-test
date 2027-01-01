@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scripts/ui_image.gd" id="n_ui_image"]
 [ext_resource type="Script" path="res://scripts/tile_scatter.gd" id="n_tile_scatter"]
 [ext_resource type="PackedScene" path="res://scenes/survey_host.tscn" id="n_survey_host"]
+[ext_resource type="Script" path="res://scripts/motion/press_feel.gd" id="n_press_feel"]
 
 [node name="Intro" type="Control"]
 layout_mode = 3
@@ -133,6 +134,9 @@ target_scene = "res://scenes/main_menu.tscn"
 
 [node name="AudioOptionsLoader" type="Node" parent="."]
 script = ExtResource("9_audiooptio")
+
+[node name="PressFeel" type="Node" parent="."]
+script = ExtResource("n_press_feel")
 
 [connection signal="pressed" from="TapArea" to="." method="_on_tap_area_pressed"]
 [connection signal="start_requested" from="." to="MenuNavigator" method="go"]

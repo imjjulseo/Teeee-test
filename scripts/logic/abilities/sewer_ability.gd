@@ -36,7 +36,7 @@ func trigger(session: GameSession) -> String:
 	used = 0
 	time_left = duration
 	session.notify_marks_changed()
-	return "면 %d칸: %s초 안에 감싸고 시작점으로" % [rope, Ability.format_seconds(duration)]
+	return "면 %d칸: %s초 안에 한 바퀴 감싸기" % [rope, Ability.format_seconds(duration)]
 
 
 func condition_frozen() -> bool:

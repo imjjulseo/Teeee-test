@@ -53,6 +53,9 @@ var _flash_tween: Tween
 ## 시간 숫자의 맥박·튕김 (하나만 돈다).
 var _time_tween: Tween
 
+## 지금 메시지 줄의 글.
+var _message: String = ""
+
 @onready var _layout: HudLayout = %Content
 @onready var _time_label: FitLabel = %TimeLabel
 @onready var _score_label: FitLabel = %ScoreLabel
@@ -137,7 +140,7 @@ func _process(delta: float) -> void:
 	_score_shown += (_score_target - _score_shown) * minf(1.0, delta * theme_data.score_count_speed)
 	if absf(_score_target - _score_shown) < 0.5:
 		_score_shown = _score_target
-	_score_label.show_text(str(roundi(_score_shown)))
+	_score_label.show_text(NumberText.with_commas(roundi(_score_shown)))
 
 
 ## 남은 시간 숫자와 시간 칸 막대. fraction은 제한시간에 대한 비율, clock_stopped는 능력(시계공 "정지")으로 시간이 멈춘 상태.
@@ -309,10 +312,11 @@ func _on_score_changed(score: int) -> void:
 	_score_target = _score_real - _score_flying
 	if _score_target < _score_shown:
 		_score_shown = _score_target
-		_score_label.show_text(str(_score_target))
+		_score_label.show_text(NumberText.with_commas(_score_target))
 
 
 func _on_recipes_updated(recipes: RecipeSet, outcome: RecipeSet.ClearOutcome) -> void:
+	_layout.set_has_recipes(recipes.slot_count() > 0)
 	for view: RecipeView in _recipe_views:
 		view.visible = view.slot < recipes.slot_count()
 		if not view.visible:
@@ -378,7 +382,8 @@ func is_mirrored() -> bool:
 
 
 func _show_message(text: String) -> void:
-	_message_label.text = text
+	_message = text
+	_message_label.text = WordWrap.keep_words(text)
 	_layout.set_message_shown(not text.is_empty())
 
 
@@ -409,7 +414,7 @@ func banner_title() -> String:
 
 ## 지금 메시지 줄 (테스트/디버그용).
 func message_text() -> String:
-	return _message_label.text
+	return _message
 
 
 func _on_state_changed(state: GameFlow.GameState) -> void:
@@ -437,6 +442,12 @@ func cheer(text: String, grade: int, at: Vector2) -> void:
 	_rise_at(point, text, color, theme_data.cheer_sizes[g])
 	if g < theme_data.cheer_burst_counts.size() and theme_data.cheer_burst_counts[g] > 0:
 		_burst_at(point, color, theme_data.cheer_burst_counts[g], theme_data.cheer_burst_speeds[g], theme_data.cheer_burst_size)
+
+
+## 시간이 다 됐다: 마지막 판 위에 "시간 종료!"가 떠오르고, 한 박자 뒤에 부활 · 결과 창이 덮는다 (E75).
+func _on_time_up() -> void:
+	if _animates():
+		_rise_at(get_viewport().get_visible_rect().get_center(), "시간 종료!", theme_data.cheer_text_color, theme_data.time_up_size)
 
 
 func _on_pause_button_pressed() -> void:

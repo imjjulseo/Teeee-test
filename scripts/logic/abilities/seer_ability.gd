@@ -72,7 +72,7 @@ func _fulfil(session: GameSession, shapes: Array[MatchRule.Found]) -> String:
 			recipes.advance_slot(slot, outcome)
 	session.apply_recipe_outcome(outcome)
 	if shapes.is_empty():
-		return "오늘의 운세: 모양 없음 / 족보 %d칸 전진" % steps
+		return "오늘의 운세: 모양 없음 / 족보 %d칸 채움" % steps
 	return "운세 적중: 모양 %d개 / 족보 모두 %d칸" % [shapes.size(), steps]
 
 

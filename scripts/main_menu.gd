@@ -2,7 +2,7 @@ class_name MainMenu
 extends Control
 ## 메인 화면 (기획서 8.1장, E38 · E61 · E71). 위 줄(TopBar), 경험치 2배 칸(충전 수, E44), 로고, 최고 기록, 받침 위의 장착한 캐릭터(%StartSlot, 보기만 함), 아래 줄(BottomNav).
 ## 아래 줄 가운데 홈 버튼을 위로 밀었다 놓으면 버튼이 받침 위 캐릭터 자리로 올라가며 게임이 시작된다 (BottomNav.start_swiped, E63).
-## 메뉴 버튼은 튜토리얼 흐름(TutorialFlow)에 따라 열리고, 안내 중에는 지금 누를 버튼만 밝히고 나머지는 어둡게 한다 (%GuideSpotlight, E62). 첫 뽑기 유도 단계에서는 밀어도 상점으로 간다 (shop_requested).
+## 메뉴 버튼은 튜토리얼 흐름(TutorialFlow)에 따라 열리고, 안내 중에는 지금 누를 버튼만 밝히고 나머지는 막는다 (%Gate, E62 · E75). 첫 뽑기 유도 단계에서는 밀어도 상점으로 간다 (shop_requested).
 ## 씬 전환은 main_menu.tscn에서 signal → SceneNavigator로 연결한다.
 
 signal start_game_requested
@@ -15,7 +15,7 @@ signal settled
 ## 판을 이만큼 하기 전까지 스와이프 안내가 깜빡인다 (그 뒤에는 가만히 보인다).
 @export var hint_games: int = 3
 ## 블록이 받침 위 자리로 올라가는 시간, 안내가 깜빡이는 주기.
-@export var start_fly_time: float = 0.2
+@export var start_fly_time: float = 0.32
 @export var hint_period: float = 1.2
 ## 저장 파일. 비어 있으면 SaveData 기본 경로 (테스트·스모크는 SaveData.path_override).
 @export var save_path: String = ""
@@ -34,7 +34,7 @@ var _boost_shown_at: int = 0
 @onready var _best_label: FitLabel = %BestLabel
 @onready var _start_slot: CharacterBlockView = %StartSlot
 @onready var _hint: Control = %SwipeHint
-@onready var _guide: SpotlightOverlay = %GuideSpotlight
+@onready var _gate: FlowGate = %Gate
 
 
 func _ready() -> void:
@@ -60,26 +60,22 @@ func _show_character(data: CharacterData) -> void:
 	(%CharacterName as Label).text = data.display_name
 
 
-## 튜토리얼 안내: 지금 누를 버튼만 밝힌다. 자리가 정해진 뒤에 잰다.
+## 튜토리얼 안내: 지금 누를 버튼만 밝히고 나머지를 막는다. 자리가 정해진 뒤에 잰다.
 func _start_guide() -> void:
 	if flow.highlighted_entry() < 0:
 		settled.emit()
 		return
 	await get_tree().process_frame
 	if is_inside_tree() and not _starting:
-		_guide.light(_guide_rects())
+		var lit: Array[Control] = _nav.guide_labels()
+		if _hint.visible:
+			lit.append(_hint)
+		_gate.hold(_nav.guide_target(), lit, [_top_bar.options_button()] as Array[Control], flow.allows(MenuUnlocks.Entry.START), _nav.guide_inset())
 
 
-func _guide_rects() -> Array[Rect2]:
-	var rects: Array[Rect2] = _nav.guide_rects()
-	if _hint.visible:
-		rects.append(_hint.get_global_rect())
-	return rects
-
-
-## 안내로 화면을 어둡게 했는지 (테스트/디버그용).
+## 안내로 화면을 막았는지 (테스트/디버그용).
 func is_guiding() -> bool:
-	return _guide.is_open()
+	return _gate.is_holding()
 
 
 ## 지금 메뉴 버튼이 눌릴 수 있는지 (테스트/디버그용).
@@ -127,8 +123,6 @@ func _show_boost_timer(now: int) -> void:
 
 
 func _process(_delta: float) -> void:
-	if _guide.is_open():
-		_guide.update_holes(_guide_rects())  # 끌어 올리는 블록을 따라간다
 	if _boost_full:
 		return
 	var now: int = ExpBoost.now()
@@ -190,14 +184,20 @@ func _on_start_swiped() -> void:
 	if _starting:
 		return
 	_starting = true
-	_guide.close()
+	_gate.release()
 	if flow.start_goes_to_shop() or _reduce_motion or not is_inside_tree():
 		_leave()
 		return
 	var block: Control = _nav.block()
-	var tween: Tween = create_tween()
-	tween.tween_property(block, "global_position", _start_spot(), start_fly_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_callback(_leave)
+	var seat: Rect2 = _start_slot.get_global_rect()
+	block.pivot_offset = Vector2.ZERO
+	_start_slot.pivot_offset = _start_slot.size / 2.0
+	var tween: Tween = create_tween().set_parallel()
+	tween.tween_property(_start_slot, "scale", Vector2.ONE * 0.4, start_fly_time * 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_property(_start_slot, "modulate:a", 0.0, start_fly_time * 0.7)
+	tween.tween_property(block, "global_position", seat.position, start_fly_time).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(block, "scale", seat.size / block.size, start_fly_time).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.chain().tween_callback(_leave)
 
 
 func _leave() -> void:

@@ -30,7 +30,7 @@ func show_result(info: PuzzleRunner.ResultInfo, next_text: String, note: String 
 	_stars.show_stars(info.stars)
 	_count.text = "내 기록 %d수" % info.moves
 	_head.text = info.head
-	_detail.text = info.detail
+	_detail.text = WordWrap.keep_words(info.detail)
 	_note.text = note
 	_note.visible = not note.is_empty()
 	_replay_button.visible = info.show_replay
@@ -58,9 +58,14 @@ func taps_to_continue() -> bool:
 	return visible and not _next_button.visible and not _exit_button.visible
 
 
-## 카드가 커지며 나타난다 (HTML ovgIn).
 func _animate_in() -> void:
-	OverlayIn.play(%Card as Control)
+	OverlayIn.play(%Card as Control, [$Dim as CanvasItem] as Array[CanvasItem])
+
+
+## 카드가 걷히는 모습만 남기고 바로 닫는다.
+func _close() -> void:
+	OverlayIn.leave(%Card as Control, [$Dim as CanvasItem] as Array[CanvasItem])
+	visible = false
 
 
 func _on_tap_area_input(event: InputEvent) -> void:
@@ -74,20 +79,20 @@ func _on_tap_area_input(event: InputEvent) -> void:
 
 
 func _on_replay_button_pressed() -> void:
-	visible = false
+	_close()
 	replay_pressed.emit()
 
 
 func _on_retry_button_pressed() -> void:
-	visible = false
+	_close()
 	retry_pressed.emit()
 
 
 func _on_exit_button_pressed() -> void:
-	visible = false
+	_close()
 	exit_pressed.emit()
 
 
 func _on_next_button_pressed() -> void:
-	visible = false
+	_close()
 	next_pressed.emit()

@@ -15,6 +15,8 @@ extends Node
 ## 배운 모양만(TutorialPlanner), 매치마다 Good · Great! · Awesome!.
 
 signal finished
+## 튜토리얼이 막 끝나려 한다 (finished · lesson_finished보다 먼저). 기록은 이 신호를 듣는다 — 뒤의 신호는 판이나 화면을 바로 바꾼다.
+signal ending
 ## 캐릭터 튜토리얼이 끝났다 (끝까지 또는 건너뛰기) — 실전 판으로.
 signal lesson_finished
 ## 처음 쓰는 캐릭터의 "튜토리얼"을 골랐다 — 그 캐릭터의 시작 판으로 다시 깔고 튜토리얼을 시작한다 (GameController).
@@ -396,6 +398,8 @@ func _start_steps(p_session: GameSession, steps: Array[TutorialStep], p_lesson: 
 
 
 func _complete() -> void:
+	if not intro_only:
+		ending.emit()
 	running = false
 	var was_lesson: bool = lesson != null
 	lesson = null

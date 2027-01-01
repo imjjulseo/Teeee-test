@@ -105,8 +105,8 @@ func test_grade_counts() -> void:
 
 func test_level_reward_lines() -> void:
 	var p: ProgressionConfig = _progression()
-	assert_eq(p.rewards_for_level(1), PackedStringArray(["시작 보드 / 3색, 족보 2칸"]))
-	assert_eq(p.rewards_for_level(2), PackedStringArray(["보드 업그레이드 / 초록 블록, 제한시간 45초", "● 10"]))
+	assert_eq(p.rewards_for_level(1), PackedStringArray(["시작 / 3색, 족보 2장"]))
+	assert_eq(p.rewards_for_level(2), PackedStringArray(["새 규칙 / 초록 블록, 제한시간 45초", "● 10"]))
 	assert_eq(p.rewards_for_level(4), PackedStringArray(["● 10"]), "coins or a ticket, no diamonds (1128j)")
 	assert_eq(p.rewards_for_level(10), PackedStringArray(["영웅 선택권"]))
 	assert_eq(p.rewards_for_level(20), PackedStringArray(["전설 선택권", "뽑기 머신 업그레이드, 확률 상승", "상점 전설 열림"]))

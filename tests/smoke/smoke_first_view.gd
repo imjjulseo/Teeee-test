@@ -52,7 +52,7 @@ func _tick_multi() -> void:
 		1:
 			if step_time > 0.3:
 				var spot: SpotlightOverlay = node("SpotlightOverlay") as SpotlightOverlay
-				expect(_director().is_moment_open() and spot.caption_head() == "족보 동시 진행", "multi recipe guide (%s)" % spot.caption_head())
+				expect(_director().is_moment_open() and spot.caption_head() == "족보 함께 채우기", "multi recipe guide (%s)" % spot.caption_head())
 				expect(_director().halts_game(), "the guide holds the game")
 				expect(TutorialStore.new().has_seen(TutorialStore.SEEN_MULTI_RECIPES), "seen")
 				shot("multi")

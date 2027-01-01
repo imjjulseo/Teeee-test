@@ -15,6 +15,8 @@ extends Resource
 @export var first_pull: Array[StringName] = [&"gardener"]
 ## 첫 뽑기 전 상점에 처음 들어오면 1회분 코인을 준다.
 @export var gift_first_pull: bool = true
+@export var gift_head: String = "첫 뽑기 선물"
+@export_multiline var gift_text: String = "%s 코인을 드려요.\n상자를 열어 첫 캐릭터를 만나 보세요"
 ## 첫 실전 판 안내.
 @export var real_game_head: String = "실전"
 @export_multiline var real_game_text: String = "시간 안에 족보를 완성해 점수를 모아 보세요.\n움직이면 시작!"

@@ -146,9 +146,9 @@ func rewards_for_level(level: int) -> PackedStringArray:
 ## level에서 바뀌는 보드 규칙 (없으면 빈 배열).
 func stage_note(level: int) -> PackedStringArray:
 	if level == 1 and not stages.is_empty():
-		return PackedStringArray(["시작 보드 / %s" % stages[0].description])
+		return PackedStringArray(["시작 / %s" % stages[0].description])
 	if level > 1 and level <= stages.size():
-		return PackedStringArray(["보드 업그레이드 / %s" % stages[level - 1].description])
+		return PackedStringArray(["새 규칙 / %s" % stages[level - 1].description])
 	return PackedStringArray()
 
 

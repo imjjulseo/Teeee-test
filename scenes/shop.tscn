@@ -25,6 +25,9 @@
 [ext_resource type="Resource" path="res://resources/ui_assets.tres" id="n_ui_assets"]
 [ext_resource type="PackedScene" path="res://scenes/delivery_box.tscn" id="n_delivery_box"]
 [ext_resource type="PackedScene" path="res://scenes/box_opening.tscn" id="n_box_opening"]
+[ext_resource type="PackedScene" path="res://scenes/flow_gate.tscn" id="n_flow_gate"]
+[ext_resource type="Script" path="res://scripts/motion/press_feel.gd" id="n_press_feel"]
+[ext_resource type="Script" path="res://scripts/motion/screen_enter.gd" id="n_screen_enter"]
 
 [node name="Shop" type="Control" node_paths=PackedStringArray("spotlight")]
 layout_mode = 3
@@ -422,12 +425,23 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 1
 
+[node name="Gate" parent="." instance=ExtResource("n_flow_gate")]
+unique_name_in_owner = true
+
 [node name="SpotlightOverlay" parent="." instance=ExtResource("21_spotlighto")]
 
 [node name="GameNavigator" type="Node" parent="."]
 script = ExtResource("22_scenenavig")
 target_scene = "res://scenes/main.tscn"
 transition = 2
+
+[node name="PressFeel" type="Node" parent="."]
+script = ExtResource("n_press_feel")
+
+[node name="ScreenEnter" type="Node" parent="." node_paths=PackedStringArray("column")]
+script = ExtResource("n_screen_enter")
+place = 0
+column = NodePath("../SafeArea/Content/Layout/Page/Box")
 
 [connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/Tabs/GachaTab" to="." method="_on_gacha_tab_pressed"]
 [connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/Tabs/ShopTab" to="." method="_on_shop_tab_pressed"]

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://chd44j3joq4os"
-path="res://.godot/imported/coin_mark.png-52b34159d24ae33e7e79d0db5127cdf0.ctex"
+uid="uid://ctol47csjd3yu"
+path="res://.godot/imported/clock_face.png-7a0e9d3e31684df0f7c98ed061d8c09d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/blocks/coin_mark.png"
-dest_files=["res://.godot/imported/coin_mark.png-52b34159d24ae33e7e79d0db5127cdf0.ctex"]
+source_file="res://assets/ui/clock_face.png"
+dest_files=["res://.godot/imported/clock_face.png-7a0e9d3e31684df0f7c98ed061d8c09d.ctex"]
 
 [params]
 

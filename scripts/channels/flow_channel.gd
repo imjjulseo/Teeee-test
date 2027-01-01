@@ -22,6 +22,8 @@ signal exp_boost_applied(bonus: RunRewards.Result, charges_left: int)
 signal achievements_ready(lines: Array[PackedStringArray])
 ## REVIVE 진입 시 부활 제안: 점수, 비용(다이아), 가진 다이아, 부활하면 남는 시간.
 signal revive_offered(score: int, cost: int, diamonds: int, seconds: float, ads_ready: bool)
+## 부활 확인의 버튼이 눌리기 시작한다 (제안이 뜨고 revive_ready_time초 뒤, E75).
+signal revive_ready
 ## REVIVE 동안 매 프레임: 남은 결정 시간 비율 (1 → 0).
 signal revive_countdown(ratio: float)
 ## 부활 광고를 연다. seconds = 끝까지 본 것으로 치는 시간.
@@ -30,6 +32,8 @@ signal revive_ad_started(seconds: float)
 signal reduce_motion_ready(enabled: bool)
 ## 일시정지에서 메뉴로 나가기로 판을 포기함 (점수 미반영).
 signal quit_to_menu
+## 체험 판을 마치고 연 화면으로 돌아가려 한다 (back_to_characters · back_to_shop보다 먼저). 기록은 이 신호를 듣는다.
+signal trial_leaving
 ## 체험 판을 마치고 캐릭터 화면으로.
 signal back_to_characters
 ## 상점에서 연 체험 판을 마치고 상점으로.

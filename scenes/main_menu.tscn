@@ -15,11 +15,13 @@
 [ext_resource type="PackedScene" path="res://scenes/bottom_nav.tscn" id="15_bottomnav"]
 [ext_resource type="Script" path="res://scripts/scene_navigator.gd" id="16_scenenavig"]
 [ext_resource type="Script" path="res://scripts/audio_options_loader.gd" id="17_audiooptio"]
-[ext_resource type="PackedScene" path="res://scenes/spotlight_overlay.tscn" id="18_spotlight"]
+[ext_resource type="PackedScene" path="res://scenes/flow_gate.tscn" id="18_spotlight"]
 [ext_resource type="Script" path="res://scripts/fit_label.gd" id="19_fitlabel"]
 [ext_resource type="Texture2D" path="res://assets/ui/best_line.png" id="n_best_line"]
 [ext_resource type="PackedScene" path="res://scenes/character_block.tscn" id="n_character_block"]
 [ext_resource type="PackedScene" path="res://scenes/survey_host.tscn" id="n_survey_host"]
+[ext_resource type="Script" path="res://scripts/motion/press_feel.gd" id="n_press_feel"]
+[ext_resource type="Script" path="res://scripts/motion/screen_enter.gd" id="n_screen_enter"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -356,7 +358,7 @@ layout_mode = 2
 unique_name_in_owner = true
 top_bar = NodePath("../TopBar")
 
-[node name="GuideSpotlight" parent="." instance=ExtResource("18_spotlight")]
+[node name="Gate" parent="." instance=ExtResource("18_spotlight")]
 unique_name_in_owner = true
 
 [node name="SurveyHost" parent="." instance=ExtResource("n_survey_host")]
@@ -374,6 +376,14 @@ target_scene = "res://scenes/shop.tscn"
 
 [node name="AudioOptionsLoader" type="Node" parent="."]
 script = ExtResource("17_audiooptio")
+
+[node name="PressFeel" type="Node" parent="."]
+script = ExtResource("n_press_feel")
+
+[node name="ScreenEnter" type="Node" parent="." node_paths=PackedStringArray("items")]
+script = ExtResource("n_screen_enter")
+place = 2
+items = [NodePath("../SafeArea/Content/Layout/Page/Column/BoostStrip"), NodePath("../SafeArea/Content/Layout/Page/Column/Center/LogoBox"), NodePath("../SafeArea/Content/Layout/Page/Column/Center/Best"), NodePath("../SafeArea/Content/Layout/Page/Column/Center/Stage"), NodePath("../SafeArea/Content/Layout/Page/Column/Center/CharacterName")]
 
 [connection signal="start_swiped" from="SafeArea/Content/Layout/BottomNav" to="." method="_on_start_swiped"]
 [connection signal="start_game_requested" from="." to="GameNavigator" method="go"]

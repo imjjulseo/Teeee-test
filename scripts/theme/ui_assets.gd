@@ -9,6 +9,9 @@ extends Resource
 ## 지갑(위 줄)과 판 HUD 코인 앞의 "●" "◆" 대신 (버튼·문장 안의 ● ◆는 글자 그대로 둔다).
 @export var coin_icon: Texture2D
 @export var diamond_icon: Texture2D
+## 튜토리얼 설명의 시계 판 (바늘은 게임이 그려 돌린다)과, 누를 곳을 가리키는 손 (손끝이 위).
+@export var clock_face: Texture2D
+@export var guide_hand: Texture2D
 
 @export_group("Bottom Nav")
 ## 아래 줄 버튼 그림 ("상점" 같은 글자 대신).

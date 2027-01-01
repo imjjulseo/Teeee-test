@@ -104,7 +104,7 @@ func _tick_stage() -> void:
 				expect(result.visible, "result shown")
 				expect((result.get_node("%CoinLabel") as Label).text.is_valid_int(), "held coins, no \"+N\" (%s)" % (result.get_node("%CoinLabel") as Label).text)
 				var lines: Array[PackedStringArray] = result.shown_rewards()
-				expect(lines.size() == 1 and lines[0][0] == "보드 업그레이드", "no level rewards in the list (%s)" % [lines])
+				expect(lines.size() == 1 and lines[0][0] == "새 규칙", "no level rewards in the list (%s)" % [lines])
 				expect(ProgressStore.new().level == 2, "level saved")
 				expect(ProgressStore.new().diamonds == 0, "level rewards are not paid automatically")
 				expect(result.find_child("WalletLabel", true, false) == null, "no held diamonds")
@@ -133,7 +133,7 @@ func _tick_revive(accept: bool) -> void:
 				flow().request_move(Vector2i.UP)
 				next_step()
 		1:
-			if flow().state == S.REVIVE and step_time > 0.3:
+			if flow().state == S.REVIVE and flow().is_revive_ready():
 				expect(panel.visible, "revive window")
 				expect((panel.get_node("%ReviveWalletLabel") as Label).text == "보유 다이아 30", "shows diamonds")
 				expect((panel.get_node("%ReviveButton") as Button).text == "◆ 20  부활 +10초", "cost and time")
@@ -193,7 +193,7 @@ func _tick_boost() -> void:
 				session().stats.play_time = 61.0  # 기본 제한시간 + 1초 이상 한 판만 경험치 (E47)
 				next_step()
 		1:
-			if flow().state == S.RESULT and step_time > 1.5:
+			if flow().state == S.RESULT and step_time > 1.5 and not (_result().get_node("%Guard") as Control).visible:
 				var button: Button = _result().get_node("%BoostButton")
 				expect(button.visible and not button.disabled and _result().boost_text() == "경험치 2배 2", "boost button ready (%s)" % _result().boost_text())
 				expect((button as Control).get_global_rect().position.x > (_result().get_node("%CoinLabel") as Control).get_global_rect().end.x, "right of the held coins")
@@ -249,7 +249,7 @@ func _tick_timeout() -> void:
 			if flow().state == S.REVIVE:
 				next_step()
 		2:
-			if step_time > 0.3:
+			if flow().is_revive_ready() and step_time > config.revive_ready_time + 0.2:
 				expect(panel.visible and panel.gauge_ratio() < 1.0 and panel.gauge_ratio() > 0.0, "gauge runs down (%.2f)" % panel.gauge_ratio())
 				shot("revive_gauge")
 				next_step()
@@ -258,7 +258,7 @@ func _tick_timeout() -> void:
 				expect(not panel.visible, "window closed on timeout")
 				expect(ProgressStore.new().diamonds == 30, "diamonds kept")
 				finish()
-			elif step_time > 3.0:
+			elif step_time > 5.0:
 				fail("revive did not time out")
 				finish()
 
@@ -272,7 +272,7 @@ func _tick_ad() -> void:
 				flow().request_move(Vector2i.UP)
 				next_step()
 		1:
-			if flow().state == S.REVIVE and step_time > 0.3:
+			if flow().state == S.REVIVE and flow().is_revive_ready():
 				expect((panel.get_node("%ReviveButton") as Button).disabled, "no diamonds → only the ad")
 				click_control(panel.get_node("%AdReviveButton"))
 				next_step()

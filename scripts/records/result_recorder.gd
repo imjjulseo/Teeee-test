@@ -29,12 +29,8 @@ func _write_levels(rewards: RunRewards.Result) -> void:
 		CollectionRecord.level_reached(up.level, roster)
 
 
-func _on_retry_requested() -> void:
-	_leave("다시 시작")
-
-
-func _on_main_menu_requested() -> void:
-	_leave("홈으로")
+func _on_leaving(again: bool) -> void:
+	_leave("다시 시작" if again else "홈으로")
 
 
 func _leave(button: String) -> void:

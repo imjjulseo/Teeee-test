@@ -116,12 +116,12 @@ func _show_details(data: CharacterData, veiled: bool) -> void:
 		second = [main_title, main_text]
 	_first_title.visible = two
 	_first_title.text = first[0]
-	_effect_label.text = first[1]
+	_effect_label.text = WordWrap.keep_words(first[1])
 	_effect_label.visible = not veiled and not _effect_label.text.is_empty()
 	_second_title.visible = two
 	_second_title.text = second[0]
 	_second_label.visible = two
-	_second_label.text = second[1]
+	_second_label.text = WordWrap.keep_words(second[1])
 
 
 ## 보이는 설명 (테스트/디버그용): 능력이 둘이면 제목과 설명을 줄바꿈으로 잇는다.
@@ -130,7 +130,7 @@ func shown_details() -> String:
 	for label: Label in [_first_title, _effect_label, _second_title, _second_label]:
 		if label.visible:
 			parts.append(label.text)
-	return "\n".join(parts)
+	return WordWrap.plain("\n".join(parts))
 
 
 ## 움직이는 캐릭터 (테스트/디버그용).

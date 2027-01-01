@@ -93,7 +93,7 @@ func _tick_lesson() -> void:
 				expect(session().base_seed == _director().lesson_seed(session().character.id), "fixed start board (%d)" % session().base_seed)
 				expect(TutorialStore.new().has_seen_character(session().character.id), "first use recorded")
 				if mode == "first":
-					expect(TutorialStore.new().flow == TutorialStore.Flow.DONE, "flow done (played with the first character)")
+					expect(TutorialStore.new().flow == TutorialStore.Flow.FIRST_CHARACTER, "leaving now would bring the tutorial back (E75)")
 					expect(not controller.is_trial(), "not a trial")
 				else:
 					expect(controller.is_trial(), "tutorial again = trial game")
@@ -112,7 +112,7 @@ func _tick_lesson() -> void:
 				next_step()
 				return
 			_check_no_stale_caption()
-			_cooldown -= 1.0 / 60.0
+			_cooldown -= root.get_process_delta_time()
 			if _cooldown <= 0.0:
 				_drive()
 		2:
@@ -162,7 +162,7 @@ func _drive() -> void:
 		_prev_board = _board_colors()
 	if _spot().is_blocking():
 		if _moment_wait < 0.9:  # 배너·설명 칸 등장이 가라앉은 뒤에 찍는다
-			_moment_wait += 1.0 / 60.0
+			_moment_wait += root.get_process_delta_time()
 			return
 		_moment_wait = 0.0
 		if director.is_moment_open():
@@ -255,6 +255,7 @@ func _check_real_game() -> void:
 		expect(_settled, "waited for the effect to end before the ready card")
 	if mode == "first":
 		expect(not controller.is_trial(), "real game with rewards")
+		expect(TutorialStore.new().flow == TutorialStore.Flow.DONE, "flow done once the lesson is over")
 		expect(_director().guide.done, "clock: trigger moment was the only one")
 	else:
 		expect(controller.is_trial(), "tutorial again → trial game")

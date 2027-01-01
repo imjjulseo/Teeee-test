@@ -42,7 +42,7 @@ func open(p_run: SurveyRun) -> void:
 		_show_opening()
 	else:
 		_show_question(true)
-	OverlayIn.play(%Window)
+	OverlayIn.play(%Window as Control, [$Dim as CanvasItem] as Array[CanvasItem])
 
 
 ## 안내와 선물만 있는 첫 장.

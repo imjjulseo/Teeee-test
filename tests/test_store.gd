@@ -125,9 +125,14 @@ func test_revive_panel_shows_what_is_possible() -> void:
 	SceneWiring.connect_like("res://scenes/main.tscn", {"GameController/FlowChannel": channel, "RevivePanel": panel})
 	var ad: Button = panel.get_node("%AdReviveButton") as Button
 	var pay: Button = panel.get_node("%ReviveButton") as Button
+	var end: Button = panel.get_node("%EndButton") as Button
 	channel.revive_offered.emit(100, 20, 5, 10.0, true)
-	assert_true(ad.visible and pay.disabled, "an ad but not enough diamonds")
+	assert_true(ad.visible and ad.disabled and end.disabled, "nothing can be pressed at first")
+	channel.revive_ready.emit()
+	assert_true(pay.disabled and not ad.disabled and not end.disabled, "an ad but not enough diamonds")
 	channel.revive_offered.emit(100, 20, 50, 10.0, false)
+	assert_true(pay.disabled, "a new offer waits again")
+	channel.revive_ready.emit()
 	assert_true(not ad.visible and not pay.disabled, "diamonds only")
 	panel.free()
 	channel.free()

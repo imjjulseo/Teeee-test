@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/flow_gate.gd" id="1_gate"]
+[ext_resource type="Script" path="res://scripts/motion/spotlight_dim.gd" id="2_dim"]
+[ext_resource type="Shader" path="res://resources/shaders/spotlight.gdshader" id="3_shader"]
+[ext_resource type="Script" path="res://scripts/hole_blocker.gd" id="4_blocker"]
+[ext_resource type="Script" path="res://scripts/glow_ring.gd" id="5_ring"]
+[ext_resource type="Script" path="res://scripts/ui_image.gd" id="6_image"]
+[ext_resource type="Resource" path="res://resources/ui_assets.tres" id="7_assets"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gate"]
+resource_local_to_scene = true
+shader = ExtResource("3_shader")
+
+[node name="FlowGate" type="CanvasLayer"]
+layer = 4
+script = ExtResource("1_gate")
+
+[node name="GateBlocker" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("4_blocker")
+
+[node name="GateDim" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+material = SubResource("ShaderMaterial_gate")
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_dim")
+hole_pad = 14.0
+hole_radius = 46.0
+hole_feather = 26.0
+hole_min = 80.0
+
+[node name="GateRing" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_ring")
+
+[node name="GateHand" type="TextureRect" parent="."]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+offset_right = 132.0
+offset_bottom = 154.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("6_image")
+assets = ExtResource("7_assets")
+slot = &"guide_hand"
+
+[connection signal="blocked" from="GateBlocker" to="." method="_on_blocked"]
