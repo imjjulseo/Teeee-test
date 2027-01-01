@@ -87,7 +87,7 @@ x86_64 에뮬레이터를 쓰려면 프리셋에서 `architectures/x86_64`를 �
 apt-get install -y apksigner adb zipalign
 # 내보내기 템플릿: Godot_v4.7.2-stable_export_templates.tpz의 templates/android_release.apk · version.txt를
 # ~/.local/share/godot/export_templates/4.7.2.stable/ 에 푼다
-GODOT_BIN=<경로> KEYSTORE=<slidedish-test.keystore> bash tools/build_android.sh build/android/slide_dish.apk
+GODOT_BIN=<경로> KEYSTORE=<테스트용 서명 파일> bash tools/build_android.sh build/android/appetiles.apk
 ```
 
 - **서명 파일은 늘 같은 것을 쓴다.** 다른 파일로 서명한 APK는 덮어 설치되지 않아 앱을 지워야 하고, 저장이 함께 지워진다. 파일은 팀이 보관하고 공개 저장소에 올리지 않는다.

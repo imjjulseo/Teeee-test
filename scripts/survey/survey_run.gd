@@ -17,6 +17,8 @@ var _total: int = 0
 var _passed: int = 0
 var _answered: int = 0
 var _main: Array[SurveyQuestion] = []
+## 이어지는 질문을 부른 답 (보기마다 매긴 점수면 가장 낮은 것의 이름).
+var _led_by: String = ""
 
 
 func _init(p_survey: SurveySet, p_facts: SurveyFacts, p_notes: SheetNotes, p_log: SurveyLog) -> void:
@@ -61,6 +63,11 @@ func option_text(index: int) -> String:
 	return notes.option_text(current(), index)
 
 
+## 지금 문항을 부른 답 (이어지는 질문이 아니면 "").
+func led_by() -> String:
+	return _led_by
+
+
 ## 지금 사람에게 보여 줄 보기 번호들.
 func shown_options() -> PackedInt32Array:
 	var shown: PackedInt32Array = PackedInt32Array()
@@ -81,6 +88,7 @@ func answer(given: SurveyAnswer, seconds: float) -> void:
 	_write(question, given, seconds)
 	_answered += 0 if given.is_empty() else 1
 	var next: SurveyQuestion = _next_after(given)
+	_led_by = _leading_answer(given) if next != null else ""
 	_queue.pop_front()
 	if _main.has(question):
 		_passed += 1
@@ -113,6 +121,7 @@ func _write(question: SurveyQuestion, given: SurveyAnswer, seconds: float) -> vo
 		"답 번호": ", ".join(Array(given.picks).map(func(pick: int) -> String: return str(pick + 1))),
 		"점수": given.score if given.score > 0 else "",
 		"쓴 글": given.written,
+		"앞 답": _led_by,
 		"넘어감": "예" if given.is_empty() else "",
 		"걸린 초": snappedf(seconds, 0.1),
 		"보여 준 기록": shown.to_text() if shown != null else "",
@@ -140,3 +149,7 @@ func _answer_text(given: SurveyAnswer) -> String:
 	if texts.is_empty() and not given.written.is_empty():
 		return "글"
 	return " / ".join(texts)
+
+
+func _leading_answer(given: SurveyAnswer) -> String:
+	return option_text(given.rates.find_key(given.lowest_rate())) if not given.rates.is_empty() else _answer_text(given)

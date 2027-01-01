@@ -179,6 +179,52 @@ theme_override_font_sizes/font_size = 33
 text = "레벨 보상"
 focus_mode = 0
 
+[node name="SurveyRow" type="HBoxContainer" parent="Body"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="SurveyStartButton" type="Button" parent="Body/SurveyRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 141)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_font_sizes/font_size = 33
+text = "시작 알림"
+focus_mode = 0
+
+[node name="SurveyFirstButton" type="Button" parent="Body/SurveyRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 141)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_font_sizes/font_size = 33
+text = "첫인상"
+focus_mode = 0
+
+[node name="SurveyMiddleButton" type="Button" parent="Body/SurveyRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 141)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_font_sizes/font_size = 33
+text = "중간"
+focus_mode = 0
+
+[node name="SurveyLastButton" type="Button" parent="Body/SurveyRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 141)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_font_sizes/font_size = 33
+text = "마무리"
+focus_mode = 0
+
 [node name="IntroNavigator" type="Node" parent="."]
 script = ExtResource("4_scenenavig")
 target_scene = "res://scenes/intro.tscn"
@@ -191,6 +237,10 @@ transition = 2
 [node name="LevelNavigator" type="Node" parent="."]
 script = ExtResource("4_scenenavig")
 target_scene = "res://scenes/level_rewards.tscn"
+
+[node name="HomeNavigator" type="Node" parent="."]
+script = ExtResource("4_scenenavig")
+target_scene = "res://scenes/main_menu.tscn"
 
 [connection signal="pressed" from="Body/TutorialRow/TutorialRestartButton" to="." method="_on_tutorial_restart_pressed"]
 [connection signal="pressed" from="Body/TutorialRow/TutorialFinishButton" to="." method="_on_tutorial_finish_pressed"]
@@ -206,3 +256,7 @@ target_scene = "res://scenes/level_rewards.tscn"
 [connection signal="pressed" from="Body/ScreenRow/ShortGameButton" to="." method="_on_short_game_pressed"]
 [connection signal="pressed" from="Body/ScreenRow/LevelScreenButton" to="." method="_on_level_screen_pressed"]
 [connection signal="game_requested" from="." to="GameNavigator" method="go"]
+[connection signal="pressed" from="Body/SurveyRow/SurveyStartButton" to="." method="_on_survey_pressed" binds= ["시작"]]
+[connection signal="pressed" from="Body/SurveyRow/SurveyFirstButton" to="." method="_on_survey_pressed" binds= ["첫인상"]]
+[connection signal="pressed" from="Body/SurveyRow/SurveyMiddleButton" to="." method="_on_survey_pressed" binds= ["중간"]]
+[connection signal="pressed" from="Body/SurveyRow/SurveyLastButton" to="." method="_on_survey_pressed" binds= ["마무리"]]

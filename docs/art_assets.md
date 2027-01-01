@@ -83,6 +83,8 @@ id는 기획서 5.2장 표 (`clock` = 전자레인지 등).
 
 씬에서는 `UiImage` 노드가 `slot` 이름으로 이 칸을 읽고, 이미지가 있으면 글자(`fallback`)를 숨긴다. 새 자리는 `UiAssets`에 칸 하나 + 씬에 `UiImage` 하나로 늘린다.
 
+설문에서 쓰는 그림은 `assets/survey/`에 있다: 눌러서 답하는 화면(`play.png` · `board.png`), 족보 카드 `card_*.png`, 미는 방향 `swipe_*.png`, 퍼즐 `puzzle.png`. 게임 화면을 찍은 것이라 디자인이 바뀌면 `smoke_survey_pictures.gd shoot`으로 다시 찍는다.
+
 충전 탭의 묶음 그림은 `resources/store.tres`의 묶음마다 `icon` (240×180, `assets/ui/packs/`, SVG 원본은 `docs/character_drafts/charge/`). 비면 재화 아이콘.
 
 버튼·설명 문장 안의 ◆ (예: 상점 카드 "◆ 80")는 글자 그대로다.

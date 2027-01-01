@@ -7,6 +7,8 @@ const FILE_NAME: String = "survey.json"
 var path: String
 ## 설문 이름 → {"asks": 뜬 수, "session": 마지막으로 뜬 접속, "done": 끝남, "seen": [지나간 문항]}
 var _sets: Dictionary = {}
+## 차례와 상관없이 다음에 홈에서 띄울 설문 (디버그, 저장하지 않는다).
+var _wanted: String = ""
 
 
 func _init(folder: String) -> void:
@@ -15,6 +17,16 @@ func _init(folder: String) -> void:
 		var saved: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if saved is Dictionary:
 			_sets = saved
+
+
+func wanted() -> String:
+	return _wanted
+
+
+## 그 설문을 처음부터 다시, 다음에 홈에 돌아오면 바로 띄운다 (팀원이 미리 볼 때).
+func want(set_name: String) -> void:
+	_sets.erase(set_name)
+	_wanted = set_name
 
 
 func asks(set_name: String) -> int:
@@ -38,6 +50,7 @@ func has_passed(set_name: String, question_id: String) -> bool:
 
 
 func note_ask(set_name: String, session: int) -> void:
+	_wanted = ""
 	_change(set_name, {"asks": asks(set_name) + 1, "session": session})
 
 

@@ -293,7 +293,7 @@ var FLOW_COLORS = ['#ffd6d6', '#ffe3c2', '#fff3b8', '#dff3c4', '#c8f0dc', '#c6ec
 var LEVEL_PACE = { 5: 3, 10: 7, 15: 13, 20: 21, 25: 33, 30: 52 };
 /** 업적 후보로 보지 않는 숫자 칸. */
 var NOT_METRICS = ['줄', '유닉스', '접속', '판 번호', '레벨', '그전 최고 기록', '그전 캐릭터 최고', '지난 판 뒤 초', '보드 단계', '색 수', '제한시간', '조작 수', '평균 프레임', '끊긴 프레임',
-  '부활 제안', '부활 뒤 점수', '매치 공백 시작 초', '마지막 매치 뒤 초'];
+  '부활 제안', '부활 뒤 점수', '매치 공백 시작 초', '마지막 매치 뒤 초', '30초마다 남은 시간'];
 
 function buildReports() {
   var data = loadData();
@@ -487,8 +487,8 @@ function summaryTables(data) {
   var back1 = comeback(days, last, 1), back3 = comeback(days, last, 3);
   var visits = Object.values(groupBy(data.real, '테스터')).map(function (list) { return list.length / Math.max(unique(list.map(function (r) { return r['접속']; })).length, 1); });
   var stay = [
-    line('첫날 다음 날에도 온 사람', back1.text, back1.of > 0 && back1.came / back1.of < 0.4, '40%가 안 된다', '다음 날 목표 (경험치 2배, 업적)'),
-    line('사흘 뒤에도 온 사람', back3.text, back3.of > 0 && back3.came / back3.of < 0.25, '25%가 안 된다', '오래 할 목표'),
+    line('첫날 뒤로 다시 온 사람', back1.text, back1.of > 0 && back1.came / back1.of < 0.4, '40%가 안 된다', '다음 날 목표 (경험치 2배, 업적)'),
+    line('사흘이 지나서도 온 사람', back3.text, back3.of > 0 && back3.came / back3.of < 0.25, '25%가 안 된다', '오래 할 목표'),
     line('켤 때마다 한 판 수 (가운데)', middle(visits), middle(visits) !== '' && middle(visits) <= 2, '2판이 안 넘는다', '판 길이, 결과 화면'),
   ];
   return [
@@ -500,11 +500,11 @@ function summaryTables(data) {
   ];
 }
 
-/** "가 3, 나 1" (많은 것부터). */
-function counted(list) {
+/** "가 3, 나 1" (많은 것부터). unit = 수 뒤에 붙일 말. */
+function counted(list, unit) {
   var count = {};
   list.forEach(function (value) { count[value] = (count[value] || 0) + 1; });
-  return Object.keys(count).sort(function (a, b) { return count[b] - count[a]; }).map(function (key) { return key + ' ' + count[key]; }).join(', ');
+  return Object.keys(count).sort(function (a, b) { return count[b] - count[a]; }).map(function (key) { return key + ' ' + count[key] + (unit || ''); }).join(', ');
 }
 
 function lastBalances(data, currency) {
@@ -650,14 +650,17 @@ function surveyTable(data) {
   var order = QUESTIONS.map(function (question) { return question.id; });
   var place = function (id) { var at = order.indexOf(id.split(' · ')[0]); return at < 0 ? order.length : at; };
   var rows = Object.keys(groups).sort(function (a, b) { return place(a) - place(b); }).map(function (id) {
-    var list = groups[id];
+    var list = groups[id], ours = QUESTIONS[place(id)] || { q: '', who: '' };
     var given = list.filter(function (r) { return r['답'] !== ''; });
     var scores = numbers(given, '점수');
-    var picks = [].concat.apply([], given.map(function (r) { return String(r['답']).split(' / '); }));
-    return { cells: [id, list[0]['질문'], given.length, list.length - given.length, scores.length > 0 ? round(sum(scores) / scores.length, 1) : '', counted(picks),
-      unique(list.map(function (r) { return String(r['쓴 글'] || ''); })).join(' | ')] };
+    var picks = function (r) { return r['점수'] !== '' && r['점수'] !== undefined ? [r['답'] + '점'] : String(r['답']).split(' / ').filter(function (pick) { return pick !== '글'; }); };
+    var led = given.filter(function (r) { return r['앞 답'] !== '' && r['앞 답'] !== undefined && isNaN(r['앞 답']); });
+    return { cells: [id, ours.who || '모두', ours.q.indexOf('{') >= 0 ? ours.q : list[list.length - 1]['질문'], given.length, list.length - given.length, scores.length > 0 ? round(sum(scores) / scores.length, 1) : '',
+      counted([].concat.apply([], given.map(picks)), '명'),
+      unique(list.map(function (r) { return String(r['쓴 글'] || ''); })).join(' | '),
+      unique(led.map(function (r) { return r['앞 답']; })).length > 1 ? counted([].concat.apply([], led.map(function (r) { return picks(r).map(function (pick) { return r['앞 답'] + ' → ' + pick; }); })), '명') : ''] };
   });
-  return { title: '설문 결과', header: ['문항', '질문', '답한 수', '넘어간 수', '평균 점수', '답마다 수', '직접 쓴 글'], rows: rows };
+  return { title: '설문 결과', header: ['문항', '누구에게', '질문', '답한 수', '넘어간 수', '평균 점수', '답마다', '직접 쓴 글', '앞에서 고른 것 → 답'], rows: rows };
 }
 
 // 지표 탭: 업적의 입문 · 숙련 · 극한으로 옮길 수 있게 판마다 센 값의 자리

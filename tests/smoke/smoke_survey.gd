@@ -7,6 +7,8 @@ extends "res://tests/smoke/smoke_base.gd"
 
 const RecordServer = preload("res://tests/smoke/record_server.gd")
 const Walker = preload("res://tests/smoke/survey_walker.gd")
+## 노치와 아래 내비게이션 줄이 있는 폰 (왼쪽, 위, 오른쪽, 아래).
+const NOTCH: Vector4 = Vector4(0, 135, 0, 60)
 const FOLDER: String = "user://smoke_survey"
 const TODAY: String = "2027-01-12"
 
@@ -27,6 +29,8 @@ func _setup() -> void:
 	Records.today_override = TODAY
 	_service = root.get_node("RecordService") as Records
 	_service.config.send_interval = 0.4
+	if mode in ["last", "keyboard"]:
+		SafeArea.debug_insets = NOTCH
 	if mode == "start":
 		SaveData.reset_progress()
 		change_scene_to_file("res://scenes/intro.tscn")
@@ -124,7 +128,8 @@ func _walk(shot_prefix: String) -> bool:
 
 ## 창이 화면 안에 있고, 버튼이 가려지지 않는다.
 func _expect_fits() -> void:
-	var screen: Rect2 = root.get_visible_rect()
+	var notch: Vector4 = SafeArea.debug_insets
+	var screen: Rect2 = root.get_visible_rect().grow_individual(-notch.x, -notch.y, -notch.z, -notch.w)
 	var frame: Rect2 = (_window().get_node("%Window") as Control).get_global_rect()
 	if not screen.encloses(frame):
 		fail("the window leaves the screen at %s (%s)" % [_walker.question().id, frame])
@@ -304,5 +309,5 @@ func _tick_keyboard() -> void:
 		3:
 			if step_time > 0.4:
 				var window: Rect2 = (_window().get_node("%Window") as Control).get_global_rect()
-				expect(absf(window.get_center().y - root.get_visible_rect().get_center().y) < 40.0, "and it comes back to the middle")
+				expect(absf(window.get_center().y - root.get_visible_rect().get_center().y) < 80.0, "and it comes back to the middle")
 				_finish_survey()

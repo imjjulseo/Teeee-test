@@ -3,9 +3,11 @@ extends "res://tests/smoke/smoke_base.gd"
 ## - options : 홈 → 톱니바퀴 → 설정의 버튼 (그림은 홈 화면). 테스터용 앱이라 디버그가 없고 테스터 번호가 보인다
 ## - pause   : 판 도중 멈춤 → 버튼 (그림은 가리기 전의 판), 그림을 끄고 한 번 더 → 그림 없음
 ## - result  : 결과 화면의 버튼 (그림은 결과 화면)
+## - team    : 팀원용 앱은 디버그가 보이고, "설문 바로 열기"의 중간을 누르면 홈에서 그 설문이 열린다
 ## - off     : 받는 주소가 없는 앱에는 버튼이 없다
 
 const RecordServer = preload("res://tests/smoke/record_server.gd")
+const NOTCH: Vector4 = Vector4(0, 135, 0, 60)
 const FOLDER: String = "user://smoke_opinion"
 
 var _server: RecordServer = RecordServer.new()
@@ -20,20 +22,22 @@ func _setup() -> void:
 	if mode != "off":
 		Records.url_override = _server.url()
 		Records.folder_override = FOLDER
-		Records.group_override = Records.TESTER_GROUP
+		Records.group_override = Records.TESTER_GROUP if mode != "team" else "팀원"
 		_service.config.send_interval = 0.4
 	auto_resume = false
+	if mode in ["pause", "result"]:
+		SafeArea.debug_insets = NOTCH
 	if mode == "result":
 		config.game_duration = 1.0
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(FOLDER))
 	SurveyLog.new(FOLDER).note_done("시작")
-	change_scene_to_file("res://scenes/main_menu.tscn" if mode in ["options", "off"] else "res://scenes/main.tscn")
+	change_scene_to_file("res://scenes/main_menu.tscn" if mode in ["options", "off", "team"] else "res://scenes/main.tscn")
 
 
 func _tick() -> void:
 	_server.poll()
 	match mode:
-		"options", "off":
+		"options", "off", "team":
 			_tick_options()
 		"pause":
 			_tick_pause()
@@ -110,11 +114,33 @@ func _tick_options() -> void:
 					expect(not button.visible and debug.visible and not (current_scene.get_node("%TesterLabel") as Control).visible, "no feedback button, the debug panel stays")
 					_done()
 					return
+				if mode == "team":
+					var middle: Control = debug.get_node("%SurveyMiddleButton") as Control
+					if not middle.is_visible_in_tree():
+						click_control(debug.get_node("%DebugToggle") as Control)
+						step_time = 0.0
+						return
+					(current_scene.find_child("Scroll", true, false) as ScrollContainer).ensure_control_visible(middle)
+					next_step()
+					step = 20
+					return
 				expect(not debug.visible, "testers do not see the debug panel")
 				expect((current_scene.get_node("%TesterLabel") as Label).text.contains(Records.me().tester), "the tester's number is shown")
 				shot("opinion_options")
 				click_control(button)
 				next_step()
+		20:
+			if step_time > 0.3:
+				shot("opinion_team_debug")
+				click_control(current_scene.get_node("%DebugPanel").get_node("%SurveyMiddleButton") as Control)
+				next_step()
+		21:
+			if in_scene("MainMenu") and step_time > 0.8:
+				var host: SurveyHost = current_scene.get_node("%SurveyHost") as SurveyHost
+				expect(host.is_open(), "the survey opens at home right away")
+				expect((host.get_node("%Window") as SurveyWindow).run.survey.name == "중간", "the one that was pressed")
+				shot("opinion_team_survey")
+				_done()
 		2:
 			if step_time > 0.7:
 				shot("opinion_form")
@@ -164,6 +190,9 @@ func _tick_pause() -> void:
 		2, 4:
 			if step_time > 0.7:
 				var window: FeedbackWindow = overlay.get_node("%FeedbackWindow") as FeedbackWindow
+				var safe: Rect2 = root.get_visible_rect().grow_individual(-NOTCH.x, -NOTCH.y, -NOTCH.z, -NOTCH.w)
+				var frame: Rect2 = (window.get_node("%Window") as Control).get_global_rect()
+				expect(safe.encloses(frame), "the window stays between the notch and the bar %s" % frame)
 				_fill(window, 0 if step == 2 else 3, "족보가 안 바뀌어요")
 				if step == 4:
 					click_control(window.get_node("%PictureToggle") as Control)

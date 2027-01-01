@@ -101,6 +101,7 @@ $runs = @(
     @{ Script = "smoke_opinion.gd"; Args = @("options") },
     @{ Script = "smoke_opinion.gd"; Args = @("pause") },
     @{ Script = "smoke_opinion.gd"; Args = @("result") },
+    @{ Script = "smoke_opinion.gd"; Args = @("team") },
     @{ Script = "smoke_opinion.gd"; Args = @("off") },
     @{ Script = "smoke_scroll.gd"; Args = @("level") },
     @{ Script = "smoke_scroll.gd"; Args = @("characters") },

@@ -210,14 +210,14 @@ function checkReports() {
   assert.strictEqual(value('요약', '족보를 못 채운 매치'), '20%');
   assert.strictEqual(cellWith('요약', '족보를 못 채운 매치')[2], '');
   assert.strictEqual(value('요약', '다이아를 처음 쓴 곳'), '부활 1');
-  assert.strictEqual(value('요약', '첫날 다음 날에도 온 사람'), '1 / 1');
+  assert.strictEqual(value('요약', '첫날 뒤로 다시 온 사람'), '1 / 1');
   assert.strictEqual(value('요약', '첫 판의 첫 족보까지 초 (가운데)'), 40);
   const person = cellWith('사람', who);
   const at = (title) => tab('사람').cells.find((l) => l[0] === '테스터').indexOf(title);
   assert.deepStrictEqual(['첫날', '온 날 수', '판', '최고 점수', '튜토리얼', '첫인상 답'].map((t) => person[at(t)]), ['2027-01-01', 2, 3, 3000, '끝냄 180초', 1]);
   assert.deepStrictEqual(cellWith('캐릭터 흐름', who).slice(0, 6), [who, 3, 2, '밥솥 1000', '토스터 3000', '밥솥 2000 (다시 시작)']);
   assert.deepStrictEqual(cellWith('표', '01 첫 퍼즐').slice(0, 8), ['01 첫 퍼즐', 1, 1, 1, 1, 30, 1, 0]);
-  assert.deepStrictEqual(cellWith('설문 결과', '첫인상 3').slice(0, 6), ['첫인상 3', '?', 1, 0, 4, '4 1']);
+  assert.deepStrictEqual(cellWith('설문 결과', '첫인상 3').slice(0, 7), ['첫인상 3', '모두', '?', 1, 0, 4, '4점 1명']);
   assert.deepStrictEqual(cellWith('지표', '점수').slice(0, 6), ['점수', 2, 1000, 3000, 3000, 3000]);
   const before = JSON.stringify(tab('요약').cells);
   context.buildReports(); // 두 번 만들어도 같다

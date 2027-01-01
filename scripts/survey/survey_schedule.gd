@@ -27,6 +27,8 @@ func opening() -> SurveySet:
 
 ## 홈에 돌아왔을 때 띄울 설문 (없으면 null). today = "YYYY-MM-DD", session = 몇 번째 접속인지.
 func due(today: String, session: int) -> SurveySet:
+	if not log.wanted().is_empty():
+		return book.find_set(log.wanted())
 	if not notes.surveys_on() or log.asked_in(session):
 		return null
 	var last: bool = is_last_day(today)

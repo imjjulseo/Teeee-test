@@ -143,7 +143,8 @@ func _tick_run() -> void:
 		3:
 			if in_scene("MainMenu", 1.5) and not _events("결과 화면").is_empty() and _targets("화면") == "게임":
 				expect(_targets("결과 화면") == "홈으로", "the button pressed on the result screen")
-				expect(_rows(Records.LEDGER).size() == 1 and _rows(Records.LEDGER)[0]["이유"] == WalletLedger.RUN, "coins of the run in the ledger")
+				var reasons: Array = _rows(Records.LEDGER).map(func(row: Dictionary) -> String: return row["이유"])
+				expect(reasons == [WalletLedger.RUN, WalletLedger.TEST_GIFT], "coins of the run, then the gift for testers: %s" % [reasons])
 				_finish_records()
 
 

@@ -280,6 +280,18 @@ func test_surveys_can_be_turned_off_in_the_sheet() -> void:
 	assert_eq(_schedule().opening().name, "시작", "the notice about collecting stays")
 
 
+## 팀원이 미리 볼 때: 차례가 아니어도, 이미 답했어도 처음부터 한 번 뜬다.
+func test_a_wanted_survey_comes_right_away() -> void:
+	log.note_done("중간")
+	log.note_passed("중간", "중간 1")
+	assert_eq(_due("2027-01-10"), "")
+	log.want("중간")
+	assert_eq(_due("2027-01-10"), "중간")
+	assert_true(not log.has_passed("중간", "중간 1"), "from the first question")
+	log.note_ask("중간", 1)
+	assert_eq(_due("2027-01-10", 2), "", "only once")
+
+
 # --- 시트에서 고친 것 --------------------------------------------------------------
 
 func test_sheet_changes_replace_the_texts() -> void:
@@ -399,6 +411,23 @@ func test_every_survey_ends_for_every_kind_of_person() -> void:
 				var run: SurveyRun = SurveyRun.new(survey, _facts(), notes, SurveyLog.new(FOLDER))
 				var asked: PackedStringArray = _walk(run, pick)
 				assert_true(asked.size() <= survey.questions.size() + book.max_follow_ups, "%s, person %d: %d questions" % [survey.name, kind, asked.size()])
+
+
+## 이어지는 질문의 줄에는 그것을 부른 답이 남는다 (매긴 점수면 가장 낮은 것의 이름).
+func test_follow_ups_remember_what_led_to_them() -> void:
+	var run: SurveyRun = _ready_for_first_impression()
+	run.answer(_pick(2), 1.0)
+	assert_eq(run.led_by(), run.survey.questions[0].options[2].text)
+	run.answer(_score(3), 1.0)
+	assert_eq(run.led_by(), "", "not a follow-up any more")
+	var last: SurveyRun = SurveyRun.new(book.find_set("마무리"), _facts(), notes, log)
+	while last.current().kind != SurveyQuestion.Kind.RATE:
+		last.answer(SurveyAnswer.new(), 1.0)
+	var given: SurveyAnswer = SurveyAnswer.new()
+	given.rates = {0: 4, 1: 2, 2: 5}
+	var lowest: String = last.option_text(1)
+	last.answer(given, 1.0)
+	assert_eq(last.led_by(), lowest)
 
 
 func test_two_choices_follow_the_first_one() -> void:
