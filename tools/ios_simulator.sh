@@ -34,10 +34,10 @@ run_check() {
   fi
 }
 
-DEVICE="$(limit 60 xcrun simctl list devices available | tee "$OUT/devices.txt" | grep -F "    $NAME (" | grep -oE '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}' | tail -1)"
+DEVICE="$(limit 60 xcrun simctl list devices available | tee "$OUT/devices.txt" | grep -F "    $NAME (" | grep -oE '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}' | head -1)"  # the oldest iOS on this Mac: iOS 26 never finished starting on an Intel Mac (1/2)
 if [[ -z "$DEVICE" ]]; then say "$NAME is not on this Mac. It has:"; grep -E "^--|iPhone|iPad" "$OUT/devices.txt"; exit 1; fi
-say "$NAME: starting"
-limit 420 xcrun simctl bootstatus "$DEVICE" -b > "$DIR/setup.log" 2>&1 || give_up "the simulator did not start"
+say "$NAME: starting ($(grep -E "^-- iOS" "$OUT/devices.txt" | head -1))"
+limit 540 xcrun simctl bootstatus "$DEVICE" -b > "$DIR/setup.log" 2>&1 || give_up "the simulator did not start"
 say "  started"
 limit 120 xcrun simctl install "$DEVICE" "$APP" >> "$DIR/setup.log" 2>&1 || give_up "the app did not install"
 say "  installed"
