@@ -20,7 +20,7 @@ if [[ -z "$DEVICE" ]]; then say "$NAME is not on this Mac. It has:"; grep -E "^-
 say "$NAME: starting ($(grep -E "^-- iOS" "$OUT/devices.txt" | head -1))"
 limit 540 xcrun simctl bootstatus "$DEVICE" -b > "$DIR/setup.log" 2>&1 || give_up "the simulator did not start"
 say "  started"
-limit 120 xcrun simctl install "$DEVICE" "$APP" >> "$DIR/setup.log" 2>&1 || give_up "the app did not install"
+limit 300 xcrun simctl install "$DEVICE" "$APP" >> "$DIR/setup.log" 2>&1 || give_up "the app did not install"
 say "  installed"
 limit 60 xcrun simctl launch "$DEVICE" "$ID" >> "$DIR/setup.log" 2>&1 || give_up "the app did not open"
 sleep 20
