@@ -28,8 +28,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [iphone, simulator]
-    runs-on: macos-26
+        include:
+          # 애플 칩 맥이 모자라 배정받지 못할 때가 있어(1/2) 앱 파일은 인텔 맥에서 만든다.
+          - target: iphone
+            runner: macos-15-intel
+          - target: simulator
+            runner: macos-26
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -58,6 +63,8 @@ jobs:
       - name: Locate Godot
         run: |
           echo "GODOT_BIN=$HOME/godot/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+          # 그 맥에 있는 Xcode 26 가운데 가장 새것 (엔진의 아이폰 부품이 Xcode 26으로 만들어졌다)
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
           xcodebuild -version
 
       - name: Build the app file

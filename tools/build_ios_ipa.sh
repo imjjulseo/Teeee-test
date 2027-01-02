@@ -49,7 +49,7 @@ if [[ ! -d "$WORK/out/appetiles.xcodeproj" ]]; then
   echo "Export failed (no Xcode project)"; exit 1
 fi
 if ! xcodebuild -project "$WORK/out/appetiles.xcodeproj" -scheme appetiles -configuration "$CONFIGURATION" -sdk "$SDK" \
-    -destination "$DESTINATION" -derivedDataPath "$WORK/derived" ${SIMULATOR:+ARCHS=arm64} \
+    -destination "$DESTINATION" -derivedDataPath "$WORK/derived" ${SIMULATOR:+ARCHS=$(uname -m)} \
     CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > "$WORK/xcode.log" 2>&1; then
   grep -E "error:|ld:|Undefined|not found" "$WORK/xcode.log" | head -20
   tail -5 "$WORK/xcode.log"
