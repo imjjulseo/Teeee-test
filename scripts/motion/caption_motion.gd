@@ -46,6 +46,12 @@ func swap(before: float) -> void:
 	icon.pop(0.06)
 
 
+## 같은 설명이 다시 떴다: 움직이지 않고 높이만 맞춘다.
+func settle() -> void:
+	_stop()
+	_rest()
+
+
 ## 사라진다 (부른 쪽은 이어서 바로 숨긴다).
 func leave() -> void:
 	_stop()
@@ -63,9 +69,11 @@ func _stop() -> void:
 		_tween = null
 
 
-## 움직임 없는 제자리.
+## 움직임 없는 제자리. 칸 높이는 지금 내용에 맞춰 다시 잡는다: 아이콘 · 퍼즐 줄을 지웠다 다시 켜는 사이에 자리를 잡으면 낮은 높이로 굳고,
+## 앞 설명과 내용 높이가 같으면 엔진이 다시 늘려 주지 않는다 (글과 그림이 칸 밖으로 나가던 것, E76).
 func _rest() -> void:
 	panel.modulate.a = 1.0
+	panel.size = Vector2(panel.size.x, 0.0)
 	_place(home)
 	panel.scale = Vector2.ONE
 	content.position.x = _content_left()

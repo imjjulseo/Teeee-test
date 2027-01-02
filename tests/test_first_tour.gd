@@ -66,6 +66,9 @@ func test_blocker_lets_only_the_holes_through() -> void:
 	blocker.holes = [Rect2(100.0, 100.0, 200.0, 80.0), Rect2(900.0, 0.0, 100.0, 100.0)]
 	assert_eq([Vector2(150.0, 150.0), Vector2(950.0, 50.0), Vector2(150.0, 250.0)].map(func(at: Vector2) -> bool: return blocker.blocks(at)),
 			[false, false, true], "the target and the settings button, nothing else")
+	blocker.quiet = [Rect2(0.0, 300.0, 1000.0, 400.0)]
+	assert_true(blocker.blocks(Vector2(500.0, 500.0)) and blocker.is_quiet(Vector2(500.0, 500.0)), "a lit area is blocked without a nudge")
+	assert_false(blocker.is_quiet(Vector2(500.0, 900.0)), "anywhere else tells the hand to point again")
 	blocker.free()
 
 

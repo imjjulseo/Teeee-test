@@ -56,6 +56,7 @@ var _tap_locked_until: int = 0
 
 func _ready() -> void:
 	_motion = CaptionMotion.new(_caption, %CaptionContent as Control, _icon)
+	_caption.visible = false
 	_hide_all()
 
 
@@ -94,6 +95,8 @@ func open(p_mode: Mode, head: String, text: String, holes: Array[Rect2], button_
 		_motion.enter.call_deferred()
 	elif not same:
 		_motion.swap.call_deferred(before)
+	else:
+		_motion.settle.call_deferred()
 
 
 func _show_text(text: String) -> void:

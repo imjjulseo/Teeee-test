@@ -36,6 +36,11 @@ func current_page() -> CharacterInfo:
 	return _pages[index % _pages.size()] if not _pages.is_empty() else null
 
 
+## 캐릭터가 서 있는 무대 자리 (안내의 손이 여기를 민다).
+func stage_area() -> Control:
+	return _overlay
+
+
 ## 위치 점은 자기가 누름·끌기를 받는다.
 func _starts_drag(pos: Vector2) -> bool:
 	return super(pos) and not _position_bar.get_global_rect().has_point(pos)

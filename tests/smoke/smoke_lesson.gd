@@ -5,6 +5,7 @@ extends "res://tests/smoke/smoke_base.gd"
 ## - wall  : 튜토리얼 / 체험 요청(체험)으로 벽 타는 자 → 연습 판에서 실제 위 키로 벽 매치 → 벽 매치 순간 설명 → 새 무작위 판(체험 한 판, E55) → 일시정지 메뉴로 캐릭터 화면
 ## - offer : 처음 쓰는 축제꾼 → "튜토리얼 / 바로 시작" 질문 → 바로 시작 실제 클릭 → 그냥 판, 처음 사용 기록
 ## - accept: 같은 질문에서 튜토리얼 실제 클릭 → 캐릭터 튜토리얼
+## 둘째 인자 lv1 = 보드 단계 그대로 (Lv1 판).
 ## - redo  : 캐릭터 화면 → 가진 시계공 → 튜토리얼 / 체험 실제 클릭 → 체험 튜토리얼 판 → 건너뛰기 → 캐릭터 화면
 
 ## 활용 연습의 첫 장면만 찍는 모드 (체험 판으로 그 캐릭터 튜토리얼을 열고, 안내를 누르며 연습 화면이 뜨면 찍고 끝낸다).
@@ -29,6 +30,7 @@ var _prev_board: PackedStringArray = PackedStringArray()
 
 
 func _setup() -> void:
+	keep_stages = args.has("lv1")  # 첫 계정처럼 Lv1 판(3색 · 족보 2장)으로
 	var character: StringName = &"clock"
 	match mode:
 		"wall":

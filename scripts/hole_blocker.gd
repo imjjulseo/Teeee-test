@@ -5,6 +5,8 @@ extends Control
 signal blocked
 
 var holes: Array[Rect2] = []
+## 막지만 "막힌 곳을 눌렀다"고 알리지 않는 자리 (밝혀 둔 곳 — 옆으로 밀어 구경하는 판 등).
+var quiet: Array[Rect2] = []
 
 
 func _has_point(point: Vector2) -> bool:
@@ -21,5 +23,10 @@ func blocks(at: Vector2) -> bool:
 
 func _gui_input(event: InputEvent) -> void:
 	var click: InputEventMouseButton = event as InputEventMouseButton
-	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and not is_quiet(global_position + click.position):
 		blocked.emit()
+
+
+## at(화면 좌표)이 조용히 막는 자리인지.
+func is_quiet(at: Vector2) -> bool:
+	return quiet.any(func(area: Rect2) -> bool: return area.has_point(at))

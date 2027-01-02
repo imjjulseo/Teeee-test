@@ -127,11 +127,11 @@ func on_tap(director: TutorialDirector) -> void:
 
 func _begin_practice(director: TutorialDirector) -> void:
 	if hold_puzzle != null:
-		var target: int = director.letter("A") if twin_cards else director.board_target(hold_puzzle, director.recipe_nexts())
+		var target: int = director.letter("A") if twin_cards else director.board_target(director.recipe_nexts())
 		director.start_rule_puzzle(hold_puzzle, target, true, 0, Vector2i.ZERO, PackedStringArray(), false, text, 0.0, false, hold_text, hold_holes, true)
 		return
 	director.act(director.lesson_head(), text, PackedStringArray())
-	director.begin_free(hint != Hint.NONE, _hint_filter(director))
+	director.begin_free(hint != Hint.NONE, hint_filter(director))
 	_practicing = true
 
 
@@ -194,7 +194,7 @@ func _check_stall(director: TutorialDirector) -> void:
 		return
 	_stalled = true
 	director.session.ability_paused = true
-	director.guide_notice(stall_text, _hint_filter(director), PackedStringArray(), guide_path)
+	director.guide_notice(stall_text, hint_filter(director), PackedStringArray(), guide_path)
 
 
 ## 가만히 있으면 어떻게 하는지 알려 준다 (설명은 한 번, 그 뒤에는 길만).
@@ -207,10 +207,10 @@ func _check_idle(director: TutorialDirector, delta: float) -> void:
 	_idle = 0.0
 	if _idle_told:
 		if guide_path:
-			director.show_match_path(_hint_filter(director))
+			director.show_match_path(hint_filter(director))
 		return
 	_idle_told = true
-	director.guide_notice(idle_text, _hint_filter(director), PackedStringArray(), guide_path)
+	director.guide_notice(idle_text, hint_filter(director), PackedStringArray(), guide_path)
 
 
 func is_finishing() -> bool:
@@ -266,11 +266,11 @@ func _retry(director: TutorialDirector) -> void:
 	if prime:
 		director.session.prime_ability_condition()
 	if retry_notice and not retry_text.is_empty():
-		director.guide_notice(retry_text, _hint_filter(director), PackedStringArray(), guide_path)
+		director.guide_notice(retry_text, hint_filter(director), PackedStringArray(), guide_path)
 
 
 ## 힌트가 고를 매치 (MatchPlanner.Plan) 조건.
-func _hint_filter(director: TutorialDirector) -> Callable:
+func hint_filter(director: TutorialDirector) -> Callable:
 	var session: GameSession = director.session
 	match hint:
 		Hint.CHARACTER_NEXT:

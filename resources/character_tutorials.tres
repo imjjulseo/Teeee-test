@@ -30,6 +30,7 @@ seeds = 9
 [sub_resource type="Resource" id="Tutorial_gardener_3"]
 script = ExtResource("2_tutorial")
 character_id = &"gardener"
+start_seed = 8
 intro_holes = null
 before_trigger = SubResource("Prep_gardener")
 on_trigger = SubResource("Moment_2")
@@ -76,6 +77,7 @@ text = "점수가 2배로 올랐어요!"
 [sub_resource type="Resource" id="Tutorial_gambler_9"]
 script = ExtResource("2_tutorial")
 character_id = &"gambler"
+start_seed = 88
 intro_holes = null
 on_trigger = SubResource("Moment_8")
 moments = Array[ExtResource("3_moment")]([SubResource("Moment_gambler_bonus")])
@@ -166,6 +168,7 @@ text = "터진 블록 수만큼 족보가 찼어요"
 [sub_resource type="Resource" id="Tutorial_bomber_20"]
 script = ExtResource("2_tutorial")
 character_id = &"bomber"
+start_seed = 1
 intro_holes = null
 on_trigger = SubResource("Moment_19")
 lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_18")])
@@ -175,7 +178,7 @@ moments = Array[ExtResource("3_moment")]([SubResource("Moment_s2")])
 script = ExtResource("4_lesson")
 text = "스와이프로 갈 길을 그려 보세요\n그린 길에 매치가 한 번 들어가면 성공이에요"
 goal = &"photo_matches"
-hint = 2
+hint = 1
 prime = true
 practice_rows = null
 practice_marks = null
@@ -198,6 +201,7 @@ text = "6초 동안 판이 꽁꽁 얼어요"
 [sub_resource type="Resource" id="Tutorial_photo_24"]
 script = ExtResource("2_tutorial")
 character_id = &"photo"
+start_seed = 7
 intro_holes = null
 on_trigger = SubResource("Moment_23")
 moments = Array[ExtResource("3_moment")]([SubResource("Moment_21")])
@@ -237,6 +241,7 @@ text = "면이 따라와요\n6초, 16칸 안에 시작한 칸으로 돌아와요
 [sub_resource type="Resource" id="Tutorial_sewer_29"]
 script = ExtResource("2_tutorial")
 character_id = &"sewer"
+start_seed = 50
 intro_holes = null
 on_trigger = SubResource("Moment_28")
 moments = Array[ExtResource("3_moment")]([SubResource("Moment_25"), SubResource("Moment_26")])
@@ -267,6 +272,7 @@ text = "색과 상관없이 매치돼요\n대신 시간은 얻지 못해요"
 [sub_resource type="Resource" id="Tutorial_vampire_32"]
 script = ExtResource("2_tutorial")
 character_id = &"vampire"
+start_seed = 88
 intro_holes = null
 on_trigger = SubResource("Moment_31")
 lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_30")])
@@ -296,6 +302,7 @@ text = "쏜 블록 색으로 족보가 차요"
 [sub_resource type="Resource" id="Tutorial_madan_36"]
 script = ExtResource("2_tutorial")
 character_id = &"madan"
+start_seed = 1
 intro_holes = null
 on_trigger = SubResource("Moment_35")
 lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_34")])
@@ -324,6 +331,7 @@ holes = PackedStringArray("cards")
 [sub_resource type="Resource" id="Tutorial_alchemist_39"]
 script = ExtResource("2_tutorial")
 character_id = &"alchemist"
+start_seed = 107
 intro_holes = null
 before_trigger = SubResource("Prep_alchemist")
 on_trigger = SubResource("Moment_38")
@@ -353,6 +361,7 @@ text = "족보에도 파랑이 많이 나와요"
 [sub_resource type="Resource" id="Tutorial_poseidon_42"]
 script = ExtResource("2_tutorial")
 character_id = &"poseidon"
+start_seed = 10
 intro_holes = null
 on_trigger = SubResource("Moment_41")
 lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_40")])
@@ -383,6 +392,7 @@ text = "같아 보이는 두 색으로 매치했어요"
 [sub_resource type="Resource" id="Tutorial_colorblind_45"]
 script = ExtResource("2_tutorial")
 character_id = &"colorblind"
+start_seed = 88
 intro_holes = null
 on_trigger = SubResource("Moment_44")
 lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_43")])
@@ -413,6 +423,7 @@ text = "흑백인 동안은 족보 점수가 2배예요"
 [sub_resource type="Resource" id="Tutorial_retro_48"]
 script = ExtResource("2_tutorial")
 character_id = &"retro"
+start_seed = 1
 intro_holes = null
 on_trigger = SubResource("Moment_47")
 lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_46")])
@@ -440,6 +451,7 @@ holes = PackedStringArray("cards")
 [sub_resource type="Resource" id="Tutorial_architect_51"]
 script = ExtResource("2_tutorial")
 character_id = &"architect"
+start_seed = 3
 before_trigger = SubResource("Prep_s8")
 intro_holes = null
 on_trigger = SubResource("Moment_50")
@@ -474,6 +486,7 @@ text = "멈춤이 이어졌어요"
 [sub_resource type="Resource" id="Tutorial_runner_55"]
 script = ExtResource("2_tutorial")
 character_id = &"runner"
+start_seed = 27
 before_trigger = SubResource("Prep_s9")
 intro_holes = null
 on_trigger = SubResource("Moment_54")
@@ -502,6 +515,7 @@ text = "번개마다 족보가 1칸씩 찼어요"
 [sub_resource type="Resource" id="Tutorial_zeus_59"]
 script = ExtResource("2_tutorial")
 character_id = &"zeus"
+start_seed = 27
 trigger_caption = "노란 블록을 모아 능력을 발동해 보세요"
 intro_holes = null
 on_trigger = SubResource("Moment_58")
@@ -540,6 +554,7 @@ text = "모양마다 시간을 얻고 족보가 차요"
 [sub_resource type="Resource" id="Tutorial_seer_62"]
 script = ExtResource("2_tutorial")
 character_id = &"seer"
+start_seed = 105
 before_trigger = SubResource("Prep_s11")
 intro_holes = null
 on_trigger = SubResource("Moment_61")
@@ -570,6 +585,7 @@ text = "벽 매치는 얻는 시간이 절반이에요"
 [sub_resource type="Resource" id="Tutorial_wall_66"]
 script = ExtResource("2_tutorial")
 character_id = &"wall"
+start_seed = 6
 intro_holes = PackedStringArray("board")
 moments = Array[ExtResource("3_moment")]([SubResource("Moment_63"), SubResource("Moment_s16")])
 lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_64")])
@@ -599,6 +615,7 @@ text = "요리를 가져다주고 +2초를 얻었어요!"
 [sub_resource type="Resource" id="Tutorial_marathon_69"]
 script = ExtResource("2_tutorial")
 character_id = &"marathon"
+start_seed = 6
 intro_holes = PackedStringArray("marks")
 moments = Array[ExtResource("3_moment")]([SubResource("Moment_67")])
 lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_68"), SubResource("Lesson_68b")])
@@ -655,6 +672,7 @@ text = "+3초를 얻었어요\n이 매치로 완성한 족보는 ×2예요"
 [sub_resource type="Resource" id="Tutorial_navigator_75"]
 script = ExtResource("2_tutorial")
 character_id = &"navigator"
+start_seed = 6
 intro_holes = PackedStringArray("board")
 moments = Array[ExtResource("3_moment")]([SubResource("Moment_73"), SubResource("Moment_s18")])
 lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_74"), SubResource("Lesson_s17")])
@@ -677,6 +695,7 @@ text = "족보가 한 번에 3칸 찼어요"
 [sub_resource type="Resource" id="Tutorial_explorer_78"]
 script = ExtResource("2_tutorial")
 character_id = &"explorer"
+start_seed = 13
 intro_holes = PackedStringArray("marks")
 moments = Array[ExtResource("3_moment")]([SubResource("Moment_76")])
 lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_77")])
@@ -756,7 +775,7 @@ text = "족보 점수는 늘 2배예요"
 [sub_resource type="Resource" id="Tutorial_wanderer_87"]
 script = ExtResource("2_tutorial")
 character_id = &"wanderer"
-start_seed = 76
+start_seed = 6
 intro_holes = PackedStringArray("chr")
 moments = Array[ExtResource("3_moment")]([SubResource("Moment_84"), SubResource("Moment_s20")])
 lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_85"), SubResource("Lesson_86")])
@@ -793,6 +812,7 @@ text = "앞뒤가 만나서 ×2!"
 [sub_resource type="Resource" id="Tutorial_mirror_91"]
 script = ExtResource("2_tutorial")
 character_id = &"mirror"
+start_seed = 6
 intro_holes = PackedStringArray("board")
 moments = Array[ExtResource("3_moment")]([SubResource("Moment_88"), SubResource("Moment_s21")])
 lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_89"), SubResource("Lesson_90")])
@@ -852,6 +872,7 @@ text = "달린 칸 수만큼 시간이 늘었어요"
 [sub_resource type="Resource" id="Tutorial_racer_98"]
 script = ExtResource("2_tutorial")
 character_id = &"racer"
+start_seed = 6
 intro_holes = PackedStringArray("player")
 moments = Array[ExtResource("3_moment")]([SubResource("Moment_96")])
 lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_97")])
@@ -872,6 +893,7 @@ text = "쿵덕 점수를 받았어요\n달린 칸이 많을수록 커요"
 [sub_resource type="Resource" id="Tutorial_pachy_101"]
 script = ExtResource("2_tutorial")
 character_id = &"pachy"
+start_seed = 6
 intro_holes = PackedStringArray("player")
 moments = Array[ExtResource("3_moment")]([SubResource("Moment_99")])
 lessons = Array[ExtResource("4_lesson")]([SubResource("Lesson_100")])

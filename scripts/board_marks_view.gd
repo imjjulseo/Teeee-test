@@ -15,6 +15,8 @@ const ZONE_IN_TIME: float = 0.45
 const ZONE_IN_CURVE: Vector4 = Vector4(0.2, 0.9, 0.3, 1.4)
 
 @export var theme_data: BoardTheme
+## 손가락 안내만 따로 그리는 곳: 판 위 캐릭터(내 칸은 다른 칸보다 앞)에 가리지 않게 맨 앞에 둔다 (E76).
+@export var finger: Node2D
 
 var _marks: Array[BoardMark] = []
 var _swipe_time: float = 0.0
@@ -37,6 +39,7 @@ func show_marks(marks: Array[BoardMark]) -> void:
 	_marks = marks
 	_swipe_time = 0.0
 	queue_redraw()
+	finger.queue_redraw()
 
 
 ## 움직이는 표시가 있으면 매 프레임 다시 그린다.
@@ -46,6 +49,7 @@ func _process(delta: float) -> void:
 			_swipe_time = fmod(_swipe_time + delta, theme_data.swipe_period)
 			_pulse_time = fmod(_pulse_time + delta, 3600.0)
 			queue_redraw()
+			finger.queue_redraw()
 			return
 
 
@@ -95,8 +99,14 @@ func _draw() -> void:
 				pass  # HTML: display:none
 			BoardMark.Kind.ARROW:
 				_draw_arrow(rect, mark.direction)
-			BoardMark.Kind.SWIPE:
-				_draw_swipe(rect, mark.direction, step)
+
+
+## 손가락 안내는 Finger 위에 그린다 (Finger의 draw signal, board_view.tscn).
+func _on_finger_draw() -> void:
+	var step: float = theme_data.cell_size + theme_data.cell_gap
+	for mark: BoardMark in _marks:
+		if mark.kind == BoardMark.Kind.SWIPE and theme_data.mark_art(mark.kind) == null:
+			_draw_swipe(Rect2(Vector2(mark.rect.position) * step, Vector2.ONE * theme_data.cell_size), mark.direction, step)
 
 
 ## 이미지를 rect에 맞춰 그린다. 오른쪽을 향한 이미지를 direction 쪽으로 돌린다.
@@ -254,14 +264,14 @@ func _draw_swipe(rect: Rect2, direction: Vector2i, step: float) -> void:
 	var radius: float = rect.size.x * theme_data.swipe_size / 2.0 * scale
 	var halo: Color = theme_data.swipe_halo
 	var fill: Color = theme_data.swipe_color
-	draw_circle(center, radius + rect.size.x * 0.06, Color(halo, halo.a * alpha))
-	draw_circle(center, radius, Color(fill, fill.a * alpha))
+	finger.draw_circle(center, radius + rect.size.x * 0.06, Color(halo, halo.a * alpha))
+	finger.draw_circle(center, radius, Color(fill, fill.a * alpha))
 
 
 ## 손끝이 at에 오게 손 그림을 그린다.
 func _draw_hand(at: Vector2, width: float, alpha: float) -> void:
 	var shown: Vector2 = theme_data.swipe_hand.get_size() * width / theme_data.swipe_hand.get_width()
-	draw_texture_rect(theme_data.swipe_hand, Rect2(at - shown * theme_data.swipe_hand_tip, shown), false, Color(1, 1, 1, alpha))
+	finger.draw_texture_rect(theme_data.swipe_hand, Rect2(at - shown * theme_data.swipe_hand_tip, shown), false, Color(1, 1, 1, alpha))
 
 
 ## 칸 왼쪽 위의 작은 깃발 (준비된 깃발).

@@ -135,7 +135,7 @@ func _show_pull_guide() -> void:
 
 ## 첫 안내 중이면 다음에 갈 아래 줄 버튼만 눌린다 (E75).
 func _hold_nav() -> void:
-	_gate.hold(_nav.guide_target(), _nav.guide_labels(), [_top_bar.options_button()] as Array[Control], false, _nav.guide_inset())
+	_gate.hold(_nav.guide_target(), _nav.guide_labels(), [_top_bar.options_button()] as Array[Control], FlowGate.Gesture.TAP, _nav.guide_inset())
 
 
 ## 첫 뽑기 안내가 떠 있는지 (테스트/디버그용).

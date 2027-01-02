@@ -11,6 +11,9 @@ signal lesson_requested(character: CharacterData)
 signal touched
 
 @export var theme_data: BoardTheme
+## 이름이 오른쪽 끝에서 비울 자리(최고 기록)와, 낮은 화면에서 캐릭터 그림 왼쪽에 둘 틈.
+@export var name_right_gap: float = 300.0
+@export var name_art_gap: float = 14.0
 
 var character: CharacterData
 
@@ -80,6 +83,20 @@ func stage() -> Control:
 	return _stage
 
 
+## 이름이 캐릭터 그림 뒤로 들어가지 않게: 낮은 화면이라 그림이 이름 높이까지 올라오면 그림 왼쪽까지만 쓰고, 긴 이름은 글자가 줄어든다 (FitLabel).
+## (character_info.tscn에서 Stage.resized에 연결)
+func _fit_name() -> void:
+	if not is_node_ready():
+		return
+	var side: float = minf(_block.size.x, _block.size.y)
+	var art: Rect2 = Rect2(_block.position + (_block.size - Vector2.ONE * side) / 2.0, Vector2.ONE * side)
+	var right: float = _stage.size.x - name_right_gap
+	if art.position.y < _name_label.position.y + _name_label.size.y:
+		right = minf(right, art.position.x - name_art_gap)
+	_name_label.size.x = maxf(right - _name_label.position.x, 1.0)
+	_name_label.fit()
+
+
 func _show_common(data: CharacterData, veiled: bool, best: int, has_lesson: bool) -> void:
 	_show.stop()
 	character = data
@@ -87,6 +104,7 @@ func _show_common(data: CharacterData, veiled: bool, best: int, has_lesson: bool
 	_show_hint.visible = not veiled and not OptionsStore.new().reduce_motion
 	_block.show_character(data, veiled)
 	_name_label.show_text("???" if veiled else data.display_name)
+	_fit_name()
 	_grade_label.show_grade(data.grade)
 	_best_label.text = NumberText.with_commas(best)
 	_best_label.visible = not veiled

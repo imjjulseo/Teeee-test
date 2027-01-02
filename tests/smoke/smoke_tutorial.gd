@@ -11,6 +11,10 @@ const KEYS: Dictionary[Vector2i, Key] = {Vector2i.UP: KEY_UP, Vector2i.DOWN: KEY
 
 var _last_index: int = -2
 var _path: Array[Vector2i] = []
+var _last_caption: String = ""
+## 캐릭터 화면을 끌어 본 프레임 수와 시작한 판.
+var _drag_frames: int = 0
+var _browsed_from: int = 0
 var _cooldown: float = 0.0
 var _reloaded: bool = false
 var _shots: Dictionary[String, bool] = {}
@@ -97,10 +101,17 @@ func _tick_rule() -> void:
 		_last_index = director.step_index
 		step_time = 0.0
 		_path.clear()
-	_cooldown -= 1.0 / 60.0
+	_cooldown -= root.get_process_delta_time()
 	if _cooldown > 0.0:
 		return
 	_drive(director)
+
+
+func _caption_just_changed() -> bool:
+	var text: String = _spot().caption_text()
+	var changed: bool = text != _last_caption and not text.is_empty()
+	_last_caption = text
+	return changed
 
 
 func _drive(director: TutorialDirector) -> void:
@@ -110,6 +121,9 @@ func _drive(director: TutorialDirector) -> void:
 		expect(result.taps_to_continue(), "tutorial puzzle result continues on a tap (no 다음 button)")
 		click_control(result.get_node("Dim"))
 		_cooldown = 0.2
+		return
+	if _caption_just_changed():  # 칸이 다 앉은 모습을 찍고 누른다
+		_cooldown = 0.45
 		return
 	if _spot().is_blocking():
 		_shot_once("say_%d" % director.step_index)
@@ -355,10 +369,17 @@ func _tick_flow() -> void:
 				shot("flow_characters_guide")
 				click_control((node("Spotlight") as SpotlightOverlay).next_control())
 				step_time = 0.0
-				step_time = 0.0
-			elif in_scene("CharacterSelect", 1.0):
-				expect(TutorialStore.new().has_seen(TutorialStore.SEEN_CHARACTERS), "characters seen")
-				shot("flow_characters_home")
+			elif in_scene("CharacterSelect", 1.0) and not _shots.has("browsed"):
+				_browse_characters()
+			elif _shots.has("browsed") and in_scene("CharacterSelect", 0.8):
+				if not _shots.has("turned"):
+					_shots["turned"] = true
+					expect(TutorialStore.new().has_seen(TutorialStore.SEEN_CHARACTERS), "characters seen")
+					shot("flow_characters_home")
+					click_control(node("%RightButton"))
+					step_time = 0.0
+					return
+				expect((current_scene as CharacterSelect).carousel().index == _browsed_from + 2, "browsing still works while the home button is shown (E76)")
 				_press_target((node("%BottomNav") as BottomNav).block(), "back home")
 				next_step()
 		12:
@@ -441,6 +462,32 @@ func _press_target(want: Node, what: String, gate: Node = null) -> void:
 	var shown: FlowGate = (gate if gate != null else node("%Gate")) as FlowGate
 	expect(shown.target() == want, "gate opens %s (%s)" % [what, shown.target()])
 	click_control(want as Control)
+
+
+## 캐릭터 화면: 넘겨 보라고 했으니 먼저 넘겨야 홈 버튼이 열린다 (E76). 여러 프레임에 걸쳐 실제로 끈다.
+func _browse_characters() -> void:
+	var screen: CharacterSelect = current_scene as CharacterSelect
+	var gate: FlowGate = node("%Gate")
+	var at: Vector2 = screen.carousel().stage_area().get_global_rect().get_center() + Vector2(300.0, 0.0)  # 느린 컴퓨터에서도 넘어가게 반 장 넘게 끈다
+	if _drag_frames == 0:
+		expect(gate.target() == screen.carousel().stage_area(), "asked to swipe first (%s)" % gate.target())
+		shot("flow_characters_swipe")
+		_blocked((node("%BottomNav") as BottomNav).block(), "home before swiping")
+		_blocked(screen.carousel().current_page().get_node("%LessonButton"), "trial")
+		expect(not changing_scene(), "nothing else works yet")
+		_browsed_from = screen.carousel().index
+		touch(at, true)
+	elif _drag_frames < 9:
+		drag(at + Vector2(-80.0 * _drag_frames, 0.0))
+	elif _drag_frames == 9:
+		touch(at + Vector2(-640.0, 0.0), false)
+	elif screen.carousel().index != _browsed_from and gate.target() == (node("%BottomNav") as BottomNav).block():
+		_shots["browsed"] = true
+		step_time = 0.0
+	elif step_time > 4.0:
+		fail("swiping did not open the home button (%d → %d)" % [_browsed_from, screen.carousel().index])
+		_shots["browsed"] = true
+	_drag_frames += 1
 
 
 ## 막힌 곳을 눌러 본다: 아무 일도 없어야 한다.

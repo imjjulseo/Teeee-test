@@ -166,7 +166,8 @@ func guide_target() -> Control:
 
 ## 안내가 밝힐 때 위에서 뺄 높이: 아래 줄 버튼은 솟아오를 자리까지 누를 수 있어 보이는 그림보다 높다.
 func guide_inset() -> float:
-	return icon_button_inset if _buttons().values().has(guide_target()) and guide_target() != block() else 0.0
+	var button: Button = guide_target() as Button
+	return icon_button_inset if button != null and _buttons().values().has(button) else 0.0
 
 
 ## 안내 중에 함께 밝힐 이름표 (홈 버튼만 이름이 버튼 밖에 있다).

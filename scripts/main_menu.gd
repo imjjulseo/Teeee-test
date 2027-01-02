@@ -70,7 +70,8 @@ func _start_guide() -> void:
 		var lit: Array[Control] = _nav.guide_labels()
 		if _hint.visible:
 			lit.append(_hint)
-		_gate.hold(_nav.guide_target(), lit, [_top_bar.options_button()] as Array[Control], flow.allows(MenuUnlocks.Entry.START), _nav.guide_inset())
+		_gate.hold(_nav.guide_target(), lit, [_top_bar.options_button()] as Array[Control],
+			FlowGate.Gesture.SWIPE_UP if flow.allows(MenuUnlocks.Entry.START) else FlowGate.Gesture.TAP, _nav.guide_inset())
 
 
 ## 안내로 화면을 막았는지 (테스트/디버그용).

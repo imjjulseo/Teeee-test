@@ -245,7 +245,8 @@ func _on_spotlight_tapped() -> void:
 	_hold_gate()
 
 
-## 첫 안내 중: 받을 보상이 있으면 "모두 받기", 없으면 다음 화면 버튼만 눌린다 (E75).
+## 첫 안내 중: 받을 보상이 있으면 "모두 받기", 없으면 다음 화면 버튼만 눌린다 (E75). 목록은 밝게 두어 넘겨 보고 달성한 줄을 누를 수 있다
+## (안내가 "줄을 눌러 받아요"라고 말한다, E76).
 func _hold_gate() -> void:
 	if not guide_key().is_empty() or _reveal.visible:
 		return
@@ -253,7 +254,9 @@ func _hold_gate() -> void:
 	var target: Control = nav.guide_target()
 	if target != null and not (%ClaimAllButton as Button).disabled:
 		target = %ClaimAllButton as Control
-	_gate.hold(target, nav.guide_labels(), [(%TopBar as TopBar).options_button()] as Array[Control], false,
+	var lit: Array[Control] = nav.guide_labels()
+	lit.append(_scroll)
+	_gate.hold(target, lit, [(%TopBar as TopBar).options_button(), _scroll] as Array[Control], FlowGate.Gesture.TAP,
 		nav.guide_inset() if target == nav.guide_target() else 0.0)
 
 
