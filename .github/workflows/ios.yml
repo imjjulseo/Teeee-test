@@ -31,7 +31,7 @@ jobs:
         target: [iphone, simulator]
     # 인텔 맥: 엔진이 주는 시뮬레이터 부품이 인텔용(x86_64)뿐이고, 애플 칩 맥은 모자라 배정받지 못할 때가 있다 (1/2).
     runs-on: macos-15-intel
-    timeout-minutes: 40
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
 
@@ -78,9 +78,16 @@ jobs:
         if: matrix.target == 'simulator'
         run: SIMULATOR=1 bash tools/build_ios_ipa.sh build/ios/appetiles.app
 
-      - name: Open it on simulated iPhones
+      # 기기마다 따로: 하나가 멈춰도 나머지는 본다.
+      - name: Open it on a simulated iPhone with a camera hole
         if: matrix.target == 'simulator'
-        run: bash tools/ios_simulator.sh build/ios/appetiles.app build/simulator
+        timeout-minutes: 18
+        run: bash tools/ios_simulator.sh build/ios/appetiles.app build/simulator "iPhone 17 Pro" "layout plain" "menu swipe" "tutorial rule"
+
+      - name: Open it on a simulated iPad
+        if: matrix.target == 'simulator' && !cancelled()
+        timeout-minutes: 15
+        run: bash tools/ios_simulator.sh build/ios/appetiles.app build/simulator "iPad (A16)" "layout plain"
 
       - uses: actions/upload-artifact@v4
         if: always() && matrix.target == 'simulator'
