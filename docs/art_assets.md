@@ -21,7 +21,6 @@
 | `recipe_card_texture` | 족보 카드 바탕 **흰색 한 장** — 다음에 깰 색(`recipe_card_colors`, 배열 순서 = 색 ID)으로 물들인다 | 306×142 | 족보 카드. `recipe_card_margins`(왼쪽·위·오른쪽·아래)는 늘어나지 않는 가장자리 |
 | `seed_texture` | 씨앗(깨진 자리에서 자라는 칸) | 정사각형 (지금 120px) | 어두운 칸 안에서 `seed_scale`(처음 · 마지막 크기)만큼 커진다 |
 | `coin_texture` | 금화 | 정사각형 (칸 오른쪽 위 약 절반 크기로 보임, 지금은 지갑과 같은 `assets/ui/coin.png`, E75) | 금화가 붙은 블록 |
-| `swipe_hand` | 첫 판에서 미는 방향을 보여 주는 손 (지금 `assets/ui/guide_hand.png`, 손끝 자리는 `swipe_hand_tip`) | 240×280 | 튜토리얼 판 위 |
 | `player_texture` | 기본 플레이어 | 정사각형 | 캐릭터 이미지가 없는 캐릭터의 판 위 모습 |
 | `mark_textures` | 판 위 표시: "키 추가"로 종류 번호 → 이미지 | 칸 크기 비율 (구역은 3×3칸) | 아래 번호표 |
 | `ability_flash_texture` | 능력 발동 섬광 (화면 전체) | 세로 화면 비율 | 캐릭터 색으로 물들어 잠깐 보였다 사라진다 |

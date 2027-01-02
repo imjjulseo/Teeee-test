@@ -228,7 +228,7 @@ text = "의견 보내기"
 focus_mode = 0
 script = ExtResource("n_feedback_button")
 
-[node name="TesterLabel" type="Label" parent="SafeArea/Content/Page/Scroll/Stack/Window/Box/Side/Rows"]
+[node name="BuildLabel" type="Label" parent="SafeArea/Content/Page/Scroll/Stack/Window/Box/Side/Rows"]
 layout_mode = 2
 unique_name_in_owner = true
 visible = false

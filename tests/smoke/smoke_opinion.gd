@@ -1,9 +1,9 @@
 extends "res://tests/smoke/smoke_base.gd"
 ## 의견 보내기 (E74): 버튼 → 종류 → 글 → 보내기. 받은 줄에 종류 · 글 · 화면과, 그 화면이 담긴 그림이 들어 있는지. 모드:
-## - options : 홈 → 톱니바퀴 → 설정의 버튼 (그림은 홈 화면). 테스터용 앱이라 디버그가 없고 테스터 번호가 보인다
+## - options : 홈 → 톱니바퀴 → 설정의 버튼 (그림은 홈 화면). 테스터 번호가 보인다
 ## - pause   : 판 도중 멈춤 → 버튼 (그림은 가리기 전의 판), 그림을 끄고 한 번 더 → 그림 없음
 ## - result  : 결과 화면의 버튼 (그림은 결과 화면)
-## - team    : 팀원용 앱은 디버그가 보이고, "설문 바로 열기"의 중간을 누르면 홈에서 그 설문이 열린다
+## - team    : 개발할 때 보이는 디버그의 "설문 바로 열기"에서 중간을 누르면 홈에서 그 설문이 열린다
 ## - off     : 받는 주소가 없는 앱에는 버튼이 없다
 
 const RecordServer = preload("res://tests/smoke/record_server.gd")
@@ -22,7 +22,7 @@ func _setup() -> void:
 	if mode != "off":
 		Records.url_override = _server.url()
 		Records.folder_override = FOLDER
-		Records.group_override = Records.TESTER_GROUP if mode != "team" else "팀원"
+		Records.group_override = "테스터" if mode != "team" else "팀원"
 		_service.config.send_interval = 0.4
 	auto_resume = false
 	if mode in ["pause", "result"]:
@@ -111,7 +111,7 @@ func _tick_options() -> void:
 				var button: Button = current_scene.get_node("%FeedbackButton") as Button
 				var debug: Control = current_scene.get_node("%DebugPanel") as Control
 				if mode == "off":
-					expect(not button.visible and debug.visible and not (current_scene.get_node("%TesterLabel") as Control).visible, "no feedback button, the debug panel stays")
+					expect(not button.visible and debug.visible and not (current_scene.get_node("%BuildLabel") as Control).visible, "no feedback button, the debug panel stays while developing")
 					_done()
 					return
 				if mode == "team":
@@ -124,8 +124,7 @@ func _tick_options() -> void:
 					next_step()
 					step = 20
 					return
-				expect(not debug.visible, "testers do not see the debug panel")
-				expect((current_scene.get_node("%TesterLabel") as Label).text.contains(Records.me().tester), "the tester's number is shown")
+				expect((current_scene.get_node("%BuildLabel") as Label).text.contains(Records.me().tester), "the tester's number is shown")
 				shot("opinion_options")
 				click_control(button)
 				next_step()

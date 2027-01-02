@@ -22,6 +22,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0,135)
 mouse_filter = 1
 toggle_mode = true
+button_pressed = true
 theme_type_variation = &"SlateButton"
 theme_override_font_sizes/font_size = 39
 text = "디버그"

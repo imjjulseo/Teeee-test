@@ -26,17 +26,23 @@ const RESET_ACCEPT: String = "초기화"
 func _ready() -> void:
 	_quick.save_path = save_path
 	_quick.reload()
-	_show_tester()
+	_show_build()
 	if not OptionsMenu.return_scene.is_empty():
 		(%CloseNavigator as SceneNavigator).target_scene = OptionsMenu.return_scene
 
 
-## 기록을 모으는 빌드면 테스터 번호와 빌드를 보인다 (팀이 "몇 번이세요?"라고 물을 때 읽어 줄 것).
-func _show_tester() -> void:
-	var label: Label = %TesterLabel as Label
-	label.visible = Records.is_on()
-	if label.visible:
-		label.text = "테스터 번호 %s   빌드 %s" % [Records.me().tester, str(ProjectSettings.get_setting("application/config/version", ""))]
+## 기록을 모으는 앱이면 테스터 번호를(팀이 "몇 번이세요?"라고 물을 때 읽어 줄 것), 만들 때 빌드 이름을 적은 앱이면
+## 빌드를 보인다(기기에 옛 판이 남아 있는지 확인용).
+func _show_build() -> void:
+	var parts: PackedStringArray = PackedStringArray()
+	if Records.is_on():
+		parts.append("테스터 번호 %s" % Records.me().tester)
+	var build: String = str(ProjectSettings.get_setting("application/config/version", ""))
+	if not build.is_empty():
+		parts.append("빌드 %s" % build)
+	var label: Label = %BuildLabel as Label
+	label.text = "   ".join(parts)
+	label.visible = not parts.is_empty()
 
 
 func _on_reset_button_pressed() -> void:

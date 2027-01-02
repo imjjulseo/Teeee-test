@@ -266,15 +266,12 @@ extends Resource
 @export var target_edge_ratio: float = 0.05
 @export var pull_glow_alpha: float = 0.6
 @export var arrow_period: float = 0.9
-## 튜토리얼 첫 판 손가락 안내 (HTML tswipe): 한 번(초), 칸 대비 크기, 원·테두리 색.
+## 튜토리얼 첫 판 손가락 안내 (HTML tswipe, 모양은 피그마 E77): 한 번(초), 칸 대비 점 지름과 둘레 고리 두께, 점 · 고리 색.
 @export var swipe_period: float = 1.4
-@export var swipe_size: float = 0.46
-## 손 그림 (손끝이 위, 비면 흰 원)과 칸 대비 너비, 그림 안의 손끝 자리(비율).
-@export var swipe_hand: Texture2D
-@export var swipe_hand_size: float = 1.05
-@export var swipe_hand_tip: Vector2 = Vector2(0.383, 0.08)
-@export var swipe_color: Color = Color(1, 1, 1, 0.85)
-@export var swipe_halo: Color = Color(1, 1, 1, 0.25)
+@export var swipe_size: float = 0.52
+@export var swipe_halo_width: float = 0.135
+@export var swipe_color: Color = Color(1, 1, 1, 1)
+@export var swipe_halo: Color = Color(1, 1, 1, 0.4)
 
 @export_group("Kitchen")
 ## 캐릭터 등급별 크기 한도와 이펙트 세기 (CharacterData.Grade 순서, E65). 낮은 등급은 칸 안에 들어간다.
