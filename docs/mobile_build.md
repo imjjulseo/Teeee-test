@@ -158,6 +158,21 @@ Godot 템플릿에 시뮬레이터 라이브러리가 없어 빌드가 실패하
 - 플레이 기록: Xcode → Window → Devices and Simulators → 내 iPhone → 설치된 앱의 Appetiles → ⋯ → **Download Container**
   → 받은 컨테이너의 `AppData/Documents/` 아래 `playtest_log.csv` → `tools/playtest_summary.gd`로 요약
 
+### 2-6. 계정 없이 앱 파일(.ipa)만 만들어 깔아 보기
+
+애플 개발자 계정도 맥도 없을 때 쓰는 방법이다. 앱 파일은 GitHub의 맥이 만든다 (`.github/workflows/ios.yml` → `tools/build_ios_ipa.sh`).
+
+1. GitHub 저장소 → Actions → **ios-app** → Run workflow. 끝나면 실행 화면 아래 Artifacts에서 `appetiles-ios`를 받아 압축을 풀면 `appetiles.ipa`가 나온다.
+2. 아이폰은 서명된 앱만 연다. 이 파일은 서명이 없어 **까는 동안 내 Apple ID로 서명**해야 한다. 윈도우 · 맥에서 [Sideloadly](https://sideloadly.io/faq.html) 같은 프로그램이 해 준다 (애플이 만든 것이 아니므로, 쓰려면 따로 만든 Apple ID를 권한다).
+   - 윈도우는 애플 홈페이지에서 받은 iTunes · iCloud가 필요하다 (Microsoft Store 판은 안 된다).
+   - 아이폰을 케이블로 연결 → `appetiles.ipa`를 창에 끌어 놓기 → Apple ID 로그인 → Start.
+   - 아이폰: 설정 → 개인정보 보호 및 보안 → **개발자 모드** 켜기, 설정 → 일반 → VPN 및 기기 관리 → 내 Apple ID → **신뢰**.
+3. 무료 Apple ID로 깐 앱은 **7일 뒤 열리지 않는다**. 같은 방법으로 다시 깔면 된다.
+
+- 같은 작업이 아이폰 시뮬레이터에서도 게임을 켜 보고 화면 검사 몇 가지를 돌린다 (`tools/ios_simulator.sh`, 그림은 `appetiles-simulator`). 시뮬레이터는 그래픽 방식이 실제 폰과 달라(호환 렌더러) 배치와 동작만 본다. 속도와 감각은 볼 수 없다.
+- 저장소가 공개라 결과물도 누구나 받을 수 있다. 그래서 기록을 받는 주소를 넣지 않고, 이 앱은 기록을 보내지 않는다.
+- 여러 사람에게 나눠 줄 때는 이 방법 대신 TestFlight를 쓴다 (유료 계정).
+
 ---
 
 ## 3. 폰에서 확인할 것 (기획서 12장 QA 중 기기 항목, 두 플랫폼 공통)
