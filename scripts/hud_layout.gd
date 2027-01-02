@@ -27,9 +27,12 @@ enum Shape { NORMAL, COMPACT, WIDE }
 @export_group("Normal")
 @export var plate_height: float = 573.0
 @export var row_gap: float = 35.0
+## 족보가 아직 없을 때(튜토리얼 앞부분) 정보 판 높이. 아래 자리는 그대로 비워 두어 판이 움직이지 않는다.
+@export var bare_plate_height: float = 400.0
 @export var bottom_gap: float = 37.0
 @export_group("Compact")
 @export var compact_plate_height: float = 354.0
+@export var compact_bare_plate_height: float = 190.0
 @export var compact_row_gap: float = 16.0
 @export var compact_bottom_gap: float = 12.0
 @export_group("Wide")
@@ -50,6 +53,9 @@ var _has_message: bool = false
 var _waiting: bool = true
 ## 튜토리얼 설명 칸이 화면 아래를 덮고 있는지 (안내 칸이 그 밑으로 비치지 않게 숨긴다).
 var _covered: bool = false
+## 족보 카드가 하나라도 있는지.
+var _has_recipes: bool = true
+var _plate_tween: Tween
 
 @onready var _plate: Control = %InfoPlate
 @onready var _title: Control = %TitleLabel
@@ -97,6 +103,31 @@ func set_covered(covered: bool) -> void:
 	_refresh_hint()
 
 
+## 족보 카드가 생기거나 없어졌다: 정보 판이 그만큼 늘어나거나 줄어든다 (튜토리얼에서 족보를 처음 배울 때 펼쳐진다).
+func set_has_recipes(has: bool) -> void:
+	if has == _has_recipes:
+		return
+	_has_recipes = has
+	var to: float = top_margin + _plate_visible_height(shape() == Shape.NORMAL)
+	if _plate_tween != null:
+		_plate_tween.kill()
+	if not is_inside_tree() or OptionsStore.new().reduce_motion:
+		_plate.offset_bottom = to
+		return
+	_plate_tween = create_tween()
+	_plate_tween.tween_property(_plate, "offset_bottom", to, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _plate_visible_height(titled: bool) -> float:
+	if _has_recipes:
+		return _plate_full_height(titled)
+	return bare_plate_height if titled else compact_bare_plate_height
+
+
+func _plate_full_height(titled: bool) -> float:
+	return plate_height if titled else compact_plate_height
+
+
 func _apply() -> void:
 	var now: Shape = shape()
 	_message.add_theme_font_size_override("font_size", wide_message_size if now == Shape.WIDE else message_size)
@@ -116,7 +147,7 @@ func _place_plate(now: Shape) -> void:
 	_title_tiles.visible = titled
 	_rule.visible = titled
 	_set_width(_plate, _wide_width() if now == Shape.WIDE else plate_width)
-	_place(_plate, top_margin, plate_height if titled else compact_plate_height)
+	_place(_plate, top_margin, _plate_visible_height(titled))
 	_place(_pause, 24.0 if titled else 28.0, 127.0)
 	_place(_records, 196.0 if titled else 26.0, 174.0 if titled else 134.0)
 	_records.offset_right = -30.0 if titled else -190.0
@@ -128,12 +159,12 @@ func _place_phone(now: Shape) -> void:
 	var titled: bool = now == Shape.NORMAL
 	_anchor_vertical(_row, 0.0)
 	_set_width(_row, plate_width)
-	_place(_row, _plate.offset_bottom + (row_gap if titled else compact_row_gap), _row_height())
+	_place(_row, top_margin + _plate_full_height(titled) + (row_gap if titled else compact_row_gap), _row_height())
 	_set_width(_hint, plate_width)
 	_place(_hint, -hint_top, hint_height)
 	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_message.offset_left = -270.0
-	_message.offset_right = 230.0
+	_message.offset_right = 440.0
 	_place(_message, -hint_top, hint_height)
 	space_changed.emit(_row.offset_bottom + (bottom_gap if titled else compact_bottom_gap))
 	bottom_space_changed.emit(bottom_space)
@@ -157,7 +188,7 @@ func _place_wide_bottom() -> void:
 	_message.offset_left = _hint.offset_left + wide_gap
 	_message.offset_right = _hint.offset_right - wide_gap
 	_place(_message, top, height)
-	space_changed.emit(_plate.offset_bottom + wide_gap)
+	space_changed.emit(top_margin + compact_plate_height + wide_gap)
 	bottom_space_changed.emit(wide_bottom_margin + height + wide_gap)
 
 
@@ -169,7 +200,7 @@ func _refresh_hint() -> void:
 	_start_hint.visible = _waiting
 	_start_caption.visible = _waiting and _hint.visible and not wide
 	_tiles.visible = not wide or not (_has_message or _waiting)
-	_mode_label.visible = _tiles.visible
+	_mode_label.visible = _tiles.visible and not _has_message  # 알릴 글이 있으면 그 자리까지 쓴다
 	_tiles.offset_left = 24.0 if wide else 38.0
 	_mode_label.offset_right = -24.0 if wide else -76.0
 	_start_hint.anchor_right = 1.0 if wide else 0.0

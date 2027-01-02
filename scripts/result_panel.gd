@@ -5,6 +5,8 @@ extends CanvasLayer
 ## 목록에는 보드 업그레이드와 이번 판에 달성한 업적이 나온다. 효과 줄이기면 연출 없이 바로 최종값. 버튼은 retry_requested / main_menu_requested로만 알린다.
 ## 처음 결과를 보면 경험치 바를 스포트라이트로 한 번 설명한다 (8.8장 처음 볼 때 안내, 체험 판 제외).
 
+## 결과 화면을 떠나려 한다 (아래 두 신호보다 먼저, again = 다시 시작). 기록은 이 신호를 듣는다.
+signal leaving(again: bool)
 signal retry_requested
 signal main_menu_requested
 ## 경험치 2배 버튼 (E44): 충전 하나를 쓰고 이번 판 경험치를 한 번 더 얻는다.
@@ -25,8 +27,10 @@ var _coins_after: int = 0
 var _score_tween: Tween
 var _coin_tween: Tween
 var _exp_tween: Tween
-## 처음 결과의 경험치 안내를 닫은 뒤에 연출을 시작한다.
+## 처음 결과의 경험치 안내가 뜰 차례이거나 떠 있다. 닫은 뒤에 연출을 시작한다.
 var _tally_waiting: bool = false
+## 첫 안내가 끝나기 전: 홈으로만 갈 수 있다.
+var _menu_only: bool = false
 ## 경험치 2배 전에 이미 레벨이 올랐다 ("레벨 업!"을 계속 보인다).
 var _leveled_before_boost: bool = false
 
@@ -43,15 +47,27 @@ var _leveled_before_boost: bool = false
 @onready var _rewards_list: VBoxContainer = %RewardsList
 @onready var _exp_bar: Panel = %ExpBar
 @onready var _spotlight: SpotlightOverlay = %Spotlight
+@onready var _gate: FlowGate = %Gate
+@onready var _guard: PressGuard = %Guard
 
 
 func _ready() -> void:
 	visible = false
 
 
-## 튜토리얼 흐름: 첫 실전 판 뒤에는 다시 하기를 숨겨 메뉴로 이끈다.
+## 튜토리얼 흐름: 첫 실전 판부터 첫 안내가 끝날 때까지는 다시 시작을 숨기고 홈으로 버튼만 밝힌다 (E75).
 func _on_result_guided(menu_only: bool) -> void:
+	_menu_only = menu_only
 	(%RetryButton as Button).visible = not menu_only
+	_hold_gate()
+
+
+## 경험치 안내를 닫은 뒤 (안내가 없으면 바로) 홈으로 버튼만 눌리게 한다.
+func _hold_gate() -> void:
+	if _menu_only and visible and not _tally_waiting and not is_guiding():
+		_gate.hold(%MainMenuButton as Control, [%Card as Control] as Array[Control])
+	else:
+		_gate.release()
 
 
 func _on_result_ready(score: int, best: int, is_new_best: bool, _picked_coins: int) -> void:
@@ -94,6 +110,7 @@ func _on_rewards_ready(rewards: RunRewards.Result, coins_before: int, coins_afte
 	_set_exp_fill(rewards.bar_steps[0].from)
 	_show_rewards(ResultPanel.reward_lines(rewards))
 	_tally_waiting = _guide_experience()
+	_hold_gate()
 	if not _tally_waiting:
 		_play_tally()
 
@@ -206,8 +223,16 @@ func _guide_experience() -> bool:
 		return false
 	if not is_inside_tree():
 		return false
-	_guides.start(self)
+	_start_guide()
 	return true
+
+
+## 카드가 다 나타난 뒤에 안내를 연다.
+func _start_guide() -> void:
+	if theme_data != null and not OptionsStore.new(save_path).reduce_motion:
+		await get_tree().create_timer(theme_data.result_guard_time).timeout
+	if is_inside_tree():
+		_guides.start(self)
 
 
 ## 처음 볼 때 안내가 떠 있는지 (테스트/디버그용).
@@ -221,13 +246,14 @@ func _on_spotlight_tapped() -> void:
 	if _tally_waiting and (_guides == null or not _guides.is_open()):
 		_tally_waiting = false
 		_play_tally()
+	_hold_gate()
 
 
 ## 목록 줄 [이름, 내용]: 보드가 바뀌었으면 보드 업그레이드. 레벨 보상은 레벨 보상 화면에서 받으므로 나오지 않는다 (E36).
 static func reward_lines(rewards: RunRewards.Result) -> Array[PackedStringArray]:
 	var lines: Array[PackedStringArray] = []
 	if rewards.board_upgraded():
-		lines.append(PackedStringArray(["보드 업그레이드", rewards.upgraded_description]))
+		lines.append(PackedStringArray(["새 규칙", rewards.upgraded_description]))
 	return lines
 
 
@@ -280,12 +306,16 @@ func _on_state_changed(state: GameFlow.GameState) -> void:
 	var was_visible: bool = visible
 	visible = state == GameFlow.GameState.RESULT
 	if visible and not was_visible:
-		OverlayIn.play(%Card as Control)  # 카드가 커지며 나타남 (HTML ovgIn)
+		_guard.hold(theme_data.result_guard_time if theme_data != null else 0.0)
+		OverlayIn.play(%Card as Control, [$Background as CanvasItem, $BackgroundImage as CanvasItem] as Array[CanvasItem], theme_data.result_delay if theme_data != null else 0.0)
+	_hold_gate()
 
 
 func _on_retry_button_pressed() -> void:
+	leaving.emit(true)
 	retry_requested.emit()
 
 
 func _on_main_menu_button_pressed() -> void:
+	leaving.emit(false)
 	main_menu_requested.emit()

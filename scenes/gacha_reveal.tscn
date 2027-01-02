@@ -8,6 +8,7 @@
 [ext_resource type="FontVariation" path="res://resources/name_font.tres" id="6_namefont"]
 [ext_resource type="Resource" path="res://resources/ui_assets.tres" id="n_ui_assets"]
 [ext_resource type="Script" path="res://scripts/fit_label.gd" id="n_fit_label"]
+[ext_resource type="Script" path="res://scripts/motion/reveal_motion.gd" id="n_reveal_motion"]
 
 [node name="GachaReveal" type="Control"]
 visible = false
@@ -137,6 +138,17 @@ theme_override_font_sizes/font_size = 41
 text = "능력 / 상시형"
 horizontal_alignment = 1
 
+[node name="RevealSummary" type="Label" parent="Center/Card/Inner/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(820, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"AbilityLineLabel"
+theme_override_font_sizes/font_size = 44
+text = "능력 한 줄"
+horizontal_alignment = 1
+autowrap_mode = 3
+
 [node name="Space" type="Control" parent="Center/Card/Inner/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -159,5 +171,24 @@ theme_override_font_sizes/font_size = 55
 text = "확인"
 focus_mode = 0
 
+[node name="Flyer" parent="." instance=ExtResource("4_characterb")]
+unique_name_in_owner = true
+visible = false
+z_index = 10
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 0
+offset_right = 380.0
+offset_bottom = 380.0
+mouse_filter = 2
+
+[node name="Motion" type="Node" parent="." node_paths=PackedStringArray("card", "seat", "flyer", "followers")]
+unique_name_in_owner = true
+script = ExtResource("n_reveal_motion")
+card = NodePath("../Center")
+seat = NodePath("../Center/Card/Inner/VBox/Stage/RevealBlock")
+flyer = NodePath("../Flyer")
+followers = [NodePath("../Center/Card/Inner/VBox/NameRow"), NodePath("../Center/Card/Inner/VBox/RevealAbility"), NodePath("../Center/Card/Inner/VBox/RevealSummary"), NodePath("../Center/Card/Inner/VBox/OkBox")]
+
 [connection signal="pressed" from="Dim" to="." method="_on_dim_pressed"]
 [connection signal="pressed" from="Center/Card/Inner/VBox/OkBox/OkButton" to="." method="_on_ok_button_pressed"]
+[connection signal="finished" from="Motion" to="." method="_on_motion_finished"]

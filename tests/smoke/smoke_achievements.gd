@@ -113,7 +113,7 @@ func _tick_result() -> void:
 				click_control(first.claim_button())
 				next_step()
 		8:
-			if step_time > 0.3:
+			if step_time > 1.6:  # 코인이 지갑에 닿은 뒤
 				var screen: AchievementsScreen = current_scene as AchievementsScreen
 				expect(ProgressStore.new().coins == _result_ready_coins + 25, "paid on press")
 				expect(not screen.character_groups()[0].rows()[0].can_claim(), "claimed")
@@ -198,7 +198,7 @@ func _tick_hidden() -> void:
 				click_control(_hidden_row(&"pachy").claim_button())
 				next_step()
 		2:
-			if step_time > 1.0:
+			if step_time > 1.6:  # 카드가 다 나타난 뒤
 				expect(ProgressStore.new().is_unlocked(&"pachy"), "claiming unlocks the character")
 				expect((node("%Reveal") as Control).is_visible_in_tree() and not (node("%BottomNav") as Control).visible, "the character card opens")
 				shot("hidden_reveal")

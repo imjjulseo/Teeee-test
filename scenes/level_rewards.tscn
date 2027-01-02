@@ -12,6 +12,9 @@
 [ext_resource type="Script" path="res://scripts/scene_navigator.gd" id="10_scenenavig"]
 [ext_resource type="Script" path="res://scripts/ui_image.gd" id="n_ui_image"]
 [ext_resource type="Resource" path="res://resources/ui_assets.tres" id="n_ui_assets"]
+[ext_resource type="PackedScene" path="res://scenes/flow_gate.tscn" id="n_flow_gate"]
+[ext_resource type="Script" path="res://scripts/motion/press_feel.gd" id="n_press_feel"]
+[ext_resource type="Script" path="res://scripts/motion/screen_enter.gd" id="n_screen_enter"]
 
 [node name="LevelRewards" type="Control" node_paths=PackedStringArray("spotlight")]
 layout_mode = 3
@@ -209,6 +212,9 @@ grow_vertical = 2
 mouse_filter = 2
 theme_type_variation = &"LevelHudFillPanel"
 
+[node name="Gate" parent="." instance=ExtResource("n_flow_gate")]
+unique_name_in_owner = true
+
 [node name="SpotlightOverlay" parent="." instance=ExtResource("9_spotlighto")]
 
 [node name="BackNavigator" type="Node" parent="."]
@@ -216,6 +222,13 @@ unique_name_in_owner = true
 script = ExtResource("10_scenenavig")
 target_scene = "res://scenes/main_menu.tscn"
 transition = 4
+
+[node name="PressFeel" type="Node" parent="."]
+script = ExtResource("n_press_feel")
+
+[node name="ScreenEnter" type="Node" parent="." node_paths=PackedStringArray("column")]
+script = ExtResource("n_screen_enter")
+column = NodePath("../SafeArea/Content/Layout/Page/Box")
 
 [connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/TitleStrip/Line/BackButton" to="BackNavigator" method="go"]
 [connection signal="tapped" from="SpotlightOverlay" to="." method="_on_spotlight_tapped"]

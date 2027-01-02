@@ -193,7 +193,7 @@ func _refresh_labels() -> void:
 	_name_label.show_text("정답 다시 보기" if replaying else _label)
 	_sub_label.text = "되돌리기 %d번" % puzzle_now.undos if puzzle_now.undos > 0 and not replaying else "이동"
 	_count_label.text = "%d수 / 최소 %d수" % [runner.shown_moves(), puzzle_now.min_moves]
-	_tip_label.text = runner.tip_text()
+	_tip_label.text = WordWrap.keep_words(runner.tip_text())
 	_tip_label.add_theme_color_override("font_color", theme_data.puzzle_pull_color if runner.tip_emphasized() else Color.WHITE)
 	var playing: bool = runner.is_playing()
 	_undo_button.disabled = not playing or not puzzle_now.can_undo()
@@ -203,4 +203,4 @@ func _refresh_labels() -> void:
 
 ## 지금 보이는 안내 문구 (테스트/디버그용).
 func tip_text() -> String:
-	return _tip_label.text
+	return runner.tip_text()

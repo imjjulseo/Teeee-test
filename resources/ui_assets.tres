@@ -30,12 +30,16 @@
 [ext_resource type="Texture2D" path="res://assets/ui/box/brand.png" id="box_brand"]
 [ext_resource type="Texture2D" path="res://assets/ui/box/cutter.png" id="box_cutter"]
 [ext_resource type="Texture2D" path="res://assets/ui/box/arrow.png" id="box_arrow"]
+[ext_resource type="Texture2D" path="res://assets/ui/clock_face.png" id="n_clock_face"]
+[ext_resource type="Texture2D" path="res://assets/ui/guide_hand.png" id="n_guide_hand"]
 
 [resource]
 script = ExtResource("1_assets")
 logo = ExtResource("15_logo")
 coin_icon = ExtResource("2_coin")
 diamond_icon = ExtResource("3_gem")
+clock_face = ExtResource("n_clock_face")
+guide_hand = ExtResource("n_guide_hand")
 shop_icon = ExtResource("4_shop")
 characters_icon = ExtResource("5_character")
 achievements_icon = ExtResource("6_achievement")

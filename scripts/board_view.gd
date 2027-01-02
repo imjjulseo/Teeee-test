@@ -309,11 +309,12 @@ func _on_board_dealt() -> void:
 		[0.0, {"scale": Vector2.ONE * theme_data.deal_start_scale, "modulate:a": 0.0}],
 		[1.0, {"scale": Vector2.ONE, "modulate:a": 1.0}],
 	]
+	var wait: float = SceneTransition.time_until_shown(get_tree()) if is_inside_tree() else 0.0  # 블록이 걷힐 때부터
 	for pos: Vector2i in _views:
 		var view: CellView = _views[pos]
 		view.scale = Vector2.ONE * theme_data.deal_start_scale
 		view.modulate.a = 0.0
-		KeyframeAnim.play(view, view, theme_data.deal_duration, frames, theme_data.deal_curve, pos.x * theme_data.deal_column_delay)
+		KeyframeAnim.play(view, view, theme_data.deal_duration, frames, theme_data.deal_curve, wait + pos.x * theme_data.deal_column_delay)
 
 
 ## 퍼즐을 깔았다 (튜토리얼 pzStamp): origin(내 칸)에서 가까운 칸부터 작게·투명하게 시작해 튀어나온다 (HTML flipIn).
@@ -505,7 +506,7 @@ func _redraw(cells: Array[Vector2i]) -> void:
 func _draw_cell(pos: Vector2i) -> void:
 	var view: CellView = _views[pos]
 	view.display(_board.get_cell_type(pos), _board.get_color(pos), theme_data, _character, _style)
-	view.show_coin(_board.has_coin(pos), theme_data)
+	view.show_coin(_board.has_coin(pos), theme_data, _reduce_motion)
 
 
 ## 진행 중인 이동 연출을 즉시 끝내고 모든 View를 논리 좌표에 맞춘다. with_board면 판 흔들림도 (새 판).

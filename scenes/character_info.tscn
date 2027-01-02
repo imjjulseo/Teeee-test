@@ -50,18 +50,16 @@ theme_data = ExtResource("2_boardtheme")
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
-anchor_right = 1.0
 offset_left = 33.0
 offset_top = 114.0
-offset_right = -300.0
+offset_right = 690.0
 offset_bottom = 234.0
-grow_horizontal = 2
-grow_vertical = 2
 mouse_filter = 2
 theme_type_variation = &"HeadingLabel"
 theme_override_font_sizes/font_size = 70
 text = "이름"
 vertical_alignment = 1
+clip_text = true
 script = ExtResource("5_fitlabel")
 full_size = 70
 
@@ -299,6 +297,7 @@ theme_override_font_sizes/font_size = 50
 text = "◆ 80"
 focus_mode = 0
 
+[connection signal="resized" from="Stage" to="." method="_fit_name"]
 [connection signal="pressed" from="Stage/ShowButton" to="." method="_on_show_button_pressed"]
 [connection signal="appeared" from="Stage/CharacterShow" to="." method="_on_show_changed"]
 [connection signal="vanished" from="Stage/CharacterShow" to="." method="_on_show_changed"]

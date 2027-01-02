@@ -21,6 +21,8 @@ var collection: CharacterCollection
 var _characters: Array[CharacterData] = []
 var _best: BestScoreStore
 var _guides: GuideQueue
+## 첫 안내에서 넘겨 보기 전에 보이던 판 (-1 = 넘겨 보라고 하지 않는 중, E76).
+var _browse_from: int = -1
 ## 넘겨 본 캐릭터 (테스트 기록).
 var _looks: CharacterLooks = CharacterLooks.new()
 
@@ -28,6 +30,7 @@ var _looks: CharacterLooks = CharacterLooks.new()
 @onready var _nav: BottomNav = %BottomNav
 @onready var _carousel: CharacterCarousel = %Carousel
 @onready var _flying: CharacterBlockView = %FlyingBlock
+@onready var _gate: FlowGate = %Gate
 
 
 func _ready() -> void:
@@ -42,6 +45,8 @@ func _ready() -> void:
 	_carousel.setup(_characters.size(), _render_page, start_index)
 	_flying.visible = false
 	var guided: bool = _queue_guide(TutorialStore.new(save_path))
+	if not guided and is_inside_tree():
+		_hold_gate.call_deferred()
 	if not guided and is_inside_tree() and not OptionsStore.new(save_path).reduce_motion:
 		_play_block_rise.call_deferred()
 
@@ -95,7 +100,7 @@ func _queue_guide(tutorial: TutorialStore) -> bool:
 	_guides = GuideQueue.new(spotlight, tutorial)
 	var area: Control = _carousel
 	if not _guides.add(TutorialStore.SEEN_CHARACTERS, tips.characters_head, tips.characters_text,
-			func() -> Array[Rect2]: return [area.get_global_rect()] as Array[Rect2], true):
+			func() -> Array[Rect2]: return [area.get_global_rect()] as Array[Rect2]):
 		return false
 	_carousel.input_enabled = false
 	_guides.start(self)
@@ -107,6 +112,31 @@ func _on_spotlight_tapped() -> void:
 		_guides.next()
 	_carousel.input_enabled = not is_guiding()
 	_nav.refresh()
+	if not is_guiding():
+		_browse_from = _carousel.index
+	_hold_gate()
+
+
+## 첫 안내 중 (E75 · E76): 안내가 넘겨 보라고 했으니 먼저 한 번 넘겨 보게 하고, 그다음 홈 버튼을 가리킨다. 무대(넘기기 · 캐릭터 누르기)는 그동안에도 된다.
+## 장착과 튜토리얼 / 체험은 안내가 끝난 뒤에 눌린다.
+func _hold_gate() -> void:
+	if is_guiding():
+		return
+	var home: Control = _nav.guide_target()
+	var open: Array[Control] = [_top_bar.options_button(), _carousel.stage_area()]
+	if home != null and _browse_from >= 0:
+		_gate.hold(_carousel.stage_area(), [_carousel] as Array[Control], open, FlowGate.Gesture.SWIPE_SIDE)
+		return
+	var lit: Array[Control] = _nav.guide_labels()
+	lit.append(_carousel)
+	_gate.hold(home, lit, open, FlowGate.Gesture.TAP, _nav.guide_inset())
+
+
+## 한 번 넘겨 봤다: 이제 홈 버튼을 가리킨다.
+func _check_browsed() -> void:
+	if _browse_from >= 0 and _carousel.index != _browse_from:
+		_browse_from = -1
+		_hold_gate()
 
 
 ## 아래 줄의 캐릭터 버튼에서 타일이 올라와 정보의 타일이 된다.
@@ -137,6 +167,7 @@ func _on_carousel_scrolled(position: float, _count: int) -> void:
 	if not _characters.is_empty():
 		var seen: CharacterData = _characters[clampi(roundi(position), 0, _characters.size() - 1)]
 		_looks.look_at(seen, collection.progress.is_unlocked(seen.id))
+		_check_browsed()
 
 
 func _on_character_touched() -> void:

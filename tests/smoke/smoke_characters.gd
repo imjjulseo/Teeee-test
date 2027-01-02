@@ -220,7 +220,7 @@ func _tick_select() -> void:
 				var page: CharacterInfo = select.carousel().current_page()
 				expect(page.character.id == &"gardener", "gardener page")
 				expect(page.shown_actions() == PackedStringArray(["미보유", "튜토리얼 / 체험"]), "unowned (%s)" % [page.shown_actions()])
-				expect((page.get_node("%EffectLabel") as Label).text == page.character.detail_effect, "effect detail shown")
+				expect(WordWrap.plain((page.get_node("%EffectLabel") as Label).text) == page.character.detail_effect, "effect detail shown")
 				expect((page.get_node("%AbilityName") as Label).text == "취사 완료" and (page.get_node("%AbilityKind") as Label).text == "족보형", "ability name and kind")
 				var condition: RecipeView = page.get_node("%SheetCondition")
 				expect(condition.visible and condition.shown_step_count() == 1 and not (condition.get_node("%PointsLabel") as Control).visible, "the recipe card (1128j: one red step), without the ability name")
@@ -377,7 +377,7 @@ func _check_triggered() -> void:
 		"madan":
 			var pips: StatusPips = node("Hud/%CharPips") as StatusPips
 			expect(pips.visible and pips.filled == 8 and pips.total == 8, "character row shows 8 bullets (%d/%d)" % [pips.filled, pips.total])
-			expect(_card().begins_with("9번째 알: "), "card shows the curse (%s)" % _card())
+			expect(_card().begins_with("벌칙 "), "card shows the curse (%s)" % _card())
 			expect(session().is_clock_stopped(), "time stopped")
 
 

@@ -46,7 +46,7 @@ func _tick() -> void:
 				next_step()
 		1:
 			if in_scene("MainMenu", 0.4):
-				expect((node("%TopBar/%WalletLabel") as WalletView).text == "1000  30", "wallet icons (%s)" % (node("%TopBar/%WalletLabel") as WalletView).text)
+				expect((node("%TopBar/%WalletLabel") as WalletView).text == "1,000  30", "wallet icons (%s)" % (node("%TopBar/%WalletLabel") as WalletView).text)
 				expect((node("%BottomNav/%ShopButton/Icon") as Control).visible, "nav icon")
 				shot("menu")
 				change_scene_to_file("res://scenes/main.tscn")

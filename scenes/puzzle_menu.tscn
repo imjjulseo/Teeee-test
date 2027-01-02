@@ -15,6 +15,8 @@
 [ext_resource type="PackedScene" path="res://scenes/spotlight_overlay.tscn" id="13_spotlighto"]
 [ext_resource type="Script" path="res://scripts/ui_image.gd" id="n_ui_image"]
 [ext_resource type="Resource" path="res://resources/ui_assets.tres" id="n_ui_assets"]
+[ext_resource type="Script" path="res://scripts/motion/press_feel.gd" id="n_press_feel"]
+[ext_resource type="Script" path="res://scripts/motion/screen_enter.gd" id="n_screen_enter"]
 
 [node name="PuzzleMenu" type="Control" node_paths=PackedStringArray("spotlight")]
 layout_mode = 3
@@ -203,6 +205,14 @@ target_scene = "res://scenes/puzzle_play.tscn"
 transition = 5
 
 [node name="Spotlight" parent="." instance=ExtResource("13_spotlighto")]
+
+[node name="PressFeel" type="Node" parent="."]
+script = ExtResource("n_press_feel")
+
+[node name="ScreenEnter" type="Node" parent="." node_paths=PackedStringArray("column")]
+script = ExtResource("n_screen_enter")
+place = 4
+column = NodePath("../SafeArea/Content/Layout/Page/Box")
 
 [connection signal="scrolled" from="SafeArea/Content/Layout/Page/Box/Window/Inner/Pager" to="." method="_on_pager_scrolled"]
 [connection signal="pressed" from="SafeArea/Content/Layout/Page/Box/NavBox/NavRow/PrevButton" to="SafeArea/Content/Layout/Page/Box/Window/Inner/Pager" method="_on_left_pressed"]

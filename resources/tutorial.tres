@@ -15,7 +15,7 @@ script = ExtResource("4_level")
 hold_seeds_after = true
 rule = true
 first_delay = 0.8
-first_caption = "스와이프해서 옆 칸과 자리를 바꿔요"
+first_caption = "스와이프해서 옆 칸과 자리를 바꿔 보세요"
 swipe_first = true
 hold_text = "내 위아래와 양옆이 모두 같은 색이면 매치!"
 
@@ -48,7 +48,7 @@ icon = 2
 
 [sub_resource type="Resource" id="Step_Recipe2"]
 script = ExtResource("3_say")
-text = "족보에 적힌 색 순서대로 매치해요.\n흰 테두리가 다음에 매치할 색이에요"
+text = "족보에 적힌 색 순서대로 매치해 보세요.\n검은 테두리가 다음에 매치할 색이에요"
 holes = PackedStringArray("cards")
 icon = 2
 

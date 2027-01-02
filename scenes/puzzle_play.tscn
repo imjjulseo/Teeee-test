@@ -18,6 +18,7 @@
 [ext_resource type="Resource" path="res://resources/character_roster.tres" id="20_roster"]
 [ext_resource type="Script" path="res://scripts/ui_image.gd" id="n_ui_image"]
 [ext_resource type="Resource" path="res://resources/ui_assets.tres" id="n_ui_assets"]
+[ext_resource type="Script" path="res://scripts/motion/press_feel.gd" id="n_press_feel"]
 
 [node name="PuzzlePlay" type="Node2D" node_paths=PackedStringArray("board_channel")]
 script = ExtResource("1_puzzleplay")
@@ -300,6 +301,9 @@ unique_name_in_owner = true
 script = ExtResource("15_scenenavig")
 target_scene = "res://scenes/puzzle_menu.tscn"
 transition = 4
+
+[node name="PressFeel" type="Node" parent="."]
+script = ExtResource("n_press_feel")
 
 [connection signal="move_requested" from="InputRouter" to="." method="_on_move_requested"]
 [connection signal="tap_requested" from="InputRouter" to="BoardView" method="_on_tap_requested"]

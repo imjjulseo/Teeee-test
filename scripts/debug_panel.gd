@@ -1,19 +1,16 @@
 class_name DebugPanel
 extends PanelContainer
-## 설정 화면 아래의 디버그 (기획서 8.1장): "디버그" 버튼을 누르면 펼쳐진다 (개발 빌드는 펼친 채로 시작).
-## 버튼에는 배포 빌드 이름(application/config/version, 배포 워크플로가 날짜와 커밋으로 적는다)이 함께 보인다.
+## 설정 화면 아래의 디버그 (기획서 8.1장): 개발할 때(에디터로 실행)만 보이고, 내보낸 앱과 웹에는 나오지 않는다 (E77).
 ## 재화 지급, 레벨 올리기, 캐릭터 전부 해금, 튜토리얼 단계 이동, 튜토리얼 건너뛰고 메뉴 모두 열기,
 ## 메뉴에서 바로 갈 수 없는 화면 열기(인트로, 규칙 튜토리얼, 짧은 판 = 결과·부활 화면, 레벨 보상),
 ## 설문 바로 열기(기록을 모으는 앱에서만. 며칠 기다리지 않고 미리 본다).
-## 테스트 기간이라 배포 빌드(웹)에도 보인다. 출시 전에 show_in_release를 끈다. 테스터에게 주는 앱(records/group = 테스터)에는 보이지 않는다. 진행 저장은 각 Store로만 한다.
+## 진행 저장은 각 Store로만 한다.
 
 ## 진행(재화, 레벨, 해금, 튜토리얼)을 바꿨다: 화면이 위·아래 줄을 다시 그린다.
 signal progress_changed
 ## 게임 씬으로 간다 (PlayRequest를 적어 둔 뒤).
 signal game_requested
 
-## 배포 빌드에도 보인다 (테스트 기간). 출시 전에 끈다.
-@export var show_in_release: bool = true
 ## "짧은 판"의 제한시간(초): 결과·부활 화면을 빨리 본다.
 @export var short_game_seconds: float = 5.0
 
@@ -28,17 +25,9 @@ signal game_requested
 
 
 func _ready() -> void:
-	visible = (OS.is_debug_build() or show_in_release) and Records.group() != Records.TESTER_GROUP
-	_toggle.set_pressed_no_signal(OS.is_debug_build())
-	_toggle.text = toggle_text()
+	visible = OS.is_debug_build()
 	_show_body(_toggle.button_pressed)
 	_refresh()
-
-
-## 펼침 버튼 글: 배포할 때 적어 넣은 빌드 이름이 있으면 함께 보인다 (기기에 옛 판이 남아 있는지 확인용).
-static func toggle_text() -> String:
-	var build: String = str(ProjectSettings.get_setting("application/config/version", ""))
-	return "디버그" if build.is_empty() else "디버그 (빌드 %s)" % build
 
 
 ## 펼쳐져 있는지 (테스트/디버그용).

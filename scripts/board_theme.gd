@@ -266,11 +266,12 @@ extends Resource
 @export var target_edge_ratio: float = 0.05
 @export var pull_glow_alpha: float = 0.6
 @export var arrow_period: float = 0.9
-## 튜토리얼 첫 판 손가락 안내 (HTML tswipe): 한 번(초), 칸 대비 크기, 원·테두리 색.
+## 튜토리얼 첫 판 손가락 안내 (HTML tswipe, 모양은 피그마 E77): 한 번(초), 칸 대비 점 지름과 둘레 고리 두께, 점 · 고리 색.
 @export var swipe_period: float = 1.4
-@export var swipe_size: float = 0.46
-@export var swipe_color: Color = Color(1, 1, 1, 0.85)
-@export var swipe_halo: Color = Color(1, 1, 1, 0.25)
+@export var swipe_size: float = 0.52
+@export var swipe_halo_width: float = 0.135
+@export var swipe_color: Color = Color(1, 1, 1, 1)
+@export var swipe_halo: Color = Color(1, 1, 1, 0.4)
 
 @export_group("Kitchen")
 ## 캐릭터 등급별 크기 한도와 이펙트 세기 (CharacterData.Grade 순서, E65). 낮은 등급은 칸 안에 들어간다.
@@ -297,18 +298,19 @@ extends Resource
 @export var grade_colors: Array[Color] = [Color("454c69"), Color("2858a1"), Color("7046a6"), Color("996018"), Color("ad354f"), Color("1f7f74")]
 ## 등급 빛 색 (어두운 배경 위: 뽑기 상자의 빛줄기·반짝임).
 @export var grade_glows: Array[Color] = [Color("8faab2"), Color("5b8def"), Color("b07cd6"), Color("ffd23f"), Color("ff5c8a"), Color("3fe0c5")]
-## 획득 카드 뒤집기(초, 선택권 · 구매 · 히든 업적. 뽑기 상자의 시간표는 BoxOpening).
-@export var card_flip_time: float = 0.3
 ## 결과 화면: 보유 코인이 차오르는 시간, 경험치 바 한 칸을 다 채우는 시간 (E36).
+## 판이 끝날 때 떠오르는 "시간 종료!"의 글자 크기, 결과 카드가 나타나기까지, 그리고 버튼이 눌리기 시작하기까지 (하던 손놀림으로 잘못 누르지 않게, E75).
+@export var time_up_size: float = 150.0
+@export var result_delay: float = 0.6
+@export var result_guard_time: float = 1.2
 ## 점수가 0부터 차오르는 시간 (E38).
 @export var result_score_time: float = 0.7
 @export var result_coin_time: float = 0.9
 @export var result_exp_time: float = 0.8
 
 @export_group("Transition")
-## 화면 전환 시간(초, 피그마 프로토타입 값, E61): 서서히 / 게임 시작(아래에서) / 그 밖의 밀기.
-@export var transition_dissolve_time: float = 0.23
-@export var transition_start_time: float = 0.27
+## 화면 전환 시간(초, 피그마 프로토타입 값, E61): 서서히 / 밀기. 게임을 시작하고 끝낼 때 블록이 덮는 시간은 MotionTheme (E75).
+@export var transition_dissolve_time: float = 0.16
 @export var transition_push_time: float = 0.24
 ## 씬을 여느라 길어진 프레임에서 연출이 건너뛰지 않게 한 프레임에 나아가는 최대 시간(초).
 @export var transition_max_step: float = 0.034

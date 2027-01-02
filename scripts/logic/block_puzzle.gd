@@ -479,7 +479,7 @@ static func stamp_targets(board: Board, source: PuzzleDef, target: int, color_co
 
 
 ## 판을 하나도 바꾸지 않고, 지금 판에 있는 매치 길(MatchPlanner.Plan) 그대로 퍼즐을 만든다: 그 길 끝에서 내 상하좌우에
-## 오게 될 블록 4개가 모을 블록(T), 지금 내 칸이 P. 길·모을 블록이 span×span 창 하나에 들어가지 않으면 null.
+## 오게 될 블록 4개가 모을 블록(T), 지금 내 칸이 P. 길·모을 블록이 source 창에 들어가지 않으면 창을 그만큼 키운다 (가장 짧은 길을 버리지 않게, E76).
 ## (캐릭터 튜토리얼 매치 직전 멈춤: 판이 바뀌어 보이지 않게, 기획서 8.8장 E55). 깐 뒤 BlockPuzzle.new(..., keep_board = true).
 static func stamp_from_plan(board: Board, plan: MatchPlanner.Plan, source: PuzzleDef) -> Stamp:
 	var span: int = source.size()
@@ -502,7 +502,8 @@ static func stamp_from_plan(board: Board, plan: MatchPlanner.Plan, source: Puzzl
 		low = Vector2i(mini(low.x, pos.x), mini(low.y, pos.y))
 		high = Vector2i(maxi(high.x, pos.x), maxi(high.y, pos.y))
 	var size: Vector2i = high - low + Vector2i.ONE
-	if targets.size() != 4 or size.x > span or size.y > span or board.size < span:
+	span = maxi(span, maxi(size.x, size.y))
+	if targets.size() != 4 or board.size < span:
 		return null
 	var origin: Vector2i = low - (Vector2i.ONE * span - size) / 2
 	origin = Vector2i(clampi(origin.x, 0, board.size - span), clampi(origin.y, 0, board.size - span))

@@ -16,7 +16,6 @@ const EVENTS: String = "사건"
 ## 프로젝트 설정 이름 (빌드할 때 넣는다): 받는 주소, 테스트 묶음(테스터 / 팀원 / 개발).
 const URL_SETTING: String = "records/url"
 const GROUP_SETTING: String = "records/group"
-const TESTER_GROUP: String = "테스터"
 const DEFAULT_FOLDER: String = "user://records"
 
 ## 비어 있지 않으면 프로젝트 설정 대신 쓴다 (테스트·스모크용, 러너가 되돌리지 않은 값을 실패로 센다).

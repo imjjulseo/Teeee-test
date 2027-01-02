@@ -15,7 +15,7 @@ var _seed_scale: Vector2 = Vector2(0.0, 1.0)
 @onready var _coin: GlyphView = $Coin
 @onready var _art: TextureRect = $Art
 @onready var _growth_art: TextureRect = $GrowthArt
-@onready var _coin_art: TextureRect = $CoinArt
+@onready var _coin_art: CoinBadge = $CoinArt
 ## 움직이는 캐릭터 (모습이 있는 캐릭터의 플레이어 칸에서만 보인다).
 @onready var _actor: CharacterActor = $Actor
 
@@ -102,11 +102,10 @@ func _wear_skin(skin: CharacterSkin, character: CharacterData, theme_data: Board
 		_actor.position = Vector2(size.x / 2.0, size.y + theme_data.actor_foot) + _actor.shift
 
 
-## 금화가 붙어 있으면 표시한다.
-func show_coin(has_coin: bool, theme_data: BoardTheme) -> void:
+## 금화가 붙어 있으면 표시한다. still이면 움직이지 않는다 (효과 줄이기).
+func show_coin(has_coin: bool, theme_data: BoardTheme, still: bool = false) -> void:
 	var art: bool = has_coin and theme_data.coin_texture != null
-	_coin_art.texture = theme_data.coin_texture
-	_coin_art.visible = art
+	_coin_art.show_coin(theme_data.coin_texture if art else null, still)
 	_coin.visible = has_coin and not art
 	if has_coin and not art:
 		_coin.set_glyph(GlyphView.Shape.CIRCLE, theme_data.coin_color)

@@ -15,6 +15,8 @@ extends Node
 ## 배운 모양만(TutorialPlanner), 매치마다 Good · Great! · Awesome!.
 
 signal finished
+## 튜토리얼이 막 끝나려 한다 (finished · lesson_finished보다 먼저). 기록은 이 신호를 듣는다 — 뒤의 신호는 판이나 화면을 바로 바꾼다.
+signal ending
 ## 캐릭터 튜토리얼이 끝났다 (끝까지 또는 건너뛰기) — 실전 판으로.
 signal lesson_finished
 ## 처음 쓰는 캐릭터의 "튜토리얼"을 골랐다 — 그 캐릭터의 시작 판으로 다시 깔고 튜토리얼을 시작한다 (GameController).
@@ -198,6 +200,16 @@ func prepare_lesson_board(p_session: GameSession, p_lesson: CharacterTutorial) -
 	for step: CharacterLessonStep in p_lesson.lessons:
 		if not step.practice_rows.is_empty():
 			_lay_practice_blocks(step.practice_rows, step.practice_at_top, keep_out, target)
+
+
+## 연습 블록으로 깔아 둔 색 (없으면 NO_COLOR, 시작 판 점검용).
+func practice_color() -> int:
+	return _practice_color
+
+
+## 시작 판에 깔아 둔 발동해 보기 모양 (상시형이면 null, 시작 판 점검용).
+func prepared_stamp() -> BlockPuzzle.Stamp:
+	return _prepared_stamp
 
 
 ## 연습 블록을 시작 판에 깔아 둔다 (prepare_lesson_board): 판 가운데(at_top이면 맨 위 줄) 창의 A = 같은 색(avoid가 아닌 무작위),
@@ -396,6 +408,8 @@ func _start_steps(p_session: GameSession, steps: Array[TutorialStep], p_lesson: 
 
 
 func _complete() -> void:
+	if not intro_only:
+		ending.emit()
 	running = false
 	var was_lesson: bool = lesson != null
 	lesson = null
@@ -740,12 +754,7 @@ func release_held_seeds() -> void:
 func pick_letters(from_plan: bool) -> void:
 	var a: int = random_color()
 	if from_plan:
-		var board: Board = session.board
-		var window: PuzzleDef = lessons.trigger_puzzle  # 퍼즐 창 하나에 들어가는 길 (매치 직전 멈춤 퍼즐을 판 그대로 만들 수 있게)
-		var plan: MatchPlanner.Plan = MatchPlanner.best(board, plan_depth - 1, plan_nodes,
-				func(p: MatchPlanner.Plan) -> bool: return BlockPuzzle.stamp_from_plan(board, p, window) != null)
-		if plan == null:
-			plan = MatchPlanner.best(board, plan_depth - 1, plan_nodes)
+		var plan: MatchPlanner.Plan = MatchPlanner.best(session.board, plan_depth - 1, plan_nodes)
 		if plan != null:
 			a = plan.color
 	_letters = {"A": a}
@@ -1024,7 +1033,7 @@ func start_rule_puzzle(def: PuzzleDef, target: int, quick: bool, coins: int, pro
 		_open_puzzle()
 
 
-## 지금 판에 있는 target 색 매치 길 중 가장 짧고 창 하나에 들어가는 것으로 만든 퍼즐 (판은 그대로). 없으면 null.
+## 지금 판에 있는 target 색 매치 길 중 가장 짧은 것으로 만든 퍼즐 (판은 그대로). 없으면 null.
 func board_stamp(def: PuzzleDef, target: int) -> BlockPuzzle.Stamp:
 	var found: BlockPuzzle.Stamp = null
 	var length: int = 0
@@ -1038,11 +1047,12 @@ func board_stamp(def: PuzzleDef, target: int) -> BlockPuzzle.Stamp:
 	return found
 
 
-## candidates 중 지금 판에서 바로 퍼즐로 만들 수 있는(board_stamp) 첫 색. 없으면 첫 색.
-func board_target(def: PuzzleDef, candidates: Array[int]) -> int:
-	for color: int in candidates:
-		if board_stamp(def, color) != null:
-			return color
+## candidates 중 지금 판에서 가장 빨리 매치할 수 있는 색 (밝힌 길보다 짧은 길이 없게, E76). 길이 없으면 첫 색.
+func board_target(candidates: Array[int]) -> int:
+	var plan: MatchPlanner.Plan = MatchPlanner.best(session.board, plan_depth, plan_nodes,
+			func(p: MatchPlanner.Plan) -> bool: return candidates.has(p.color))
+	if plan != null:
+		return plan.color
 	return candidates[0] if not candidates.is_empty() else random_color()
 
 

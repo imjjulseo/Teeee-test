@@ -5,6 +5,7 @@ extends "res://tests/smoke/smoke_base.gd"
 ## - wall  : 튜토리얼 / 체험 요청(체험)으로 벽 타는 자 → 연습 판에서 실제 위 키로 벽 매치 → 벽 매치 순간 설명 → 새 무작위 판(체험 한 판, E55) → 일시정지 메뉴로 캐릭터 화면
 ## - offer : 처음 쓰는 축제꾼 → "튜토리얼 / 바로 시작" 질문 → 바로 시작 실제 클릭 → 그냥 판, 처음 사용 기록
 ## - accept: 같은 질문에서 튜토리얼 실제 클릭 → 캐릭터 튜토리얼
+## 둘째 인자 lv1 = 보드 단계 그대로 (Lv1 판).
 ## - redo  : 캐릭터 화면 → 가진 시계공 → 튜토리얼 / 체험 실제 클릭 → 체험 튜토리얼 판 → 건너뛰기 → 캐릭터 화면
 
 ## 활용 연습의 첫 장면만 찍는 모드 (체험 판으로 그 캐릭터 튜토리얼을 열고, 안내를 누르며 연습 화면이 뜨면 찍고 끝낸다).
@@ -29,6 +30,7 @@ var _prev_board: PackedStringArray = PackedStringArray()
 
 
 func _setup() -> void:
+	keep_stages = args.has("lv1")  # 첫 계정처럼 Lv1 판(3색 · 족보 2장)으로
 	var character: StringName = &"clock"
 	match mode:
 		"wall":
@@ -93,7 +95,7 @@ func _tick_lesson() -> void:
 				expect(session().base_seed == _director().lesson_seed(session().character.id), "fixed start board (%d)" % session().base_seed)
 				expect(TutorialStore.new().has_seen_character(session().character.id), "first use recorded")
 				if mode == "first":
-					expect(TutorialStore.new().flow == TutorialStore.Flow.DONE, "flow done (played with the first character)")
+					expect(TutorialStore.new().flow == TutorialStore.Flow.FIRST_CHARACTER, "leaving now would bring the tutorial back (E75)")
 					expect(not controller.is_trial(), "not a trial")
 				else:
 					expect(controller.is_trial(), "tutorial again = trial game")
@@ -112,7 +114,7 @@ func _tick_lesson() -> void:
 				next_step()
 				return
 			_check_no_stale_caption()
-			_cooldown -= 1.0 / 60.0
+			_cooldown -= root.get_process_delta_time()
 			if _cooldown <= 0.0:
 				_drive()
 		2:
@@ -162,7 +164,7 @@ func _drive() -> void:
 		_prev_board = _board_colors()
 	if _spot().is_blocking():
 		if _moment_wait < 0.9:  # 배너·설명 칸 등장이 가라앉은 뒤에 찍는다
-			_moment_wait += 1.0 / 60.0
+			_moment_wait += root.get_process_delta_time()
 			return
 		_moment_wait = 0.0
 		if director.is_moment_open():
@@ -255,6 +257,7 @@ func _check_real_game() -> void:
 		expect(_settled, "waited for the effect to end before the ready card")
 	if mode == "first":
 		expect(not controller.is_trial(), "real game with rewards")
+		expect(TutorialStore.new().flow == TutorialStore.Flow.DONE, "flow done once the lesson is over")
 		expect(_director().guide.done, "clock: trigger moment was the only one")
 	else:
 		expect(controller.is_trial(), "tutorial again → trial game")

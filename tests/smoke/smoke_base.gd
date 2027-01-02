@@ -33,6 +33,10 @@ var auto_resume: bool = true
 var _user_save_before: PackedByteArray = PackedByteArray()
 var _user_log_before: PackedByteArray = PackedByteArray()
 var _finished: bool = false
+## 내용보다 작은 칸 → 이어진 프레임 수 (_check_boxes_fit).
+var _small_boxes: Dictionary[int, int] = {}
+
+const SMALL_BOX_FRAMES: int = 4
 var _held_mouse: Vector2 = Vector2.ZERO
 
 
@@ -63,8 +67,27 @@ func _process(delta: float) -> bool:
 		controller = current_scene.get_node("GameController")
 	if auto_resume and flow() != null and flow().state == S.PAUSED:
 		flow().resume()
+	_check_boxes_fit()
 	_tick()
 	return false
+
+
+## 화면에 보이는 칸이 제 내용보다 작게 굳어 있지 않은지 계속 본다 (내용이 칸 밖으로 삐져나온다, E76). 몇 프레임 이어질 때만 잘못.
+func _check_boxes_fit() -> void:
+	var small: Dictionary[int, int] = {}
+	for overlay: Node in root.find_children("*", "PanelContainer", true, false):
+		var box: PanelContainer = overlay as PanelContainer
+		if not box.is_visible_in_tree():
+			continue
+		var need: Vector2 = box.get_combined_minimum_size()
+		if box.size.x + 1.0 >= need.x and box.size.y + 1.0 >= need.y:
+			continue
+		var id: int = box.get_instance_id()
+		small[id] = _small_boxes.get(id, 0) + 1
+		if small[id] == SMALL_BOX_FRAMES:
+			fail("%s is smaller than its content (%s < %s)" % [box.get_path(), box.size, need])
+	_small_boxes = small
+
 
 
 # --- 하위 스크립트가 구현 -----------------------------------------------------

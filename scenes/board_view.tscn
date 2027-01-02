@@ -29,6 +29,12 @@ atlas = ExtResource("7_bits")
 [node name="Front" type="Node2D" parent="Cells/Fx"]
 z_index = 4
 
-[node name="Marks" type="Node2D" parent="."]
+[node name="Marks" type="Node2D" parent="." node_paths=PackedStringArray("finger")]
 script = ExtResource("5_marks")
 theme_data = ExtResource("2_theme")
+finger = NodePath("Finger")
+
+[node name="Finger" type="Node2D" parent="Marks"]
+z_index = 10
+
+[connection signal="draw" from="Marks/Finger" to="Marks" method="_on_finger_draw"]

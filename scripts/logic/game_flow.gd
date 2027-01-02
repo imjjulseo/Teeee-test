@@ -26,6 +26,8 @@ enum GameState {
 }
 
 signal state_changed(state: GameState)
+## 부활 확인에서 이제 고를 수 있다 (REVIVE에 들어간 뒤 revive_ready_time초).
+signal revive_ready
 ## 새 세션이 만들어짐 (WAITING 진입 직전). 리스너가 세션 signal을 연결할 기회.
 signal session_started(session: GameSession)
 ## 남은 시간이 0이 됐다 (부활 확인·결과 전에 한 번).
@@ -43,6 +45,8 @@ var _character: CharacterData
 var _paused_from: GameState = GameState.PLAYING
 ## 부활 확인의 남은 시간(초).
 var _revive_left: float = 0.0
+## 고를 수 있게 될 때까지 남은 시간.
+var _revive_wait: float = 0.0
 ## 앱이 포커스를 잃어 부활 확인 시간이 멈췄다.
 var _revive_held: bool = false
 
@@ -77,14 +81,31 @@ func advance(delta: float) -> void:
 	if state == GameState.PLAYING:
 		session.advance(delta)
 	elif state == GameState.REVIVE and not _revive_held:
-		_revive_left -= delta
-		if _revive_left <= 0.0:
-			decline_revive()
+		_count_revive(delta)
 
 
 ## 부활 확인의 남은 시간 비율 (1 → 0, 게이지용).
 func revive_ratio() -> float:
 	return clampf(_revive_left / _config.revive_decision_time, 0.0, 1.0)
+
+
+## 부활 확인에서 지금 고를 수 있는지.
+func is_revive_ready() -> bool:
+	return state == GameState.REVIVE and _revive_wait <= 0.0
+
+
+## 한 박자(revive_ready_time) 쉬고 나서 고르는 시간을 센다.
+func _count_revive(delta: float) -> void:
+	if _revive_wait > 0.0:
+		_revive_wait -= delta
+		if _revive_wait > 0.0:
+			return
+		delta = -_revive_wait
+		_revive_wait = 0.0
+		revive_ready.emit()
+	_revive_left -= delta
+	if _revive_left <= 0.0:
+		decline_revive()
 
 
 ## 앱이 포커스를 잃음 / 되찾음: 잃은 동안 부활 확인 시간을 멈춘다.
@@ -174,9 +195,9 @@ func retry(rng: RandomNumberGenerator = null) -> bool:
 	return true
 
 
-## 부활 확인에서 부활: 남은 시간 revive_time초로 다시 진행한다.
+## 부활 확인에서 부활 (고를 수 있게 된 뒤에만): 남은 시간 revive_time초로 다시 진행한다.
 func accept_revive() -> bool:
-	if state != GameState.REVIVE:
+	if not is_revive_ready():
 		return false
 	revive_policy.consume(session)
 	session.revive(_config.revive_time)
@@ -186,7 +207,7 @@ func accept_revive() -> bool:
 
 ## 부활 확인에서 끝내기: 결과로.
 func decline_revive() -> bool:
-	if state != GameState.REVIVE:
+	if not is_revive_ready():
 		return false
 	_enter(GameState.RESULT)
 	return true
@@ -221,5 +242,6 @@ func _enter(next: GameState) -> void:
 		session.finish()  # 능력이 남은 효과를 정산한 점수로 결과를 낸다 (피버)
 	elif next == GameState.REVIVE:
 		_revive_left = _config.revive_decision_time
+		_revive_wait = _config.revive_ready_time
 	state = next
 	state_changed.emit(next)

@@ -19,6 +19,8 @@ var text: String:
 		return "%s  %s" % [(%CoinAmount as Label).text, (%DiamondAmount as Label).text]
 
 var _styled: bool = false
+var _coins: int = 0
+var _count_tween: Tween
 
 
 func _ready() -> void:
@@ -35,8 +37,42 @@ func _gui_input(event: InputEvent) -> void:
 
 func show_amounts(coins: int, diamonds: int) -> void:
 	_apply_style()
-	(%CoinAmount as Label).text = ("%d" if (%CoinIcon as Control).visible else "● %d") % coins
-	(%DiamondAmount as Label).text = ("%d" if (%DiamondIcon as Control).visible else "◆ %d") % diamonds
+	if _count_tween != null:
+		_count_tween.kill()
+	_coins = coins
+	_show_coins(coins)
+	(%DiamondAmount as Label).text = ("%s" if (%DiamondIcon as Control).visible else "◆ %s") % NumberText.with_commas(diamonds)
+
+
+func _show_coins(coins: int) -> void:
+	(%CoinAmount as Label).text = ("%s" if (%CoinIcon as Control).visible else "● %s") % NumberText.with_commas(coins)
+
+
+## 코인이 from(화면 자리)에서 날아와 지갑 숫자가 before부터 지금 값까지 차오른다.
+func collect(before: int, from: Rect2) -> void:
+	if before >= _coins or assets == null or assets.coin_icon == null or not is_inside_tree():
+		return
+	var after: int = _coins
+	_show_coins(before)
+	var icon: Control = %CoinIcon as Control
+	var flight: CoinFlight = CoinFlight.launch(self, assets.coin_icon, from.get_center(), icon.get_global_rect().get_center(), after - before)
+	flight.landed.connect(_count_up.bind(before, after))
+
+
+func _count_up(before: int, after: int) -> void:
+	if after != _coins:  # 그 사이 값이 또 바뀌었다
+		return
+	_count_tween = create_tween()
+	_count_tween.tween_method(func(value: float) -> void: _show_coins(roundi(value)), float(before), float(after), CoinFlight.MOTION.coin_count_time)
+	var icon: Control = %CoinIcon as Control
+	icon.offset_transform_enabled = true
+	icon.offset_transform_pivot_ratio = Vector2.ONE / 2.0
+	KeyframeAnim.run(icon, CoinFlight.MOTION.coin_count_time, func(t: float) -> void: icon.offset_transform_scale = Vector2.ONE * (1.0 + 0.3 * sin(t * PI * 3.0) * (1.0 - t)), KeyframeAnim.LINEAR)
+
+
+## 지금 코인 (차오르는 중에도 마지막 값).
+func coins() -> int:
+	return _coins
 
 
 ## 글자 크기와 아이콘 이미지를 한 번 맞춘다.

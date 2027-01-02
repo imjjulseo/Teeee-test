@@ -14,6 +14,8 @@
 [ext_resource type="PackedScene" path="res://scenes/confirm_dialog.tscn" id="n_confirm_dialog"]
 [ext_resource type="Script" path="res://scripts/feedback_button.gd" id="n_feedback_button"]
 [ext_resource type="PackedScene" path="res://scenes/feedback_window.tscn" id="n_feedback_window"]
+[ext_resource type="Script" path="res://scripts/motion/press_feel.gd" id="n_press_feel"]
+[ext_resource type="Script" path="res://scripts/motion/screen_enter.gd" id="n_screen_enter"]
 
 [node name="OptionsMenu" type="Control"]
 layout_mode = 3
@@ -226,7 +228,7 @@ text = "의견 보내기"
 focus_mode = 0
 script = ExtResource("n_feedback_button")
 
-[node name="TesterLabel" type="Label" parent="SafeArea/Content/Page/Scroll/Stack/Window/Box/Side/Rows"]
+[node name="BuildLabel" type="Label" parent="SafeArea/Content/Page/Scroll/Stack/Window/Box/Side/Rows"]
 layout_mode = 2
 unique_name_in_owner = true
 visible = false
@@ -261,6 +263,13 @@ target_scene = "res://scenes/main_menu.tscn"
 unique_name_in_owner = true
 script = ExtResource("11_scenenavig")
 target_scene = "res://scenes/main_menu.tscn"
+
+[node name="PressFeel" type="Node" parent="."]
+script = ExtResource("n_press_feel")
+
+[node name="ScreenEnter" type="Node" parent="." node_paths=PackedStringArray("items")]
+script = ExtResource("n_screen_enter")
+items = [NodePath("../SafeArea/Content/Page/Scroll/Stack/Window")]
 
 [connection signal="pressed" from="SafeArea/Content/Page/Scroll/Stack/Window/Box/TitleStrip/Line/CloseButton" to="CloseNavigator" method="go"]
 [connection signal="pressed" from="SafeArea/Content/Page/Scroll/Stack/Window/Box/Side/Rows/ProgressRow/ResetButton" to="." method="_on_reset_button_pressed"]

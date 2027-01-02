@@ -110,7 +110,7 @@ func test_rewards_level_up_and_board_upgrade() -> void:
 	assert_true(r.board_upgraded())
 	assert_eq(r.upgraded_description, "초록 블록, 제한시간 45초")
 	assert_eq(r.next_stage_description, "4칸 족보, 제한시간 60초")
-	assert_eq(ResultPanel.reward_lines(r), [PackedStringArray(["보드 업그레이드", "초록 블록, 제한시간 45초"])] as Array[PackedStringArray], "no level rewards on the result (E36)")
+	assert_eq(ResultPanel.reward_lines(r), [PackedStringArray(["새 규칙", "초록 블록, 제한시간 45초"])] as Array[PackedStringArray], "no level rewards on the result (E36)")
 
 
 func test_rewards_several_levels_milestone_and_ticket() -> void:
@@ -229,6 +229,7 @@ func _flow_with_diamonds(diamonds: int, duration: float = 1.0) -> GameFlow:
 	store.add_currency(0, diamonds)
 	var config: GameConfig = make_config()
 	config.game_duration = duration
+	config.revive_ready_time = 0.0
 	var flow: GameFlow = GameFlow.new(config)
 	flow.revive_policy = PaidRevivePolicy.new(store, 20)
 	flow.start_new_game(_rng())

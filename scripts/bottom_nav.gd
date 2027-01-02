@@ -1,8 +1,8 @@
 class_name BottomNav
 extends Control
 ## 메뉴 화면 공통 아래 줄 (기획서 8.1장, E38·E43·E61·E63): 상점 · 캐릭터 · [홈 = 장착한 캐릭터 블록] · 업적 · 퍼즐. 설정은 위 줄의 톱니바퀴.
-## 지금 화면의 버튼은 자기 색 타일로 솟아 있고, 다시 누르면 메인으로 간다. 버튼은 튜토리얼 흐름(TutorialFlow)에 따라 잠기고, 지금 누를 버튼이 빛난다.
-## 안내 중에는 빛나는 버튼(과 지금 화면 버튼)만 눌린다 (E62). 메인은 guide_rects로 그 버튼만 밝히고 나머지를 어둡게 한다.
+## 지금 화면의 버튼은 자기 색 타일로 솟아 있고, 다시 누르면 메인으로 간다. 버튼은 튜토리얼 흐름(TutorialFlow)에 따라 잠긴다.
+## 안내 중에는 지금 누를 버튼(guide_target)만 눌린다 (E62). 밝히고 가리키는 것은 화면의 FlowGate가 한다 (E75).
 ## 가운데 캐릭터 블록은 홈 버튼: 다른 화면에서는 작고 누르면 메인으로 간다. 메인에서는 크고, 위로 밀었다 놓으면 start_swiped (메인이 게임을 시작한다). 메인에서 누르기만 하면 아무 일도 없다.
 ## 받을 수 있는 업적 보상이 있으면 업적 버튼에 점. 주인 화면이 _ready에서 setup을 부르고, 상태가 바뀌면 refresh를 부른다.
 ## 솟은 타일은 화면 내용 위에 그려진다 — 팝업(설명창·뽑기 결과·확인창)은 z_index 2라 그 위를 덮는다.
@@ -24,6 +24,8 @@ const TAB_CUTOUT: float = 174.0
 @export var pop_rise: float = 35.0
 @export var pop_from_scale: float = 0.66
 @export var active_icon_scale: float = 0.94
+## 줄에 놓인 버튼의 위쪽 빈 자리 (솟아오를 자리까지 누를 수 있다).
+@export var icon_button_inset: float = 64.0
 ## 솟은 업적 버튼의 알림 점이 함께 올라가는 높이(px).
 @export var dot_rise: float = 58.0
 ## 잠긴 버튼의 투명도.
@@ -31,7 +33,7 @@ const TAB_CUTOUT: float = 174.0
 ## 줄 높이(선반 아래 끝까지)와, 안전 영역 여백이 없을 때 화면 아래 끝에서 띄우는 거리(px).
 @export var dock_height: float = 272.0
 @export var min_bottom_gap: float = 16.0
-## 레벨 버튼을 빛낼 때 쓰는 위 줄 (없으면 빛내지 않는다).
+## 레벨 버튼을 찾을 때 쓰는 위 줄.
 @export var top_bar: TopBar
 
 var _save_path: String = ""
@@ -63,7 +65,7 @@ func _fit_to_bottom() -> void:
 	custom_minimum_size.y = dock_height + maxf(min_bottom_gap - below, 0.0)
 
 
-## 저장 파일의 지금 값으로 잠금 · 알림 점 · 빛남을 다시 보인다.
+## 저장 파일의 지금 값으로 잠금 · 알림 점을 다시 보인다.
 func refresh() -> void:
 	var flow: TutorialFlow = TutorialFlow.current(_save_path)
 	for entry: MenuUnlocks.Entry in _buttons():
@@ -74,7 +76,6 @@ func refresh() -> void:
 		(button.get_node("Label") as Label).theme_type_variation = &"DockActiveLabel" if entry == current else &"DockLabel"
 	_show_home_button(flow.allows(MenuUnlocks.Entry.START))
 	(%AchievementsDot as Control).visible = flow.allows(MenuUnlocks.Entry.ACHIEVEMENTS) and _has_claimable_achievement()
-	_glow(flow.highlighted_entry())
 	_pop_current()
 
 
@@ -153,32 +154,25 @@ func _has_claimable_achievement() -> bool:
 	return tracker.has_claimable()
 
 
-## 안내 중에 밝힐 곳: 지금 누를 버튼과 그 이름 (화면 좌표). 안내가 없으면 빈 목록.
-func guide_rects() -> Array[Rect2]:
-	var rects: Array[Rect2] = []
-	var target: Control = (%Glow as GlowRing).target
-	if target == null:
-		return rects
-	var label: Control = (%HomeLabel if target == block() else target.get_node_or_null("../Label")) as Control
-	rects.append(target.get_global_rect())
-	if label != null:
-		rects.append(label.get_global_rect())
-	return rects
-
-
-## 지금 누를 버튼 (이 화면 버튼은 빼고). 시작은 가운데 홈 버튼(메인이 아니면 눌러서 메인으로), 레벨은 위 줄.
-func _glow(entry: int) -> void:
-	var glow: GlowRing = %Glow as GlowRing
+## 안내 중에 누를 버튼 (없으면 null). 시작은 가운데 홈 버튼(메인이 아니면 눌러서 메인으로), 레벨은 위 줄. 이 화면의 버튼은 아니다.
+func guide_target() -> Control:
+	var entry: int = TutorialFlow.current(_save_path).highlighted_entry()
 	if entry == MenuUnlocks.Entry.START:
-		glow.follow(block())
-	elif entry == current:
-		glow.follow(null)
-	elif entry == MenuUnlocks.Entry.LEVEL:
-		glow.follow(top_bar.level_button() if top_bar != null else null)
-	elif _buttons().has(entry as MenuUnlocks.Entry):
-		glow.follow(_buttons()[entry as MenuUnlocks.Entry].get_node("Icon") as Control)
-	else:
-		glow.follow(null)
+		return block()
+	if entry == MenuUnlocks.Entry.LEVEL:
+		return top_bar.level_button() if top_bar != null else null
+	return _buttons().get(entry, null) if entry != current else null
+
+
+## 안내가 밝힐 때 위에서 뺄 높이: 아래 줄 버튼은 솟아오를 자리까지 누를 수 있어 보이는 그림보다 높다.
+func guide_inset() -> float:
+	var button: Button = guide_target() as Button
+	return icon_button_inset if button != null and _buttons().values().has(button) else 0.0
+
+
+## 안내 중에 함께 밝힐 이름표 (홈 버튼만 이름이 버튼 밖에 있다).
+func guide_labels() -> Array[Control]:
+	return [%HomeLabel as Control] as Array[Control] if guide_target() == block() else ([] as Array[Control])
 
 
 ## 지금 화면 버튼이 솟아오른다 (처음 한 번, 효과 줄이기면 바로).

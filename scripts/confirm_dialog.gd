@@ -30,7 +30,7 @@ func ask(message: String, accept_text: String, detail: String = "", is_warning: 
 	_cancel_button.visible = true
 	_is_notice = false
 	visible = true
-	OverlayIn.play(_card)
+	OverlayIn.play(_card, [$Dim as CanvasItem] as Array[CanvasItem])
 
 
 ## 묻지 않고 알리기만 한다 ("코인이 부족해요"): 확인 버튼 하나, accepted를 보내지 않는다.
@@ -45,12 +45,18 @@ func message() -> String:
 	return _message.text
 
 
-func _on_accept_button_pressed() -> void:
+## 창이 걷히는 모습만 남기고 바로 닫는다.
+func _close() -> void:
+	OverlayIn.leave(_card, [$Dim as CanvasItem] as Array[CanvasItem])
 	visible = false
+
+
+func _on_accept_button_pressed() -> void:
+	_close()
 	if not _is_notice:
 		accepted.emit()
 
 
 func _on_cancel_button_pressed() -> void:
-	visible = false
+	_close()
 	declined.emit()

@@ -63,9 +63,9 @@ func _on_stuck_guided() -> void:
 
 
 ## 규칙 튜토리얼이나 캐릭터 튜토리얼이 끝났다 (끝까지 또는 건너뛰기).
-func _on_tutorial_finished() -> void:
+func _on_tutorial_ending() -> void:
 	if _step.is_empty():
-		return  # 첫 실전 판 안내가 끝난 것
+		return
 	var skipped: bool = director.skipped
 	var last: String = _step
 	_close_step("건너뜀" if skipped else "")
@@ -98,7 +98,7 @@ func _on_state_changed(state: GameFlow.GameState) -> void:
 
 
 ## 체험을 마치고 연 화면으로 돌아간다.
-func _on_trial_left() -> void:
+func _on_trial_leaving() -> void:
 	if _trial_since < 0.0:
 		return
 	var reached: String = "새 판까지" if _played_after else "튜토리얼까지"

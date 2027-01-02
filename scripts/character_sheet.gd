@@ -20,11 +20,12 @@ func _ready() -> void:
 func open_for_shop(data: CharacterData, action: CharacterCollection.PurchaseAction, best: int, has_lesson: bool = false) -> void:
 	info().show_for_shop(data, action, best, has_lesson)
 	visible = true
-	OverlayIn.play(%Window as Control)
+	OverlayIn.play(%Window as Control, [$Dim as CanvasItem] as Array[CanvasItem])
 
 
 func close() -> void:
 	if visible:
+		OverlayIn.leave(%Window as Control, [$Dim as CanvasItem] as Array[CanvasItem])
 		visible = false
 		closed.emit()
 

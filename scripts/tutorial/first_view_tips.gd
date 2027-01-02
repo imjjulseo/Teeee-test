@@ -21,3 +21,6 @@ extends Resource
 ## 메뉴 > 퍼즐 첫 방문.
 @export var puzzles_head: String = ""
 @export_multiline var puzzles_text: String = ""
+## 첫 안내가 모두 끝나고 메뉴가 다 열렸을 때 (퍼즐 안내 바로 뒤).
+@export var tour_end_head: String = ""
+@export_multiline var tour_end_text: String = ""

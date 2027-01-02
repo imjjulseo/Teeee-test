@@ -36,7 +36,7 @@ func open() -> void:
 	_show_picture_state()
 	_refresh()
 	visible = true
-	OverlayIn.play(%Window)
+	OverlayIn.play(%Window as Control, [$Dim as CanvasItem] as Array[CanvasItem])
 
 
 ## 지금 보이는 화면을 찍고 연다.
@@ -46,6 +46,8 @@ func open_here() -> void:
 
 
 func close() -> void:
+	if visible:
+		OverlayIn.leave(%Window as Control, [$Dim as CanvasItem] as Array[CanvasItem])
 	visible = false
 
 

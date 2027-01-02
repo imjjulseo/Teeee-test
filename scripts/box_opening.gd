@@ -11,6 +11,8 @@ signal opened
 
 enum Phase { CLOSED, READY, OPENING }
 
+const MOTION: MotionTheme = preload("res://resources/motion.tres")
+
 ## 여기까지 밀면 열린다 (그림 px), 커터 끝이 다 올라가는 거리.
 @export var cut_drag: float = 156.0
 @export var cut_distance: float = 1144.0
@@ -67,8 +69,8 @@ func _ready() -> void:
 	close()
 
 
-## 닫힌 상자와 커터를 보인다. price = 열 때 쓰는 코인.
-func begin(price: int) -> void:
+## 닫힌 상자와 커터를 보인다. price = 열 때 쓰는 코인, cancellable = 열지 않고 돌아갈 수 있는지.
+func begin(price: int, cancellable: bool = true) -> void:
 	_cost_label.text = "상자를 열 때 %s 코인을 써요" % NumberText.with_commas(price)
 	phase = Phase.READY
 	_time = 0.0
@@ -79,6 +81,7 @@ func begin(price: int) -> void:
 	_prize.visible = false
 	_cutter.modulate.a = 1.0
 	_show_guide(true)
+	_cancel_button.visible = cancellable
 	_show_drag()
 	visible = true
 
@@ -98,6 +101,23 @@ func play(character: CharacterData, instant: bool) -> void:
 func close() -> void:
 	phase = Phase.CLOSED
 	visible = false
+	modulate.a = 1.0
+	mouse_filter = Control.MOUSE_FILTER_STOP
+
+
+## 튀어나온 캐릭터가 화면에서 차지하는 자리 (획득 카드로 이어 날아갈 출발점).
+func prize_rect() -> Rect2:
+	var at: Transform2D = _prize_block.get_global_transform()
+	return Rect2(at.origin, _prize_block.size * at.get_scale())
+
+
+## 캐릭터를 넘겨주고 상자 화면이 걷힌다.
+func fade_out() -> void:
+	_prize.visible = false
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	create_tween().tween_property(self, "modulate:a", 0.0, MOTION.box_fade_time)
+	await get_tree().create_timer(MOTION.box_fade_time).timeout
+	close()
 
 
 ## 커터를 밀어야 하는 거리 (화면 px, 테스트·스모크용).

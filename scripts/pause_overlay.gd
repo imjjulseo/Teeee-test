@@ -28,14 +28,22 @@ func is_options_open() -> bool:
 
 func _on_state_changed(state: GameFlow.GameState) -> void:
 	var was_visible: bool = visible
-	visible = state == GameFlow.GameState.PAUSED
+	var shown: bool = state == GameFlow.GameState.PAUSED
+	if was_visible and not shown:
+		OverlayIn.leave(_options if _options.visible else _menu, _backdrops())
+	visible = shown
 	if visible and not was_visible:
 		ScreenSnap.take(get_viewport())  # 가리기 전의 판: 의견을 보낼 때만 쓴다
 		_show_options(false)
-		OverlayIn.play(_menu)  # 카드가 커지며 나타남 (HTML ovgIn)
+		OverlayIn.play(_menu, _backdrops())
 	elif was_visible and not visible:
 		_feedback.close()
 		_quick.save_pending()
+
+
+## 창 뒤에서 함께 짙어지고 걷히는 막. 판은 첫 프레임부터 가려져야 하므로(B14) 색 막은 바로 덮고 무늬만 서서히.
+func _backdrops() -> Array[CanvasItem]:
+	return [$BackgroundImage as CanvasItem] as Array[CanvasItem]
 
 
 func _on_resume_button_pressed() -> void:

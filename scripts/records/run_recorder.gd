@@ -5,6 +5,8 @@ extends Node
 ## 판을 바꾸지 않고 main.tscn에서 이어진 signal만 듣는다. 기록을 모으지 않는 빌드에서는 아무 일도 하지 않는다.
 
 const KIND_NAMES: Dictionary[int, String] = {RunInfo.Kind.REAL: "실전", RunInfo.Kind.TRIAL: "체험"}
+## 부활 창에서 고른 것을 시트에 적는 이름.
+const REVIVE_CHOICES: Dictionary[int, String] = {RevivePanel.Choice.DIAMONDS: "다이아", RevivePanel.Choice.AD: "광고", RevivePanel.Choice.END: "끝내기"}
 const FINISHED: String = "결과"
 const LEFT: String = "나감"
 const RESTARTED: String = "다시 시작"
@@ -213,18 +215,6 @@ func _on_revive_offered(_score: int, _cost: int, _diamonds: int, _seconds: float
 	_revive_choices.append("시간 지남")  # 아무것도 고르지 않으면 이대로 남는다
 
 
-func _on_revive_accepted() -> void:
-	_choose_revive("다이아")
-
-
-func _on_ad_revive_requested() -> void:
-	_choose_revive("광고")
-
-
-func _on_revive_declined() -> void:
-	_choose_revive("끝내기")
-
-
-func _choose_revive(choice: String) -> void:
+func _on_revive_chosen(choice: RevivePanel.Choice) -> void:
 	if not _revive_choices.is_empty():
-		_revive_choices[_revive_choices.size() - 1] = choice
+		_revive_choices[_revive_choices.size() - 1] = REVIVE_CHOICES[choice]

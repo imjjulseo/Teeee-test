@@ -79,6 +79,7 @@ func _ready() -> void:
 	_flow.session_started.connect(_on_session_started)
 	_flow.state_changed.connect(_on_flow_state_changed)
 	_flow.time_up.connect(flow_channel.time_up.emit)
+	_flow.revive_ready.connect(flow_channel.revive_ready.emit)
 	_start.call_deferred()
 
 
@@ -95,14 +96,15 @@ func _setup_tutorial() -> void:
 
 
 ## 캐릭터 튜토리얼 (8.8장): 첫 뽑기로 받은 캐릭터로 처음 시작하거나 "튜토리얼 다시 하기"면 바로, 처음 쓰는 캐릭터면 묻는다.
-## 첫 캐릭터 판은 흐름을 넘긴다 (TutorialStore.started_with_character).
+## 첫 캐릭터 판은 튜토리얼을 마쳐야 흐름이 넘어간다 (_on_lesson_finished).
 func _setup_lesson(wants_lesson: bool) -> void:
 	if tutorial_director == null or _tutorial or _character == null:
 		return
 	var first_character: bool = _tutorial_store.flow == TutorialStore.Flow.FIRST_CHARACTER and _tutorial_store.want_character == _character.id
-	if not _trial:
+	var has_lesson: bool = tutorial_director.lesson_for(_character.id) != null
+	if not _trial and not (first_character and has_lesson):
 		_tutorial_store.started_with_character()
-	if tutorial_director.lesson_for(_character.id) == null:
+	if not has_lesson:
 		return
 	_lesson_pending = wants_lesson or (first_character and not _trial)
 	_offer_pending = not _lesson_pending and not _tutorial_store.has_seen_character(_character.id)
@@ -122,6 +124,8 @@ func _on_lesson_finished() -> void:
 	if _trial and tutorial_director.skipped:  # 체험 판을 건너뛰면 바로 나간다
 		_leave_trial()
 		return
+	if not _trial:
+		_tutorial_store.started_with_character()
 	# 튜토리얼 판의 점수·시간이 실전에 남지 않게 새 무작위 판으로 (체험이면 한 판 해 보기, 끝나면 연 화면으로, E55)
 	_carry_guide = tutorial_director.guide
 	_flow.set_config(_stage_config())
@@ -266,6 +270,7 @@ func _on_result_menu_requested() -> void:
 
 ## 체험 판을 마치고 체험을 연 화면으로 (캐릭터 화면 / 상점).
 func _leave_trial() -> void:
+	flow_channel.trial_leaving.emit()
 	if TrialRequest.back_to_shop:
 		flow_channel.back_to_shop.emit()
 	else:

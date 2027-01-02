@@ -129,7 +129,7 @@ func status_pips() -> Vector2i:
 func status_text() -> String:
 	if not armed:
 		return ""
-	return "%d번째 알: %s" % [shots + 1, curse_name()]
+	return "벌칙 %s" % _curse_mark()
 
 
 func effect_remaining() -> float:
@@ -142,8 +142,18 @@ func curse_name() -> String:
 		Curse.TIME:
 			return "시간 −%s초" % Ability.format_number(time_penalty)
 		Curse.SCORE:
-			return "점수 −%d" % score_penalty
-	return "재생 %s초" % Ability.format_number(regen_delay)
+			return "점수 −%s" % NumberText.with_commas(score_penalty)
+	return "쏜 칸 %s초 멈춤" % Ability.format_number(regen_delay)
+
+
+## 캐릭터 줄에 들어가는 짧은 벌칙 (예: "−8초").
+func _curse_mark() -> String:
+	match curse:
+		Curse.TIME:
+			return "−%s초" % Ability.format_number(time_penalty)
+		Curse.SCORE:
+			return "−%s점" % NumberText.with_commas(score_penalty)
+	return "칸 멈춤"
 
 
 func _devil(session: GameSession) -> void:

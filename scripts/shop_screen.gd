@@ -48,6 +48,8 @@ var _tutorial_store: TutorialStore
 var _flow: TutorialFlow
 ## 방금 뽑은 것이 튜토리얼 흐름의 첫 뽑기였다 (결과를 닫으면 안내).
 var _first_pull: bool = false
+## 첫 뽑기 코인 선물 창이 떠 있는지.
+var _gift_open: bool = false
 
 @onready var _top_bar: TopBar = %TopBar
 @onready var _nav: BottomNav = %BottomNav
@@ -68,6 +70,7 @@ var _first_pull: bool = false
 @onready var _reveal: GachaReveal = %Reveal
 @onready var _sheet: CharacterSheet = %CharacterSheet
 @onready var _confirm: ConfirmDialog = %ConfirmDialog
+@onready var _gate: FlowGate = %Gate
 
 
 func _ready() -> void:
@@ -79,14 +82,17 @@ func _ready() -> void:
 	_reduce_motion = OptionsStore.new(save_path).reduce_motion
 	_tutorial_store = TutorialStore.new(save_path)
 	_flow = TutorialFlow.new(_tutorial_store, AchievementStore.new(save_path).stat("games"))
-	_give_first_pull_coins()
 	_top_bar.setup(save_path)
 	_nav.setup(save_path)
 	_build_shop_list()
 	_charge_page.setup(progression.store)
 	set_tab(_first_tab())
-	if _flow.is_first_pull():
+	if _has_first_pull_gift():
+		_show_gift.call_deferred()
+	elif _flow.is_first_pull():
 		_show_pull_guide.call_deferred()
+	else:
+		_hold_nav.call_deferred()
 
 
 ## 체험을 마치고 돌아왔으면 선택, 위 줄 지갑으로 들어왔으면 충전, 아니면 뽑기.
@@ -97,12 +103,22 @@ func _first_tab() -> Tab:
 	return Tab.CHARGE if charge else Tab.GACHA
 
 
-## 튜토리얼 흐름의 첫 뽑기 전 처음 들어오면 1회분 코인 (한 번만).
-func _give_first_pull_coins() -> void:
-	if tutorial == null or not tutorial.gift_first_pull or not _flow.is_first_pull():
+## 튜토리얼 흐름의 첫 뽑기 전 처음 들어오면 1회분 코인을 준다 (한 번만).
+func _has_first_pull_gift() -> bool:
+	return tutorial != null and tutorial.gift_first_pull and _flow.is_first_pull() and not _tutorial_store.has_seen(TutorialStore.SEEN_GACHA_GIFT)
+
+
+## 선물 창 → "확인"을 누르면 코인이 지갑으로 날아간 뒤 뽑기 안내로 이어진다 (E75, 예전에는 말없이 늘어나 있었다).
+func _show_gift() -> void:
+	if spotlight == null or not is_inside_tree():
+		_take_first_pull_gift()
 		return
-	if _tutorial_store.has_seen(TutorialStore.SEEN_GACHA_GIFT):
-		return
+	_gift_open = true
+	spotlight.open_card(tutorial.gift_head, tutorial.gift_text % NumberText.with_commas(shop.pull_price()), [] as Array[Rect2])
+
+
+func _take_first_pull_gift() -> void:
+	_gift_open = false
 	_tutorial_store.mark_seen(TutorialStore.SEEN_GACHA_GIFT)
 	collection.progress.add_currency(shop.pull_price(), 0, WalletLedger.GIFT)
 
@@ -111,8 +127,15 @@ func _show_pull_guide() -> void:
 	if spotlight == null or not is_inside_tree():
 		return
 	await get_tree().process_frame  # 버튼 자리가 정해진 뒤
-	spotlight.open(SpotlightOverlay.Mode.ACT, "뽑기", "코인으로 상자를 열면 캐릭터가 나와요",
-		[_pull_button.get_global_rect()] as Array[Rect2], "", false, true)
+	if not is_inside_tree():
+		return
+	spotlight.open(SpotlightOverlay.Mode.ACT, "첫 뽑기", "코인으로 상자를 열면 캐릭터가 나와요", [] as Array[Rect2], "", false)
+	_gate.hold(_pull_button, [%DeliveryBox as Control] as Array[Control], [_top_bar.options_button(), %DeliveryBox as Control] as Array[Control])
+
+
+## 첫 안내 중이면 다음에 갈 아래 줄 버튼만 눌린다 (E75).
+func _hold_nav() -> void:
+	_gate.hold(_nav.guide_target(), _nav.guide_labels(), [_top_bar.options_button()] as Array[Control], FlowGate.Gesture.TAP, _nav.guide_inset())
 
 
 ## 첫 뽑기 안내가 떠 있는지 (테스트/디버그용).
@@ -122,6 +145,12 @@ func is_guiding() -> bool:
 
 func _on_spotlight_tapped() -> void:
 	spotlight.close()
+	if _gift_open:
+		_take_first_pull_gift()
+		_top_bar.collect_from((%DeliveryBox as Control).get_global_rect())
+		_show_pull_guide()
+		return
+	_hold_nav()
 
 
 func set_tab(p_tab: Tab) -> void:
@@ -232,7 +261,8 @@ func _on_pull_requested() -> void:
 		return
 	if spotlight != null:
 		spotlight.close()
-	_opening.begin(shop.pull_price())
+	_gate.release()
+	_opening.begin(shop.pull_price(), not _flow.is_first_pull())  # 첫 뽑기는 그만둘 수 없다 (E75)
 
 
 ## 커터를 끝까지 밀었다: 코인을 쓰고 결과를 정한 뒤 상자를 연다.
@@ -259,17 +289,21 @@ func _on_box_cancelled() -> void:
 		_show_pull_guide()
 
 
-## 다 열렸다: 획득 화면으로 (캐릭터가 이미 튀어나왔으니 카드를 뒤집지 않는다).
+## 다 열렸다: 상자가 걷히는 동안 튀어나온 캐릭터가 획득 카드의 제자리로 날아가 앉는다 (E75).
 func _on_box_opened() -> void:
-	_opening.close()
-	_show_reveal(_last, 0.0)
+	var from: Rect2 = _opening.prize_rect()
+	if _reduce_motion:
+		_opening.close()
+	else:
+		_opening.fade_out()
+	_show_reveal(_last, from)
 
 
 ## 획득 화면: 위 줄만 남기고 상점 내용 자리에 결과를 보인다 (뽑기 · 선택권 · 다이아 구매).
-func _show_reveal(result: CharacterShop.PullResult, flip_time: float) -> void:
+func _show_reveal(result: CharacterShop.PullResult, from: Rect2 = Rect2()) -> void:
 	_page.visible = false
 	_nav.visible = false
-	_reveal.show_result(result, 0.0 if _reduce_motion else flip_time)
+	_reveal.show_result(result, not _reduce_motion, from)
 
 
 func _on_reveal_closed() -> void:
@@ -281,7 +315,7 @@ func _on_reveal_closed() -> void:
 	if _first_pull and spotlight != null:
 		_first_pull = false
 		spotlight.open_card("%s 획득!" % _last.character.display_name,
-			"%s\n장착했어요. 캐릭터 화면에서 능력을 확인해 보세요" % _last.character.player_summary(), [] as Array[Rect2])
+			"바로 장착했어요.\n캐릭터 화면에서 능력을 확인해 보세요", [] as Array[Rect2])
 
 
 func _on_gacha_tab_pressed() -> void:
@@ -388,7 +422,7 @@ func _use_ticket(character: CharacterData) -> void:
 func _after_purchase(character: CharacterData) -> void:
 	_refresh()
 	_sheet.close()
-	_show_reveal(CharacterShop.PullResult.unlocked(character), theme_data.card_flip_time)
+	_show_reveal(CharacterShop.PullResult.unlocked(character))
 
 
 func _ask(message: String, accept_text: String, on_accept: Callable) -> void:

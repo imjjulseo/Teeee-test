@@ -63,13 +63,21 @@ func _queue_guides(tutorial: TutorialStore) -> void:
 	var grid: Control = _window
 	_guides.add(TutorialStore.SEEN_PUZZLES, tips.puzzles_head, tips.puzzles_text,
 		func() -> Array[Rect2]: return [grid.get_global_rect()] as Array[Rect2])
+	var nav: Control = %BottomNav as Control
+	_guides.add(TutorialStore.SEEN_TOUR_END, tips.tour_end_head, tips.tour_end_text,
+		func() -> Array[Rect2]: return [nav.get_global_rect()] as Array[Rect2], true, _refresh_bars)
 	_guides.start(self)
 
 
 func _on_spotlight_tapped() -> void:
 	if _guides != null:
 		_guides.next()
-	(%TopBar as TopBar).refresh()  # 안내를 봤으니 다음 버튼이 열린다
+	_refresh_bars()
+
+
+## 안내를 봤으니 메뉴가 모두 열린다.
+func _refresh_bars() -> void:
+	(%TopBar as TopBar).refresh()
 	(%BottomNav as BottomNav).refresh()
 
 

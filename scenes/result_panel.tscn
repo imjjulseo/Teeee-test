@@ -20,6 +20,8 @@
 [ext_resource type="Script" path="res://scripts/pattern_tile.gd" id="n_pattern_tile"]
 [ext_resource type="Script" path="res://scripts/feedback_button.gd" id="n_feedback_button"]
 [ext_resource type="PackedScene" path="res://scenes/feedback_window.tscn" id="n_feedback_window"]
+[ext_resource type="PackedScene" path="res://scenes/flow_gate.tscn" id="n_flow_gate"]
+[ext_resource type="Script" path="res://scripts/press_guard.gd" id="n_press_guard"]
 
 [node name="ResultPanel" type="CanvasLayer"]
 layer = 10
@@ -466,10 +468,25 @@ text = "의견 보내기"
 focus_mode = 0
 script = ExtResource("n_feedback_button")
 
+[node name="Guard" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("n_press_guard")
+
 [node name="FeedbackWindow" parent="." instance=ExtResource("n_feedback_window")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
+
+[node name="Gate" parent="." instance=ExtResource("n_flow_gate")]
+unique_name_in_owner = true
+layer = 11
 
 [node name="Spotlight" parent="." instance=ExtResource("17_spotlighto")]
 unique_name_in_owner = true

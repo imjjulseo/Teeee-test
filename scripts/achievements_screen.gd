@@ -41,6 +41,7 @@ var _reveals: Array[StringName] = []
 @onready var _nav: BottomNav = %BottomNav
 @onready var _page: Control = %Page
 @onready var _reveal: GachaReveal = %Reveal
+@onready var _gate: FlowGate = %Gate
 @onready var _scroll: ScrollContainer = %Scroll
 @onready var _hidden_title: Control = %HiddenTitle
 @onready var _common_tab: Button = %CommonTab
@@ -148,16 +149,17 @@ func _refresh_claim_all() -> void:
 
 
 func _on_claim_all_pressed() -> void:
-	_after_claim(tracker.claim_all())
+	_after_claim(tracker.claim_all(), (%ClaimAllButton as Control).get_global_rect())
 
 
 ## 줄을 눌러 받기.
 func _on_claim_requested(status: AchievementTracker.TierStatus) -> void:
 	if tracker.claim(status):
-		_after_claim([status])
+		_after_claim([status], Rect2(_scroll.get_global_mouse_position(), Vector2.ZERO))
 
 
-func _after_claim(claimed: Array[AchievementTracker.TierStatus]) -> void:
+## from = 누른 자리 (코인이 날아오르는 곳).
+func _after_claim(claimed: Array[AchievementTracker.TierStatus], from: Rect2) -> void:
 	for status: AchievementTracker.TierStatus in claimed:
 		if not status.character_id.is_empty():
 			_reveals.append(status.character_id)
@@ -166,9 +168,10 @@ func _after_claim(claimed: Array[AchievementTracker.TierStatus]) -> void:
 		tracker.check_common(BestScoreStore.new(save_path).best)  # 모은 캐릭터 수가 늘었다
 	_refresh_rows()
 	_refresh_claim_all()
-	_top_bar.refresh()
+	_top_bar.collect_from(from)
 	_nav.refresh()
 	_show_next_reveal()
+	_hold_gate()
 
 
 ## 얻은 히든 캐릭터를 획득 카드로 하나씩 (위 줄만 남기고 내용 자리에, 상점과 같게). 다 보면 업적 목록으로.
@@ -177,8 +180,7 @@ func _show_next_reveal() -> void:
 	_page.visible = character == null
 	_nav.visible = character == null
 	if character != null:
-		var flip_time: float = 0.0 if OptionsStore.new(save_path).reduce_motion else theme_data.card_flip_time
-		_reveal.show_result(CharacterShop.PullResult.unlocked(character), flip_time)
+		_reveal.show_result(CharacterShop.PullResult.unlocked(character), not OptionsStore.new(save_path).reduce_motion)
 
 
 func _on_reveal_closed() -> void:
@@ -240,6 +242,22 @@ func _on_spotlight_tapped() -> void:
 		_guides.next()
 	(%TopBar as TopBar).refresh()  # 안내를 봤으니 다음 버튼이 열린다
 	(%BottomNav as BottomNav).refresh()
+	_hold_gate()
+
+
+## 첫 안내 중: 받을 보상이 있으면 "모두 받기", 없으면 다음 화면 버튼만 눌린다 (E75). 목록은 밝게 두어 넘겨 보고 달성한 줄을 누를 수 있다
+## (안내가 "줄을 눌러 받아요"라고 말한다, E76).
+func _hold_gate() -> void:
+	if not guide_key().is_empty() or _reveal.visible:
+		return
+	var nav: BottomNav = %BottomNav as BottomNav
+	var target: Control = nav.guide_target()
+	if target != null and not (%ClaimAllButton as Button).disabled:
+		target = %ClaimAllButton as Control
+	var lit: Array[Control] = nav.guide_labels()
+	lit.append(_scroll)
+	_gate.hold(target, lit, [(%TopBar as TopBar).options_button(), _scroll] as Array[Control], FlowGate.Gesture.TAP,
+		nav.guide_inset() if target == nav.guide_target() else 0.0)
 
 
 static func _rects_of(rows: Array[AchievementRow]) -> Array[Rect2]:

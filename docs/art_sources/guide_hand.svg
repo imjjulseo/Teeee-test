@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="280" viewBox="0 0 240 280">
+  <!-- 누르고 미는 손 (손끝 = 위쪽 92, 22). 안내와 첫 스와이프에 함께 쓴다 -->
+  <defs>
+    <g id="hand">
+      <rect x="68" y="18" width="48" height="150" rx="24"/>
+      <rect x="110" y="92" width="44" height="86" rx="22"/>
+      <rect x="148" y="102" width="42" height="80" rx="21"/>
+      <rect x="182" y="116" width="36" height="74" rx="18"/>
+      <rect x="20" y="128" width="44" height="88" rx="22" transform="rotate(-34 42 172)"/>
+      <path d="M68 128h112c22 0 38 14 38 34v8c0 42-28 68-70 68h-20c-36 0-60-22-60-60z"/>
+    </g>
+  </defs>
+  <g stroke="#1c1d2d" stroke-width="22" stroke-linejoin="round" fill="#1c1d2d"><use href="#hand"/><rect x="80" y="226" width="118" height="36" rx="14"/></g>
+  <rect x="80" y="226" width="118" height="36" rx="14" fill="#2f6df0"/>
+  <rect x="80" y="226" width="118" height="12" rx="6" fill="#6ea2ff"/>
+  <g fill="#d5dcec"><use href="#hand" transform="translate(0 4)"/></g>
+  <g fill="#ffffff"><use href="#hand"/></g>
+  <g stroke="#b9c3da" stroke-width="7" stroke-linecap="round"><path d="M114 136v32M151 144v28M185 150v26"/></g>
+</svg>
