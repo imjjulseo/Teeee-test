@@ -82,17 +82,17 @@ jobs:
       - name: Open it on a simulated iPhone with a camera hole
         if: matrix.target == 'simulator'
         timeout-minutes: 18
-        run: bash tools/ios_simulator.sh build/ios/appetiles.app build/simulator "iPhone 16 Pro" "layout plain" "menu swipe" "tutorial rule"
+        run: bash tools/ios_simulator.sh build/ios/appetiles.app build/simulator "iPhone 16 Pro"
 
       - name: Open it on a small simulated iPhone
         if: matrix.target == 'simulator' && !cancelled()
         timeout-minutes: 15
-        run: bash tools/ios_simulator.sh build/ios/appetiles.app build/simulator "iPhone SE (3rd generation)" "layout plain"
+        run: bash tools/ios_simulator.sh build/ios/appetiles.app build/simulator "iPhone SE (3rd generation)"
 
       - name: Open it on a simulated iPad
         if: matrix.target == 'simulator' && !cancelled()
         timeout-minutes: 15
-        run: bash tools/ios_simulator.sh build/ios/appetiles.app build/simulator "iPad (A16)" "layout plain"
+        run: bash tools/ios_simulator.sh build/ios/appetiles.app build/simulator "iPad (A16)"
 
       - uses: actions/upload-artifact@v4
         if: always() && matrix.target == 'simulator'

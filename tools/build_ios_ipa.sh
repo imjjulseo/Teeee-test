@@ -2,7 +2,7 @@
 # Builds an iPhone app file (.ipa) without an Apple developer account. macOS + Xcode (or the GitHub Mac, .github/workflows/ios.yml).
 # Usage (from the project root):
 #   bash tools/build_ios_ipa.sh [output.ipa]
-#   SIMULATOR=1 bash tools/build_ios_ipa.sh [output.app]   # app for the iPhone simulator of Xcode, with tests/ inside (debug)
+#   SIMULATOR=1 bash tools/build_ios_ipa.sh [output.app]   # app for the iPhone simulator of Xcode (debug)
 # The .ipa is NOT signed: an iPhone only runs signed apps, so it has to be signed while installing (docs/mobile_build.md 2-6).
 # RECORDS_URL / RECORDS_GROUP: same as tools/build_android.sh. Empty = records are off. Never commit the URL (public repository).
 # The working copy is not touched: it exports a clean copy of HEAD, stamped with the date and commit.
@@ -38,9 +38,8 @@ KIND=release; CONFIGURATION=Release; SDK=iphoneos; DESTINATION="generic/platform
 if [[ -n "$SIMULATOR" ]]; then
   KIND=debug; CONFIGURATION=Debug; SDK=iphonesimulator; DESTINATION="generic/platform=iOS Simulator"
   # The engine's simulator library holds x86_64 code only, so this app needs an Intel Mac.
-  # The simulator has no real Metal device for the mobile renderer, and the screen checks (tests/smoke) run inside the app.
+  # The simulator has no real Metal device for the mobile renderer.
   perl -pi -e 's|^renderer/rendering_method=.*|renderer/rendering_method="gl_compatibility"|' project.godot
-  perl -pi -e 's|^exclude_filter="tests/\*, |exclude_filter="|' export_presets.cfg
 fi
 
 "$GODOT" --headless --path . --import > "$WORK/import.log" 2>&1 || true
