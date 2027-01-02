@@ -116,8 +116,16 @@ func _check_wide(what: String) -> void:
 
 func _safe_rect() -> Rect2:
 	var vp: Rect2 = root.get_visible_rect()
-	var i: Vector4 = SafeArea.debug_insets
+	var i: Vector4 = _insets()
 	return Rect2(vp.position + Vector2(i.x, i.y), vp.size - Vector2(i.x + i.z, i.y + i.w))
+
+
+## 이 화면이 실제로 쓰는 노치 여백 (가상 노치, 또는 폰과 시뮬레이터가 알려 주는 값).
+func _insets() -> Vector4:
+	for area: Node in current_scene.find_children("*", "MarginContainer", true, false):
+		if area is SafeArea:
+			return (area as SafeArea).current_insets()
+	return SafeArea.debug_insets
 
 
 func _inside_safe(path: String, what: String) -> void:
@@ -134,6 +142,7 @@ func _check_game() -> void:
 	var hint: Rect2 = (node("Hud/%HintPanel") as Control).get_global_rect()
 	var area: Rect2 = (node("LayoutLayer/GameLayout/SafeArea/Column/BoardArea") as Control).get_global_rect()
 	print("  viewport %s board %s scale %.2f" % [vp, board_rect, board.scale.x])
+	print("  safe area: %s" % _insets())
 	expect(board.scale.x > 0.5, "board visible (scale %.2f)" % board.scale.x)
 	expect(absf(board.global_position.x - vp.x / 2.0) < 1.0, "board centered")
 	expect(area.grow(0.5).encloses(board_rect), "board inside BoardArea")

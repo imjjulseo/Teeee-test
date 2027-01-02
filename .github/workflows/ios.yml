@@ -28,13 +28,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          # 애플 칩 맥이 모자라 배정받지 못할 때가 있어(1/2) 앱 파일은 인텔 맥에서 만든다.
-          - target: iphone
-            runner: macos-15-intel
-          - target: simulator
-            runner: macos-26
-    runs-on: ${{ matrix.runner }}
+        target: [iphone, simulator]
+    # 인텔 맥: 엔진이 주는 시뮬레이터 부품이 인텔용(x86_64)뿐이고, 애플 칩 맥은 모자라 배정받지 못할 때가 있다 (1/2).
+    runs-on: macos-15-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4

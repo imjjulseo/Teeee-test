@@ -37,6 +37,7 @@ fi
 KIND=release; CONFIGURATION=Release; SDK=iphoneos; DESTINATION="generic/platform=iOS"
 if [[ -n "$SIMULATOR" ]]; then
   KIND=debug; CONFIGURATION=Debug; SDK=iphonesimulator; DESTINATION="generic/platform=iOS Simulator"
+  # The engine's simulator library holds x86_64 code only, so this app needs an Intel Mac.
   # The simulator has no real Metal device for the mobile renderer, and the screen checks (tests/smoke) run inside the app.
   perl -pi -e 's|^renderer/rendering_method=.*|renderer/rendering_method="gl_compatibility"|' project.godot
   perl -pi -e 's|^exclude_filter="tests/\*, |exclude_filter="|' export_presets.cfg
@@ -49,14 +50,20 @@ if [[ ! -d "$WORK/out/appetiles.xcodeproj" ]]; then
   echo "Export failed (no Xcode project)"; exit 1
 fi
 if ! xcodebuild -project "$WORK/out/appetiles.xcodeproj" -scheme appetiles -configuration "$CONFIGURATION" -sdk "$SDK" \
-    -destination "$DESTINATION" -derivedDataPath "$WORK/derived" ${SIMULATOR:+ARCHS=$(uname -m)} \
+    -destination "$DESTINATION" -derivedDataPath "$WORK/derived" ${SIMULATOR:+ARCHS=x86_64} \
     CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > "$WORK/xcode.log" 2>&1; then
-  grep -E "error:|ld:|Undefined|not found" "$WORK/xcode.log" | head -20
+  grep -v "warning:" "$WORK/xcode.log" | grep -E "error:|ld:|Undefined|not found" | head -20
   tail -5 "$WORK/xcode.log"
   echo "Xcode build failed"; exit 1
 fi
 APP="$WORK/derived/Build/Products/$CONFIGURATION-$SDK/appetiles.app"
 [[ -d "$APP" ]] || { echo "no app at $APP"; exit 1; }
+
+# What ended up inside (read back from the built app, not from the settings).
+for key in CFBundleDisplayName CFBundleIdentifier CFBundleShortVersionString MinimumOSVersion DTSDKName; do
+  echo "  $key: $(/usr/libexec/PlistBuddy -c "Print :$key" "$APP/Info.plist" 2>/dev/null)"
+done
+echo "  program: $(lipo -archs "$APP/appetiles"), game data: $(du -h "$APP/appetiles.pck" | cut -f1), icons: $(ls "$APP" | grep -c '^AppIcon')"
 
 rm -rf "$OUTPUT"
 if [[ -n "$SIMULATOR" ]]; then
